@@ -6,7 +6,8 @@ import type { Game } from '../core/types';
 import { Board } from '../ui/board';
 import { SFX } from '../ui/sound';
 import { $, esc, icon, plural } from '../ui/dom';
-import { BR, markActive, markPlan, refreshDevs, save, setLastLesson, store } from './store';
+import { BR, logEvents, markActive, markPlan, refreshDevs, save, setLastLesson, store } from './store';
+import { lineEvents } from '../core/journal';
 import { syncSoon } from './api';
 import { persistSession, lineUrl, nextUrl, remaining, session } from './session';
 import { explorerSlot } from './explorer';
@@ -45,7 +46,8 @@ export function mountTrainer(root: HTMLElement, id: string, mode: 'drill' | 'exp
 
   let game = new Chess(), ply = 0, last: Move | null = null;
   let errs = 0, wrongHere = 0, hintLevel = 0, locked = false, finished = false, lastNote: string | null = null;
-  const steps: (Step | undefined)[] = []; let timer: ReturnType<typeof setTimeout> | undefined;
+  const steps: (Step | undefined)[] = []; let auto = 0;   // demi-coups joués d'office (pas cherchés)
+  let timer: ReturnType<typeof setTimeout> | undefined;
   const course = mode === 'drill' && (!!br.ch || !!br.type) && (!fromGame || !store.state.br[id]?.runs);
   const trunk = course ? trunkOf(moves, sys.branches.filter(o => o.id !== id && o.ch && (passed(store.state.br[o.id]) || S?.done.has(o.id))).map(o => o.moves), side) : 0;
   /** `learn` : premier passage d'une variante jamais jouée de mémoire. Le coach dit chaque coup nouveau et pourquoi ; rien n'est noté. */
@@ -166,7 +168,7 @@ export function mountTrainer(root: HTMLElement, id: string, mode: 'drill' | 'exp
     if (course) say('you', hintLevel >= 2 ? 'Voici le coup' : 'Voici la pièce à jouer', `<p class="why">${hintLevel >= 2 ? 'Il compte comme une erreur : la variante reviendra.' : 'Un 2e indice montre le coup, mais compte comme une erreur.'}</p>`);
     board.hint(hintLevel >= 2 ? [uci.slice(0, 2), uci.slice(2, 4)] : [uci.slice(0, 2)]);
   }
-  function playTo(target: number) { while (ply < target) { steps[ply] ??= 'ok'; apply(ply); ply++; } show(); paintMoves(); paintStepper(); }
+  function playTo(target: number) { auto = Math.max(auto, target); while (ply < target) { steps[ply] ??= 'ok'; apply(ply); ply++; } show(); paintMoves(); paintStepper(); }
   function skip() { playTo(theoryStart(br.notes, side)); if (game.turn() !== side) { locked = true; timer = setTimeout(reply, 220); } else prompt(); }
 
   /* ---------- Méthode du cours ---------- */
@@ -185,7 +187,7 @@ export function mountTrainer(root: HTMLElement, id: string, mode: 'drill' | 'exp
     talk('happy', '<p class="lead">Variante vue.</p>', `${closing()} Maintenant, rejoue-la sans aide.`.trim(), '', 120);
     actions.innerHTML = '<button class="btn pri" id="bGo">À toi, de mémoire</button>';
     $('#bGo', actions).onclick = () => {
-      $('.trainer', root).classList.remove('fin'); clearTimeout(timer); learn = false; game = new Chess(); last = null; ply = 0; steps.length = 0; errs = 0; wrongHere = 0; hintLevel = 0; lastNote = null; locked = false;
+      $('.trainer', root).classList.remove('fin'); clearTimeout(timer); learn = false; game = new Chess(); last = null; ply = 0; steps.length = 0; auto = 0; errs = 0; wrongHere = 0; hintLevel = 0; lastNote = null; locked = false;
       show(); paintMoves(); paintStepper(); if (game.turn() !== side) { locked = true; timer = setTimeout(reply, 350); } else prompt();
     };
   }
@@ -193,6 +195,7 @@ export function mountTrainer(root: HTMLElement, id: string, mode: 'drill' | 'exp
   function finish() {
     if (finished) return; finished = true; locked = true; SFX.done(); if (course && errs === 0) confetti(24); $('.trainer', root).classList.add('fin');
     const s = store.state.br[id] = scheduleBranch(store.state.br[id], errs);
+    void logEvents(lineEvents(id, moves, side, steps, auto));
     if (S && errs === 0) S.clean++;
     if (fromGame && errs === 0) { store.state.fixed[fromGame.id] = true; refreshDevs(); }
     markActive(); syncSoon(); S?.done.add(id); persistSession(); paintStepper();

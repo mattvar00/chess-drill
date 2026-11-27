@@ -2,9 +2,10 @@
 import type { BranchState, Game, PosState } from '../core/types';
 import type { Fault } from '../core/analysis';
 import { toGame, type ChessComGame } from '../core/ingest';
-import { addFaults, addGames, save, store, woodHistory, type WoodCycle } from './store';
+import { addFaults, addGames, logEvents, save, store, unsent, woodHistory, type WoodCycle } from './store';
+import type { Ev } from '../core/journal';
 
-const TOKEN = 'cd_token', PUSHED = 'cd_pushed', SYNCED = 'cd_synced', CURSOR = 'cd_games_cursor';
+const TOKEN = 'cd_token', PUSHED = 'cd_pushed', SYNCED = 'cd_synced', CURSOR = 'cd_games_cursor', JCURSOR = 'cd_journal_cursor';
 export const getToken = () => localStorage.getItem(TOKEN) || '';
 export const setToken = (t: string) => { if (t) localStorage.setItem(TOKEN, t.trim()); else localStorage.removeItem(TOKEN); };
 export const lastSync = () => +(localStorage.getItem(SYNCED) || 0);
@@ -56,9 +57,31 @@ export async function sync(): Promise<{ games: number; lines: number }> {
   const aStamp = Math.max(0, ...(st.arena ?? []).map(r => r.t)); if (aStamp) mine('arena', aStamp, st.arena);
   const q = st.queens ?? {}, qStamp = Math.max(0, ...Object.values(q)); if (qStamp) mine('queens', qStamp, q);
   if (Object.keys(out).length) await call('/progress', { method: 'PUT', body: JSON.stringify(out) });
+  await syncJournal();
   const now = Date.now(); localStorage.setItem(PUSHED, String(now)); localStorage.setItem(SYNCED, String(now));
   if (lines) save();
   return { games: fresh, lines };
+}
+/**
+ * Le journal : on envoie les lignes que le serveur n'a pas, puis on lit celles des autres appareils. Rien n'est jamais écrasé,
+ * et une synchro interrompue reprend où elle en était (une ligne envoyée deux fois est ignorée).
+ */
+export async function syncJournal(): Promise<number> {
+  for (let todo = unsent(); todo.length; todo = unsent()) {
+    const chunk = todo.slice(0, 400);
+    await call('/journal', { method: 'POST', body: JSON.stringify(chunk.map(({ s: _s, ...e }) => e)) });
+    await logEvents(chunk.map(e => ({ ...e, s: 1 as const })));
+  }
+  let got = 0;
+  for (let page = 0; page < 100; page++) {
+    const r = await call<{ events: Ev[]; cursor: string; more: boolean }>(`/journal?cursor=${encodeURIComponent(localStorage.getItem(JCURSOR) || '0:')}`);
+    const have = new Map(store.journal.map(e => [e.id, e])), fresh = r.events.filter(e => !have.get(e.id)?.s);
+    got += r.events.filter(e => !have.has(e.id)).length;
+    await logEvents(fresh.map(e => ({ ...e, s: 1 as const })));
+    localStorage.setItem(JCURSOR, r.cursor);
+    if (!r.more) break;
+  }
+  return got;
 }
 let pending: ReturnType<typeof setTimeout> | undefined;
 /** Synchronisation en arrière-plan après un passage (silencieuse si hors ligne). */

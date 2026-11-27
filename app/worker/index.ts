@@ -1,6 +1,7 @@
 /**
  * Worker : sert l'app (assets) et l'API sous /api/*.
  *  - /api/chesscom/*  proxy CORS vers api.chess.com (public, mis en cache)
+ *  - /api/journal      le journal d'entraînement (ajout seul) : chaque coup cherché, sur tous les appareils
  *  - /api/explorer     les coups des joueurs 1800-2200 sur Lichess (blitz, rapide) dans une position, pour Arena (mis en cache)
  *  - l'import des analyses, « analyser maintenant » et l'ajout de pseudos suivis exigent « Authorization: Bearer <APP_TOKEN> » (le job d'analyse)
  *  - le reste est ouvert, sans code (choix de Matthieu, nov. 2026) : un seul compte pour l'instant (« me »)
@@ -160,6 +161,26 @@ async function api(req: Request, env: Env, ctx: ExecutionContext, url: URL): Pro
       .bind(account, k, JSON.stringify(v.value), +v.updated || Date.now()));
     if (stmts.length) await env.DB.batch(stmts);
     return json({ ok: true, keys: stmts.length });
+  }
+  // Journal d'entraînement : on n'y fait qu'ajouter (une ligne déjà reçue est ignorée), et chaque appareil lit ce qu'il n'a pas encore vu.
+  if (p === '/api/journal' && req.method === 'GET') {
+    // curseur « réception:identifiant » ; l'identifiant peut lui-même contenir des deux-points
+    const cur = q.get('cursor') || '0:', cut = cur.indexOf(':'), cu = cur.slice(0, cut), cid = cur.slice(cut + 1), limit = Math.max(1, Math.min(2000, +(q.get('limit') || 2000)));
+    const rows = (await env.DB.prepare('SELECT id, t, k, uci, r, src, ref, ivl, rcv FROM journal WHERE account_id = ?1 AND (rcv > ?2 OR (rcv = ?2 AND id > ?3)) ORDER BY rcv, id LIMIT ?4')
+      .bind(account, +cu || 0, cid, limit).all<{ id: string; t: number; k: string; uci: string; r: number; src: string; ref: string; ivl: number | null; rcv: number }>()).results;
+    const last = rows[rows.length - 1];
+    return json({ events: rows.map(({ rcv: _r, ivl, ...e }) => ({ ...e, ...(ivl != null ? { ivl } : {}) })), cursor: last ? `${last.rcv}:${last.id}` : q.get('cursor') || '0:', more: rows.length === limit });
+  }
+  if (p === '/api/journal' && req.method === 'POST') {
+    const body = await req.json(); if (!Array.isArray(body) || body.length > 500) return err('500 lignes au plus par envoi', 400);
+    const str = (v: unknown, max: number) => typeof v === 'string' && v.length > 0 && v.length <= max;
+    const ok = (e: Record<string, unknown>) => !!e && str(e.id, 80) && Number.isFinite(e.t) && str(e.k, 100) && typeof e.uci === 'string' && /^[a-h][1-8][a-h][1-8][qrbn]?$/.test(e.uci)
+      && (e.r === 0 || e.r === 1 || e.r === 2) && ['cours', 'faute', 'arena', 'import'].includes(e.src as string) && str(e.ref, 120) && (e.ivl == null || Number.isFinite(e.ivl));
+    const rows = (body as Record<string, unknown>[]).filter(ok).map(e => ({ id: e.id, t: e.t, k: e.k, uci: e.uci, r: e.r, src: e.src, ref: e.ref, ivl: e.ivl ?? null }));
+    if (rows.length) await env.DB.prepare(
+      "INSERT OR IGNORE INTO journal (account_id, id, t, k, uci, r, src, ref, ivl, rcv) SELECT ?1, json_extract(value, '$.id'), json_extract(value, '$.t'), json_extract(value, '$.k'), json_extract(value, '$.uci'), json_extract(value, '$.r'), json_extract(value, '$.src'), json_extract(value, '$.ref'), json_extract(value, '$.ivl'), ?2 FROM json_each(?3)")
+      .bind(account, Date.now(), JSON.stringify(rows)).run();
+    return json({ ok: true, n: rows.length, refused: body.length - rows.length });
   }
   return err('route inconnue', 404);
 }

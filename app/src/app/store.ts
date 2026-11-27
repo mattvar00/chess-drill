@@ -6,7 +6,8 @@ import { analyseGame, buildBook, indexBranches } from '../core/book';
 import { devCounts } from '../core/drill';
 import { addDay } from '../core/streak';
 import type { Fault } from '../core/analysis';
-import { emptyState, getAllGames, getAllGFaults, getState, migrateLegacy, putGFaults, putGames, putState, type AppState } from '../storage/db';
+import { emptyState, getAllGames, getAllGFaults, getFlag, getJournal, getState, migrateLegacy, putGFaults, putGames, putJournal, putState, setFlag, type AppState } from '../storage/db';
+import { foldCards, seedFromBranch, seedFromFault, type Card, type Ev } from '../core/journal';
 
 export const REP = rep as unknown as Repertoire;
 export const BR = indexBranches(REP);
@@ -21,13 +22,38 @@ export const planLines = (sysId: string) => REP.blocs.flatMap(b => b.systemes).f
 /** Cycle Woodpecker en cours (repris après une fermeture de l'app) et cycles terminés. */
 export interface WoodCur { ids: string[]; i: number; solved: number; elapsed: number; label: string; back?: string; plan?: boolean; tried?: number }
 export interface WoodCycle { date: number; time: number; solved: number; n: number; label: string }
-export const store = { state: emptyState() as AppState, games: [] as Game[], faults: [] as Fault[], devs: {} as Record<string, number> };
+export const store = { state: emptyState() as AppState, games: [] as Game[], faults: [] as Fault[], devs: {} as Record<string, number>, journal: [] as Ev[] };
 export const woodHistory = () => ((store.state.wood ?? []) as WoodCycle[]).filter(c => c && typeof c.date === 'number' && typeof c.time === 'number');
 export const woodCur = () => (store.state.woodCur ?? null) as WoodCur | null;
 
 export async function loadStore() {
   await migrateLegacy(); store.state = await getState(); store.games = (await getAllGames()).map(rematch); refreshDevs();
   store.faults = sortFaults(Object.values(await getAllGFaults()).flat() as Fault[]);
+  store.journal = await getJournal(); await seedJournal();
+}
+
+/* ---------- Journal et cartes (voir core/journal.ts) ---------- */
+let cardMemo: Map<string, Card> | null = null;
+/** Les cartes de révision, recalculées à partir du journal quand il change. */
+export const cards = () => (cardMemo ??= foldCards(store.journal));
+/** Ajoute des lignes au journal (ou remplace celles de même identifiant, reçues du serveur). */
+export async function logEvents(evs: Ev[]) {
+  if (!evs.length) return; const byId = new Map(store.journal.map(e => [e.id, e])); for (const e of evs) byId.set(e.id, e);
+  store.journal = [...byId.values()]; cardMemo = null; await putJournal(evs);
+}
+/** Les lignes pas encore envoyées au serveur. */
+export const unsent = () => store.journal.filter(e => !e.s);
+/**
+ * Une seule fois : l'ancienne progression (par variante et par faute) est reprise dans le journal, pour que les cartes
+ * ne repartent pas de zéro. L'ancienne progression n'est pas touchée, et une copie est gardée.
+ */
+async function seedJournal() {
+  if (await getFlag('journal:seeded')) return;
+  const evs: Ev[] = [], faults = new Map(store.faults.map(f => [f.id, f]));
+  for (const [id, s] of Object.entries(store.state.br)) { const r = BR[id]; if (r) evs.push(...seedFromBranch(id, r.br.moves, r.bloc.side, s)); }
+  for (const [id, s] of Object.entries(store.state.fault)) { const f = faults.get(id); if (f) evs.push(...seedFromFault(id, f.fen, f.best.uci, s)); }
+  await setFlag('state:avant-journal', JSON.parse(JSON.stringify(store.state)));
+  await logEvents(evs); await setFlag('journal:seeded', { at: Date.now(), n: evs.length });
 }
 export function refreshDevs() { store.devs = devCounts(store.games, store.state.fixed, BR); }
 /** État d'une ligne pour le tirage : la progression, plus les déviations vues en partie. */

@@ -4,7 +4,7 @@
  * À la fin, le moteur relit la partie : verdict sur la position finale, le moment où tu as quitté ton cours,
  * et tes plus grosses erreurs, qui partent dans Fautes comme celles de tes vraies parties.
  */
-import { Chess, tryMove, uciOf, uciToObj, type Move } from '../core/chess';
+import { Chess, fenKey, tryMove, uciOf, uciToObj, type Move } from '../core/chess';
 import { analyseGame } from '../core/book';
 import { buildFault, FAULT_LOSS, type Fault, type RawEval } from '../core/analysis';
 import { winPct } from '../core/winpct';
@@ -14,7 +14,8 @@ import { Board } from '../ui/board';
 import { coachSay, type Mood } from '../ui/coach';
 import { $, esc, icon } from '../ui/dom';
 import { SFX } from '../ui/sound';
-import { BOOK, BR, REP, addFaults, save, store } from './store';
+import { BOOK, BR, REP, addFaults, logEvents, save, store } from './store';
+import { evId, type Ev } from '../core/journal';
 import { lineUrl } from './session';
 
 export type ArenaMode = 'r' | 'p';
@@ -140,6 +141,12 @@ export function mountArena(root: HTMLElement, sysId: string, mode: ArenaMode | n
     // la sortie du cours
     const A = analyseGame(BOOK, BR, sans, side);
     const dev = A.status === 'dev' ? A.ply ?? null : null;
+    // le journal : chaque coup du cours que tu avais à trouver dans cette partie, jusqu'à la sortie
+    { const g = new Chess(), evs: Ev[] = [];
+      for (let i = 0; i < n; i++) { const e = BOOK[side][fenKey(g.fen())]; if (!e) break;
+        if (isMine(i) && e.user.size) { const ok = e.user.has(ucis[i]); evs.push({ id: evId(t), t, k: fenKey(g.fen()), uci: ok ? ucis[i] : [...e.user][0], r: ok ? 2 : 0, src: 'arena', ref: gid }); if (!ok) break; }
+        if (!tryMove(g, sans[i])) break; }
+      void logEvents(evs); }
     const rec: ArenaRec = { t, sys: sysId, mode: mode!, w: Math.round(final), verdict: V.label, dev, errs: faults.length, moves: ucis.slice() };
     store.state.arena = [rec, ...(store.state.arena ?? [])].slice(0, KEEP); save();
     if (dead) return;

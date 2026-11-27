@@ -3,9 +3,11 @@
  *  - store « games » : une entrée par partie (avec ses évaluations)
  *  - store « gfaults » : les positions d'exercice extraites d'une partie
  *  - store « kv » : la progression (lignes, positions, réglages…)
+ *  - store « journal » : une ligne par coup à trouver (voir core/journal.ts)
  * Au premier lancement, les données de l'ancienne version (localStorage « drill_matt_v3 ») sont importées.
  */
 import type { Game, BranchState, PosState } from '../core/types';
+import type { Ev } from '../core/journal';
 
 export interface AppState {
   br: Record<string, BranchState>; fault: Record<string, PosState>; ignored: Record<string, boolean>;
@@ -17,7 +19,7 @@ export interface AppState {
   arena?: { t: number; sys: string; mode: 'r' | 'p'; w: number; verdict: string; dev: number | null; errs: number; moves: string[] }[];
 }
 export const emptyState = (): AppState => ({ br: {}, fault: {}, ignored: {}, pref: {}, fixed: {}, settings: { user: 'matt_chess00', depth: 12, movetime: 350 } });
-const DB_NAME = 'chess-drill', VERSION = 1, LEGACY_KEY = 'drill_matt_v3';
+const DB_NAME = 'chess-drill', VERSION = 2, LEGACY_KEY = 'drill_matt_v3';
 
 let dbp: Promise<IDBDatabase> | null = null;
 export function openDB(factory: IDBFactory = indexedDB): Promise<IDBDatabase> {
@@ -27,8 +29,10 @@ export function openDB(factory: IDBFactory = indexedDB): Promise<IDBDatabase> {
     r.onupgradeneeded = () => { const db = r.result;
       if (!db.objectStoreNames.contains('games')) db.createObjectStore('games', { keyPath: 'id' }).createIndex('t', 't');
       if (!db.objectStoreNames.contains('gfaults')) db.createObjectStore('gfaults');
-      if (!db.objectStoreNames.contains('kv')) db.createObjectStore('kv'); };
-    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+      if (!db.objectStoreNames.contains('kv')) db.createObjectStore('kv');
+      if (!db.objectStoreNames.contains('journal')) db.createObjectStore('journal', { keyPath: 'id' }); };
+    // une autre fenêtre de l'app ouverte sur une version plus récente : on lui laisse la place au lieu de la bloquer
+    r.onsuccess = () => { r.result.onversionchange = () => { r.result.close(); dbp = null; }; res(r.result); }; r.onerror = () => rej(r.error);
   });
   return dbp;
 }
@@ -44,8 +48,10 @@ export async function getAllGFaults(): Promise<Record<string, unknown[]>> { cons
 export async function putGFaults(map: Record<string, unknown[]>): Promise<void> { const db = await openDB(); const t = db.transaction('gfaults', 'readwrite'); for (const k in map) t.objectStore('gfaults').put(map[k], k); return done(t); }
 export async function getState(): Promise<AppState> { const db = await openDB(); const v = await req(db.transaction('kv').objectStore('kv').get('state')); return { ...emptyState(), ...(v as AppState | undefined) }; }
 export async function putState(s: AppState): Promise<void> { const db = await openDB(); const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').put(s, 'state'); return done(t); }
-async function getFlag(k: string): Promise<unknown> { const db = await openDB(); return req(db.transaction('kv').objectStore('kv').get(k)); }
-async function setFlag(k: string, v: unknown) { const db = await openDB(); const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); return done(t); }
+export async function getJournal(): Promise<Ev[]> { const db = await openDB(); return req(db.transaction('journal').objectStore('journal').getAll()) as Promise<Ev[]>; }
+export async function putJournal(evs: Ev[]): Promise<void> { if (!evs.length) return; const db = await openDB(); const t = db.transaction('journal', 'readwrite'); const s = t.objectStore('journal'); for (const e of evs) s.put(e); return done(t); }
+export async function getFlag(k: string): Promise<unknown> { const db = await openDB(); return req(db.transaction('kv').objectStore('kv').get(k)); }
+export async function setFlag(k: string, v: unknown) { const db = await openDB(); const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); return done(t); }
 
 /** Les champs préfixés par « _ » sont des caches calculés : on ne les écrit pas. */
 function stripCache<T extends object>(o: T): T { const c: Record<string, unknown> = {}; for (const [k, v] of Object.entries(o)) if (!k.startsWith('_')) c[k] = v; return c as T; }

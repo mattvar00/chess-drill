@@ -1,5 +1,5 @@
 /** Woodpecker : tes fautes de partie rejouées en cycles chronométrés. */
-import { Chess, tryMove, uciOf, uciToObj, type Move } from '../core/chess';
+import { Chess, fenKey, tryMove, uciOf, uciToObj, type Move } from '../core/chess';
 import type { Fault } from '../core/analysis';
 import { schedulePos } from '../core/schedule';
 import { HANG, costliestFaults, duePositions, fmtTime, hangFaults, matPhrase, priorityFaults, themeCounts, themeHint, themeLabel } from '../core/wood';
@@ -13,7 +13,8 @@ import { matPhrase as matText } from '../core/review';
 import { Board, miniBoard } from '../ui/board';
 import { SFX } from '../ui/sound';
 import { $, esc, icon, plural } from '../ui/dom';
-import { markActive, markPlan, save, store, woodCur, woodHistory, type WoodCur } from './store';
+import { logEvents, markActive, markPlan, save, store, woodCur, woodHistory, type WoodCur } from './store';
+import { evId } from '../core/journal';
 import { syncSoon } from './api';
 import { explorerSlot, sanTokens } from './explorer';
 import { gameUrl } from './games';
@@ -173,6 +174,7 @@ export function mountExercise(root: HTMLElement, header: (title: string, sub: st
     else for (; k < L.sans.length; k++) last = tryMove(game, L.sans[k]) ?? last;   // la solution : le reste de la ligne d'un coup
     board.set(game, F.side, last, true); if (last && found) board.flash(last.to, 'good');
     store.state.fault[F.id] = schedulePos(store.state.fault[F.id], !found ? 'fail' : tries === 1 && !hintLevel ? 'good' : 'ok', tries);
+    journal(!found ? 0 : tries === 1 && !hintLevel ? 2 : 1);
     if (found && tries === 1 && !hintLevel) cyc.solved++;
     cyc.tried = (cyc.tried ?? 0) + 1;
     markActive(); hold(); explain(found);
@@ -195,7 +197,9 @@ export function mountExercise(root: HTMLElement, header: (title: string, sub: st
       ? `<p class="lead bad">${esc(m.san)} n'est pas le meilleur coup</p><p>${uciOf(m) === F.played.uci ? "C'est le coup que tu as joué dans la partie." : 'Regarde encore : échecs, prises, menaces.'}</p>`
       : `<p class="lead bad">${esc(m.san)} laisse filer l'avantage</p><p>Le bon début est joué. Il y a plus fort pour finir le travail.</p>`;
   }
-  function next() { if (!solved) store.state.fault[F.id] = schedulePos(store.state.fault[F.id], 'fail', tries || 1); cyc.i++; hold(); load(); }
+  /** La réponse à cette position va dans le journal : la carte de la position est la même, d'où que vienne la question. */
+  const journal = (r: 0 | 1 | 2) => { const t = Date.now(); void logEvents([{ id: evId(t), t, k: fenKey(F.fen), uci: F.best.uci, r, src: 'faute', ref: F.id }]); };
+  function next() { if (!solved) { store.state.fault[F.id] = schedulePos(store.state.fault[F.id], 'fail', tries || 1); journal(0); } cyc.i++; hold(); load(); }
   function finish() {
     if (one) { ended = true; location.hash = one.back; return; }
     ended = true; cyc.elapsed = cyc.elapsed + Date.now() - since; SFX.done();
