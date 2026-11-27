@@ -4,12 +4,12 @@
   "version": "2.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vitest run && tsc --noEmit && vite build",
+    "dev": "node scripts/copy-maia.mjs && vite",
+    "build": "node scripts/copy-maia.mjs && vitest run && tsc --noEmit && vite build && node scripts/check-dist.mjs",
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "build:fast": "vite build"
+    "build:fast": "node scripts/copy-maia.mjs && vite build"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.3.0",
@@ -18,6 +18,8 @@
     "@fontsource-variable/onest": "^5.3.1",
     "@fontsource-variable/space-grotesk": "^5.3.0",
     "chess.js": "^1.0.0",
+    "maia3-js": "0.2.0",
+    "onnxruntime-web": "1.31.1",
     "ts-fsrs": "^5.4.2"
   },
   "devDependencies": {

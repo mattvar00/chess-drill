@@ -16,6 +16,7 @@ import { $, esc, icon } from '../ui/dom';
 import { SFX } from '../ui/sound';
 import { BOOK, BR, REP, addFaults, logEvents, save, store } from './store';
 import { evId, type Ev } from '../core/journal';
+import { maiaLoad, maiaMoves, pickMaia } from '../engine/maia';
 import { lineUrl } from './session';
 
 export type ArenaMode = 'r' | 'p';
@@ -72,7 +73,7 @@ export function mountArena(root: HTMLElement, sysId: string, mode: ArenaMode | n
   const coach = $('#coach', root), actions = $('#actions', root), endBox = $('#arenaEnd', root);
   const say = (mood: Mood, head: string, text = '') => { coach.innerHTML = coachSay(mood, `<p class="lead">${head}</p>${text ? `<p class="why">${text}</p>` : ''}`); };
 
-  let game = new Chess(), last: Move | null = null, busy = true, over = false, dead = false, fromBook = 0, fromEngine = 0;
+  let game = new Chess(), last: Move | null = null, busy = true, over = false, dead = false, fromBook = 0, fromMaia = 0, fromEngine = 0;
   const ucis: string[] = [];
   const board = new Board($('#board', root), { movable: () => (busy || over ? null : side), onMove: m => { void mine(m); } });
   const paint = (anim = false) => board.set(game, side, last, anim);
@@ -84,6 +85,11 @@ export function mountArena(root: HTMLElement, sysId: string, mode: ArenaMode | n
     actions.querySelector('#aStop')?.addEventListener('click', () => { if (!over && !busy) void finish(); });
   };
 
+  /** D'où venaient ses coups : la base Lichess, Maia (qui imite un humain), ou le moteur en dernier recours. */
+  const srcLine = () => [fromBook ? `${fromBook} de la base Lichess` : '', fromMaia ? `${fromMaia} de Maia` : '', fromEngine ? `${fromEngine} du moteur` : ''].filter(Boolean).join(', ').replace(/^/, 'Ses coups : ') + '.';
+  // le niveau de l'adversaire : ton classement dans ta dernière partie
+  const level = [...store.games].sort((a, b) => b.t - a.t)[0]?.myElo || 1850;
+  void maiaLoad().catch(() => { /* le moteur prendra le relais */ });
   async function engineMove(): Promise<string | null> {
     try { const e = await mainEngine(); return (await e.eval(game.fen(), OPP_DEPTH, OPP_TIME, 1)).best; } catch { return null; }
   }
@@ -97,7 +103,12 @@ export function mountArena(root: HTMLElement, sysId: string, mode: ArenaMode | n
       let x = Math.random() * pool.reduce((s, m) => s + m.n, 0), pick = pool[0];
       for (const m of pool) { x -= m.n; if (x <= 0) { pick = m; break; } }
       u = castleFix(game, pick.uci); note = `${Math.round(100 * pick.n / h.tot)} % des joueurs de ton niveau jouent ce coup.`; fromBook++;
-    } else { u = await engineMove(); note = h ? 'Plus assez de parties de ton niveau ici : le moteur joue pour lui.' : 'Base Lichess injoignable : le moteur joue pour lui.'; fromEngine++; }
+    } else {
+      // plus assez de parties dans la base : Maia joue comme un humain de ton niveau ; le moteur ne sert que si Maia ne répond pas
+      const mm = await maiaMoves(game.fen(), ucis, level), pick = mm ? pickMaia(mm, mode === 'p') : null; if (dead) return;
+      if (pick) { u = pick.uci; note = `${h ? 'Plus assez de parties ici' : 'Base Lichess injoignable'} : Maia joue comme un joueur de ton niveau (${Math.max(1, Math.round(100 * pick.p))} % joueraient ce coup).`; fromMaia++; }
+      else { u = await engineMove(); note = 'Maia ne répond pas encore : le moteur joue pour lui.'; fromEngine++; }
+    }
     if (dead) return;
     const m = u ? tryMove(game, uciToObj(u)) : null;
     if (!m) { say('oops', 'Le moteur ne répond pas', 'Réessaie dans un instant : il se charge dans le téléphone la première fois.'); busy = false; return; }
@@ -166,13 +177,13 @@ export function mountArena(root: HTMLElement, sysId: string, mode: ArenaMode | n
     if (!faults.length && !slips.length) rows.push(`<div class="rowi"><span class="ico">${icon('check')}</span><span class="body"><b>Aucune grosse erreur</b><small>Aucun de tes coups n'a perdu plus de ${FAULT_LOSS} points de chances.</small></span></div>`);
     if (V.cls === 'W') SFX.done();
     say(V.cls === 'W' ? 'happy' : V.cls === 'D' ? 'talk' : 'oops', `${V.label} : ${Math.round(final)} % de chances pour toi.`,
-      `${game.isCheckmate() ? 'Mat sur l\'échiquier. ' : ''}${fromBook} coups de joueurs de ton niveau, ${fromEngine} du moteur.${faults.length ? ` ${faults.length > 1 ? 'Tes erreurs sont' : 'Ton erreur est'} dans Fautes.` : ''}`);
+      `${game.isCheckmate() ? 'Mat sur l\'échiquier. ' : ''}${srcLine()}${faults.length ? ` ${faults.length > 1 ? 'Tes erreurs sont' : 'Ton erreur est'} dans Fautes.` : ''}`);
     endBox.innerHTML = `<h2 class="oh">Les moments clés</h2><div class="list">${rows.join('')}</div>
       <div class="row arena-again"><a class="btn pri" href="${arenaUrl(sysId, mode!)}" id="aAgain">${icon('restart')}Rejouer une partie</a><a class="btn" href="${back}">Retour à l'ouverture</a></div>`;
     $('#aAgain', endBox).addEventListener('click', e => { e.preventDefault(); restart(); });
   }
   function restart() {
-    game = new Chess(); last = null; over = false; ucis.length = 0; fromBook = fromEngine = 0; endBox.innerHTML = ''; btns(); paint(); start();
+    game = new Chess(); last = null; over = false; ucis.length = 0; fromBook = fromMaia = fromEngine = 0; endBox.innerHTML = ''; btns(); paint(); start();
   }
   function start() {
     sub();

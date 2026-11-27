@@ -2,3 +2,5 @@ node_modules
 dist
 .dev.vars
 .wrangler/
+public/maia/
+src/engine/maia-files.ts
