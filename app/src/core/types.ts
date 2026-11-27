@@ -31,6 +31,8 @@ export interface Game {
   st?: { acc: number | null; loss: number; blunder: number; mistake: number; inacc: number; depth: number; ph?: [number | null, number | null] };
   /** Chances des Blancs (0-100) avant chaque coup puis à la fin, et classe de chaque coup : envoyées avec la liste des parties analysées. */
   wp?: number[]; cls?: string[];
+  /** Maia, calculé chaque nuit : pour chaque demi-coup, la probabilité du coup joué à cinq niveaux (voir core/skill.ts). */
+  mp?: number[];
 }
 
 export interface RepMove { san: string; uci: string }

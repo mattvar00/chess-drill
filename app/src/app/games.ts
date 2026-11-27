@@ -13,6 +13,7 @@ import { pullChessCom, fullGame } from './api';
 import { lineUrl } from './session';
 import { devOk, refBranch } from '../core/drill';
 import { insightsHtml } from './insights';
+import { skillGames, skillProfile, type SkillRow } from '../core/skill';
 import { themeLabel } from '../core/wood';
 import { punishRate } from './exits';
 import { lineTitle } from '../core/names';
@@ -84,6 +85,39 @@ function axisFacts(pr: Profile): Record<AxisKey, string> {
 }
 const axisName = (k: AxisKey) => AXES.find(a => a[0] === k)![1];
 const article = (k: AxisKey) => (k === 'ouverture' || k === 'horloge' ? "l'" : k === 'rythme' || k === 'milieu' ? 'le ' : 'la ') + axisName(k).toLowerCase();
+
+/* ---------- face à tes adversaires (core/skill.ts) ---------- */
+const signed = (n: number) => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n);
+const frn = (n: number) => String(n).replace('.', ',');
+/** Une ligne du comparatif : l'écart, sa barre autour de zéro (pleine couleur seulement si l'écart est fiable), et les gaffes des deux camps. */
+function skillRow(r: SkillRow): string {
+  const w = Math.min(50, Math.round(Math.abs(r.gap) / 6)), dir = r.gap >= 0 ? 'up' : 'down';
+  return `<div class="axis skr"><div class="axh"><b>${esc(r.label)}</b><span class="big">${signed(r.gap)}</span></div>
+    <span class="dvg ${r.sure ? dir : 'flat'}" role="img" aria-label="Écart de ${signed(r.gap)} points${r.sure ? ', fiable' : ', dans la marge du hasard'}"><b style="${r.gap >= 0 ? 'left' : 'right'}:50%;width:${w}%"></b></span>
+    <small>${r.sure ? '<b class="sure">Fiable</b>' : 'Dans la marge du hasard'} · gaffes ${frn(r.bigMe)} % (eux ${frn(r.bigOp)} %) · ${r.n.toLocaleString('fr-FR')} coups</small></div>`;
+}
+let skillMemo: { key: string; rows: SkillRow[] } | null = null;
+/**
+ * « Face à tes adversaires » : tes coups comparés aux leurs, dans les mêmes situations. Ils ont ton classement : un écart négatif montre
+ * où tu rends des points. Calculé à partir de la passe Maia de la nuit ; sans elle, on le dit.
+ */
+function skillBlock(list: Game[]): string {
+  const n = skillGames(list); if (!list.some(g => g.st)) return '';
+  if (n < 20) return `<section class="grp"><h2>Face à tes adversaires</h2><p class="pnote">Ce comparatif se calcule la nuit, après l'analyse de tes parties${n ? ` (${plural(n, 'partie prête', 'parties prêtes')} sur les 20 qu'il faut)` : ''}. Il apparaîtra ici dès qu'il est prêt.</p></section>`;
+  const key = `${list.length}:${n}:${list[0]?.id}:${list[list.length - 1]?.id}`; if (skillMemo?.key !== key) skillMemo = { key, rows: skillProfile(list, BR) };
+  const rows = skillMemo.rows, by = (g: SkillRow['group']) => rows.filter(r => r.group === g);
+  // à travailler d'abord : les écarts négatifs fiables, du mieux établi au moins établi
+  // (classés sur la borne prudente de la fourchette, pour qu'une petite série de parties ne passe pas devant un écart mieux établi)
+  const weak = rows.filter(r => r.sure && r.gap < 0).sort((a, b) => a.hi - b.hi).slice(0, 2);
+  const part = (title: string, l: SkillRow[], note = '') => l.length ? `<h3 class="skt">${title}</h3>${note ? `<p class="pnote">${note}</p>` : ''}<div class="surf card list axes">${l.map(skillRow).join('')}</div>` : '';
+  return `<section class="grp skill"><h2>Face à tes adversaires</h2>
+    <p class="pnote">Maia compare tes coups à ceux de tes adversaires, qui ont ton classement, dans les mêmes situations. Au-dessus de zéro, tu joues là comme un joueur mieux classé qu'eux. « Fiable » : l'écart ne vient pas du hasard. Les gaffes sont les coups qui coûtent au moins 10 points de chances. Sur ${plural(n, 'partie')}.</p>
+    ${weak.length ? `<p class="skw"><b>À travailler d'abord :</b> ${weak.map(r => esc((r.group === 'ouverture' ? "après l'ouverture, " : '') + r.label.charAt(0).toLowerCase() + r.label.slice(1))).join(' ; puis ')}.</p>` : ''}
+    ${part('Par phase', by('phase'), rows.some(r => r.id === 'ph:cours') ? "L'écart sur les coups de tes cours est très grand par nature : ce sont les coups appris." : '')}
+    ${part("Après l'ouverture, selon ce que tu joues", by('ouverture').sort((a, b) => a.gap - b.gap))}
+    ${part('Selon la position', by('situation'))}
+  </section>`;
+}
 
 /** L'en-tête de Progrès : le titre, et le bouton qui va chercher tout de suite tes dernières parties sur Chess.com. */
 const progHead = () => `<header class="pagehead proghead"><h1>Progrès</h1><button type="button" class="btn pri upd" id="bPull">${icon('refresh')}<span>Mettre à jour</span></button></header><p class="pullst" id="pullSt" role="status" hidden></p>`;
@@ -201,6 +235,7 @@ export function viewProfile(root: HTMLElement) {
       ${card.scores.horloge != null ? axis('Horloge', String(card.scores.horloge), facts.horloge, card.scores.horloge, `${String(c.avgMove).replace('.', ',')} s par coup en moyenne.${c.fastBlunders != null ? ` ${c.fastBlunders} % de tes gaffes jouées en moins de 3 s, ${c.slowBlunders} % après 15 s ou plus.` : ''}${c.timeouts ? ` ${plural(c.timeouts, 'défaite')} au temps.` : ''}`) : ''}
       ${ti && card.scores.rythme != null ? axis('Rythme', String(card.scores.rythme), facts.rythme, card.scores.rythme, ti.afterTwoL ? `Après deux défaites d'affilée, tu gagnes ${ti.wrAfterTwoL} % des parties (${ti.afterTwoL}), contre ${pr.winRate} % en général.${ti.longSessions && ti.wrLongTail != null ? ` Au-delà de la 10ᵉ partie d'une session : ${ti.wrLongTail} %.` : ''}` : 'Pas encore de série de deux défaites.') : ''}
     </div></section>
+    ${skillBlock(list)}
     <p class="foot">Chaque note est sur 100, sur une échelle fixe (pas un classement par rapport aux autres joueurs). La note globale est leur moyenne. ${plural(list.length, 'partie')}${period ? ` sur ${period} jours` : ''}.</p>`;
 }
 

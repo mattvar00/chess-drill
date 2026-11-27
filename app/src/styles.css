@@ -1356,3 +1356,13 @@ body.fit .explnav.dock{bottom:0;padding-bottom:calc(12px + env(safe-area-inset-b
 .arena-card .btn{flex-shrink:0}
 #arenaEnd .oh{margin:16px 0 8px}#arenaEnd .list{display:flex;flex-direction:column}
 .arena-again{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}.arena-again .btn{flex:1 1 140px;justify-content:center}
+
+/* ---------- profil : face à tes adversaires ---------- */
+.skill .skt{font-size:13px;font-weight:600;color:var(--c-mute);margin:10px 2px 0}
+.skill .skw{font-size:15px;margin:0 2px 2px}
+.skr small .sure{font-weight:650;color:var(--c-ink)}
+/* barre autour de zéro : le trait du milieu est l'égalité ; la couleur n'apparaît que pour un écart fiable */
+.dvg{position:relative;display:block;height:6px;border-radius:3px;background:var(--c-pend);margin:6px 0 4px}
+.dvg::after{content:"";position:absolute;left:50%;top:-3px;width:2px;height:12px;margin-left:-1px;border-radius:1px;background:var(--c-mute)}
+.dvg b{position:absolute;top:0;height:100%;border-radius:3px;background:var(--c-mute);opacity:.55}
+.dvg.up b{background:var(--c-ok);opacity:1}.dvg.down b{background:var(--c-bad);opacity:1}

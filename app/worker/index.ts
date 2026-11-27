@@ -1,6 +1,7 @@
 /**
  * Worker : sert l'app (assets) et l'API sous /api/*.
  *  - /api/chesscom/*  proxy CORS vers api.chess.com (public, mis en cache)
+ *  - /api/maia         la passe Maia d'une partie (probabilité de chaque coup à cinq niveaux), envoyée par l'analyse de nuit
  *  - /api/journal      le journal d'entraînement (ajout seul) : chaque coup cherché, sur tous les appareils
  *  - /api/explorer     les coups des joueurs 1800-2200 sur Lichess (blitz, rapide) dans une position, pour Arena (mis en cache)
  *  - l'import des analyses, « analyser maintenant » et l'ajout de pseudos suivis exigent « Authorization: Bearer <APP_TOKEN> » (le job d'analyse)
@@ -81,7 +82,8 @@ async function ingest(env: Env, body: IngestBody): Promise<Response> {
     // import léger : on n'écrase jamais une partie déjà là (elle est peut-être analysée)
     if (!rated) { stmts.push(env.DB.prepare('INSERT OR IGNORE INTO games (username, id, t, data, updated) VALUES (?, ?, ?, ?, ?)').bind(u, game.id, game.t, JSON.stringify(light), now)); continue; }
     stmts.push(env.DB.prepare('INSERT OR REPLACE INTO games (username, id, t, data, updated) VALUES (?, ?, ?, ?, ?)').bind(u, game.id, game.t, JSON.stringify(light), now));
-    stmts.push(env.DB.prepare('INSERT OR REPLACE INTO analyses (username, game_id, depth, ev, cls, st, created) VALUES (?, ?, ?, ?, ?, ?, ?)')
+    // une réanalyse au moteur garde la passe Maia (mp) : les coups n'ont pas changé
+    stmts.push(env.DB.prepare('INSERT INTO analyses (username, game_id, depth, ev, cls, st, created) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT (username, game_id) DO UPDATE SET depth = excluded.depth, ev = excluded.ev, cls = excluded.cls, st = excluded.st, created = excluded.created')
       .bind(u, game.id, body.depth | 0, JSON.stringify(rated.ev), JSON.stringify(rated.cls), JSON.stringify(rated.st), now));
     stmts.push(env.DB.prepare('DELETE FROM faults WHERE username = ? AND game_id = ?').bind(u, game.id));
     for (const f of rated.faults) stmts.push(env.DB.prepare('INSERT OR REPLACE INTO faults (username, id, game_id, t, data) VALUES (?, ?, ?, ?, ?)').bind(u, f.id, game.id, game.t, JSON.stringify(f)));
@@ -106,7 +108,7 @@ async function api(req: Request, env: Env, ctx: ExecutionContext, url: URL): Pro
   if (p === '/api/explorer' && req.method === 'GET') return explorer(url, env, ctx);
   if (p === '/api/health') return json({ ok: true });
   const account = 'me';
-  if (req.method === 'POST' && (p === '/api/ingest' || p === '/api/analyse-now' || p === '/api/follows') && !authed(req, env)) return err('non autorisé', 401);
+  if (req.method === 'POST' && (p === '/api/ingest' || p === '/api/maia' || p === '/api/analyse-now' || p === '/api/follows') && !authed(req, env)) return err('non autorisé', 401);
   const user = lower(q.get('user')), since = +(q.get('since') || 0);
 
   if (p === '/api/follows' && req.method === 'GET')
@@ -121,22 +123,32 @@ async function api(req: Request, env: Env, ctx: ExecutionContext, url: URL): Pro
   if (p === '/api/analysed' && req.method === 'GET')
     return json({ ids: (await env.DB.prepare('SELECT a.game_id FROM analyses a JOIN games g ON g.username = a.username AND g.id = a.game_id WHERE a.username = ? AND g.t >= ?').bind(user, since).all<{ game_id: string }>()).results.map(r => r.game_id) });
   if (p === '/api/ingest' && req.method === 'POST') return ingest(env, await req.json());
+  if (p === '/api/maia' && req.method === 'POST') {   // la passe Maia d'une partie déjà analysée ; la partie est marquée modifiée pour que l'app la reprenne
+    const res = ((await req.json()) as { results?: { user?: string; id?: string; mp?: unknown }[] }).results; if (!Array.isArray(res) || res.length > 100) return err('results manquant (100 au plus)', 400);
+    const now = Date.now(), stmts: D1PreparedStatement[] = [];
+    for (const r of res) { const u = lower(r.user ?? null), mp = r.mp;
+      if (!u || typeof r.id !== 'string' || !Array.isArray(mp) || mp.length > 4000 || !mp.every(v => Number.isInteger(v) && v >= 0 && v <= 99)) return err('entrée invalide', 400);
+      stmts.push(env.DB.prepare('UPDATE analyses SET mp = ? WHERE username = ? AND game_id = ?').bind(JSON.stringify(mp), u, r.id));
+      stmts.push(env.DB.prepare('UPDATE games SET updated = ? WHERE username = ? AND id = ? AND EXISTS (SELECT 1 FROM analyses a WHERE a.username = games.username AND a.game_id = games.id)').bind(now, u, r.id)); }
+    if (stmts.length) await env.DB.batch(stmts);
+    return json({ ok: true, games: res.length });
+  }
   if (p === '/api/analyse-now' && req.method === 'POST') return analyseNow(env, account, lower(((await req.json().catch(() => ({}))) as { username?: string }).username ?? null));
 
-  const withAnalysis = (r: { data: string; st: string | null; ev: string | null; cls: string | null }) => ({ ...JSON.parse(r.data), ...(r.st ? { st: JSON.parse(r.st), cls: JSON.parse(r.cls || '[]'), wp: (JSON.parse(r.ev || '[]') as EvalEntry[]).map(e => Math.round(winPct(e.c, e.m))) } : {}) });
+  const withAnalysis = (r: { data: string; st: string | null; ev: string | null; cls: string | null; mp?: string | null }) => ({ ...JSON.parse(r.data), ...(r.st ? { st: JSON.parse(r.st), cls: JSON.parse(r.cls || '[]'), wp: (JSON.parse(r.ev || '[]') as EvalEntry[]).map(e => Math.round(winPct(e.c, e.m))), ...(r.mp ? { mp: JSON.parse(r.mp) } : {}) } : {}) });
   if (p === '/api/games' && req.method === 'GET' && q.has('cursor')) {
     // Ce qui a changé depuis le curseur « date:identifiant », par pages : nouvelles parties comme anciennes parties tout juste analysées.
     const [cu, cid = ''] = (q.get('cursor') || '0:').split(':'), limit = Math.max(1, Math.min(300, +(q.get('limit') || 300)));
-    const rows = (await env.DB.prepare('SELECT g.id, g.updated, g.data, a.st, a.ev, a.cls FROM games g LEFT JOIN analyses a ON a.username = g.username AND a.game_id = g.id WHERE g.username = ?1 AND (g.updated > ?2 OR (g.updated = ?2 AND g.id > ?3)) ORDER BY g.updated, g.id LIMIT ?4')
-      .bind(user, +cu || 0, cid, limit).all<{ id: string; updated: number; data: string; st: string | null; ev: string | null; cls: string | null }>()).results;
+    const rows = (await env.DB.prepare('SELECT g.id, g.updated, g.data, a.st, a.ev, a.cls, a.mp FROM games g LEFT JOIN analyses a ON a.username = g.username AND a.game_id = g.id WHERE g.username = ?1 AND (g.updated > ?2 OR (g.updated = ?2 AND g.id > ?3)) ORDER BY g.updated, g.id LIMIT ?4')
+      .bind(user, +cu || 0, cid, limit).all<{ id: string; updated: number; data: string; st: string | null; ev: string | null; cls: string | null; mp: string | null }>()).results;
     const last = rows[rows.length - 1];
     return json({ games: rows.map(withAnalysis), cursor: last ? `${last.updated}:${last.id}` : q.get('cursor'), more: rows.length === limit });
   }
   if (p === '/api/games' && req.method === 'GET') {
     // Pour chaque partie analysée : la courbe des chances (Blancs, 0-100) et la classe de chaque coup, assez légères pour la liste
     // et suffisantes pour les statistiques. Les évaluations complètes restent sur /api/games/:user/:id.
-    const rows = (await env.DB.prepare('SELECT g.data, a.st, a.ev, a.cls FROM games g LEFT JOIN analyses a ON a.username = g.username AND a.game_id = g.id WHERE g.username = ? AND g.t >= ? ORDER BY g.t DESC LIMIT 500')
-      .bind(user, since).all<{ data: string; st: string | null; ev: string | null; cls: string | null }>()).results;
+    const rows = (await env.DB.prepare('SELECT g.data, a.st, a.ev, a.cls, a.mp FROM games g LEFT JOIN analyses a ON a.username = g.username AND a.game_id = g.id WHERE g.username = ? AND g.t >= ? ORDER BY g.t DESC LIMIT 500')
+      .bind(user, since).all<{ data: string; st: string | null; ev: string | null; cls: string | null; mp: string | null }>()).results;
     return json(rows.map(withAnalysis));
   }
   const gm = /^\/api\/games\/([^/]+)\/([^/]+)$/.exec(p);

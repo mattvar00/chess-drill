@@ -45,6 +45,15 @@ jobs:
             ARGS="--days ${{ inputs.days || '3' }} --analyse-days ${{ inputs.analyse_days || inputs.days || '3' }} --max ${{ inputs.max || '200' }} --depth 16 ${{ inputs.redo && '--redo' || '' }}"
           fi
           npx tsx scripts/analyse.ts $ARGS 2>&1 | tee "$RUNNER_TEMP/analyse.log" || { echo "::error title=Analyse::$(grep -v '^✓' "$RUNNER_TEMP/analyse.log" | tail -c 1500 | tr '\n' ' ')"; exit 1; }
+      # Maia note ensuite chaque coup des parties analysées (profil « face à tes adversaires ») ; un échec ici n'annule pas l'analyse
+      - name: Maia
+        if: success()
+        continue-on-error: true
+        env:
+          API_URL: ${{ vars.API_URL || 'https://chess-drill.mattvar36.workers.dev' }}
+          API_TOKEN: ${{ secrets.APP_TOKEN }}
+          USERS: ${{ inputs.users || vars.USERS || 'matt_chess00' }}
+        run: npx tsx scripts/maia.ts --days 400 --max 500
       # le journal d'une analyse ratée est publié sur la branche « journal » (sans secret : le jeton n'y est jamais écrit)
       - name: Publier le journal en cas d'échec
         if: failure()
