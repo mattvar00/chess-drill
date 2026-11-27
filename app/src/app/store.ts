@@ -11,7 +11,7 @@ import { emptyState, getAllGames, getAllGFaults, getState, migrateLegacy, putGFa
 export const REP = rep as unknown as Repertoire;
 export const BR = indexBranches(REP);
 /** Le livre du répertoire actuel : chaque partie y est recomparée au chargement, pour que ses sorties suivent les lignes ajoutées depuis son analyse. */
-const BOOK = buildBook(REP);
+export const BOOK = buildBook(REP);
 const rematch = (g: Game): Game => { try { return { ...g, a: analyseGame(BOOK, BR, g.sans, g.color) }; } catch { return g; } };
 export const ALL_IDS = Object.keys(BR);
 

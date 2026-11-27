@@ -13,6 +13,8 @@ export interface AppState {
   wood?: unknown[]; woodCur?: unknown; maia?: unknown; planDone?: Record<string, unknown>;
   /** Dames gagnées : ouverture → date de la promotion. Une dame gagnée reste gagnée, même si des lignes s'ajoutent. */
   queens?: Record<string, number>;
+  /** Parties Arena : les plus récentes d'abord (voir app/arena.ts). */
+  arena?: { t: number; sys: string; mode: 'r' | 'p'; w: number; verdict: string; dev: number | null; errs: number; moves: string[] }[];
 }
 export const emptyState = (): AppState => ({ br: {}, fault: {}, ignored: {}, pref: {}, fixed: {}, settings: { user: 'matt_chess00', depth: 12, movetime: 350 } });
 const DB_NAME = 'chess-drill', VERSION = 1, LEGACY_KEY = 'drill_matt_v3';

@@ -1,6 +1,7 @@
 /**
  * Worker : sert l'app (assets) et l'API sous /api/*.
  *  - /api/chesscom/*  proxy CORS vers api.chess.com (public, mis en cache)
+ *  - /api/explorer     les coups des joueurs 1800-2200 sur Lichess (blitz, rapide) dans une position, pour Arena (mis en cache)
  *  - l'import des analyses, « analyser maintenant » et l'ajout de pseudos suivis exigent « Authorization: Bearer <APP_TOKEN> » (le job d'analyse)
  *  - le reste est ouvert, sans code (choix de Matthieu, nov. 2026) : un seul compte pour l'instant (« me »)
  */
@@ -13,6 +14,7 @@ export interface Env {
   APP_TOKEN: string;                       // secret : réservé au job d'analyse (import des résultats)
   GH_TOKEN?: string;                       // secret : jeton GitHub (actions:write) pour « analyser maintenant »
   GH_REPO?: string; GH_WORKFLOW?: string;  // ex. mattvar00/chess-drill, analyse.yml
+  LICHESS_TOKEN?: string;                  // secret : jeton Lichess sans permission, la base des parties l'exige
 }
 /** `rated` absent : import léger (la partie seule, sans analyse au moteur). */
 interface IngestBody { depth: number; results: { user: string; game: Game; rated?: { ev: EvalEntry[]; cls: string[]; st: GameStats; faults: Fault[] } }[] }
@@ -28,6 +30,28 @@ function authed(req: Request, env: Env): string | null {
   if (!want || got.length !== want.length) return null;
   let d = 0; for (let i = 0; i < want.length; i++) d |= got.charCodeAt(i) ^ want.charCodeAt(i);
   return d === 0 ? 'me' : null;
+}
+
+/**
+ * Les coups joués dans une position par les joueurs 1800-2200 de Lichess, en blitz et rapide. `play` : les coups depuis le départ (UCI).
+ * Réponse compacte { tot, moves: [{ uci, san, n }] }, gardée un mois en cache : la base bouge peu, et Arena redemande souvent les mêmes positions.
+ */
+async function explorer(url: URL, env: Env, ctx: ExecutionContext): Promise<Response> {
+  const play = (url.searchParams.get('play') || '').replace(/[^a-h1-8qrbn,]/g, '');
+  if (play.split(',').length > 120) return err('partie trop longue', 400);
+  const target = `https://explorer.lichess.org/lichess?variant=standard&speeds=blitz,rapid&ratings=1800,2000&moves=12&topGames=0&recentGames=0&play=${play}`;
+  const cache = caches.default, key = new Request('https://cache.chess-drill/explorer?play=' + play);
+  const hit = await cache.match(key); if (hit) return hit;
+  if (!env.LICHESS_TOKEN) return err('jeton Lichess absent', 503);
+  let up: Response | undefined;
+  for (let i = 0; i < 3; i++) { up = await fetch(target, { headers: { 'User-Agent': UA, Accept: 'application/json', Authorization: 'Bearer ' + env.LICHESS_TOKEN } });
+    if (up.status !== 429 && up.status < 500) break; await new Promise(r => setTimeout(r, 700 * (i + 1))); }
+  if (!up || !up.ok) return err(`Lichess a répondu ${up?.status ?? '?'}`, 502);
+  const j = await up.json() as { white: number; draws: number; black: number; moves: { uci: string; san: string; white: number; draws: number; black: number }[] };
+  const body = { tot: j.white + j.draws + j.black, moves: j.moves.map(m => ({ uci: m.uci, san: m.san, n: m.white + m.draws + m.black })) };
+  const res = new Response(JSON.stringify(body), { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=2592000' } });
+  ctx.waitUntil(cache.put(key, res.clone()));
+  return res;
 }
 
 async function chesscom(url: URL, ctx: ExecutionContext): Promise<Response> {
@@ -78,6 +102,7 @@ async function analyseNow(env: Env, account: string, user: string): Promise<Resp
 async function api(req: Request, env: Env, ctx: ExecutionContext, url: URL): Promise<Response> {
   const p = url.pathname, q = url.searchParams;
   if (p.startsWith('/api/chesscom/') && req.method === 'GET') return chesscom(url, ctx);
+  if (p === '/api/explorer' && req.method === 'GET') return explorer(url, env, ctx);
   if (p === '/api/health') return json({ ok: true });
   const account = 'me';
   if (req.method === 'POST' && (p === '/api/ingest' || p === '/api/analyse-now' || p === '/api/follows') && !authed(req, env)) return err('non autorisé', 401);

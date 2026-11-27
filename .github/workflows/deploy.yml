@@ -1,6 +1,6 @@
 # Déploiement sur Cloudflare Workers à chaque push sur main qui touche app/ :
 # tests + typecheck + build, migrations D1, puis wrangler deploy (avec le secret APP_TOKEN du Worker).
-# Secrets du repo : CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, APP_TOKEN.
+# Secrets du repo : CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, APP_TOKEN, et LICHESS_TOKEN (facultatif, pour Arena).
 name: Déploiement
 on:
   push:
@@ -59,6 +59,15 @@ jobs:
           command: |
             d1 migrations apply chess-drill --remote
             deploy
+      - name: Jeton Lichess pour Arena (seulement si le secret LICHESS_TOKEN existe)
+        env:
+          LICHESS_TOKEN: ${{ secrets.LICHESS_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        working-directory: app
+        run: |
+          if [ -z "$LICHESS_TOKEN" ]; then echo "::notice title=Arena::Pas de secret LICHESS_TOKEN : l'adversaire d'Arena joue avec Stockfish seul"; exit 0; fi
+          printf '%s' "$LICHESS_TOKEN" | npx wrangler secret put LICHESS_TOKEN
       - name: Résumé de l'échec
         if: failure()
         run: echo "::error title=Étapes::dépendances=${{ steps.npm.outcome }} build=${{ steps.build.outcome }} d1=${{ steps.d1.outcome }} déploiement=${{ steps.deploy.outcome }}"

@@ -16,6 +16,6 @@
     { "binding": "DB", "database_name": "chess-drill", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
   ],
   "vars": { "GH_REPO": "mattvar00/chess-drill", "GH_WORKFLOW": "analyse.yml" },
-  // secrets (wrangler secret put) : APP_TOKEN, GH_TOKEN
+  // secrets (wrangler secret put) : APP_TOKEN, GH_TOKEN, LICHESS_TOKEN (Arena)
   "observability": { "enabled": true }
 }

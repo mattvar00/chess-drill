@@ -1344,3 +1344,15 @@ body.fit .explnav.dock{bottom:0;padding-bottom:calc(12px + env(safe-area-inset-b
 .tiles .tn,.tiles .tile .elohead b{font:700 28px/1.1 var(--f-title);letter-spacing:-.02em}
 .tiles .tile small{font-size:var(--t-cap);color:var(--c-mute)}
 .eghead{align-items:stretch;text-align:left}.egnum{width:100%}.eghead .egnx{text-align:left}
+
+/* Arena : la partie contre ton niveau */
+.arena-start{display:flex;flex-direction:column;gap:12px;padding-top:4px}
+.arena-choice{display:flex;flex-direction:column;gap:4px;padding:16px;border-radius:var(--rad);background:var(--surface);border:1px solid var(--line);color:inherit;text-decoration:none}
+.arena-choice b{font:600 var(--t-row)/1.3 var(--f-title)}.arena-choice small{font-size:var(--t-sub);color:var(--c-mute);line-height:1.4}
+.arena-choice.pri{border-color:var(--accent)}
+.arena-card{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 8px;padding:14px 16px;border-radius:var(--rad);background:var(--surface);border:1px solid var(--line)}
+.arena-txt{display:flex;flex-direction:column;gap:4px;min-width:0}.arena-txt b{font:600 var(--t-row)/1.3 var(--f-title)}.arena-txt small{font-size:var(--t-sub);color:var(--c-mute);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.adots{display:inline-flex;gap:4px}.adots i{width:9px;height:9px;border-radius:50%;background:var(--c-mute)}.adots i.W{background:var(--ok)}.adots i.L{background:var(--bad)}.adots i.D{background:var(--c-mute)}
+.arena-card .btn{flex-shrink:0}
+#arenaEnd .oh{margin:16px 0 8px}#arenaEnd .list{display:flex;flex-direction:column}
+.arena-again{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}.arena-again .btn{flex:1 1 140px;justify-content:center}

@@ -34,7 +34,8 @@ const row = (id: string, ic: string, title: string, sub: string) => `<button cla
 /** L'ouverture de la partie d'où vient une faute (d'après la ligne du répertoire suivie le plus longtemps). */
 function sysOfFault(): (f: Fault) => string | null {
   const games = new Map(store.games.map(g => [g.id, g]));
-  return f => { const g = games.get(f.game), id = g ? refBranch(g, BR) : null; return id && BR[id].sys.statut !== 'plan' ? BR[id].sys.id : null; };
+  return f => { if (f.game.startsWith('arena:')) return f.game.split(':')[1];   // une erreur d'Arena : l'ouverture est dans l'identifiant de la partie
+    const g = games.get(f.game), id = g ? refBranch(g, BR) : null; return id && BR[id].sys.statut !== 'plan' ? BR[id].sys.id : null; };
 }
 const sysName = (id: string) => shortName(Object.values(BR).find(r => r.sys.id === id)?.sys.titre ?? id);
 /** Un sous-ensemble du stock, choisi depuis une autre page : une ouverture (`o`), un type de faute (`t`) ou une structure de pions (`s`). */

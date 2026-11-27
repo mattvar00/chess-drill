@@ -14,6 +14,7 @@ import { miniBoard } from '../ui/board';
 import { $, esc, icon, plural } from '../ui/dom';
 import { BR, REP, store } from './store';
 import { lossPhase } from './course';
+import { arenaCard } from './arena';
 import { bindPath, courseBoard, pathBlock, setCurrentCourse, shortName, unitFor } from './path';
 import { lineUrl } from './session';
 import { gameUrl } from './games';
@@ -138,7 +139,7 @@ export function viewOpeningPage(root: HTMLElement, sysId: string, tab: OTab = 'c
   // le chemin : quand l'ouverture a plusieurs cours, on choisit lequel juste au-dessus
   const u = unitFor(b, sys);
   const pills = list.length > 1 ? `<nav class="opills" aria-label="Les cours de cette ouverture">${list.map(x => `<a href="${openingUrl(x.id)}" class="${x.id === sys.id ? 'on' : ''}" ${x.id === sys.id ? 'aria-current="page"' : ''}>${esc(partName(x).charAt(0).toUpperCase() + partName(x).slice(1))}</a>`).join('')}</nav>` : '';
-  wrap(pills + pathBlock(u));
+  wrap(pills + pathBlock(u) + arenaCard(sys.id));
   bindPath(root, u);
 }
 /** Le cours s'ouvre comme « cours en cours » : c'est lui que montre la page du cours. */

@@ -2,6 +2,7 @@
 import '@fontsource-variable/onest';
 import { famTitle, viewOpeningList, viewOpeningPage } from './app/openings';
 import { mountConvert } from './app/convert';
+import { mountArena } from './app/arena';
 import './styles.css';
 import { $, esc, icon } from './ui/dom';
 import { setSound, setSoundSet } from './ui/sound';
@@ -95,6 +96,18 @@ function routeTo() {
   } else if (p[0] === 'conclure') {
     endSession(); shell('Conclure', 'Tes positions gagnantes', '#/progres', PROG, '', 'session');
     cleanup = mountConvert(view, Math.max(0, +(q.get('k') ?? 0) || 0), t => { $('#subtitle').textContent = t; });
+  } else if (p[0] === 'arena' && p[1]) {
+    endSession(); const m = q.get('m'), mode = m === 'r' || m === 'p' ? m : null;
+    shell('Arena', '', `#/o/${p[1]}`, TRAIN, '', mode ? 'session' : 'page');
+    cleanup = mountArena(view, p[1], mode, t => { $('#subtitle').textContent = t; });
+  } else if (p[0] === 'afaute' && p[1]) {
+    const f = store.faults.find(x => x.id === decodeURIComponent(p[1])), sysId = f?.game.split(':')[1], backTo = sysId ? `#/o/${sysId}` : WOOD;
+    if (!f) { location.replace(WOOD); return; }
+    endSession(); shell('Retrouver le bon coup', '', backTo, null, '', 'session');
+    cleanup = mountExercise(view, (title, sub, clock) => {
+      $('#title').textContent = title; $('#subtitle').textContent = sub;
+      $('#hright').innerHTML = clock ? `<span class="pill clock surf">${icon('clock')}${esc(clock)}</span>` : '';
+    }, { fault: f, back: backTo });
   } else if (p[0] === 'plan' || p[0] === 'plans' || p[0] === 'structure' || p[0] === 'structures') {
     location.replace('#/rep'); return;   // les anciens plans vivent maintenant dans les cours, au chapitre « Le milieu de jeu »
   } else if (p[0] === 'wood' && p[1] === 'go') {
