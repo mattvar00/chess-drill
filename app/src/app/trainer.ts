@@ -93,7 +93,19 @@ export function mountTrainer(root: HTMLElement, id: string, mode: 'drill' | 'exp
     else { const note = br.notes[ply - 1]; say('', `${num(ply - 1)}${esc(moves[ply - 1].san)}`, note ? `<p>${esc(bare(note))}</p>` : '<p class="why">Coup de la ligne.</p>'); }
     actions.innerHTML = '';   // « De mémoire » est dans la barre du bas, toujours au même endroit
   }
-  const onKey = (e: KeyboardEvent) => { if (mode !== 'explore' || xa()) return; if (e.key === 'ArrowRight') explTo(ply + 1); if (e.key === 'ArrowLeft') explTo(ply - 1); };
+  /**
+   * Le clavier. En lecture : ← et → parcourent la ligne. En leçon : → valide le bouton jaune quand la ligne est finie (« À toi, de mémoire », « Suivante »),
+   * et, en découverte, joue le coup que le coach vient de montrer. De mémoire, il ne joue jamais à ta place.
+   */
+  const onKey = (e: KeyboardEvent) => {
+    if (xa() || e.target instanceof HTMLInputElement || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (mode === 'explore') { if (e.key === 'ArrowRight') explTo(ply + 1); if (e.key === 'ArrowLeft') explTo(ply - 1); return; }
+    if (e.key !== 'ArrowRight') return;
+    const go = actions.querySelector<HTMLElement>('.btn.pri');
+    if (go && $('.trainer', root).classList.contains('fin')) { e.preventDefault(); go.click(); return; }
+    if (course && learn && !locked && !finished && game.turn() === side && ply < moves.length) {
+      const m = game.moves({ verbose: true }).find(x => uciOf(x) === moves[ply].uci); if (m) { e.preventDefault(); userMove(m); } }
+  };
 
   /* ---------- Drill ---------- */
   function drillActions() {
@@ -114,13 +126,15 @@ export function mountTrainer(root: HTMLElement, id: string, mode: 'drill' | 'exp
       if (pg.length > 1) $('.cbub', coach).onclick = () => { k = (k + 1) % pg.length; paint(); }; };
     paint();
   }
+  /** Sur ordinateur seulement (la feuille de style le cache au doigt) : le raccourci qui joue le coup montré. */
+  const KBD = '<small class="kbdh">ou la touche → du clavier</small>';
   const doLine = (i: number) => `<p class="do">${esc(tell(moves[i]))}</p>`;
   function prompt() {
     if (ply >= moves.length) return end();
     if (course) {
       // une faute de l'adversaire porte sa marque sur sa case : « ? », « ?? », « ?! »
       const mk = br.marks?.[ply - 1]; if (mk && last) board.mark({ sq: last.to, text: mk, cls: mk === '??' ? 'blunder' : mk === '?!' ? 'inacc' : 'mistake', label: 'Erreur de ton adversaire' });
-      if (learn && ply >= trunk) talk('talk', '', bare(br.notes[ply]), doLine(ply));   // un coup nouveau : le coach l'explique, sans rien arrêter
+      if (learn && ply >= trunk) talk('talk', '', bare(br.notes[ply]), doLine(ply) + KBD);   // un coup nouveau : le coach l'explique, sans rien arrêter
       // de mémoire : après un bon coup, le coach dit en une phrase ce que ce coup faisait, pendant que tu cherches le suivant
       else if (ply >= 2 && steps[ply - 2] === 'ok' && br.notes[ply - 2]) talk('happy', `<p class="lead ok">${BRAVO[(ply + id.length) % BRAVO.length]}, ${esc(moves[ply - 2].san)} !</p>`, bare(br.notes[ply - 2]));
       else say('you', `<i class="stm ${side}"></i>À toi`, learn ? '<p class="why">Tu connais ce coup.</p>' : ply <= 1 ? `<p class="why"><b>${esc(nb(variantTitle(br).title))}</b></p>${variantTitle(br).sub ? `<p class="why">${esc(nb(variantTitle(br).sub))}</p>` : ''}` : '');

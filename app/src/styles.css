@@ -1412,3 +1412,6 @@ main:has(.cdock){padding-bottom:calc(var(--tabs) + env(safe-area-inset-bottom))}
 .obil .orow{display:grid;align-items:stretch;gap:8px;min-height:0;padding:14px 16px;border-top:0}
 .obil .orow .prog{display:block;overflow:hidden}.obil .orow .prog b{display:block;height:100%}
 #ptab{display:flex;flex-direction:column;gap:14px}
+/* le raccourci clavier d'une leçon : affiché seulement là où il y a un clavier et une souris */
+.kbdh{display:none}
+@media(hover:hover) and (pointer:fine){.kbdh{display:block;margin-top:4px;font-size:12px;font-weight:500;opacity:.65}}
