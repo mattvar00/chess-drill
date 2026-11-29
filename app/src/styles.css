@@ -1487,3 +1487,9 @@ main .surf.card.list:has(>.egrow){--inset:76px}
 .egrow .mini.cthumb{width:48px;height:48px}
 #glist.list .rowi{gap:10px}#glist.list .rowi>.chev{display:none}
 @media(min-width:900px){main .surf.card.list,.fchips.surf,.icard{margin:0}.ocard{margin:0 var(--pad)}}
+/* leçon : revenir sur les coups déjà joués (la flèche à gauche des pas, et le pas qu'on regarde) */
+.stepper{align-items:center}
+.stback{flex:none;display:grid;place-items:center;width:44px;height:32px;margin:-14px 2px -14px -12px;border:0;background:none;color:var(--c-mute)}
+.stback .ic{width:20px;height:20px}
+.stepper i.pk{box-shadow:0 0 0 2px var(--ground),0 0 0 4px var(--c-ink)}
+#peeknav .btn.pri{font-weight:600}

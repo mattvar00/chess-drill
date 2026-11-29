@@ -40,6 +40,7 @@ export function mountTrainer(root: HTMLElement, id: string, mode: 'drill' | 'exp
       <div class="coach" id="coach" aria-live="polite"></div>
       <div class="moves" id="moves"></div>
       <div class="explnav dock three" id="explnav" ${mode === 'explore' ? '' : 'hidden'}><button class="btn" data-to="prev" aria-label="Coup précédent">${icon('back')}</button><a class="btn pri" href="${lineUrl(id, 'drill')}">De mémoire</a><button class="btn" data-to="next" aria-label="Coup suivant">${icon('chev')}</button></div>
+      <div class="explnav dock three" id="peeknav" hidden><button class="btn" data-pk="prev" aria-label="Coup précédent">${icon('back')}</button><button class="btn pri" data-pk="live">Reprendre</button><button class="btn" data-pk="next" aria-label="Coup suivant">${icon('chev')}</button></div>
       <div class="actions" id="actions"></div>
     </div></div></div>`;
   const coach = $('#coach', root), actions = $('#actions', root), movesEl = $('#moves', root), stepper = $('#stepper', root);
@@ -48,6 +49,8 @@ export function mountTrainer(root: HTMLElement, id: string, mode: 'drill' | 'exp
   let errs = 0, wrongHere = 0, hintLevel = 0, locked = false, finished = false, lastNote: string | null = null;
   const steps: (Step | undefined)[] = []; let auto = 0;   // demi-coups joués d'office (pas cherchés)
   let timer: ReturnType<typeof setTimeout> | undefined;
+  /** Retour en arrière pendant une leçon : le demi-coup qu'on regarde (jamais au-delà de ce qui est déjà joué), ou `null` quand on est sur la position en cours. */
+  let peek: number | null = null, coachLive = '', replyDue = false;
   const course = mode === 'drill' && (!!br.ch || !!br.type) && (!fromGame || !store.state.br[id]?.runs);
   const trunk = course ? trunkOf(moves, sys.branches.filter(o => o.id !== id && o.ch && (passed(store.state.br[o.id]) || S?.done.has(o.id))).map(o => o.moves), side) : 0;
   /** `learn` : premier passage d'une variante jamais jouée de mémoire. Le coach dit chaque coup nouveau et pourquoi ; rien n'est noté. */
@@ -57,13 +60,13 @@ export function mountTrainer(root: HTMLElement, id: string, mode: 'drill' | 'exp
 
   const xa = () => XS.active();
   const board = new Board($('#board', root), {
-    movable: () => xa() ? xa()!.movable() : mode === 'drill' && !locked && !finished && game.turn() === side ? side : null,
+    movable: () => xa() ? xa()!.movable() : mode === 'drill' && peek == null && !locked && !finished && game.turn() === side ? side : null,
     onMove: m => xa() ? xa()!.onMove(m) : userMove(m),
   });
   /** Explorateur (bouton de la barre du haut) : toute la ligne depuis le premier coup, ouverte sur la position affichée ; on recule, on avance, on joue ses propres coups. */
   const XS = explorerSlot(board, () => $('#tmain', root), () => $('#xp', root),
     () => ({ fen: new Chess().fen(), orient: side, lines: [{ label: course ? 'La variante' : 'La ligne', sans: moves.map(m => m.san) }], start: ply }), () => show());
-  const show = (animate = false) => board.set(game, side, last, animate);
+  const show = (animate = false) => { if (peek != null) leavePeek(); board.set(game, side, last, animate); };
   const apply = (i: number) => { last = tryMove(game, uciToObj(moves[i].uci)); };
   const num = (i: number) => `${Math.floor(i / 2) + 1}${i % 2 ? '…' : '.'}`;
 
@@ -79,7 +82,28 @@ export function mountTrainer(root: HTMLElement, id: string, mode: 'drill' | 'exp
   }
   function paintStepper() {
     if (mode !== 'drill') { stepper.innerHTML = ''; return; }
-    stepper.innerHTML = moves.map((_, i) => i).filter(i => isUserPly(i, side)).map(i => `<i class="${steps[i] ?? (i === ply ? 'cur' : '')}"></i>`).join('');
+    // le pas qu'on revoit (retour en arrière) est cerclé ; la flèche à gauche recule d'un coup, dès qu'il y en a un de joué
+    const pk = peek == null ? -1 : isUserPly(peek - 1, side) ? peek - 1 : peek - 2;
+    stepper.innerHTML = `${ply ? `<button class="stback" type="button" aria-label="Revoir le coup précédent">${icon('back')}</button>` : ''}${moves.map((_, i) => i).filter(i => isUserPly(i, side)).map(i => `<i class="${steps[i] ?? (i === ply ? 'cur' : '')}${i === pk ? ' pk' : ''}"></i>`).join('')}`;
+  }
+  /* ---------- Revenir en arrière pendant la leçon ---------- */
+  /** Remet l'écran sur la position en cours (sans la redessiner : l'appelant le fait). */
+  function leavePeek() { if (peek == null) return; peek = null; coach.innerHTML = coachLive; actions.hidden = false; $('#peeknav', root).hidden = true; paintStepper(); }
+  /**
+   * Regarder un coup déjà joué, pendant la leçon ou une fois la ligne validée : la position et son explication, sans rien changer à l'exercice.
+   * On ne va jamais plus loin que ce qui est joué (rien n'est dévoilé) ; « Reprendre », ou avancer jusqu'au bout, ramène à la position en cours.
+   */
+  function peekTo(t: number) {
+    if (mode !== 'drill' || xa() || replyDue) return;
+    if (t >= ply) { if (peek != null) show(); return; }
+    t = Math.max(0, t);
+    if (peek == null) { coachLive = coach.innerHTML; actions.hidden = true; $('#peeknav', root).hidden = false; }
+    const fwd = peek != null && t === peek + 1; peek = t;
+    const g = new Chess(); let l: Move | null = null; for (let i = 0; i < t; i++) l = tryMove(g, uciToObj(moves[i].uci));
+    board.set(g, side, l, fwd); paintStepper();
+    $<HTMLButtonElement>('#peeknav [data-pk="prev"]', root).disabled = t === 0;
+    if (!t) say('', 'Position de départ', `<p class="why">${esc(br.intro ?? sys.resume)}</p>`, 'talk');
+    else { const note = br.notes[t - 1]; say('', `${num(t - 1)}${esc(moves[t - 1].san)}`, note ? `<p>${esc(bare(note))}</p>` : '<p class="why">Coup de la ligne.</p>', 'talk'); }
   }
   const MOODS: Record<string, Mood> = { ok: 'happy', bad: 'oops', you: 'idle' };
   const say = (cls: string, lead: string, body = '', mood: Mood = MOODS[cls] ?? 'talk') => { coach.innerHTML = coachSay(mood, `<p class="lead ${cls}">${lead}</p>${body}`); };
@@ -94,13 +118,16 @@ export function mountTrainer(root: HTMLElement, id: string, mode: 'drill' | 'exp
     actions.innerHTML = '';   // « De mémoire » est dans la barre du bas, toujours au même endroit
   }
   /**
-   * Le clavier. En lecture : ← et → parcourent la ligne. En leçon : → valide le bouton jaune quand la ligne est finie (« À toi, de mémoire », « Suivante »),
-   * et, en découverte, joue le coup que le coach vient de montrer. De mémoire, il ne joue jamais à ta place.
+   * Le clavier. En lecture : ← et → parcourent la ligne. En leçon : ← revient sur les coups déjà joués (→ en ressort) ;
+   * → valide le bouton jaune quand la ligne est finie (« À toi, de mémoire », « Suivante ») et, en découverte, joue le coup que le coach vient de montrer.
+   * De mémoire, il ne joue jamais à ta place.
    */
   const onKey = (e: KeyboardEvent) => {
     if (xa() || e.target instanceof HTMLInputElement || e.metaKey || e.ctrlKey || e.altKey) return;
     if (mode === 'explore') { if (e.key === 'ArrowRight') explTo(ply + 1); if (e.key === 'ArrowLeft') explTo(ply - 1); return; }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); return peekTo((peek ?? ply) - 1); }
     if (e.key !== 'ArrowRight') return;
+    if (peek != null) { e.preventDefault(); return peekTo(peek + 1); }
     const go = actions.querySelector<HTMLElement>('.btn.pri');
     if (go && $('.trainer', root).classList.contains('fin')) { e.preventDefault(); go.click(); return; }
     if (course && learn && !locked && !finished && game.turn() === side && ply < moves.length) {
@@ -155,7 +182,7 @@ export function mountTrainer(root: HTMLElement, id: string, mode: 'drill' | 'exp
       if (!course) say('ok', `${icon('check')}${num(ply)}${esc(want.san)}`, lastNote ? `<p>${esc(lastNote)}</p>` : `<p class="why">${PRAISE[ply % PRAISE.length]}</p>`);
       ply++; show(true); board.flash(m.to, 'good'); paintMoves(); paintStepper();
       if (ply >= moves.length) return end();
-      locked = true; timer = setTimeout(reply, course ? 320 : 220);
+      locked = true; replyDue = true; timer = setTimeout(reply, course ? 320 : 220);
     } else if (course) {
       // en découverte une erreur ne coûte rien ; de mémoire elle compte, et le coach rappelle l'idée du coup attendu
       if (!learn) { miss(); if (S) S.combo = 0; } wrongHere++; show(); board.flash(m.to, 'bad');
@@ -170,7 +197,7 @@ export function mountTrainer(root: HTMLElement, id: string, mode: 'drill' | 'exp
     }
   }
   function reply() {
-    if (finished) return; locked = false; if (ply >= moves.length) return end();
+    replyDue = false; if (finished) return; locked = false; if (ply >= moves.length) return end();
     apply(ply); ply++; show(true); paintMoves(); paintStepper();
     if (ply >= moves.length) end(); else prompt();
   }
@@ -183,7 +210,7 @@ export function mountTrainer(root: HTMLElement, id: string, mode: 'drill' | 'exp
     board.hint(hintLevel >= 2 ? [uci.slice(0, 2), uci.slice(2, 4)] : [uci.slice(0, 2)]);
   }
   function playTo(target: number) { auto = Math.max(auto, target); while (ply < target) { steps[ply] ??= 'ok'; apply(ply); ply++; } show(); paintMoves(); paintStepper(); }
-  function skip() { playTo(theoryStart(br.notes, side)); if (game.turn() !== side) { locked = true; timer = setTimeout(reply, 220); } else prompt(); }
+  function skip() { playTo(theoryStart(br.notes, side)); if (game.turn() !== side) { locked = true; replyDue = true; timer = setTimeout(reply, 220); } else prompt(); }
 
   /* ---------- Méthode du cours ---------- */
   /** Fin des coups. Après la découverte, on rejoue la variante de mémoire, depuis le premier coup : c'est ce passage qui compte. */
@@ -201,8 +228,8 @@ export function mountTrainer(root: HTMLElement, id: string, mode: 'drill' | 'exp
     talk('happy', '<p class="lead">Variante vue.</p>', `${closing()} Maintenant, rejoue-la sans aide.`.trim(), '', 120);
     actions.innerHTML = '<button class="btn pri" id="bGo">À toi, de mémoire</button>';
     $('#bGo', actions).onclick = () => {
-      $('.trainer', root).classList.remove('fin'); clearTimeout(timer); learn = false; game = new Chess(); last = null; ply = 0; steps.length = 0; auto = 0; errs = 0; wrongHere = 0; hintLevel = 0; lastNote = null; locked = false;
-      show(); paintMoves(); paintStepper(); if (game.turn() !== side) { locked = true; timer = setTimeout(reply, 350); } else prompt();
+      $('.trainer', root).classList.remove('fin'); clearTimeout(timer); replyDue = false; learn = false; game = new Chess(); last = null; ply = 0; steps.length = 0; auto = 0; errs = 0; wrongHere = 0; hintLevel = 0; lastNote = null; locked = false;
+      show(); paintMoves(); paintStepper(); if (game.turn() !== side) { locked = true; replyDue = true; timer = setTimeout(reply, 350); } else prompt();
     };
   }
 
@@ -244,12 +271,14 @@ export function mountTrainer(root: HTMLElement, id: string, mode: 'drill' | 'exp
     if (mode === 'explore') { XS.available(true); return explTo(0); }
     XS.available(false, "Termine la ligne pour l'explorer : le moteur te donnerait la réponse.");
     if (fromGame?.a.ply != null && !course) { let t = Math.max(0, Math.min(fromGame.a.ply, moves.length) - 6); if (!isUserPly(t, side)) t = Math.max(0, t - 1); playTo(t); }
-    if (game.turn() !== side) { locked = true; timer = setTimeout(reply, 350); } else prompt();
+    if (game.turn() !== side) { locked = true; replyDue = true; timer = setTimeout(reply, 350); } else prompt();
     if (fromGame && !course) coach.insertAdjacentHTML('afterbegin', `<p class="surf fromgame">Contre <b>${esc(fromGame.opp)}</b>, tu as joué <b>${esc(fromGame.a.played)}</b> dans cette ligne. Rejoue-la sans faute pour la corriger.</p>`);
   }
   const onNav = (e: Event) => { const to = (e.target as HTMLElement).closest('button')?.dataset.to; if (to) explTo(to === 'first' ? 0 : to === 'last' ? moves.length : ply + (to === 'next' ? 1 : -1)); };
   const onPick = (e: Event) => { const i = (e.target as HTMLElement).closest<HTMLElement>('.m')?.dataset.i; if (mode === 'explore' && i != null) explTo(+i + 1); };
   $('#explnav', root).addEventListener('click', onNav); movesEl.addEventListener('click', onPick); document.addEventListener('keydown', onKey);
+  stepper.addEventListener('click', e => { if ((e.target as HTMLElement).closest('.stback')) peekTo((peek ?? ply) - 1); });
+  $('#peeknav', root).addEventListener('click', e => { const to = (e.target as HTMLElement).closest<HTMLElement>('[data-pk]')?.dataset.pk; if (!to) return; if (to === 'live') show(); else peekTo((peek ?? ply) + (to === 'next' ? 1 : -1)); });
   let disposed = false;
   function dispose() { if (disposed) return; disposed = true; XS.destroy(); clearTimeout(timer); finished = true; board.destroy(); document.removeEventListener('keydown', onKey); }
   active = dispose; start();

@@ -310,23 +310,60 @@ export function viewCourse(root: HTMLElement, l: Lesson): () => void {
   root.innerHTML = `<div class="trainer cours egc"><div class="tboard"><div id="board"></div></div>
     <div class="tside"><div class="tmain"><div class="coach ctop" id="coach" aria-live="polite"></div><div class="actions" id="actions"></div></div></div></div>`;
   $('.trainer', root).insertBefore($('#coach', root), $('.tboard', root));
-  const coach = $('#coach', root), actions = $('#actions', root);
-  const board = new Board($('#board', root), { movable: () => null, onMove: () => {} });
+  const coach = $('#coach', root), actions = $('#actions', root), egx = document.createElement('div');
+  egx.className = 'egx ctop'; egx.hidden = true; $('.trainer', root).insertBefore(egx, $('.tboard', root));
+  let dead = false, fenNow = l.fen;
+  const board: Board = new Board($('#board', root), { movable: () => (X.active() ? X.turn() : null), onMove: m => { if (X.active()) X.move(m); } });
+  // explorer depuis l'écran affiché : on essaie ses idées sur la position du cours, puis on y revient
+  const X = freeX({ board, side: l.side, egx, actions, back: 'Revenir au cours', onShow: on => { egx.hidden = !on; coach.hidden = on; }, onClose: () => show(), dead: () => dead });
   let k = 0;
   const show = () => {
     const s: Slide = S[k], g = new Chess(s.fen ?? l.fen); let last: Move | null = null;
     for (const m of s.pre ?? []) last = tryMove(g, m as never) ?? last;
+    fenNow = g.fen();
     board.set(g, l.side, last, k > 0 && !!last);
     board.overlay({ arrows: [...(s.arrows ?? []).map(a => ({ from: a.slice(0, 2), to: a.slice(2, 4), cls: 'best' })), ...(s.plan ?? []).map(a => ({ from: a.slice(0, 2), to: a.slice(2, 4), cls: 'plan' })), ...(s.bad ?? []).map(a => ({ from: a.slice(0, 2), to: a.slice(2, 4), cls: 'bad' }))],
       marks: [...(s.zone ?? []).map(q => ({ sq: q, cls: 'zone' })), ...(s.keys ?? []).map(q => ({ sq: q, cls: 'key' }))] });
     coach.innerHTML = coachSay(k === N - 1 ? 'happy' : 'talk', `${k === 0 ? `<p class="lead">${esc(l.titre)}</p>` : ''}<p>${esc(s.t)}</p><p class="egdots" aria-label="Écran ${k + 1} sur ${N}">${S.map((_, j) => `<i class="${j === k ? 'on' : j < k ? 'ok' : ''}"></i>`).join('')}</p>`);
     const n = exos(l).length;
-    actions.innerHTML = `${k ? '<button class="btn" id="cPrev">Précédent</button>' : `<a class="btn" href="#/finales/${l.id}/1">Passer le cours</a>`}${k < N - 1 ? '<button class="btn pri" id="cNext">Suivant</button>' : `<a class="btn pri" href="#/finales/${l.id}/1">À toi : ${plural(n, 'position')}</a>`}`;
+    actions.innerHTML = `${k ? '<button class="btn" id="cPrev">Précédent</button>' : `<a class="btn" href="#/finales/${l.id}/1">Passer le cours</a>`}<button class="btn" id="cX">${icon('search')}Explorer</button>${k < N - 1 ? '<button class="btn pri" id="cNext">Suivant</button>' : `<a class="btn pri" href="#/finales/${l.id}/1">À toi : ${plural(n, 'position')}</a>`}`;
+    actions.querySelector<HTMLElement>('#cX')?.addEventListener('click', () => X.open([fenNow]));
     actions.querySelector<HTMLElement>('#cPrev')?.addEventListener('click', () => { k--; show(); });
     actions.querySelector<HTMLElement>('#cNext')?.addEventListener('click', () => { k++; show(); });
   };
   show();
-  return () => board.destroy();
+  return () => { dead = true; board.destroy(); };
+}
+
+/**
+ * L'exploration libre des finales, la même dans le cours et dans l'exercice : tu joues les coups des deux camps, tu recules et tu avances,
+ * et une ligne dit seulement ce que vaut la position (la table). On l'ouvre sur une suite de positions : on peut donc revenir avant le point de départ.
+ */
+function freeX(o: { board: Board; side: Color; egx: HTMLElement; actions: HTMLElement; back: string; onShow: (on: boolean) => void; onClose: () => void; dead: () => boolean }) {
+  let on = false, hist: string[] = [], mv: Move[] = [], i = 0;
+  const side = (c: Color) => c === 'w' ? 'les Blancs' : 'les Noirs';
+  function paint(anim = false) {
+    const g = new Chess(hist[i]); o.board.set(g, o.side, mv[i - 1] ?? null, anim);
+    o.actions.innerHTML = `<button class="btn" id="xBack" ${i ? '' : 'disabled'} aria-label="Coup précédent">${icon('chev', 'flip')}Retour</button><button class="btn" id="xFwd" ${i < hist.length - 1 ? '' : 'disabled'} aria-label="Coup suivant">Avancer${icon('chev')}</button><button class="btn pri" id="xClose">${o.back}</button>`;
+    o.actions.querySelector<HTMLElement>('#xBack')!.onclick = () => { if (i) { i--; paint(); } };
+    o.actions.querySelector<HTMLElement>('#xFwd')!.onclick = () => { if (i < hist.length - 1) { i++; paint(true); } };
+    o.actions.querySelector<HTMLElement>('#xClose')!.onclick = close;
+    const head = `<p class="egxh"><b>Exploration libre</b> <span class="dim">· joue les coups des deux camps</span></p>`;
+    if (g.isCheckmate()) { o.egx.innerHTML = `${head}<p class="egxv">Mat : ${side(g.turn() === 'w' ? 'b' : 'w')} gagnent.</p>`; return; }
+    if (g.isDraw()) { o.egx.innerHTML = `${head}<p class="egxv">Nulle${g.isStalemate() ? ' : pat' : ''}.</p>`; return; }
+    o.egx.innerHTML = `${head}<p class="egxv dim">La table regarde…</p>`;
+    const fen = g.fen(); void probe(fen).then(tb => { if (o.dead() || !on || hist[i] !== fen) return; const v = o.egx.querySelector('.egxv'); if (!v) return;
+      v.classList.remove('dim'); v.textContent = !tb ? 'La table de finales ne répond pas.' : tb.out === 'd' ? `Position nulle. Trait aux ${side(g.turn()).slice(4)}.` : `${tb.out === 'w' ? side(g.turn()) : side(g.turn() === 'w' ? 'b' : 'w')} gagnent. Trait aux ${side(g.turn()).slice(4)}.`.replace(/^l/, 'L'); });
+  }
+  function close() { on = false; o.onShow(false); o.onClose(); }
+  return {
+    active: () => on, turn: (): Color => new Chess(hist[i]).turn(),
+    /** `fens` : les positions parcourues jusqu'ici (au moins une) ; `moves` : les coups entre elles. On ouvre sur la dernière. */
+    open(fens: string[], moves: Move[] = []) { on = true; hist = fens.slice(); mv = moves.slice(0, fens.length - 1); i = hist.length - 1; o.onShow(true); paint(); },
+    move(m: Move) { const g = new Chess(hist[i]), made = tryMove(g, { from: m.from, to: m.to, promotion: m.promotion }); if (!made) return;
+      hist = [...hist.slice(0, i + 1), g.fen()]; mv = [...mv.slice(0, i), made]; i++; paint(true); },
+    close,
+  };
 }
 
 const sq = (s: string) => [s.charCodeAt(0) - 97, +s[1] - 1];
@@ -365,11 +402,13 @@ export function mountDrill(root: HTMLElement, d: Drill): () => void {
   $('.trainer', root).insertBefore($('#coach', root), $('.tboard', root));
   const coach = $('#coach', root), actions = $('#actions', root), egx = document.createElement('div');
   egx.className = 'egx ctop'; egx.id = 'egx'; egx.hidden = true; $('.trainer', root).insertBefore(egx, $('.tboard', root));   // en haut, à la place du coach : visible avec l'échiquier
-  const xShow = (on: boolean) => { egx.hidden = !on; coach.hidden = on; $('#bX', actions)?.classList.toggle('on', on); };
-  let xOpen = false, helped = false, hintLv = 0, xHist: string[] = [], xMoves: Move[] = [], xI = 0;
+  let helped = false, hintLv = 0;
   let game = new Chess(d.fen), busy = false, over = false, won = false, errs = 0, ok = 0, miss = 0, dead = false, last: Move | null = null, near = Infinity, idle = 0;
+  // tout ce qui a été joué dans l'exercice (positions et coups) : l'explorateur s'ouvre dessus, on peut donc revenir au début même une fois l'exercice réussi
+  let trailF: string[] = [d.fen], trailM: Move[] = [];
   const say = (mood: Mood, head: string, text = '') => { coach.innerHTML = coachSay(mood, `<p class="lead${mood === 'oops' ? ' bad' : ''}">${head}</p>${text ? `<p class="why">${text}</p>` : ''}`); };
-  const board = new Board($('#board', root), { movable: () => (xOpen ? new Chess(xHist[xI]).turn() : busy || over ? null : d.side), onMove: m => { if (xOpen) xMove(m); else void play(m); } });
+  const board: Board = new Board($('#board', root), { movable: () => (X.active() ? X.turn() : busy || over ? null : d.side), onMove: m => { if (X.active()) X.move(m); else void play(m); } });
+  const X = freeX({ board, side: d.side, egx, actions, back: "Revenir à l'exercice", onShow: on => { egx.hidden = !on; coach.hidden = on; }, onClose: () => { paint(); btns(); }, dead: () => dead });
   const goalWord = d.goal === 'w' ? 'le gain' : 'la nulle';
   const paint = (anim = false) => { board.set(game, d.side, last, anim); hintLv = 0; };
   const go = (h: string) => { location.hash = h; };
@@ -381,34 +420,16 @@ export function mountDrill(root: HTMLElement, d: Drill): () => void {
     on('bAgain', restart); on('bHint', () => { void hint(); }); on('bX', openX);
     on('bNext', () => go(d.next!)); on('bStop', () => go(d.back)); on('bCours', () => go(d.cours!)); };
   /**
-   * L'explorateur : tu joues librement les coups des deux camps depuis la position affichée, tu reviens en arrière,
-   * et une ligne dit seulement ce que vaut la position (la table). Pendant l'exercice, l'ouvrir compte comme une aide.
+   * L'explorateur (voir `freeX`). Pendant l'exercice, l'ouvrir compte comme une aide. Si la table est en train de répondre, on attend qu'elle ait fini :
+   * le bouton ne reste jamais sans effet.
    */
   function openX() {
-    if (busy) return; xOpen = true; xHist = [game.fen()]; xMoves = []; xI = 0;
+    if (dead || X.active()) return;
+    if (busy && !over) { setTimeout(openX, 150); return; }
     if (!over && !helped) { helped = true; miss++; }
-    xShow(true); xPaint();
+    X.open(trailF, trailM);
   }
-  function closeX() { xOpen = false; xShow(false); paint(); btns(); }
-  function xMove(m: Move) {
-    const g = new Chess(xHist[xI]), made = tryMove(g, { from: m.from, to: m.to, promotion: m.promotion }); if (!made) return;
-    xHist = [...xHist.slice(0, xI + 1), g.fen()]; xMoves = [...xMoves.slice(0, xI), made]; xI++; xPaint(true);
-  }
-  function xPaint(anim = false) {
-    const g = new Chess(xHist[xI]); board.set(g, d.side, xMoves[xI - 1] ?? null, anim);
-    const side = (c: Color) => c === 'w' ? 'les Blancs' : 'les Noirs';
-    actions.innerHTML = `<button class="btn" id="xBack" ${xI ? '' : 'disabled'} aria-label="Coup précédent">${icon('chev', 'flip')}Retour</button><button class="btn" id="xFwd" ${xI < xHist.length - 1 ? '' : 'disabled'} aria-label="Coup suivant">Avancer${icon('chev')}</button><button class="btn pri" id="xClose">Revenir à l'exercice</button>`;
-    actions.querySelector<HTMLElement>('#xBack')!.onclick = () => { if (xI) { xI--; xPaint(); } };
-    actions.querySelector<HTMLElement>('#xFwd')!.onclick = () => { if (xI < xHist.length - 1) { xI++; xPaint(true); } };
-    actions.querySelector<HTMLElement>('#xClose')!.onclick = closeX;
-    const head = `<p class="egxh"><b>Exploration libre</b> <span class="dim">· joue les coups des deux camps</span></p>`;
-    if (g.isCheckmate()) { egx.innerHTML = `${head}<p class="egxv">Mat : ${side(g.turn() === 'w' ? 'b' : 'w')} gagnent.</p>`; return; }
-    if (g.isDraw()) { egx.innerHTML = `${head}<p class="egxv">Nulle${g.isStalemate() ? ' : pat' : ''}.</p>`; return; }
-    egx.innerHTML = `${head}<p class="egxv dim">La table regarde…</p>`;
-    const fen = g.fen(); void probe(fen).then(tb => { if (dead || !xOpen || xHist[xI] !== fen) return; const v = egx.querySelector('.egxv'); if (!v) return;
-      v.classList.remove('dim'); v.textContent = !tb ? 'La table de finales ne répond pas.' : tb.out === 'd' ? `Position nulle. Trait aux ${side(g.turn()).slice(4)}.` : `${tb.out === 'w' ? side(g.turn()) : side(g.turn() === 'w' ? 'b' : 'w')} gagnent. Trait aux ${side(g.turn()).slice(4)}.`.replace(/^l/, 'L'); });
-  }
-  function restart() { game = new Chess(d.fen); over = false; won = false; busy = false; errs = 0; ok = 0; miss = 0; last = null; near = Infinity; idle = 0; helped = false; xOpen = false; xShow(false); if (d.goal === 'w') void probe(d.fen).then(t => { if (t && near === Infinity && !ok) near = t.dtz; }); $('.trainer', root).classList.remove('fin'); paint(); btns(); say('idle', esc(d.intro), `À toi : ${d.goal === 'w' ? 'gagne' : 'tiens la nulle'}.${d.step ? ` <span class="dim">${d.step}</span>` : ''}`); }
+  function restart() { game = new Chess(d.fen); trailF = [d.fen]; trailM = []; over = false; won = false; busy = false; errs = 0; ok = 0; miss = 0; last = null; near = Infinity; idle = 0; helped = false; if (X.active()) { egx.hidden = true; coach.hidden = false; } if (d.goal === 'w') void probe(d.fen).then(t => { if (t && near === Infinity && !ok) near = t.dtz; }); $('.trainer', root).classList.remove('fin'); paint(); btns(); say('idle', esc(d.intro), `À toi : ${d.goal === 'w' ? 'gagne' : 'tiens la nulle'}.${d.step ? ` <span class="dim">${d.step}</span>` : ''}`); }
   /** Indice : 1er appui, l'idée et la pièce à jouer (entourée) ; 2e appui, la flèche du coup. Chaque appui compte comme une aide. */
   async function hint() {
     if (busy || over) return; hintLv = Math.min(hintLv + 1, 2); miss++;
@@ -418,7 +439,7 @@ export function mountDrill(root: HTMLElement, d: Drill): () => void {
     if (!m) { say('oops', 'Pas de réseau', 'La table de finales ne répond pas. Réessaie dans un instant.'); return; }
     board.overlay(hintLv === 1 ? { marks: [{ sq: m.uci.slice(0, 2), cls: 'key' }] } : { arrows: [{ from: m.uci.slice(0, 2), to: m.uci.slice(2, 4), cls: 'best' }], marks: [{ sq: m.uci.slice(0, 2), cls: 'key' }] });
   }
-  function finish(win: boolean, head: string, text: string) { over = true; won = win; xOpen = false; xShow(false); if (win && d.nom) text = `${text} <b>Retiens : ${esc(d.nom)}.</b>`; $('.trainer', root).classList.add('fin'); if (win) { SFX.done(); if (!errs) confetti(24); d.done?.(!errs && !miss); markActive(); } say(win ? (errs ? 'happy' : 'party') : 'oops', head, text); btns(); }
+  function finish(win: boolean, head: string, text: string) { over = true; won = win; if (win && d.nom) text = `${text} <b>Retiens : ${esc(d.nom)}.</b>`; $('.trainer', root).classList.add('fin'); if (win) { SFX.done(); if (!errs) confetti(24); d.done?.(!errs && !miss); markActive(); } say(win ? (errs ? 'happy' : 'party') : 'oops', head, text); btns(); }
   async function play(m: Move) {
     if (busy || over) return; busy = true;
     const before = game.fen(), promo = m.flags.includes('p'), made = tryMove(game, { from: m.from, to: m.to, promotion: m.promotion });
@@ -434,6 +455,7 @@ export function mountDrill(root: HTMLElement, d: Drill): () => void {
       if (errs >= 3) { const t = await probe(before); const b = t?.moves.find(x => x.out === t.out); if (b && !dead) board.overlay({ arrows: [{ from: b.uci.slice(0, 2), to: b.uci.slice(2, 4), cls: 'best' }] }); }
       return;
     }
+    trailF.push(game.fen()); trailM.push(made);
     // un gain doit avancer : la prochaine prise ou poussée de pion se rapproche (ou le coup en est une)
     const zero = !!made.captured || made.piece === 'p', adv = d.goal === 'd' || zero || tb.dtz < near;
     near = zero ? tb.dtz : Math.min(near, tb.dtz); if (adv) { ok++; idle = 0; } else idle++;
@@ -445,7 +467,7 @@ export function mountDrill(root: HTMLElement, d: Drill): () => void {
     // la meilleure défense : la table trie les coups du meilleur au moins bon pour le camp au trait
     const reply = pickReply(game, tb, d.side); await wait(380); if (dead) return;
     const rm = reply ? tryMove(game, uciToObj(reply.uci)) : null;
-    if (rm) { last = rm; paint(true); if (rm.captured || rm.piece === 'p') near = reply!.dtz; }
+    if (rm) { last = rm; trailF.push(game.fen()); trailM.push(rm); paint(true); if (rm.captured || rm.piece === 'p') near = reply!.dtz; }
     if (game.isCheckmate() || game.isDraw()) return finish(d.goal === 'd' && !game.isCheckmate(), game.isCheckmate() ? 'Mat contre toi.' : d.goal === 'd' ? 'Nulle tenue.' : game.isThreefoldRepetition() ? 'Trois fois la même position : c\'est nul.' : 'Nulle.', esc(d.idea));
     busy = false;
     if (idle >= 2) say('talk', 'Ça gagne encore, mais tu tournes en rond.', `${esc(d.idea)}${rm ? ` Il répond ${frSan(rm.san)}.` : ''}`);
