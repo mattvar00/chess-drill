@@ -52,6 +52,22 @@ const groupName = (b: Bloc) => `${b.side === 'w' ? 'Avec les Blancs' : 'Avec les
 export const openingUrl = (sysId: string) => `#/o/${sysId}`;
 
 /* ---------- la liste ---------- */
+/**
+ * Les gestes du sommaire : toucher une pastille mène au groupe ; en défilant, la pastille du groupe qu'on lit s'allume et se recentre.
+ * L'écoute du défilement se retire d'elle-même quand la liste n'est plus à l'écran.
+ */
+function bindJump(root: HTMLElement) {
+  const bar = root.querySelector<HTMLElement>('.ojump'); if (!bar) return;
+  const btns = [...bar.querySelectorAll<HTMLButtonElement>('button')], secs = btns.map(b => root.querySelector<HTMLElement>(`#og-${b.dataset.g}`));
+  let cur = 0, tick = false;
+  const set = (i: number) => { if (i === cur) return; cur = i; btns.forEach((b, k) => b.classList.toggle('on', k === i));
+    bar.scrollTo({ left: btns[i].offsetLeft - (bar.clientWidth - btns[i].offsetWidth) / 2, behavior: 'smooth' }); };
+  btns.forEach((b, i) => b.addEventListener('click', () => { secs[i]?.scrollIntoView({ behavior: 'smooth', block: 'start' }); set(i); }));
+  const onScroll = () => { if (!bar.isConnected) return removeEventListener('scroll', onScroll); if (tick) return; tick = true;
+    requestAnimationFrame(() => { tick = false; const y = bar.getBoundingClientRect().bottom + 28; let i = 0; secs.forEach((s, k) => { if (s && s.getBoundingClientRect().top <= y) i = k; });
+      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) i = Math.max(i, secs.length - 1); set(i); }); };
+  addEventListener('scroll', onScroll, { passive: true });
+}
 export function viewOpeningList(root: HTMLElement) {
   const by = gamesBySys(), unseen: { b: Bloc; s: System }[] = [];
   const groups = REP.blocs.filter(b => b.id !== 'plans').map(b => {
@@ -67,10 +83,14 @@ export function viewOpeningList(root: HTMLElement) {
   const courses = (s: System) => { const l = familyOf(s.id)?.list ?? []; return l.length > 1 ? ` · ${l.length} cours : ${l.map(x => esc(partName(x))).join(', ')}` : ''; };
   const row = (b: Bloc, s: System, gs: Game[]) => { const p = scoreOf(gs), v = verdict(p, gs.length);
     return `<a class="orow" href="${openingUrl(s.id)}">${courseBoard(unitFor(b, s))}<span class="ot"><b>${esc(famName(s))}</b>${bar(p, v)}<small>${plural(gs.length, 'partie')}${courses(s)}</small></span>${pct(p, v)}</a>`; };
-  root.innerHTML = `<div class="ol">${groups.map(g => { const p = scoreOf(g.all), v = verdict(p, g.all.length);
-      return `<section><h2 class="oh">${esc(groupName(g.b))}<span class="opct ${v}">${p} %</span></h2>${g.played.map(x => row(g.b, x.s, x.gs)).join('')}</section>`; }).join('')}
-    ${unseen.length ? `<details class="ounseen"><summary>Pas encore jouées <span>${unseen.length}</span></summary>${unseen.map(x => `<a class="orow" href="${openingUrl(x.s.id)}">${courseBoard(unitFor(x.b, x.s))}<span class="ot"><b>${esc(famName(x.s))}</b><small>${x.b.side === 'w' ? 'Blancs' : 'Noirs'} · ${esc(x.b.titre.toLowerCase())}</small></span>${icon('chev', 'chev')}</a>`).join('')}</details>` : ''}
+  // le sommaire : une pastille par groupe, qui reste en haut pendant qu'on défile et mène droit au groupe (tout reste visible, rien n'est replié)
+  const short = (b: Bloc) => { const t = b.titre.replace(/^contre\s+/i, ''); return /^les autres/i.test(t) ? 'Autres coups' : t; };
+  const jump = groups.length > 1 ? `<nav class="ojump" aria-label="Aller à un groupe">${groups.map((g, i) => `<button type="button" data-g="${g.b.id}"${i ? '' : ' class="on"'}><i class="${g.b.side}" aria-hidden="true"></i><span class="sr">${g.b.side === 'w' ? 'Avec les Blancs, ' : 'Avec les Noirs, '}</span>${esc(short(g.b))}</button>`).join('')}</nav>` : '';
+  root.innerHTML = `${jump}<div class="ol">${groups.map(g => { const p = scoreOf(g.all), v = verdict(p, g.all.length);
+      return `<section id="og-${g.b.id}"><h2 class="oh">${esc(groupName(g.b))}<span class="opct ${v}">${p} %</span></h2><div class="surf ocard">${g.played.map(x => row(g.b, x.s, x.gs)).join('')}</div></section>`; }).join('')}
+    ${unseen.length ? `<details class="ounseen"><summary>Pas encore jouées <span>${unseen.length}</span></summary><div class="surf ocard">${unseen.map(x => `<a class="orow" href="${openingUrl(x.s.id)}">${courseBoard(unitFor(x.b, x.s))}<span class="ot"><b>${esc(famName(x.s))}</b><small>${x.b.side === 'w' ? 'Blancs' : 'Noirs'} · ${esc(x.b.titre.toLowerCase())}</small></span>${icon('chev', 'chev')}</a>`).join('')}</div></details>` : ''}
     <p class="onote">Vert ou rouge : nettement au-dessus ou en dessous de 50 %. Gris : moins de ${MIN_N} parties, trop peu pour juger.</p></div>${listDock()}`;
+  bindJump(root);
   bindListDock(root);
 }
 
