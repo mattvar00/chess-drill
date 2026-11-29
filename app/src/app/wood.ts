@@ -61,25 +61,31 @@ export function viewWood(root: HTMLElement, q = new URLSearchParams()) {
   const month = costliestFaults(all, 30, 30), n = Math.min(10, all.length), prio = priorityFaults(all, store.state.fault, n);
   const of = sysOfFault(), bySys: Record<string, number> = {}; for (const f of all) { const s = of(f); if (s) bySys[s] = (bySys[s] || 0) + 1; }
   const hang = hangFaults(all), other = themeCounts(all.filter(f => !HANG.has(f.theme)))[0]?.[1] ?? 0;
-  const themes = themeCounts(all).slice(0, 6), opens = Object.entries(bySys).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  const themes = themeCounts(all), opens = Object.entries(bySys).sort((a, b) => b[1] - a[1]).slice(0, 12);
   const pick = F ? cycleOf(F.faults) : [], shown = (F && pick[0]) || (cur && byId().get(cur.ids[cur.i])) || prio[0];
   const hero = F
     ? `<p class="label">Cycle choisi</p><h2>${esc(F.label)}</h2><p>${F.faults.length ? `${plural(pick.length, 'position')}${F.faults.length > pick.length ? ` sur ${F.faults.length}` : ''}, les plus utiles d'abord.` : 'Aucune position pour l\'instant.'}</p>`
     : cur ? `<p class="label">Cycle en cours</p><h2>${esc(cur.label)}</h2><p>Position ${Math.min(cur.i + 1, cur.ids.length)} sur ${cur.ids.length}, ${fmtTime(cur.elapsed)} au compteur</p>`
     : `<p class="label">Cycle conseillé</p><h2>${plural(n, 'position prioritaire', 'positions prioritaires')}</h2><p>Celles à revoir, puis les plus coûteuses et les plus récentes.</p>`;
   const maxOf = (xs: [string, number][]) => Math.max(1, ...xs.map(x => x[1]));
+  // trois vues au lieu d'une page longue : ce qu'il y a à faire, puis le stock rangé par type de faute ou par ouverture (un cycle choisi garde sa page à lui)
+  const v = q.get('v'), tab = F ? 'faire' : v === 'type' && themes.length ? 'type' : v === 'ouv' && opens.length ? 'ouv' : 'faire';
+  const seg = (k: string, label: string) => `<a class="cseg${k === tab ? ' on' : ''}" href="#/wood${k === 'faire' ? '' : '?v=' + k}" ${k === tab ? 'aria-current="page"' : ''}>${label}</a>`;
+  const segs = F || (!themes.length && !opens.length) ? '' : `<nav class="csegs" aria-label="Vues des fautes">${seg('faire', 'À faire')}${themes.length ? seg('type', 'Par type') : ''}${opens.length ? seg('ouv', 'Par ouverture') : ''}</nav>`;
+  const pickNote = '<p class="foot">Touche une ligne pour lancer un cycle de ses positions, les plus utiles d\'abord.</p>';
   const chip = (key: string, label: string, k: number, max: number) => `<button type="button" class="fchip frow" data-c="${esc(key)}"><span class="ft"><b>${esc(label)}</b><span class="obar" aria-hidden="true"><i style="--w:${Math.round(100 * k / max)}%"></i></span></span><span class="fn">${k}</span></button>`;
   root.innerHTML = `
     <header class="pagehead">${F ? '' : '<h1>Fautes</h1>'}
       <div class="sumrow"><p>${plural(all.length, 'position tirée', 'positions tirées')} de tes parties</p>${due ? `<p class="duetxt">${due} à revoir</p>` : ''}</div></header>
-    <section class="surf today">
+    ${segs}
+    ${tab === 'type' ? `<div class="fchips">${themes.map(([t, k]) => chip('t:' + t, themeLabel(t), k, maxOf(themes))).join('')}</div>${pickNote}`
+    : tab === 'ouv' ? `<div class="fchips">${opens.map(([o, k]) => chip('o:' + o, sysName(o), k, maxOf(opens))).join('')}</div>${pickNote}`
+    : `<section class="surf today">
       <div class="today-top"><div class="today-text">${hero}</div>${shown ? miniBoard(new Chess(shown.fen), shown.side) : ''}</div>
       ${F ? (pick.length ? '<button class="btn pri block" id="bPick">Commencer le cycle</button>' : '') : `<button class="btn pri block" id="${cur ? 'bResume' : 'bPrio'}">${cur ? 'Reprendre le cycle' : 'Commencer le cycle'}</button>`}
     </section>
     ${F ? '<a class="quiet" href="#/wood">Voir tous les cycles</a>' : ''}
     ${!F && hang.length >= 5 && hang.length >= other ? `<section class="grp"><h2>Ta faute la plus fréquente</h2><div class="surf card list">${row('bHang', 'target', 'Pièces en prise', `${plural(hang.length, 'position')} de tes parties : une pièce attaquée oubliée, ou posée sur une case attaquée. 10 par cycle.`)}</div></section>` : ''}
-    ${themes.length ? `<section class="grp"><h2>Par type de faute</h2><div class="fchips">${themes.map(([t, k]) => chip('t:' + t, themeLabel(t), k, maxOf(themes))).join('')}</div></section>` : ''}
-    ${opens.length ? `<section class="grp"><h2>Par ouverture</h2><div class="fchips">${opens.map(([o, k]) => chip('o:' + o, sysName(o), k, maxOf(opens))).join('')}</div></section>` : ''}
     <section class="grp"><h2>Autres cycles</h2><div class="surf card list">
       ${cur || F ? row('bPrio', 'target', plural(n, 'position prioritaire', 'positions prioritaires'), 'Celles à revoir, puis les plus coûteuses et les plus récentes') : ''}
       ${month.length ? row('bMonth', 'calendar', 'Fautes du mois', `Les ${month.length > 1 ? month.length + ' plus coûteuses' : 'plus coûteuse'} des 30 derniers jours`) : ''}
@@ -88,13 +94,13 @@ export function viewWood(root: HTMLElement, q = new URLSearchParams()) {
     </div></section>
     ${hist.length ? `<section class="grp"><h2>Cycles terminés</h2><div class="surf card"><table class="cycles"><thead><tr><th>Date</th><th>Cycle</th><th>1er coup</th><th>Temps</th></tr></thead><tbody>${[...hist].reverse().slice(0, 12).map(c =>
       `<tr><td>${new Date(c.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}</td><td>${esc(c.label)}</td><td>${c.solved}/${c.n}</td><td>${fmtTime(c.time)}</td></tr>`).join('')}</tbody></table></div></section>` : ''}
-    <p class="foot">Chaque position vient d'un coup qui t'a coûté au moins 15 points de chances de gain. Refais le même cycle jusqu'à le résoudre vite et sans faute.</p>`;
+    <p class="foot">Chaque position vient d'un coup qui t'a coûté au moins 15 points de chances de gain. Refais le même cycle jusqu'à le résoudre vite et sans faute.</p>`}`;
   $('#bResume', root)?.addEventListener('click', () => { location.hash = GO; });
   $('#bPick', root)?.addEventListener('click', () => startCycle(F!.label, pick, here));
   $('#bPrio', root)?.addEventListener('click', startPriority);
   $('#bHang', root)?.addEventListener('click', () => startCycle('Pièces en prise', cycleOf(hang), here));
   $('#bMonth', root)?.addEventListener('click', () => startCycle('Fautes du mois', month));
-  $('#bAll', root).addEventListener('click', () => startCycle('Tout le stock', all));
+  root.querySelector('#bAll')?.addEventListener('click', () => startCycle('Tout le stock', all));
   root.querySelectorAll<HTMLButtonElement>('[data-c]').forEach(b => b.addEventListener('click', () => {
     const [k, v] = b.dataset.c!.split(/:(.*)/s), f = filtered(new URLSearchParams({ [k]: v }))!;
     startCycle(f.label, cycleOf(f.faults), here);

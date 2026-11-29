@@ -22,6 +22,7 @@ import { passed } from '../core/path';
 import { isDue } from '../core/schedule';
 import { explorerSlot } from './explorer';
 import { endRecord } from './endgame';
+import { viewOpenings } from './course';
 
 const chev = icon('chev', 'chev');
 const RES: Record<string, string> = { W: 'Victoire', D: 'Nulle', L: 'Défaite' };
@@ -52,6 +53,9 @@ function punishTile() {
 
 /* ---------- onglet Parties ---------- */
 let period = 90, cadence = 'all', shown = 30;
+/** Les trois vues de Progrès : le bilan (carte, constats, chiffres), la liste des parties, le bilan par ouverture. */
+export type PTab = 'bilan' | 'parties' | 'ouvertures';
+let ptab: PTab = 'bilan';
 const PERIODS = [[7, '7 jours'], [30, '30 jours'], [90, '90 jours']] as const;
 const bar = (v: number | null, max = 100) => `<span class="prog"><b style="width:${v == null ? 0 : Math.max(0, Math.min(100, Math.round((100 * v) / max)))}%"></b></span>`;
 const axis = (title: string, big: string, label: string, v: number | null, sub: string, max = 100) =>
@@ -132,7 +136,8 @@ function bindPull(root: HTMLElement) {
 /** Le nom de l'ouverture d'une partie : celui de ton cours quand elle en suit un (le même partout dans l'app), sinon celui de chess.com. */
 const opName = (g: Game) => { const id = g.a?.branches?.[0], t = id && BR[id] ? BR[id].sys.titre : ''; if (!t) return ecoName(g.eco); const [a, ...r] = t.split(' : '); return shortName(r.length && /^les autres$/i.test(a.trim()) ? r.join(' : ') : a); };
 
-export function viewGames(root: HTMLElement) {
+export function viewGames(root: HTMLElement, tab?: PTab) {
+  if (tab) ptab = tab;
   if (!store.games.length) {
     root.innerHTML = `${progHead()}<section class="empty"><p>Tes parties apparaissent ici après la première analyse de nuit, ou tout de suite avec « Mettre à jour ».</p></section>`; bindPull(root); return;
   }
@@ -145,6 +150,10 @@ export function viewGames(root: HTMLElement) {
   const list = inScope(), pr = scopeProfile(list), card = playerCard(pr), facts = axisFacts(pr), ph = phaseAccuracy(list);
   const S = structureStats(list), weak = Object.entries(S).filter(([, o]) => o.n >= 3 && o.errMe - o.errOp > 2).sort((a, b) => (b[1].errMe - b[1].errOp) * b[1].n - (a[1].errMe - a[1].errOp) * a[1].n)[0];
   const seg = (name: string, opts: readonly (readonly [string | number, string])[], cur: string | number) => `<div class="seg" role="group" aria-label="${name === 'period' ? 'Période' : 'Cadence'}">${opts.map(([v, l]) => `<button type="button" data-${name}="${v}" aria-pressed="${v === cur}">${l}</button>`).join('')}</div>`;
+  const pseg = (k: PTab, label: string, n?: number) => `<a class="cseg${k === ptab ? ' on' : ''}" href="#/progres${k === 'bilan' ? '' : '?v=' + k}" ${k === ptab ? 'aria-current="page"' : ''}>${label}${n != null ? ` <span class="cn">${n}</span>` : ''}</a>`;
+  const psegs = `<nav class="csegs" aria-label="Vues de Progrès">${pseg('bilan', 'Bilan')}${pseg('parties', 'Parties', list.length)}${pseg('ouvertures', 'Ouvertures')}</nav>`;
+  if (ptab === 'ouvertures') { root.innerHTML = `${progHead()}${psegs}<div id="ptab"></div>`; bindPull(root); viewOpenings(root.querySelector<HTMLElement>('#ptab')!); return; }
+  const filters = `${periods.length > 1 ? seg('period', periods, period) : ''}${tcs.length > 1 ? seg('tc', [['all', 'Toutes'], ...tcs.map(x => [x, TC[x]] as const)], cadence) : ''}`;
   const elo = Object.entries(pr.elo).filter(([, p]) => p.length >= 3).sort((a, b) => b[1].length - a[1].length);
   const phase = (l: string, v: number | null) => v == null ? '' : `<span>${l}</span><span class="prog"><b style="width:${v}%"></b></span><b>${v}</b>`;
   // Les tuiles : un libellé, un chiffre, un petit dessin, une phrase. Les demi-tuiles vont par deux ; une demi-tuile seule prend toute la largeur.
@@ -176,27 +185,25 @@ export function viewGames(root: HTMLElement) {
     '',   // les fautes les plus fréquentes sont dans « Ce qui te coûte des points » et dans l'onglet Fautes
   ];
   root.innerHTML = `
-    ${progHead()}<header class="pagehead"><div class="sumrow"><p>${plural(list.length, 'partie')}${period ? ` sur ${period} jours` : ` depuis le ${day(oldest, true)}`}, ${plural(pr.nAn, 'analysée', 'analysées')}</p></div></header>
-    ${list.length ? `    ${card.overall != null ? `<a class="pcard" href="#/profil" aria-label="Ta carte joueur. Voir le détail">
+    ${progHead()}${psegs}<header class="pagehead"><div class="sumrow"><p>${plural(list.length, 'partie')}${period ? ` sur ${period} jours` : ` depuis le ${day(oldest, true)}`}, ${plural(pr.nAn, 'analysée', 'analysées')}</p></div></header>
+    ${ptab === 'parties' ? `${filters}${list.length ? `<div class="surf card list" id="glist">${list.slice(0, shown).map(g => gameRow(g, '#/progres?v=parties')).join('')}</div>
+      ${list.length > shown ? `<button class="btn block" id="bMore">Afficher ${Math.min(30, list.length - shown)} parties de plus</button>` : ''}` : '<p class="empty">Aucune partie sur cette période.</p>'}`
+    : `${list.length ? `${card.overall != null ? `<a class="pcard" href="#/profil" aria-label="Ta carte joueur. Voir le détail">
       <div class="pcard-top"><div class="pcard-id"><b>${esc(String(store.state.settings.user || ''))}</b><span>${esc(card.type)}${card.best && card.worst ? ` : fort sur ${article(card.best)}, à travailler sur ${article(card.worst)}` : ''}</span></div>
         <div class="pcard-elo">${elo.slice(0, 2).map(([tc, p], k) => `<span class="${k ? 'out' : ''}">${TC[tc] ?? tc} ${p[p.length - 1].e}</span>`).join('')}</div></div>
       <div class="pcard-grid">${AXES.filter(([k]) => card.scores[k] != null).map(([k, l]) => `<div><b>${card.scores[k]}</b><span>${l}</span></div>`).join('')}</div>
       ${AXES.some(([k]) => card.scores[k] == null) ? `<p class="pcard-miss"><b>${AXES.filter(([k]) => card.scores[k] == null).map(([, l]) => l).join(', ')}</b> : pas encore assez de parties sur la période.</p>` : ''}
       <span class="pcard-more">Voir le radar et le détail${icon('chev')}</span></a>` : ''}` : ''}
-    ${periods.length > 1 ? seg('period', periods, period) : ''}
-    ${tcs.length > 1 ? seg('tc', [['all', 'Toutes'], ...tcs.map(x => [x, TC[x]] as const)], cadence) : ''}
+    ${filters}
     ${list.length ? `
     ${insightsHtml(list)}
     <section class="isec tsec"><h2>Tes chiffres</h2></section>
     <div class="tiles">${tiles.join('')}</div>
     <div class="surf card list">
-      <a class="rowi" href="#/ouvertures"><span class="ico">${icon('stack')}</span><span class="body"><b>Tes ouvertures</b><small>Le bilan de chacune, les plus faibles d'abord</small></span>${icon('chev', 'chev')}</a>
       <a class="rowi" href="#/finales"><span class="ico">${icon('rook')}</span><span class="body"><b>Tes finales</b><small>${esc(endRecord().text || 'Gagnant, nul ou perdant : ce que dit la table, coup par coup')}</small></span>${icon('chev', 'chev')}</a>
       ${weak ? `<a class="rowi" href="#/wood?s=${weak[0]}"><span class="ico">${icon('pawn')}</span><span class="body"><b>À travailler : ${esc(STRUCT[weak[0]].name)}</b><small>${plural(weak[1].n, 'partie')}, ${Math.round(weak[1].errMe - weak[1].errOp)} points d'erreurs de plus que tes adversaires</small></span>${chev}</a>` : ''}
-    </div>
-    <section class="grp"><h2>Tes parties</h2><div class="surf card list" id="glist">${list.slice(0, shown).map(g => gameRow(g)).join('')}</div>
-      ${list.length > shown ? `<button class="btn block" id="bMore">Afficher ${Math.min(30, list.length - shown)} parties de plus</button>` : ''}</section>`
-    : `<p class="empty">Aucune partie sur cette période.</p>`}`;
+    </div>`
+    : `<p class="empty">Aucune partie sur cette période.</p>`}`}`;
   bindPull(root);
   root.querySelectorAll<HTMLButtonElement>('[data-period]').forEach(b => b.onclick = () => { period = +b.dataset.period!; shown = 30; viewGames(root); });
   root.querySelectorAll<HTMLButtonElement>('[data-tc]').forEach(b => b.onclick = () => { cadence = b.dataset.tc!; shown = 30; viewGames(root); });

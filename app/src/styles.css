@@ -1408,3 +1408,7 @@ main:has(.cdock){padding-bottom:calc(var(--tabs) + env(safe-area-inset-bottom))}
 .pbubble a.pgoal::after,.pbubble .pgoal>summary::after{content:"›";font-size:18px;color:var(--mute)}
 .pbubble .pgoal[open]>summary::after{content:"⌄"}
 @media(min-width:900px){.cdock{bottom:0;justify-content:center}.cdock .cgo{max-width:360px}main:has(.cdock){padding-bottom:0}.psec .ppath{width:100%;max-width:520px;margin:0 auto}}
+/* le bilan par ouverture (vue « Ouvertures » de Progrès) : une carte par ouverture, en colonne — la rangée de la liste des ouvertures porte le même nom de classe */
+.obil .orow{display:grid;align-items:stretch;gap:8px;min-height:0;padding:14px 16px;border-top:0}
+.obil .orow .prog{display:block;overflow:hidden}.obil .orow .prog b{display:block;height:100%}
+#ptab{display:flex;flex-direction:column;gap:14px}

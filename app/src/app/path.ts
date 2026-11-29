@@ -169,9 +169,21 @@ function trail(path: HTMLElement, u: Unit) {
 export function pathBlock(u: Unit): string {
   return `<div class="pboard"><section class="psec"><div class="ppath" data-sys="${u.sys.id}">${pathCells(u)}</div></section></div>`;
 }
+/** Où était le pion la dernière fois qu'on a vu ce chemin (le temps de la visite) : s'il a avancé depuis, on le montre. */
+const seenCur: Record<string, number> = {};
+/** Le pion glisse de son ancienne case à la nouvelle, avec un petit saut ; à la promotion, c'est la dame qui arrive. Rien si l'appareil demande moins d'animations. */
+function march(path: HTMLElement, from: number, to: number) {
+  if (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const sq = path.querySelectorAll<HTMLElement>('.psq'), a = sq[from], b = sq[to], piece = b?.querySelector<HTMLElement>('img'); if (!a || !piece || !piece.animate) return;
+  const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect(), dx = ra.left + ra.width / 2 - rb.left - rb.width / 2, dy = ra.top + ra.height / 2 - rb.top - rb.height / 2;
+  piece.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: `translate(${dx * .4}px,${dy * .4 - 22}px) scale(1.18)`, offset: .6 }, { transform: 'none' }], { duration: 800, delay: 300, easing: 'cubic-bezier(.3,.7,.3,1)', fill: 'backwards' });
+  a.animate([{ filter: 'brightness(1.7)' }, { filter: 'none' }], { duration: 900, delay: 300 });
+}
 export function bindPath(root: HTMLElement, u: Unit) {
   setLS(LAST_KEY, u.sys.id); setLS(SIDE_KEY, u.bloc.side);
   const dock = root.querySelector<HTMLElement>('.cdock'), path = root.querySelector<HTMLElement>('.ppath');
+  const curNow = u.lessons.findIndex(l => l.state === 'cur'), was = seenCur[u.sys.id]; seenCur[u.sys.id] = curNow;
+  if (path && was != null && was >= 0) { if (curNow > was) march(path, was, curNow); else if (curNow < 0 && u.promoted) march(path, was, u.lessons.length - 1); }
   dock?.addEventListener('click', e => { const t = e.target as HTMLElement, go = t.closest<HTMLElement>('[data-go]');
     if (go) return startLesson(u, +go.dataset.go!);
     if (!t.closest('#bRev')) return;
@@ -186,6 +198,26 @@ export function bindPath(root: HTMLElement, u: Unit) {
     path.querySelector('.issel')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     path.querySelector<HTMLElement>('.psq.sel')?.focus({ preventScroll: true });
   });
+}
+/** Ce que le socle de la liste propose (gardé entre le dessin et les gestes). */
+let dockUp: ReturnType<typeof nextUp> = null;
+const allDue = () => allUnits().flatMap(dueIds);
+/**
+ * Le socle de la liste des ouvertures, au même endroit que sur la page d'un cours : la suite que les recommandations mettent en tête
+ * (le cours et son chapitre), et « Réviser » pour ce qui est à revoir, tous cours confondus.
+ */
+export function listDock(): string {
+  const up = dockUp = nextUp(), due = allDue().length; if (!up && !due) return '';
+  const L = up?.u.lessons.find(l => l.state === 'cur' || l.state === 'crack'), c = L?.name ? chapParts(L.name) : null, chap = c ? c.key || c.idea : '';
+  const main = up ? `<button class="btn pri cgo" id="bUp"><b>${esc(up.label)}</b><small>${esc(shortName(up.u.sys.titre))}${chap ? ` · ${esc(chap)}` : ''}</small></button>` : '';
+  const rev = !due ? '' : up ? `<button class="btn cside" id="bRevAll" aria-label="Réviser, ${due} à revoir">${icon('refresh')}<span>Réviser</span><i class="cnb">${due}</i></button>`
+    : `<button class="btn pri cgo" id="bRevAll"><b>Réviser</b><small>${due} à revoir</small></button>`;
+  return `<div class="cdock">${main}${rev}</div>`;
+}
+/** Les gestes du socle de la liste. La révision prend au plus 15 lignes à la fois : une séance qui se termine. */
+export function bindListDock(root: HTMLElement) {
+  root.querySelector('#bUp')?.addEventListener('click', () => { if (dockUp) runUp(dockUp); });
+  root.querySelector('#bRevAll')?.addEventListener('click', () => { const ids = allDue().slice(0, 15); if (ids.length) location.hash = startSession('À revoir', ids, '#/rep', ids[0], { exit: '#/rep', ordered: true }); });
 }
 /** L'ouverture d'une page, avec sa progression (pour `pathBlock`). */
 export const unitFor = (bloc: Bloc, sys: System) => allUnits().find(u => u.sys.id === sys.id) ?? unitOf(bloc, sys, store.state.br, {}, Date.now(), queens());
