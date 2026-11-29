@@ -6,7 +6,7 @@ import { esc, plural, $, icon } from '../ui/dom';
 import { miniBoard, pieceSrc } from '../ui/board';
 import { meetCounts } from '../core/rank';
 import { endDue, endFen, endgameGames, material } from './endgame';
-import { bindPath, courseBoard, devRow, familyColor, nextUp, openCourse, otherUps, pathBlock, runUp, setCourseView, shortName, unitFor } from './path';
+import { bindPath, courseBoard, courseDock, devRow, familyColor, nextUp, openCourse, otherUps, pathBlock, runUp, setCourseView, shortName, unitFor } from './path';
 import { caseOf, chaptersOf, knownLines, ownLines } from '../core/path';
 import { lineName, lineTitle, nomTitle, plainName, popBars, roleLabel, shortNom, typeLabel, variantTitle } from '../core/names';
 import { structureStats } from '../core/stats';
@@ -171,7 +171,7 @@ export function viewSystem(root: HTMLElement, bloc: Bloc, sys: System, tab: Cour
   const head = courseHead(sys, back, tab);
   if (tab === 'arbre') { root.innerHTML = head + '<div id="ctree"></div>'; mountTree($('#ctree', root), bloc, sys, own.filter(b => !b.type)); return; }
   root.innerHTML = `${head}
-    ${pathBlock(u)}
+    ${pathBlock(u)}${courseDock(u)}
     ${devs.length ? `<section class="grp fix"><h2>À corriger : quittée en partie</h2><div class="surf card list">${devs.map(g => devRow(g)).join('')}</div></section>` : ''}
     ${plusIds.length ? (u.promoted ? `<button class="surf card lk1" id="bPlus"><b>Pour aller plus loin</b><span class="dim">${plusLeft.length ? plural(plusLeft.length, 'variante rare', 'variantes rares') : 'tout est su'}</span>${chev}</button>` : `<p class="pnote plusnote">Pour aller plus loin : ${plural(plusIds.length, 'variante rare', 'variantes rares')}, après la dame.</p>`) : ''}
     <details class="others allv morec"><summary>Plus : toutes les variantes, tes fautes, tes parties</summary>

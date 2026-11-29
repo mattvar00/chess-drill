@@ -81,23 +81,23 @@ function playStat(ids: string[]): { n: number; html: string } {
 }
 /** La bulle sous la case choisie : ce qu'elle contient, où elle en est, et l'action qui va avec. */
 function bubble(u: Unit, L: Lesson, i: number, x: number) {
-  // Peu de mots : le nom de la case, à quelle fréquence on la rencontre, ses variantes (cochées quand elles sont sues), un bouton.
+  // Peu de mots : le nom de la case, où tu en es (une barre d'étapes), et son objectif. L'action est dans le socle, en bas de la page.
   const n = u.lessons.length, st = store.state.br;
   const mark = (id: string) => { const s = st[id]; return s?.clean && s.clean >= 1 ? (isDue(s) ? 'rev' : 'ok') : 'new'; };
   const pips = `<span class="ppips" role="img" aria-label="${L.ids.filter(id => mark(id) === 'ok').length} sur ${L.ids.length}">${L.ids.map(id => `<i class="${mark(id)}"></i>`).join('')}</span>`;
-  // ses variantes, nommées comme partout (le coup, puis l'idée) : la théorie d'abord, puis les erreurs adverses ; chacune s'ouvre
-  const vrow = (id: string) => { const br = BR[id].br, v = varLabel(br), m = mark(id), ps = playStat([id]);
-    return `<li class="${m}"><a href="${lineUrl(id, 'explore')}">${m === 'ok' ? icon('check') : '<i class="pdot" aria-hidden="true"></i>'}<span>${v.key ? `<b>${esc(v.key)}</b> ` : ''}${esc(v.idea)}${m === 'rev' ? ' <em>à revoir</em>' : ''}${ps.html}</span></a></li>`; };
-  const isErr = (id: string) => BR[id].br.role === 'erreur' || BR[id].br.type === 'punir', isPlan = (id: string) => !!BR[id].br.plan, th = L.ids.filter(id => !isErr(id) && !isPlan(id)), er = L.ids.filter(isErr), pl = L.ids.filter(id => isPlan(id) && !isErr(id));
-  const lines = `<details class="pmore"><summary>${plural(L.ids.length, 'variante')}</summary>${th.length ? `<p class="pvh">La théorie</p><ul class="plines simple">${th.map(vrow).join('')}</ul>` : ''}${pl.length ? `<p class="pvh">Le milieu de jeu</p><ul class="plines simple">${pl.map(vrow).join('')}</ul>` : ''}${er.length ? `<p class="pvh">Ses erreurs à punir</p><ul class="plines simple">${er.map(vrow).join('')}</ul>` : ''}</details>`;
-  const rest = lessonIds(L).length;
+  // une ligne d'objectif, nommée comme partout (le coup, puis l'idée) ; elle s'ouvre en lecture
+  const vrow = (id: string) => { const br = BR[id].br, v = varLabel(br), m = mark(id);
+    return `<li class="${m}"><a href="${lineUrl(id, 'explore')}">${m === 'ok' ? icon('check') : '<i class="pdot" aria-hidden="true"></i>'}<span>${v.key ? `<b>${esc(v.key)}</b> ` : ''}${esc(v.idea)}</span></a></li>`; };
+  const isErr = (id: string) => BR[id].br.role === 'erreur' || BR[id].br.type === 'punir', pl = L.ids.filter(id => !!BR[id].br.plan && !isErr(id));
+  // l'objectif de la ligne (le plan une fois la théorie finie) : le seul détail qu'on propose ; les variantes ne sont plus citées
+  const goal = pl.length === 1 ? `<a class="pgoal" href="${lineUrl(pl[0], 'explore')}">Voir l'objectif de la ligne</a>`
+    : pl.length ? `<details class="pmore pgoal"><summary>Voir l'objectif de la ligne</summary><ul class="plines simple">${pl.map(vrow).join('')}</ul></details>` : '';
+  const rev = L.ids.filter(id => mark(id) === 'rev').length, ok = L.ids.filter(id => mark(id) === 'ok').length;
+  const count = `<p class="pcount">${plural(L.ids.length, 'étape')}${rev ? `, ${rev} à revoir` : ok === L.ids.length ? ', toutes sues' : ''}</p>`;
   const note = L.state === 'lock' ? `Finis d'abord la case ${i}.` : '';
-  const act = L.state === 'cur' ? `<button class="btn pri" data-go="${i}">${rest < L.ids.length ? 'Continuer' : 'Commencer'}</button>`
-    : L.state === 'crack' ? `<button class="btn pri" data-go="${i}">Réviser</button>`
-    : L.state === 'done' ? `<button class="btn" data-go="${i}">Rejouer</button>` : '';
   return `<div class="pbubble ${L.state}" style="--x:${x}%" role="region" aria-label="Case ${i + 1} sur ${n}, ${STATE[L.state]}">
     ${L.name ? (() => { const c = chapParts(L.name!); return `<p class="pbn">${c.key ? esc(c.key) : esc(c.idea)}</p>${c.key ? `<p class="pbo">${esc(c.idea)}</p>` : ''}`; })() : `<p class="pbn">Case ${i + 1}</p>`}
-    ${playStat(L.ids).html.replace('<small class="pgs', '<p class="pgs').replace('">', '">En partie : ').replace('</small>', '</p>')}${note ? `<p class="pbw">${note}</p>` : ''}${pips}${act}${lines}</div>`;
+    ${note ? `<p class="pbw">${note}</p>` : ''}${pips}${count}${goal}</div>`;
 }
 /** Nom court d'un chapitre pour le chemin : ce qui précède la virgule, les deux-points ou la parenthèse (le nom complet est dans la bulle). */
 /** Sur le chemin : un chapitre nommé par ses coups (« 7.Bc4 Nb6… ») prend le nom officiel que partagent ses variantes, quand il y en a un. */
@@ -137,28 +137,52 @@ const dueIds = (u: Unit) => ownLines(u.sys).map(b => b.id).filter(id => { const 
 const pathLines = (u: Unit) => ownLines(u.sys).filter(b => !b.plus);
 const knownN = (u: Unit) => pathLines(u).filter(b => passed(store.state.br[b.id])).length;
 /**
- * La page d'un cours : où tu en es, « Apprendre » (la suite du chapitre en cours) et « Réviser » (ce qui est à revoir),
- * puis le chemin, une case par chapitre avec son nom ; toucher une case ouvre sa bulle. `bindPath` branche les gestes.
+ * Le socle de la page d'un cours : les trois actions au même endroit, sous le pouce. Le bouton jaune suit ce qu'on regarde :
+ * la suite du cours par défaut (« Continuer », avec le rang de la ligne puis le chapitre : si la place manque, c'est le nom qui est coupé), ou le chapitre ouvert quand il est à revoir ou déjà réussi.
+ * À côté : « Réviser » (avec le nombre de lignes dues) et « Jouer » (une partie dans cette ouverture).
+ */
+function dockInner(u: Unit, play: string): string {
+  const cur = u.lessons.findIndex(l => l.state === 'cur'), n = pathLines(u).length, k = knownN(u), due = dueIds(u).length, sel = selOf(u), S = sel >= 0 ? u.lessons[sel] : null;
+  const name = (i: number) => { const L = u.lessons[i]; if (!L.name) return `Case ${i + 1}`; const c = chapParts(L.name); return c.key || c.idea; };
+  const go = (i: number, label: string, sub: string) => `<button class="btn pri cgo" data-go="${i}"><b>${label}</b><small>${esc(sub)}</small></button>`;
+  const main = S?.state === 'crack' ? go(sel, 'Réviser ce chapitre', name(sel)) : S?.state === 'done' ? go(sel, 'Rejouer ce chapitre', name(sel))
+    : cur >= 0 ? go(cur, k ? 'Continuer' : 'Commencer', `Ligne ${Math.min(k + 1, n)} sur ${n} · ${name(cur)}`)
+    : `<button class="btn pri cgo" id="bRev"><b>${due ? 'Réviser' : 'Tout rejouer'}</b><small>${due ? `${due} à revoir` : 'Cours terminé'}</small></button>`;
+  const rev = cur >= 0 && (due || k) ? `<button class="btn cside" id="bRev" aria-label="${due ? `Réviser, ${due} à revoir` : 'Tout rejouer'}">${icon('refresh')}<span>${due ? 'Réviser' : 'Rejouer'}</span>${due ? `<i class="cnb">${due}</i>` : ''}</button>` : '';
+  return main + rev + (play ? `<a class="btn cside" href="${play}">${icon('pawn')}<span>Jouer</span></a>` : '');
+}
+/** Le socle d'un cours (voir `dockInner`). `play` : l'adresse de « Jouer une partie » dans cette ouverture. */
+export const courseDock = (u: Unit, play = '') => `<div class="cdock" data-play="${play}">${dockInner(u, play)}</div>`;
+/** Le fil du chemin : un pointillé qui relie les cases, doré jusqu'où tu es arrivé. Redessiné quand le chemin change de forme. */
+function trail(path: HTMLElement, u: Unit) {
+  path.querySelector('.ptrail')?.remove();
+  const r0 = path.getBoundingClientRect(), sq = [...path.querySelectorAll<HTMLElement>('.psq')]; if (sq.length < 2 || !r0.width) return;
+  const pts = sq.map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.left + r.width / 2 - r0.left), Math.round(r.top + r.height / 2 - r0.top)]; });
+  let segs = ''; for (let i = 1; i < pts.length; i++) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], m = Math.round((y0 + y1) / 2), st = u.lessons[i - 1]?.state;
+    segs += `<path class="${st === 'done' || st === 'crack' ? 'done' : ''}" d="M${x0} ${y0}C${x0} ${m} ${x1} ${m} ${x1} ${y1}"/>`; }
+  path.insertAdjacentHTML('afterbegin', `<svg class="ptrail" aria-hidden="true">${segs}</svg>`);
+}
+/**
+ * La page d'un cours : le chemin d'abord, une case par chapitre avec son nom ; toucher une case ouvre sa bulle.
+ * Les actions sont dans le socle (`courseDock`), que la page pose sous le chemin. `bindPath` branche les gestes des deux.
  */
 export function pathBlock(u: Unit): string {
-  const cur = u.lessons.findIndex(l => l.state === 'cur'), n = pathLines(u).length, k = knownN(u), due = dueIds(u).length;
-  return `<section class="chead${u.promoted ? ' won' : ''}" style="--fam:${familyColor(u.bloc.id)}">
-      <span class="prog cbar" role="img" aria-label="${k} sur ${n}"><b style="width:${n ? Math.max(k ? 3 : 0, Math.round(100 * k / n)) : 0}%"></b></span>
-      <p class="cprog"><b>${k} sur ${n}</b>${due ? `<span class="due">${due} à revoir</span>` : ''}${u.promoted ? `<img class="qwon" src="${pieceSrc('q')}" alt="Dame gagnée">` : ''}</p>
-      <div class="cbtns">${cur >= 0 ? `<button class="btn pri" data-go="${cur}">Continuer</button>` : ''}${due || k || cur < 0 ? `<button class="btn${cur >= 0 ? '' : ' pri'}" id="bRev">${due ? `Réviser (${due})` : 'Tout rejouer'}</button>` : ''}</div></section>
-    <div class="pboard"><section class="psec"><div class="ppath" data-sys="${u.sys.id}">${pathCells(u)}</div></section></div>`;
+  return `<div class="pboard"><section class="psec"><div class="ppath" data-sys="${u.sys.id}">${pathCells(u)}</div></section></div>`;
 }
 export function bindPath(root: HTMLElement, u: Unit) {
   setLS(LAST_KEY, u.sys.id); setLS(SIDE_KEY, u.bloc.side);
-  root.querySelector('.chead [data-go]')?.addEventListener('click', e => startLesson(u, +(e.currentTarget as HTMLElement).dataset.go!));
-  root.querySelector('#bRev')?.addEventListener('click', () => { const due = dueIds(u), known = ownLines(u.sys).map(b => b.id).filter(id => passed(store.state.br[id])), ids = due.length ? due : known.length ? known : ownLines(u.sys).map(b => b.id);
-    location.hash = startSession(`${shortName(u.sys.titre)}, révision`, ids, openingUrl(u), ids[0], { exit: openingUrl(u), ordered: true }); });
-  const path = root.querySelector<HTMLElement>('.ppath');
-  path?.addEventListener('click', e => {
-    const t = e.target as HTMLElement, go = t.closest<HTMLElement>('[data-go]'), sq = t.closest<HTMLElement>('.psq');
+  const dock = root.querySelector<HTMLElement>('.cdock'), path = root.querySelector<HTMLElement>('.ppath');
+  dock?.addEventListener('click', e => { const t = e.target as HTMLElement, go = t.closest<HTMLElement>('[data-go]');
     if (go) return startLesson(u, +go.dataset.go!);
+    if (!t.closest('#bRev')) return;
+    const due = dueIds(u), known = ownLines(u.sys).map(b => b.id).filter(id => passed(store.state.br[id])), ids = due.length ? due : known.length ? known : ownLines(u.sys).map(b => b.id);
+    location.hash = startSession(`${shortName(u.sys.titre)}, révision`, ids, openingUrl(u), ids[0], { exit: openingUrl(u), ordered: true }); });
+  if (path) { trail(path, u); if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => trail(path, u)).observe(path); }
+  path?.addEventListener('click', e => {
+    const sq = (e.target as HTMLElement).closest<HTMLElement>('.psq');
     if (!sq) return;
-    const i = +sq.dataset.i!; selPick[u.sys.id] = selPick[u.sys.id] === i ? -1 : i; path.innerHTML = pathCells(u);
+    const i = +sq.dataset.i!; selPick[u.sys.id] = selPick[u.sys.id] === i ? -1 : i; path.innerHTML = pathCells(u); trail(path, u);
+    if (dock) dock.innerHTML = dockInner(u, dock.dataset.play ?? '');
     path.querySelector('.issel')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     path.querySelector<HTMLElement>('.psq.sel')?.focus({ preventScroll: true });
   });

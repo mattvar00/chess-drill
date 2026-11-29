@@ -127,7 +127,9 @@ function routeTo() {
     else if ((p[0] === 'rep' && (p[1] === 'sorties' || p[1] === 'choisir')) || p[0] === 'entrainer') { location.replace('#/rep'); return; }
     else if (p[0] === 'o' && p[1]) { const so = REP.blocs.flatMap(b => b.systemes).find(x => x.id === p[1]), v = q.get('v');
       if (prevSeg === '' || prevSeg === 'progres' || prevSeg === 'rep') oFrom = prevSeg === 'rep' ? '#/rep' : `#/${prevSeg}`;
-      shell(so ? famTitle(so.titre) : 'Ouverture', '', oFrom, TRAIN); cleanup = viewOpeningPage(view, p[1], v === 'parties' ? v : 'chemin') || null; }
+      // « Mes parties » est une sous-page du cours : la flèche y ramène
+      if (v === 'parties') shell(so ? famTitle(so.titre) : 'Ouverture', 'Mes parties', `#/o/${p[1]}`, TRAIN); else shell(so ? famTitle(so.titre) : 'Ouverture', '', oFrom, TRAIN);
+      cleanup = viewOpeningPage(view, p[1], v === 'parties' ? v : 'chemin') || null; }
     else if (p[0] === 'rep' && p[1] === 'chercher') { shell('Chercher en jouant les coups', 'Tes lignes qui passent par la position', '#/rep', TRAIN, '', 'board'); cleanup = mountFreeExplorer(view, '#/rep', true); }
     else if (p[0] === 'rep') { shell('Ouvertures', '', null, TRAIN); viewOpeningList(view); view.insertAdjacentHTML('afterbegin', '<header class="pagehead"><h1>Ouvertures</h1></header>'); }
     else if (p[0] === 'ouvertures') { shell('Tes ouvertures', 'Le bilan de chacune', PROG, PROG); viewOpenings(view); }

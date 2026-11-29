@@ -14,8 +14,8 @@ import { miniBoard } from '../ui/board';
 import { $, esc, icon, plural } from '../ui/dom';
 import { BR, REP, store } from './store';
 import { lossPhase } from './course';
-import { arenaCard } from './arena';
-import { bindPath, courseBoard, pathBlock, setCurrentCourse, shortName, unitFor } from './path';
+import { arenaUrl } from './arena';
+import { bindPath, courseBoard, courseDock, pathBlock, setCurrentCourse, shortName, unitFor } from './path';
 import { lineUrl } from './session';
 import { gameUrl } from './games';
 import { passed } from '../core/path';
@@ -95,9 +95,9 @@ function endBoard(id: string): string {
 
 export type OTab = 'chemin' | 'parties';
 /**
- * La page d'une ouverture, la seule : ton score en une ligne, puis trois vues.
- * - Chemin : le cours (une case par chapitre, nommée par le coup adverse), avec « Continuer » ;
- * - Mes parties : où se jouent tes défaites, et tes parties ouvertes sur leur moment clé ;
+ * La page d'une ouverture, la seule, en deux vues.
+ * - Chemin : le cours (une case par chapitre, nommée par le coup adverse), et en bas le socle « Continuer / Réviser / Jouer » ;
+ * - Mes parties (bouton en haut à droite) : ton score, où se jouent tes défaites, et tes parties ouvertes sur leur moment clé ;
  * Une ouverture faite de plusieurs cours (Sveshnikov) les propose en haut du chemin.
  */
 export function viewOpeningPage(root: HTMLElement, sysId: string, tab: OTab = 'chemin'): (() => void) | void {
@@ -106,9 +106,8 @@ export function viewOpeningPage(root: HTMLElement, sysId: string, tab: OTab = 'c
   const { b, list } = fam, sys = list.find(x => x.id === sysId) ?? list[0], byS = gamesBySys(), games = list.flatMap(x => byS.get(x.id) ?? []).sort((x, y) => y.t - x.t);
   const n = games.length, p = scoreOf(games), v = verdict(p, n), here = openingUrl(sys.id);
   setCurrentCourse(sys.id);
-  const tabs = `<nav class="csegs" aria-label="Vues de l'ouverture">${([['chemin', 'Chemin'], ['parties', n ? `Mes parties <span class="cn">${n}</span>` : 'Mes parties']] as [OTab, string][])
-    .map(([k, l]) => `<a class="cseg${k === tab ? ' on' : ''}" href="${here}${k === 'chemin' ? '' : '?v=' + k}" ${k === tab ? 'aria-current="page"' : ''}>${l}</a>`).join('')}</nav>`;
-  const head = `<p class="oline">${p == null ? '' : `<b class="${v}">${p} %</b>`}<span>${n ? `des points sur ${plural(n, 'partie')}` : 'Pas encore de partie'} · ${b.side === 'w' ? 'Blancs' : 'Noirs'}</span></p>${tabs}`;
+  // le score en partie ne se lit que dans « Mes parties » ; la page du cours commence par le chemin
+  const head = `<p class="oline">${p == null ? '' : `<b class="${v}">${p} %</b>`}<span>${n ? `des points sur ${plural(n, 'partie')}` : 'Pas encore de partie'} · ${b.side === 'w' ? 'Blancs' : 'Noirs'}</span></p>`;
   const wrap = (html: string) => { root.innerHTML = `<div class="opage">${head}${html}</div>`; };
 
   if (tab === 'parties') {
@@ -139,7 +138,8 @@ export function viewOpeningPage(root: HTMLElement, sysId: string, tab: OTab = 'c
   // le chemin : quand l'ouverture a plusieurs cours, on choisit lequel juste au-dessus
   const u = unitFor(b, sys);
   const pills = list.length > 1 ? `<nav class="opills" aria-label="Les cours de cette ouverture">${list.map(x => `<a href="${openingUrl(x.id)}" class="${x.id === sys.id ? 'on' : ''}" ${x.id === sys.id ? 'aria-current="page"' : ''}>${esc(partName(x).charAt(0).toUpperCase() + partName(x).slice(1))}</a>`).join('')}</nav>` : '';
-  wrap(pills + pathBlock(u) + arenaCard(sys.id));
+  root.innerHTML = `<div class="opage">${pills}${pathBlock(u)}${courseDock(u, arenaUrl(sys.id))}</div>`;
+  const hr = document.getElementById('hright'); if (hr) hr.innerHTML = `<a class="hlink" href="${here}?v=parties">Mes parties${n ? ` <span class="cn">${n}</span>` : ''}</a>`;
   bindPath(root, u);
 }
 /** Le cours s'ouvre comme « cours en cours » : c'est lui que montre la page du cours. */

@@ -195,10 +195,3 @@ export function mountArena(root: HTMLElement, sysId: string, mode: ArenaMode | n
   return () => { dead = true; board.destroy(); };
 }
 
-/** Une ligne pour la page de l'ouverture : le bouton et les dernières parties. */
-export function arenaCard(sysId: string): string {
-  const h = arenaHistory(sysId).slice(0, 10);
-  return `<section class="arena-card"><div class="arena-txt"><b>Jouer une partie</b><small>${h.length
-    ? `<span class="adots">${h.map(r => `<i class="${verdictOf(r.w).cls}" title="${esc(r.verdict)}"></i>`).join('')}</span>${h.length} ${h.length > 1 ? 'dernières parties' : 'partie'}`
-    : `Contre les coups des joueurs de ton niveau, jusqu'au ${ARENA_MOVES}ᵉ coup.`}</small></div><a class="btn pri" href="${arenaUrl(sysId)}">Jouer</a></section>`;
-}
