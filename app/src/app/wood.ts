@@ -78,8 +78,8 @@ export function viewWood(root: HTMLElement, q = new URLSearchParams()) {
     <header class="pagehead">${F ? '' : '<h1>Fautes</h1>'}
       <div class="sumrow"><p>${plural(all.length, 'position tirée', 'positions tirées')} de tes parties</p>${due ? `<p class="duetxt">${due} à revoir</p>` : ''}</div></header>
     ${segs}
-    ${tab === 'type' ? `<div class="fchips">${themes.map(([t, k]) => chip('t:' + t, themeLabel(t), k, maxOf(themes))).join('')}</div>${pickNote}`
-    : tab === 'ouv' ? `<div class="fchips">${opens.map(([o, k]) => chip('o:' + o, sysName(o), k, maxOf(opens))).join('')}</div>${pickNote}`
+    ${tab === 'type' ? `<div class="fchips surf">${themes.map(([t, k]) => chip('t:' + t, themeLabel(t), k, maxOf(themes))).join('')}</div>${pickNote}`
+    : tab === 'ouv' ? `<div class="fchips surf">${opens.map(([o, k]) => chip('o:' + o, sysName(o), k, maxOf(opens))).join('')}</div>${pickNote}`
     : `<section class="surf today">
       <div class="today-top"><div class="today-text">${hero}</div>${shown ? miniBoard(new Chess(shown.fen), shown.side) : ''}</div>
       ${F ? (pick.length ? '<button class="btn pri block" id="bPick">Commencer le cycle</button>' : '') : `<button class="btn pri block" id="${cur ? 'bResume' : 'bPrio'}">${cur ? 'Reprendre le cycle' : 'Commencer le cycle'}</button>`}

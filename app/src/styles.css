@@ -1443,3 +1443,47 @@ main:has(.cdock){padding-bottom:calc(var(--tabs) + env(safe-area-inset-bottom))}
 .ol .ounseen{margin:26px 0 0}.ol .ounseen summary{margin:0 calc(var(--pad) + 4px)}.ol .ounseen .orow{margin:0}
 .ol .onote{margin:14px calc(var(--pad) + 4px) 0}
 @media(min-width:1100px){.ol .ocard{column-gap:0}.ol .ocard>.orow:nth-child(2)::before{display:none}}
+
+/* ---------- finitions, suite : le même fini partout (listes en cartes, filets en retrait, titres de section alignés) ---------- */
+:root{--t-sec:16px}
+.ol .oh{font-size:var(--t-sec)}
+.grp{gap:10px}.grp>h2,.isec h2{padding:0 4px}
+.pcard{border-radius:var(--rad-card)}
+.ico{border-radius:12px}
+.rowi .mini{border-radius:10px;box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 10%,transparent)}
+main .surf.card.list{margin:0;background:var(--surface);border-radius:var(--rad-card);overflow:hidden;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 7%,transparent)}
+main .surf.card.list>.rowi,main .surf.card.list>a,main .surf.card.list>button{position:relative;padding-left:16px;padding-right:16px}
+main .surf.card.list>.rowi+.rowi{border-top:0}
+main .surf.card.list>.rowi+.rowi::before{content:"";position:absolute;left:var(--inset,16px);right:0;top:0;height:1px;background:var(--line)}
+main .surf.card.list>[hidden]+.rowi::before{display:none}
+main .surf.card.list:has(>.rowi>.ico){--inset:66px}
+main .surf.card.list:has(>.rowi>.mini){--inset:74px}
+main .surf.card.list:has(>.egrow){--inset:82px}
+/* les fautes par type et par ouverture */
+.fchips.surf{margin:0;border-radius:var(--rad-card);overflow:hidden;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 7%,transparent)}
+.fchips.surf .frow{position:relative;padding:10px 16px;border-top:0;color:var(--ink)}
+.fchips.surf .frow+.frow::before{content:"";position:absolute;left:16px;right:0;top:0;height:1px;background:var(--line)}
+/* les constats de Progrès */
+.isec{gap:10px}
+.icard{border-radius:var(--rad-card);overflow:hidden;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 7%,transparent)}
+.icard .irow{position:relative;padding:14px 16px;border-top:0;color:var(--ink)}
+.icard .irow+.irow::before{content:"";position:absolute;left:16px;right:0;top:0;height:1px;background:var(--line)}
+.icard .irow small{color:var(--mute)}
+/* les parties d'une ouverture */
+#glist.ocard .orow+.orow::before{left:16px}
+@media(min-width:1100px){
+  .grp>.card.list,.fchips.surf{column-gap:0}
+  .grp>.card.list>:nth-child(2)::before,.fchips.surf>:nth-child(2)::before{display:none}
+  .isec{display:flex;align-items:stretch}.isec>:first-child{grid-column:auto}
+  .icard{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.icard>:nth-child(2)::before{display:none}
+}
+/* une gouttière de 16 px pour toutes les cartes de liste (le texte de page reste à 20) : les lignes longues tiennent sur moins de lignes */
+.ocard{margin:0 calc(var(--pad) - 4px)}
+main .surf.card.list,.fchips.surf,.icard{margin:0 -4px}
+main .surf.card.list>.rowi,main .surf.card.list>a,main .surf.card.list>button{padding-left:14px;padding-right:14px}
+main .surf.card.list:has(>.rowi>.ico){--inset:64px}
+main .surf.card.list:has(>.rowi>.mini){--inset:72px}
+main .surf.card.list:has(>.egrow){--inset:76px}
+.egrow .mini.cthumb{width:48px;height:48px}
+#glist.list .rowi{gap:10px}#glist.list .rowi>.chev{display:none}
+@media(min-width:900px){main .surf.card.list,.fchips.surf,.icard{margin:0}.ocard{margin:0 var(--pad)}}

@@ -51,6 +51,6 @@ export function insights(list: Game[]): { cost: Insight[]; good: Insight[] } {
 export function insightsHtml(list: Game[]): string {
   const { cost, good } = insights(list); if (!cost.length && !good.length) return '';
   const row = (x: Insight) => `<a class="irow" href="${x.href}"><i class="idot ${x.tone}"></i><span><b>${x.title}</b><small>${x.sub}</small><em>${x.cta}</em></span></a>`;
-  return `${cost.length ? `<section class="isec"><h2>Ce qui te coûte des points</h2>${cost.map(row).join('')}</section>` : ''}
-    ${good.length ? `<section class="isec"><h2>Ce qui marche</h2>${good.map(row).join('')}</section>` : ''}`;
+  return `${cost.length ? `<section class="isec"><h2>Ce qui te coûte des points</h2><div class="surf icard">${cost.map(row).join('')}</div></section>` : ''}
+    ${good.length ? `<section class="isec"><h2>Ce qui marche</h2><div class="surf icard">${good.map(row).join('')}</div></section>` : ''}`;
 }
