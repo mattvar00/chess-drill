@@ -80,7 +80,7 @@ function routeTo() {
     const kind = br.role === 'erreur' ? 'Erreur à punir' : br.role === 'theorie' ? 'Théorie' : '';   // on sait toujours si on apprend une punition ou la théorie
     // en séance : le nom de l'ouverture en titre (lisible sur téléphone), et où on en est en dessous ; le nom de la variante, c'est le coach qui le dit
     const where = cur ? `${cur.done.size + (cur.done.has(br.id) ? 0 : 1)} sur ${cur.pool.length}` : `${kind ? kind + ' · ' : ''}${sys.titre}`; void popLevel;
-    shell(cur ? shortName(sys.titre) : lineTitle(br.titre), where, cur ? (cur.exit ?? cur.back) : `#/o/${sys.id}`, TRAIN, cur || mode !== 'drill' ? '' : `<a class="hchip" href="${lineUrl(br.id, 'explore')}">Voir la ligne</a>`, cur || mode === 'drill' ? 'session' : 'board');
+    shell(cur ? shortName(sys.titre) : lineTitle(br.titre), where, cur ? (cur.exit ?? cur.back) : backOf(q, `#/o/${sys.id}`), TRAIN, cur || mode !== 'drill' ? '' : `<a class="hchip" href="${lineUrl(br.id, 'explore')}">Voir la ligne</a>`, cur || mode === 'drill' ? 'session' : 'board');
     cleanup = mountTrainer(view, br.id, mode, g ? store.games.find(x => x.id === g) : undefined);
   } else if (p[0] === 'partie' && p[1] && p[2] === 'refaire') {
     const id = decodeURIComponent(p[1]), ply = +p[3], f = retryFault(id, ply), backTo = gameUrl(id, ply + 1);
@@ -130,13 +130,15 @@ function routeTo() {
       // « Mes parties » est une sous-page du cours : la flèche y ramène
       if (v === 'parties') shell(so ? famTitle(so.titre) : 'Ouverture', 'Mes parties', `#/o/${p[1]}`, TRAIN); else shell(so ? famTitle(so.titre) : 'Ouverture', '', oFrom, TRAIN);
       cleanup = viewOpeningPage(view, p[1], v === 'parties' ? v : 'chemin') || null; }
-    else if (p[0] === 'seance') { const one = q.get('c') || undefined;
-      shell('Séance', '', '#/rep', null, '', 'session');
-      cleanup = mountTrunkSession(view, (t, sub) => { $('#title').textContent = t; $('#subtitle').textContent = sub; document.title = `${t} · Chess Drill`; }, one); }
+    else if (p[0] === 'seance') { const one = q.get('c') || undefined, o = q.get('o'), gb = REP.blocs.find(b => b.id === q.get('g'));
+      // la portée : une position, une ouverture (o), tout un groupe (g), ou la séance du jour ; on revient d'où on l'a lancée
+      const fam = o ? familySystems(o).map(x => x.id) : gb ? gb.systemes.map(x => x.id) : [], from = backOf(q, o && fam.length ? `#/t/${fam[0]}` : '#/rep');
+      shell('Séance', '', from, null, '', 'session');
+      cleanup = mountTrunkSession(view, (t, sub) => { $('#title').textContent = t; $('#subtitle').textContent = sub; document.title = `${t} · Chess Drill`; }, { only: one, sys: fam.length ? fam : undefined, back: one ? undefined : from }); }
     else if (p[0] === 't' && p[1]) { const fam = familySystems(p[1]); if (!fam.length) { location.replace('#/rep'); return; }
       shell(famTitle(fam[0].titre), 'Les positions que tu rencontres', '#/rep', TRAIN); viewTrunkList(view, fam); }
     else if (p[0] === 'rep' && p[1] === 'chercher') { shell('Chercher en jouant les coups', 'Tes lignes qui passent par la position', '#/rep', TRAIN, '', 'board'); cleanup = mountFreeExplorer(view, '#/rep', true); }
-    else if (p[0] === 'rep') { shell('Ouvertures', '', null, TRAIN); viewOpeningList(view); view.insertAdjacentHTML('afterbegin', '<header class="pagehead"><h1>Ouvertures</h1></header>'); }
+    else if (p[0] === 'rep') { shell('Ouvertures', '', null, TRAIN); viewOpeningList(view); view.insertAdjacentHTML('afterbegin', `<header class="pagehead pickhead"><h1>Ouvertures</h1><a class="hicon" href="#/rep/chercher" aria-label="Chercher une position en jouant les coups">${icon('search')}</a></header>`); }
     else if (p[0] === 'ouvertures') { location.replace('#/progres?v=ouvertures'); return; }
     else if (p[0] === 'finales' && p[1] && LESSONS.some(l => l.id === p[1])) { const l = LESSONS.find(x => x.id === p[1])!;
       if (p[2]) { const d = lessonDrill(l, +p[2] || 1); shell(l.titre, `${l.goal === 'w' ? 'À toi de gagner' : 'À toi de tenir la nulle'} · ${d.step}`, '#/finales', FIN, '', 'session'); cleanup = mountDrill(view, d); }

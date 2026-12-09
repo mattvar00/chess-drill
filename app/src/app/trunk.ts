@@ -58,18 +58,31 @@ export function viewTrunkList(root: HTMLElement, systems: System[]) {
   root.innerHTML = `<div class="tlist">
     <div class="tiles ttiles"><div class="surf tile padded"><h2>Positions sues</h2><span class="tn">${n.known} sur ${n.total}</span><span class="obar" aria-hidden="true"><i style="--w:${n.total ? Math.round(100 * n.known / n.total) : 0}%"></i></span></div></div>
     ${cards.length ? `<div class="surf ocard">${cards.map(row).join('')}</div>` : '<p class="onote">Aucune position de cette ouverture n\'est assez fréquente pour faire partie du tronc.</p>'}
-    <p class="tmore"><a href="#/o/${systems[0].id}">Le cours complet et tes parties</a></p></div>${trunkDock()}`;
+</div>
+    ${cards.length ? `<div class="cdock"><a class="btn pri cgo" href="#/seance?o=${systems[0].id}"><b>Séance sur cette ouverture</b><small>${plural(Math.min(SESSION_SIZE, cards.length), 'position')}${n.due + n.fresh ? '' : ' · tout est su, on révise'}</small></a></div>` : ''}`;
 }
 
 /* ---------- la séance ---------- */
 /**
+ * Une séance sur une ouverture ou sur tout un groupe, lancée d'un geste depuis la liste : ses positions à revoir et ses nouvelles d'abord ;
+ * si tout est su, celles que tu n'as pas revues depuis le plus longtemps.
+ */
+function openingQueue(sysIds: string[]): TrunkCard[] {
+  const cards = sysIds.flatMap(id => trunkOf(id)), q = sessionQueue(cards, stateOf, Date.now(), SESSION_SIZE, SESSION_SIZE);
+  if (q.length >= Math.min(SESSION_SIZE, cards.length)) return q;
+  const rest = cards.filter(c => !q.includes(c)).sort((a, b) => (stateOf(a)?.due ?? 0) - (stateOf(b)?.due ?? 0));
+  return [...q, ...rest].slice(0, SESSION_SIZE);
+}
+/**
  * Une séance : une position à la fois, un seul coup à trouver. `only` : une seule fiche, ouverte depuis la liste.
  * `header` met à jour le titre et le sous-titre de la page.
  */
-export function mountTrunkSession(root: HTMLElement, header: (title: string, sub: string) => void, only?: string): () => void {
-  const first = only ? trunk(0).filter(c => c.id === only) : todayQueue();
+export function mountTrunkSession(root: HTMLElement, header: (title: string, sub: string) => void, scope: { only?: string; sys?: string[]; back?: string } = {}): () => void {
+  const { only, sys: sysIds } = scope;
+  const first = only ? trunk(0).filter(c => c.id === only) : sysIds ? openingQueue(sysIds) : todayQueue();
   if (only && !first.length) { location.replace('#/rep'); return () => { /* rien à nettoyer */ }; }
-  const back = only ? `#/t/${first[0].sys}` : '#/rep';
+  const back = scope.back ?? (only ? `#/t/${first[0].sys}` : '#/rep');
+  const hright = document.getElementById('hright');
   root.innerHTML = `<div class="trainer cours tsess"><div class="tboard"><div id="board"></div><div class="stepper" id="stepper"></div></div>
     <div class="tside"><div class="tmain"><div class="coach" id="coach" aria-live="polite"></div><div id="tx"></div><div class="actions" id="actions"></div></div></div></div>`;
   // sur téléphone, le coach parle au-dessus du plateau, comme dans les cours
@@ -91,6 +104,7 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
     header(only ? 'Une position' : i < total ? `Position ${i + 1} sur ${total}` : 'On la refait', `${pctOf(C.p)} de tes parties avec ${sideName(C)}`);
     say('you', `<i class="stm ${C.side}"></i>À toi`, last ? `Il vient de jouer ${esc(numbered(C.ply - 1, last.san))}.` : 'Ton premier coup.');
     actions.className = 'actions'; actions.innerHTML = `<button class="btn" id="bHint">${icon('bulb')}Indice</button>`;
+    if (hright) hright.innerHTML = '';
     steps();
   }
   /** Le verdict, l'idée en une phrase, puis les deux boutons. */
@@ -103,6 +117,8 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
     else say('', `La réponse : ${esc(mine)}`, esc(C.idea));
     actions.className = C.reps.length ? 'actions tduo' : 'actions';
     actions.innerHTML = `${C.reps.length ? '<button class="btn" id="bThen">Et ensuite ?</button>' : ''}<button class="btn pri" id="bNext">Continuer</button>`;
+    // la réponse donnée, la ligne entière du cours est à un geste (et la croix de la ligne ramène ici)
+    if (hright) hright.innerHTML = `<a class="hchip" href="#/l/${C.line}/explore?r=${encodeURIComponent(location.hash)}">Voir la ligne</a>`;
     steps();
   }
   function attempt(m: Move) {
@@ -136,21 +152,26 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
     phase = 'done'; if (total) markActive();
     const good = [...res.values()].filter(Boolean).length, n = trunkNow();
     const tom = sessionQueue(trunk(), stateOf, Date.now() + 86400000), tomDue = tom.filter(c => !!stateOf(c)?.reps).length;
-    header(total ? 'Séance terminée' : 'Ouvertures à jour', total ? plural(total, 'position') : '');
+    header(total ? 'Séance terminée' : 'Ouvertures à jour', total ? plural(total, 'position') : ''); if (hright) hright.innerHTML = '';
+    // encore une : la même porte, tout de suite (pour une position jouée seule : la séance de son ouverture)
+    const more = only ? `<a class="btn" href="#/seance?o=${first[0].sys}">Son ouverture</a>` : sysIds || todayQueue().length ? `<a class="btn" data-again href="${location.hash}">Encore une</a>` : '';
     root.innerHTML = `<div class="tend"><div class="tiles">
       ${total ? `<div class="surf tile padded thero"><h2>Positions réussies</h2><span class="tn">${good} sur ${total}</span></div>` : '<div class="surf tile padded thero"><h2>Aujourd\'hui</h2><span class="tn">Rien à revoir</span></div>'}
       <div class="surf tile t2 padded"><h2>Ton tronc</h2><span class="tn">${n.known}</span><small>sur ${plural(n.total, 'position')}</small></div>
       <div class="surf tile t2 padded"><h2>Demain</h2><span class="tn">${tom.length}</span><small>${tom.length ? (tomDue ? `dont ${tomDue} à revoir` : 'nouvelles positions') : 'rien à revoir'}</small></div>
       ${n.fresh ? `<div class="surf tile padded"><h2>Reste à découvrir</h2><p class="tline">${plural(n.fresh, 'position')} : les plus fréquentes arrivent en premier, quatre par séance.</p></div>` : ''}
-    </div></div><div class="tendact"><a class="btn pri" href="${back}">Terminer</a></div>`;
+    </div></div><div class="tendact">${more}<a class="btn pri" href="${back}">Terminer</a></div>`;
   }
-  const onClick = (e: Event) => { const b = (e.target as HTMLElement).closest('button'); if (!b) return;
+  const onClick = (e: Event) => {
+    // « Encore une » : la même adresse, donc on relance la page à la main
+    if ((e.target as HTMLElement).closest('a[data-again]')) { e.preventDefault(); window.dispatchEvent(new HashChangeEvent('hashchange')); return; }
+    const b = (e.target as HTMLElement).closest('button'); if (!b) return;
     if (b.id === 'bHint') hint(); else if (b.id === 'bShow') reveal(); else if (b.id === 'bThen') then(); else if (b.id === 'bNext') next(); };
   root.addEventListener('click', onClick);
   const onKey = (e: KeyboardEvent) => { if ((e.key === 'Enter' || e.key === 'ArrowRight') && phase === 'done' && root.querySelector('#bNext')) { e.preventDefault(); next(); } };
   window.addEventListener('keydown', onKey);
   load();
-  return () => { root.removeEventListener('click', onClick); window.removeEventListener('keydown', onKey); };
+  return () => { root.removeEventListener('click', onClick); window.removeEventListener('keydown', onKey); if (hright) hright.innerHTML = ''; };
 }
 /** Une fiche sue, pour les écrans qui veulent le savoir sans connaître l'état. */
 export const knownCard = (c: TrunkCard) => cardKnown(stateOf(c));
