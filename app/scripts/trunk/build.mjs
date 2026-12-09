@@ -84,7 +84,18 @@ for (const c of out) if (c.via?.q) console.log('  écart :', c.pre.length, c.sys
 console.log('prolongements :', made, '; transpositions :', joins, '; coups adverses moins bons :', nWeak, '; meilleurs mais moins joués :', nBest, '; dans l\'arbre :', out.filter(member).length, 'dont', out.filter(c => c.p >= 0.005).length, 'au seuil');
 // les coups « aussi bons » ne s'affichent pas encore : le moteur seul propose des coups que personne ne joue ; `ok` sert à ne pas compter faux un coup qui se vaut
 for (const c of out) { delete c.sysSet; delete c.lag; delete c.alts; c.last = c.pre[c.pre.length - 1] ?? ''; c.ply = c.pre.length; delete c.pre; }
-writeFileSync(here + '../../src/data/trunk.json', JSON.stringify({ v: 2, source: 'Lichess, blitz et rapide, 1800-2000', cards: out }));
+// ---------- toutes les lignes du cours, vues comme des suites de positions (identifiants) ----------
+// Sert à compter « lignes apprises » sans rejouer le cours dans le navigateur. `d` : rang de la première position hors de l'arbre.
+// Une position garde le coup de la première ligne qui la crée ; une ligne qui y joue autre chose s'arrête à ce qui est commun.
+const treeUci = new Map(out.filter(c => c.p >= 0.005 || c.ext).map(c => [c.id, c.uci])), deepUci = new Map(), courseIdx = [];
+for (const b of rep.blocs) for (const sy of b.systemes) for (const br of sy.branches) { const g = new Chess(), ids = []; let d = -1;
+  for (let k = 0; k < br.moves.length; k++) { const m = br.moves[k];
+    if ((k % 2 === 0) === (b.side === 'w')) { const id = hash(b.side + key(g.fen())); let u = treeUci.get(id) ?? deepUci.get(id); if (!u) { deepUci.set(id, m.uci); u = m.uci; }
+      if (u !== m.uci) break; if (!treeUci.has(id) && d < 0) d = ids.length; ids.push(id); }
+    g.move(m.san); }
+  if (ids.length) courseIdx.push({ s: sy.id, id: br.id, ids, d: d < 0 ? ids.length : d }); }
+console.log('lignes du cours indexées :', courseIdx.length, '; positions plus loin :', deepUci.size);
+writeFileSync(here + '../../src/data/trunk.json', JSON.stringify({ v: 3, source: 'Lichess, blitz et rapide, 1800-2000', cards: out, lines: courseIdx }));
 console.log(out.length, 'fiches ;', out.filter(c => c.p >= 0.005).length, 'à 0,5 % ;', out.filter(c => c.p >= 0.01).length, 'à 1 % ; sans idée :', out.filter(c => !c.idea).length, '; avec coups tolérés :', out.filter(c => c.ok.length).length);
 if (weak.length) console.log('coups du cours nettement sous le meilleur :\n ' + weak.join('\n '));
 const per = {}; for (const c of out) if (c.p >= 0.005) per[c.sys] = (per[c.sys] || 0) + 1; console.log(JSON.stringify(per));

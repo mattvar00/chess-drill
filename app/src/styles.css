@@ -1400,7 +1400,8 @@ main:has(.cdock){padding-bottom:calc(var(--tabs) + env(safe-area-inset-bottom))}
 .cdock .cgo b{font-size:17px;font-weight:700;line-height:1.2}
 .cdock .cgo small{max-width:100%;font-size:12px;font-weight:500;opacity:.72;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cdock .cside{position:relative;flex:none;width:68px;min-height:58px;padding:0;border-radius:16px;flex-direction:column;gap:3px;background:var(--ground);font-size:11px;text-decoration:none}
-.cdock .cside .ic{width:22px;height:22px}
+.cdock .cside .ic{width:22px;height:22px}.cdock .cside .ccnt{position:absolute;top:6px;right:8px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--accent);color:var(--on-accent);font:700 11px/18px inherit;font-style:normal;text-align:center}
+.cdock span.cgo{display:flex;justify-content:center;cursor:default}
 .cdock .cnb{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;box-sizing:border-box;padding:0 5px;border-radius:10px;background:var(--c-pri);color:var(--c-on-pri);font:700 12px/20px var(--f-title);font-style:normal;text-align:center;box-shadow:0 0 0 3px var(--ground)}
 .pcount{margin:0;font-size:12px;color:var(--mute)}
 .pbubble .pgoal{margin-top:4px;border-top:1px solid var(--line)}

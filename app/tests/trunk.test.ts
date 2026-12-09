@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { Chess } from 'chess.js';
 import rep from '../src/data/repertoire.json';
-import { courseLines, deepLines, deepLearn, deepDue, lineStatus, anyCard, tree, cardById, kidsOf, pathTo, edgesOf, linesOf, learnLines, reviewTargets, freeTargets, drawReply, shouldReschedule, trunk, trunkOf, trunkOk, TRUNK_MIN, cardState, cardKnown, cardStatus, sessionQueue, reviewCard, trunkCount, SESSION_SIZE, SESSION_NEW } from '../src/core/trunk';
+import { openingLines, statusOfLine, nextToLearn, linesToReview, playable, stateById, courseLines, deepLines, deepLearn, deepDue, lineStatus, anyCard, tree, cardById, kidsOf, pathTo, edgesOf, linesOf, learnLines, reviewTargets, freeTargets, drawReply, shouldReschedule, trunk, trunkOf, trunkOk, TRUNK_MIN, cardState, cardKnown, cardStatus, sessionQueue, reviewCard, trunkCount, SESSION_SIZE, SESSION_NEW } from '../src/core/trunk';
 import type { PosState } from '../src/core/types';
 import type { Repertoire } from '../src/core/types';
 
@@ -153,5 +153,34 @@ describe('aller plus loin : le reste du cours dans le même entraînement', () =
     expect(lineStatus(L[0].path, () => undefined)).toBe('new'); expect(lineStatus(L[0].path, () => fresh, now)).toBe('known'); expect(lineStatus(L[0].path, () => old, now)).toBe('due');
     const target = L[0].path[L[0].deepFrom], due = deepDue(L, c => (c === target ? old : fresh), now);
     expect(due.length).toBe(1); expect(due[0].path[due[0].path.length - 1]).toBe(target); expect(deepDue(L, () => fresh, now)).toEqual([]);
+  });
+});
+
+describe('une ouverture = une liste de lignes', () => {
+  const allSys = R.blocs.flatMap(b => b.systemes.map(s => s.id));
+  it('l\'index calculé à la construction dit la même chose que le cours rejoué', () => {
+    for (const sys of allSys) for (const l of openingLines([sys])) { const p = playable(l); expect(p, l.key).toBeTruthy(); expect(p!.path.map(c => c.id), l.key).toEqual(l.ids); expect(p!.opp.length).toBe(l.ids.length); }
+  });
+  it('la liste : les lignes fréquentes d\'abord (de la plus à la moins fréquente), puis celles qui vont plus loin, sans doublon', () => {
+    const sys = tree().find(c => c.p > 0.03 && c.par)!.sys, L = openingLines([sys]), firstDeep = L.findIndex(l => l.line);
+    expect(L.length).toBeGreaterThan(3); expect(firstDeep).toBeGreaterThan(0); expect(L.slice(firstDeep).every(l => l.line)).toBe(true);
+    expect(new Set(L.map(l => l.key)).size).toBe(L.length); expect(new Set(L.map(l => l.ids.join(' '))).size).toBe(L.length);
+    const freq = L.slice(0, firstDeep).map(l => cardById(l.ids[l.from!])!.p); expect(freq).toEqual([...freq].sort((a, b) => b - a));
+  });
+  it('apprendre : la première ligne pas encore jouée en entier ; réviser : seulement des lignes apprises, sans doublon', () => {
+    const sys = tree().find(c => c.p > 0.03 && c.par)!.sys, L = openingLines([sys]), now = Date.now(), ok = reviewCard(undefined, true, now), old = reviewCard(undefined, true, now - 30 * 86400000);
+    expect(nextToLearn(L, () => undefined)).toBe(L[0]); expect(nextToLearn(L, () => ok)).toBeUndefined();
+    const first = new Set(L[0].ids), st1 = (id: string) => (first.has(id) ? ok : undefined);
+    expect(statusOfLine(L[0].ids, st1, now)).toBe('done'); expect(nextToLearn(L, st1)).toBe(L.find(l => l.ids.some(id => !first.has(id))));
+    expect(linesToReview(L, st1, now)).toEqual([]);
+    // une seule position due, partagée par plusieurs lignes apprises : une seule ligne à réviser
+    const shared = L[0].ids[0]; expect(linesToReview(L, id => (id === shared ? old : ok), now).length).toBe(1);
+    expect(statusOfLine(L[0].ids, id => (id === shared ? old : ok), now)).toBe('due');
+  });
+  it('une position hors de l\'arbre hérite de la ligne du cours déjà apprise', () => {
+    const l = openingLines(allSys.slice(0, 3)).find(x => x.line)!, deepId = l.ids[l.d!], now = Date.now();
+    expect(stateById(deepId, undefined, {})).toBeUndefined();
+    const owner = [...R.blocs.flatMap(b => b.systemes.flatMap(s => s.branches.map(x => x.id)))].find(id => stateById(deepId, undefined, { [id]: { clean: 1, last: now, due: now + 86400000 } as never }));
+    expect(owner).toBeTruthy(); expect(stateById(deepId, { [deepId]: reviewCard(undefined, false, now) }, {})!.lapses).toBe(1);
   });
 });

@@ -253,12 +253,12 @@ const WHY: Record<RecoKind, (f: Facts) => string> = {
 /** L'action qui va avec une recommandation : son libellé, et soit un lien, soit un geste. */
 function actionOf(r: Reco): { label: string; href?: string; run?: () => void } {
   const u = r.f.u, i = u.lessons.findIndex(l => l.state === 'cur' || l.state === 'crack');
-  const go = `#/seance?o=${u.sys.id}&r=%23%2F`;   // tout passe par le même entraînement : la séance de cette ouverture
-  const lesson = i >= 0 ? { label: 'Continuer', href: go } : { label: 'Voir l\'ouverture', href: openingUrl(u) };
+  const go = `#/seance?a=${u.sys.id}&r=%23%2F`;   // tout passe par le même entraînement : la séance de cette ouverture
+  const lesson = i >= 0 ? { label: 'Apprendre', href: go } : { label: 'Voir l\'ouverture', href: openingUrl(u) };
   if (r.kind === 'oubli') { const g = recentDeviations(store.games, store.state.fixed, BR, Date.now(), 30, 50).find(x => BR[refBranch(x, BR)!]?.sys.id === u.sys.id);
     return g ? { label: 'Rejouer la ligne', href: `#/seance?l=${refBranch(g, BR)!}&r=%23%2F` } : lesson; }
   if (r.kind === 'revoir') { const ids = ownLines(u.sys).map(b => b.id).filter(id => { const s = store.state.br[id]; return s?.runs && isDue(s); });
-    return ids.length ? { label: 'Revoir maintenant', href: go } : lesson; }
+    return ids.length ? { label: 'Réviser', href: `#/seance?rv=${u.sys.id}&r=%23%2F` } : lesson; }
   return lesson;
 }
 const sideWord = (u: Unit) => `${u.bloc.titre}, ${u.bloc.side === 'w' ? 'avec les Blancs' : 'avec les Noirs'}`;

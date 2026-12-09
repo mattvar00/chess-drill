@@ -1,7 +1,7 @@
 /** Point d'entrée : coquille de l'app et navigation par adresse (#/…), pour que le bouton retour du téléphone fonctionne. */
 import '@fontsource-variable/onest';
 import { famTitle, familySystems, viewOpeningList, viewOpeningPage } from './app/openings';
-import { mountTrunkSession, viewOpening } from './app/trunk';
+import { getLastOpening, mountTrunkSession, viewOpening } from './app/trunk';
 import { mountConvert } from './app/convert';
 import { mountArena } from './app/arena';
 import './styles.css';
@@ -132,11 +132,14 @@ function routeTo() {
       else { const fam = familySystems(p[1]); if (!fam.length) { location.replace('#/rep'); return; }
         // une seule page par ouverture : ses lignes ; tes parties dans cette ouverture sont à un geste, en haut à droite
         shell(famTitle(fam[0].titre), '', oFrom, TRAIN, `<a class="hlink" href="#/o/${fam[0].id}?v=parties">Mes parties</a>`); viewOpening(view, fam); } }
-    else if (p[0] === 'seance') { const one = q.get('c') || undefined, line = q.get('l') || undefined, o = q.get('o'), gb = REP.blocs.find(b => b.id === q.get('g'));
-      // la portée : une position, une ouverture (o), tout un groupe (g), ou la séance du jour ; on revient d'où on l'a lancée
-      const fam = o ? familySystems(o).map(x => x.id) : gb ? gb.systemes.map(x => x.id) : [], from = backOf(q, o && fam.length ? `#/o/${fam[0]}` : line && BR[line] ? `#/o/${BR[line].sys.id}` : '#/rep');
-      shell('Séance', '', from, null, '', 'session');
-      cleanup = mountTrunkSession(view, (t, sub) => { $('#title').textContent = t; $('#subtitle').textContent = sub; document.title = `${t} · Chess Drill`; }, { only: one, line: line && BR[line] ? line : undefined, sys: fam.length ? fam : undefined, back: one && !q.get('r') ? undefined : from }); }
+    else if (p[0] === 'seance') {
+      // apprendre la ligne suivante d'une ouverture (a), réviser (rv : une ouverture ou « all »), ou jouer une ligne choisie (c, l)
+      const only = q.get('c') || undefined, line = q.get('l') || undefined, review = q.get('rv') || undefined, learn = q.get('a') || q.get('o') || undefined;
+      const home = only || line || learn ? undefined : review ? '#/rep' : undefined, from = q.get('r') ? backOf(q, '#/rep') : home;
+      shell('Ouvertures', '', from ?? '#/rep', null, '', 'session');
+      cleanup = mountTrunkSession(view, (t, sub) => { $('#title').textContent = t; $('#subtitle').textContent = sub; document.title = `${t} · Chess Drill`; }, { only, line: line && BR[line] ? line : undefined, review, learn, back: from });
+      // sans retour imposé, la croix ramène à la page de l'ouverture travaillée : la séance vient de la choisir
+      if (!from) { const b = document.getElementById('back') as HTMLAnchorElement | null, f = getLastOpening(); if (b && f) b.href = `#/o/${f}`; } }
     else if (p[0] === 't' && p[1]) { location.replace(`#/o/${p[1]}`); return; }
     else if (p[0] === 'rep' && p[1] === 'chercher') { shell('Chercher en jouant les coups', 'Tes lignes qui passent par la position', '#/rep', TRAIN, '', 'board'); cleanup = mountFreeExplorer(view, '#/rep', true); }
     else if (p[0] === 'rep') { shell('Ouvertures', '', null, TRAIN); viewOpeningList(view); view.insertAdjacentHTML('afterbegin', `<header class="pagehead pickhead"><h1>Ouvertures</h1><a class="hicon" href="#/rep/chercher" aria-label="Chercher une position en jouant les coups">${icon('search')}</a></header>`); }

@@ -195,6 +195,8 @@ export function courseLines(sysId: string): CourseLine[] {
           path.push(c); opp.push(prev && c.via && c.via.uci === prev.uci ? c.via : prev); }
         else prev = { uci: m.uci, san: m.san, f: 0 };
         try { g.move(m.san); } catch { ok = false; } }
+      // même découpe que l'index calculé à la construction (une position partagée garde le coup de sa première ligne)
+      const cut = INDEX_BY_ID.get(br.id)?.ids.length ?? 0; path.length = Math.min(path.length, cut); opp.length = path.length;
       if (path.length) { const d = path.findIndex(c => c.deep); out.push({ id: br.id, titre: br.titre, sys: sysId, side: b.side, path, opp, deepFrom: d < 0 ? path.length : d }); } } }
   BY_SYS.set(sysId, out); return out;
 }
@@ -228,4 +230,63 @@ export function deepDue(lines: CourseLine[], stateOf: (c: TrunkCard) => PosState
 export function lineStatus(path: TrunkCard[], stateOf: (c: TrunkCard) => PosState | undefined, now = Date.now()): CardStatus {
   let due = false; for (const c of path) { const st = cardStatus(stateOf(c), now); if (st === 'new') return 'new'; if (st === 'due') due = true; }
   return due ? 'due' : 'known';
+}
+
+
+/* ---------- une ouverture = une liste de lignes ---------- */
+
+/** L'index des lignes du cours, calculé à la construction : pour chacune, ses positions (identifiants) depuis le coup 1. */
+interface IndexedLine { s: string; id: string; ids: string[]; d: number }
+const INDEX = ((data as unknown as { lines?: IndexedLine[] }).lines ?? []), INDEX_BY_ID = new Map(INDEX.map(l => [l.id, l]));
+/** Pour une position hors de l'arbre : la première ligne du cours qui y passe (c'est elle qui prête sa progression d'avant). */
+const OWNER = new Map<string, string>(); for (const l of INDEX) for (let i = l.d; i < l.ids.length; i++) if (!OWNER.has(l.ids[i])) OWNER.set(l.ids[i], l.id);
+/** L'état d'une position par son identifiant : le sien, sinon celui hérité de sa ligne de cours déjà apprise. */
+export function stateById(id: string, own: Record<string, PosState> | undefined, lines: Record<string, BranchState | undefined>): PosState | undefined {
+  return cardState({ id, line: BY_ID.get(id)?.line ?? OWNER.get(id) ?? '' } as TrunkCard, own, lines);
+}
+/**
+ * Une ligne d'une ouverture, telle que la liste la montre. `ids` : ses positions depuis le coup 1. Deux sortes, une seule liste :
+ * les lignes fréquentes (`end` : leur dernière position dans l'arbre, `from` : l'endroit où elles quittent les lignes d'avant),
+ * puis les lignes du cours qui vont plus loin (`line` : leur identifiant, `d` : le rang où elles sortent de l'arbre).
+ */
+export interface OpeningLine { key: string; ids: string[]; end?: TrunkCard; from?: number; line?: string; d?: number }
+const OPEN_CACHE = new Map<string, OpeningLine[]>();
+/** Les lignes d'une ouverture (un ou plusieurs cours), dans l'ordre où on les apprend : la plus fréquente d'abord, les plus profondes à la fin. */
+export function openingLines(sys: string[]): OpeningLine[] {
+  const ck = sys.join(','), hit = OPEN_CACHE.get(ck); if (hit) return hit;
+  const out: OpeningLine[] = [], shown = new Set<string>(), rest = linesOf(sys);
+  while (rest.length) {
+    let bi = 0, bs = -1; rest.forEach((l, k) => { const f = l.find(c => !shown.has(c.id)), sc = f ? f.p + l[l.length - 1].p * 1e-3 : 0; if (sc > bs) { bs = sc; bi = k; } });
+    const path = rest.splice(bi, 1)[0]; let from = path.findIndex(c => !shown.has(c.id)); if (from < 0) from = path.length - 1; for (const c of path) shown.add(c.id);
+    out.push({ key: `c:${path[path.length - 1].id}`, ids: path.map(c => c.id), end: path[path.length - 1], from });
+  }
+  // plus loin : les lignes du cours qui sortent de l'arbre ; celles qui prolongent les positions les plus fréquentes d'abord
+  const seenPath = new Set<string>(), deep = INDEX.filter(l => sys.includes(l.s) && l.d < l.ids.length).filter(l => { const k = l.ids.join(' '); if (seenPath.has(k)) return false; seenPath.add(k); return true; });
+  const w = (l: IndexedLine) => (l.d ? BY_ID.get(l.ids[l.d - 1])?.p ?? 0 : 0);
+  for (const { l } of deep.map((l, i) => ({ l, i })).sort((a, b) => w(b.l) - w(a.l) || a.i - b.i)) out.push({ key: `l:${l.id}`, ids: l.ids, line: l.id, d: l.d, end: l.d ? BY_ID.get(l.ids[l.d - 1]) : undefined });
+  OPEN_CACHE.set(ck, out); return out;
+}
+export type LineStatus = 'new' | 'due' | 'done';
+/** Où en est une ligne : `new` tant qu'une de ses positions n'a jamais été jouée, `due` si l'une est à revoir, sinon `done` (apprise). */
+export function statusOfLine(ids: string[], st: (id: string) => PosState | undefined, now = Date.now()): LineStatus {
+  let due = false; for (const id of ids) { const s = st(id); if (!seen(s)) return 'new'; if (posDue(s, now)) due = true; }
+  return due ? 'due' : 'done';
+}
+/** La ligne à apprendre maintenant : la première de la liste qui a encore une position jamais jouée. */
+export const nextToLearn = (lines: OpeningLine[], st: (id: string) => PosState | undefined): OpeningLine | undefined => lines.find(l => statusOfLine(l.ids, st) === 'new');
+/**
+ * Les lignes à réviser, sans doublon : on avance dans la liste et on ne garde une ligne que si elle a une position due
+ * qu'aucune ligne déjà gardée ne revoit. Le compte affiché est donc celui des lignes qu'on te fera vraiment jouer.
+ */
+export function linesToReview(lines: OpeningLine[], st: (id: string) => PosState | undefined, now = Date.now()): OpeningLine[] {
+  const out: OpeningLine[] = [], covered = new Set<string>();
+  for (const l of lines) { if (l.ids.some(id => !seen(st(id)))) continue;   // pas encore apprise : ce n'est pas de la révision
+    if (!l.ids.some(id => !covered.has(id) && posDue(st(id), now))) continue; out.push(l); for (const id of l.ids) covered.add(id); }
+  return out;
+}
+/** Le chemin jouable d'une ligne de la liste : ses fiches et les coups adverses. (Rejoue le cours concerné pour les lignes plus loin.) */
+export function playable(l: OpeningLine): { path: TrunkCard[]; opp: (Via | undefined)[] } | null {
+  if (!l.line) { const path = l.end ? pathTo(l.end) : []; return path.length ? { path, opp: path.map(c => c.via) } : null; }
+  const idx = INDEX_BY_ID.get(l.line), cl = idx ? courseLines(idx.s).find(x => x.id === l.line) : undefined;
+  return cl ? { path: cl.path, opp: cl.opp } : null;
 }

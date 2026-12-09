@@ -66,7 +66,8 @@ function dailyPlan() {
       go: () => startCycle('Séance du jour', faults, '#/', true) }); }
   // les ouvertures : la même suite que le bouton « Continuer » de l'onglet Ouvertures (une seule révision, un seul compteur)
   const op = openingPlan();
-  if (op) steps.push({ key: 'open', kick: 'Ouvertures', cta: 'Continuer', thumb: op.thumb, title: op.name, sub: op.parts.join(' · '), min: 5, done: false, go: () => { location.hash = '#/seance?r=%23%2F'; } });
+  if (op.learn) { const l = op.learn; steps.push({ key: 'open', kick: 'Ouvertures', cta: 'Apprendre', thumb: l.thumb, title: l.name, sub: l.sub, min: 3, done: false, go: () => { location.hash = `#/seance?a=${l.sys}&r=%23%2F`; } }); }
+  if (op.review) steps.push({ key: 'rev', kick: 'Ouvertures', cta: 'Réviser', thumb: '', title: 'Révision', sub: `${op.review} ${op.review > 1 ? 'lignes' : 'ligne'} à revoir`, min: 3, done: false, go: () => { location.hash = '#/seance?rv=all&r=%23%2F'; } });
   const g = store.games.filter(x => x.st && x.wp).sort((x, y) => y.t - x.t)[0], k = g ? keyMoment(g) : null;
   if (g && k) steps.push({ key: 'review', kick: 'Ta dernière partie', thumb: miniBoard(positionAt(g.sans, k.ply), g.color), title: 'Un coup à retrouver', sub: `${Math.floor(k.ply / 2) + 1}${k.ply % 2 ? '…' : '.'}${k.san} ${ago(g.t * 1000)}, contre ${g.opp}`, min: 2, done: done.includes('review'),
     go: () => { markPlan('review'); location.hash = gameUrl(g.id, k.ply + 1, '#/'); } });
