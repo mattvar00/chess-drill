@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { Chess } from 'chess.js';
 import rep from '../src/data/repertoire.json';
-import { trunk, trunkOf, trunkOk, TRUNK_MIN, cardState, cardKnown, cardStatus, sessionQueue, reviewCard, trunkCount, SESSION_SIZE, SESSION_NEW } from '../src/core/trunk';
+import { tree, cardById, kidsOf, pathTo, edgesOf, linesOf, learnLines, reviewTargets, freeTargets, drawReply, shouldReschedule, trunk, trunkOf, trunkOk, TRUNK_MIN, cardState, cardKnown, cardStatus, sessionQueue, reviewCard, trunkCount, SESSION_SIZE, SESSION_NEW } from '../src/core/trunk';
 import type { PosState } from '../src/core/types';
 import type { Repertoire } from '../src/core/types';
 
@@ -72,5 +72,58 @@ describe('la séance', () => {
   it('le compte : sues, à revoir, nouvelles', () => {
     const st = new Map<string, PosState>([[T[0].id, { reps: 1, ivl: 3, due: now + 2 * DAY }], [T[1].id, { reps: 1, ivl: 1, due: now - 1 }], [T[2].id, { reps: 2, ivl: 3, due: now + DAY / 2 }]]);
     const n = trunkCount(T, c => st.get(c.id), now); expect(n).toEqual({ total: T.length, known: 2, due: 1, fresh: T.length - 3, tomorrow: 1 });
+  });
+});
+
+describe('l\'arbre : les lignes depuis le coup 1', () => {
+  const T = tree(), key = (f: string) => f.split(' ').slice(0, 4).join(' ');
+  /** Rejoue un chemin depuis la position de départ et rend la position avant le dernier coup à toi. */
+  const replay = (path: ReturnType<typeof pathTo>) => { const g = new Chess(); path.forEach((c, i) => { if (c.via) g.move({ from: c.via.uci.slice(0, 2), to: c.via.uci.slice(2, 4), promotion: c.via.uci[4] }); expect(key(g.fen()), c.id).toBe(key(c.fen)); if (i < path.length - 1) g.move({ from: c.uci.slice(0, 2), to: c.uci.slice(2, 4), promotion: c.uci[4] }); }); return g; };
+  it('contient tout le tronc, et quelques suites prolongées', () => {
+    expect(trunk().every(c => cardById(c.id))).toBe(true);
+    const ext = T.filter(c => c.ext); expect(ext.length).toBeGreaterThan(20); expect(ext.every(c => c.p < TRUNK_MIN)).toBe(true);
+  });
+  it('chaque fiche se rejoue depuis le coup 1 : les coups adverses et les tiens s\'enchaînent jusqu\'à sa position', () => {
+    for (const c of T) { const path = pathTo(c); expect(path[0].par).toBeUndefined(); expect(path[0].side === 'w' ? !path[0].via : !!path[0].via, c.id).toBe(true); replay(path); }
+  });
+  it('les coups adverses : une part des parties plausible, et les transpositions arrivent bien à la position annoncée', () => {
+    for (const c of T) {
+      if (c.via) { expect(c.via.f, c.id).toBeGreaterThan(0); expect(c.via.f).toBeLessThanOrEqual(100); if (c.via.q) expect(c.via.alt, c.id).toBeTruthy(); }
+      for (const e of edgesOf(c)) { const g = new Chess(c.fen); g.move({ from: c.uci.slice(0, 2), to: c.uci.slice(2, 4), promotion: c.uci[4] }); expect(g.move({ from: e.uci.slice(0, 2), to: e.uci.slice(2, 4), promotion: e.uci[4] }).san, c.id).toBe(e.san); expect(key(g.fen()), c.id).toBe(key(e.to.fen)); }
+    }
+  });
+  it('les lignes couvrent toutes les fiches, et celles d\'une ouverture finissent dans cette ouverture', () => {
+    const all = linesOf(), seenIds = new Set(all.flatMap(l => l.map(c => c.id))); expect(seenIds.size).toBe(T.length);
+    expect(all.length).toBeGreaterThan(60); expect(all.every(l => !kidsOf(l[l.length - 1]).length)).toBe(true);
+    const sys = T.find(c => c.p > 0.03 && c.par)!.sys, mine = linesOf([sys]); expect(mine.length).toBeGreaterThan(0); expect(mine.every(l => l[l.length - 1].sys === sys)).toBe(true);
+    expect(new Set(mine.flatMap(l => l.map(c => c.id)))).toEqual(new Set([...new Set(mine.flatMap(l => l.map(c => c.id)))].filter(id => cardById(id))));
+    for (const c of T.filter(x => x.sys === sys)) expect(mine.some(l => l.includes(c)), c.id).toBe(true);
+  });
+  it('apprendre : la ligne de la position nouvelle la plus fréquente d\'abord, puis la même ouverture, sans dépasser le budget', () => {
+    const none = () => undefined, first = learnLines(linesOf(), none, 4);
+    expect(first.length).toBeGreaterThan(0); expect(first[0][0].p).toBe(Math.max(...T.filter(c => !c.par).map(c => c.p)));
+    // tout est su sauf une position rare : c'est sa ligne qui sort
+    const rare = T.filter(c => !kidsOf(c).length).sort((a, b) => a.p - b.p)[0], st = (c: ReturnType<typeof tree>[number]) => (c === rare ? undefined : reviewCard(undefined, true));
+    const l = learnLines(linesOf(), st, 4); expect(l.length).toBe(1); expect(l[0][l[0].length - 1]).toBe(rare);
+    expect(learnLines(linesOf(), () => reviewCard(undefined, true), 4)).toEqual([]);
+  });
+  it('réviser : une partie par branche à revoir, la plus profonde ; rien si rien n\'est dû', () => {
+    const now = Date.now(), old = reviewCard(undefined, true, now - 10 * 86400000), fresh = reviewCard(undefined, true, now);
+    const leaf = T.filter(c => !kidsOf(c).length && pathTo(c).length >= 4)[0], path = pathTo(leaf);
+    const st = (c: ReturnType<typeof tree>[number]) => (path.includes(c) ? old : fresh);
+    expect(reviewTargets(T, st, now)).toEqual([leaf]);
+    expect(reviewTargets(T, () => fresh, now)).toEqual([]);
+    expect(freeTargets(T, () => fresh, 3, () => 0.5).length).toBe(3);
+  });
+  it('en partie : le coup adverse est tiré parmi les suites déjà vues ; sinon la partie s\'arrête', () => {
+    const c = T.find(x => edgesOf(x).length >= 2)!, es = edgesOf(c), known = reviewCard(undefined, true);
+    expect(drawReply(c, () => undefined)).toBeNull();
+    expect(drawReply(c, x => (x === es[1].to ? known : undefined))!.to).toBe(es[1].to);
+    expect(drawReply(c, () => known, () => 0)!.to).toBe(es[0].to); expect(drawReply(c, () => known, () => 0.999999)!.to).toBe(es[es.length - 1].to);
+  });
+  it('une position sue rejouée en passant ne change pas de date ; une faute, si', () => {
+    const now = Date.now(), known = reviewCard(undefined, true, now);
+    expect(shouldReschedule(known, true, now)).toBe(false); expect(shouldReschedule(known, false, now)).toBe(true);
+    expect(shouldReschedule(undefined, true, now)).toBe(true); expect(shouldReschedule(reviewCard(undefined, true, now - 10 * 86400000), true, now)).toBe(true);
   });
 });

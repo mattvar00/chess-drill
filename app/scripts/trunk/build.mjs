@@ -34,9 +34,57 @@ const kids = c => out.filter(x => x.side === c.side && x.pre.length === c.pre.le
 const sysOf = c => { if (c.sys) return c.sys; if (c.sysSet.length === 1) return (c.sys = c.sysSet[0]); const k = kids(c).sort((a, b) => b.p - a.p)[0]; c.sys = (k && c.sysSet.includes(sysOf(k)) ? sysOf(k) : null) ?? c.sysSet[0]; return c.sys; };
 out.sort((a, b) => b.pre.length - a.pre.length).forEach(sysOf); out.sort((a, b) => b.p - a.p);
 const weak = out.filter(c => c.lag > 60).map(c => `${c.pre.length / 2 | 0}. ${c.san} (${c.lag}) ${c.line}`);
+// ---------- l'arbre : chaque fiche connaît sa mère et le coup adverse qui y mène ----------
+const nz = u => ({ e1h1: 'e1g1', e1a1: 'e1c1', e8h8: 'e8g8', e8a8: 'e8c8' }[u] || u);
+const play = (g, u) => g.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] });
+const posOf = pre => { const g = new Chess(); for (const u of pre) play(g, u); return g; };
+const byPos = new Map(out.map(c => [c.side + key(c.fen), c]));
+// les suites principales prolongées : après la dernière position du tronc, la réponse la plus jouée et ton coup du cours
+const ext = JSON.parse(readFileSync(here + 'ext.json', 'utf8')); let made = 0; const extJobs = [];
+const eng2 = (() => { try { return JSON.parse(readFileSync(here + 'ext-engine.json', 'utf8')); } catch { return {}; } })();
+for (const e of ext) { const path = e.pre.split(','), side = path.length % 2 ? 'w' : 'b';
+  let cur = byKey.get(side + path.slice(0, -1).join(' ')); if (!cur || nz(cur.uci) !== path[path.length - 1]) throw new Error('feuille introuvable : ' + e.pre);
+  for (const st of e.steps) { const g = posOf(path);
+    const reps = st.top.filter(([, p]) => p >= 8).map(([u, p]) => { const d = new Chess(g.fen()); return { uci: u, san: play(d, u).san, p }; });
+    if (!cur.reps.length) cur.reps = reps; if (!st.mine) break;
+    const reply = st.top[0][0]; play(g, reply); const fen = g.fen(), was = byPos.get(side + key(fen));
+    // la position existe déjà : sous le seuil dans cette branche (on la garde), ou dans une autre branche (on la rejoint, voir « joins »)
+    if (was) { if (was.pre.map(nz).join(',') !== [...path, reply].join(',') || nz(was.uci) !== st.mine) break; if (was.p < 0.005) was.ext = 1; path.push(reply, st.mine); cur = was; continue; }
+    const hits = where[side].get(key(fen) + '|' + st.mine) ?? []; if (!hits.length) break;
+    const withNote = hits.filter(h => h.note), pick = (withNote.find(h => h.role !== 'erreur') ?? withNote[0] ?? hits[0]);
+    const pre = [...path, reply], k2 = side + pre.join(',') + ',' + st.mine, e2 = eng2[k2];
+    const card = { id: hash(side + key(fen)), side, fen, pre, uci: st.mine, san: play(new Chess(fen), st.mine).san, p: +(cur.p * st.top[0][1] / 100).toFixed(4),
+      idea: cap(ideas[pick.line + ':' + pick.k] ?? pick.note.replace(/^\d*[.…]*\s*\S+(\s*[!?]+)?\s*:\s*/, '')), ok: e2?.ok ?? [], reps: [], line: pick.line, k: pick.k, sys: cur.sys, ext: 1 };
+    out.push(card); byPos.set(side + key(fen), card); byKey.set(side + pre.join(' '), card); made++; extJobs.push({ side, pre, uci: st.mine, fen });
+    path.push(reply, st.mine); cur = card; } }
+writeFileSync(here + 'ext-jobs.json', JSON.stringify(extJobs));
+// la mère (par le chemin), le coup adverse, sa part des parties
+for (const c of out) { if (c.pre.length < (c.side === 'w' ? 2 : 1)) continue;
+  const last = c.pre[c.pre.length - 1], g = posOf(c.pre.slice(0, -1)), san = play(g, last).san;
+  if (c.pre.length < 2) { c.via = { uci: nz(last), san, f: Math.round(c.p * 100) }; continue; }
+  const par = byKey.get(c.side + c.pre.slice(0, -2).join(' ')); if (!par || par.uci !== c.pre[c.pre.length - 2]) throw new Error('fiche orpheline : ' + c.pre.join(' '));
+  c.par = par.id; c.via = { uci: nz(last), san, f: par.reps.find(r => nz(r.uci) === nz(last))?.p ?? Math.max(1, Math.round(100 * c.p / par.p)) }; }
+// une fiche gardée hors du seuil (suite principale) garde aussi ses mères
+const byId = new Map(out.map(c => [c.id, c])); for (const c of out) if (c.ext) for (let a = byId.get(c.par); a && a.p < 0.005 && !a.ext; a = byId.get(a.par)) a.ext = 1;
+const member = c => c.p >= 0.005 || c.ext;
+// les transpositions : une réponse adverse qui mène à une position rangée dans une autre branche
+let joins = 0; for (const c of out) { if (!member(c)) continue; const g = posOf([...c.pre, c.uci]);
+  for (const r of c.reps) { const d = new Chess(g.fen()); play(d, r.uci); const t = byPos.get(c.side + key(d.fen())); if (t && member(t) && t.par !== c.id) { (c.joins ??= []).push({ uci: nz(r.uci), san: r.san, f: r.p, to: t.id }); joins++; } } }
+// la qualité des coups adverses (Stockfish) : on ne marque que les écarts entre « le plus joué » et « le meilleur »
+const Q = { ...JSON.parse(readFileSync(here + 'replies.json', 'utf8')), ...(eng2.replies ?? {}) }; const WEAK = 50, BEST = 20; let nWeak = 0, nBest = 0;
+const kidsOf = new Map(); for (const c of out) if (c.par) { if (!kidsOf.has(c.par)) kidsOf.set(c.par, []); kidsOf.get(c.par).push(c); }
+for (const c of out) { const q = Q[c.side + [...c.pre, c.uci].map(nz).join(',')]; if (!q) continue; const kids = kidsOf.get(c.id) ?? []; if (!kids.length) continue;
+  const g = posOf([...c.pre, c.uci]), sanOf = u => { try { return play(new Chess(g.fen()), u).san; } catch { return ''; } };
+  const top = c.reps[0] ? nz(c.reps[0].uci) : nz(kids.slice().sort((a, b) => b.p - a.p)[0].via.uci), gap = u => (q.reps[u] == null ? null : q.best.cp - q.reps[u]);
+  const topWeak = (gap(top) ?? 0) >= WEAK;
+  for (const k of kids) { const u = k.via.uci, gp = gap(u); if (gp == null) continue; if (u === top) k.via.top = 1;
+    if (gp >= WEAK) { k.via.q = 'weak'; const b = sanOf(q.best.uci); if (b) k.via.alt = b; nWeak++; }
+    else if (topWeak && gp <= BEST && u !== top) { k.via.q = 'best'; k.via.alt = sanOf(top); nBest++; } } }
+for (const c of out) if (c.via?.q) console.log('  écart :', c.pre.length, c.sys, c.via.san, c.via.f + ' %', c.via.q, c.via.top ? 'le plus joué' : '', '→', c.via.alt);
+console.log('prolongements :', made, '; transpositions :', joins, '; coups adverses moins bons :', nWeak, '; meilleurs mais moins joués :', nBest, '; dans l\'arbre :', out.filter(member).length, 'dont', out.filter(c => c.p >= 0.005).length, 'au seuil');
 // les coups « aussi bons » ne s'affichent pas encore : le moteur seul propose des coups que personne ne joue ; `ok` sert à ne pas compter faux un coup qui se vaut
 for (const c of out) { delete c.sysSet; delete c.lag; delete c.alts; c.last = c.pre[c.pre.length - 1] ?? ''; c.ply = c.pre.length; delete c.pre; }
-writeFileSync(here + '../../src/data/trunk.json', JSON.stringify({ v: 1, source: 'Lichess, blitz et rapide, 1800-2000', cards: out }));
+writeFileSync(here + '../../src/data/trunk.json', JSON.stringify({ v: 2, source: 'Lichess, blitz et rapide, 1800-2000', cards: out }));
 console.log(out.length, 'fiches ;', out.filter(c => c.p >= 0.005).length, 'à 0,5 % ;', out.filter(c => c.p >= 0.01).length, 'à 1 % ; sans idée :', out.filter(c => !c.idea).length, '; avec coups tolérés :', out.filter(c => c.ok.length).length);
 if (weak.length) console.log('coups du cours nettement sous le meilleur :\n ' + weak.join('\n '));
 const per = {}; for (const c of out) if (c.p >= 0.005) per[c.sys] = (per[c.sys] || 0) + 1; console.log(JSON.stringify(per));
