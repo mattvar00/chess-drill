@@ -39,7 +39,7 @@ export function mountTrainer(root: HTMLElement, id: string, mode: 'drill' | 'exp
     <div class="tside"><div id="xp" hidden></div><div class="tmain" id="tmain">
       <div class="coach" id="coach" aria-live="polite"></div>
       <div class="moves" id="moves"></div>
-      <div class="explnav dock three" id="explnav" ${mode === 'explore' ? '' : 'hidden'}><button class="btn" data-to="prev" aria-label="Coup précédent">${icon('back')}</button><a class="btn pri" href="${lineUrl(id, 'drill')}">De mémoire</a><button class="btn" data-to="next" aria-label="Coup suivant">${icon('chev')}</button></div>
+      <div class="explnav dock three" id="explnav" ${mode === 'explore' ? '' : 'hidden'}><button class="btn" data-to="prev" aria-label="Coup précédent">${icon('back')}</button><a class="btn pri" href="#/seance?l=${id}">Jouer la ligne</a><button class="btn" data-to="next" aria-label="Coup suivant">${icon('chev')}</button></div>
       <div class="explnav dock three" id="peeknav" hidden><button class="btn" data-pk="prev" aria-label="Coup précédent">${icon('back')}</button><button class="btn pri" data-pk="live">Reprendre</button><button class="btn" data-pk="next" aria-label="Coup suivant">${icon('chev')}</button></div>
       <div class="actions" id="actions"></div>
     </div></div></div>`;

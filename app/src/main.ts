@@ -1,7 +1,7 @@
 /** Point d'entrée : coquille de l'app et navigation par adresse (#/…), pour que le bouton retour du téléphone fonctionne. */
 import '@fontsource-variable/onest';
 import { famTitle, familySystems, viewOpeningList, viewOpeningPage } from './app/openings';
-import { mountTrunkSession, viewTrunkList } from './app/trunk';
+import { mountTrunkSession, viewOpening } from './app/trunk';
 import { mountConvert } from './app/convert';
 import { mountArena } from './app/arena';
 import './styles.css';
@@ -128,15 +128,16 @@ function routeTo() {
     else if (p[0] === 'o' && p[1]) { const so = REP.blocs.flatMap(b => b.systemes).find(x => x.id === p[1]), v = q.get('v');
       if (prevSeg === '' || prevSeg === 'progres' || prevSeg === 'rep') oFrom = prevSeg === 'rep' ? '#/rep' : `#/${prevSeg}`;
       // « Mes parties » est une sous-page du cours : la flèche y ramène
-      if (v === 'parties') shell(so ? famTitle(so.titre) : 'Ouverture', 'Mes parties', `#/o/${p[1]}`, TRAIN); else shell(so ? famTitle(so.titre) : 'Ouverture', '', oFrom, TRAIN);
-      cleanup = viewOpeningPage(view, p[1], v === 'parties' ? v : 'chemin') || null; }
-    else if (p[0] === 'seance') { const one = q.get('c') || undefined, o = q.get('o'), gb = REP.blocs.find(b => b.id === q.get('g'));
+      if (v === 'parties') { shell(so ? famTitle(so.titre) : 'Ouverture', 'Mes parties', `#/o/${p[1]}`, TRAIN); cleanup = viewOpeningPage(view, p[1], 'parties') || null; }
+      else { const fam = familySystems(p[1]); if (!fam.length) { location.replace('#/rep'); return; }
+        // une seule page par ouverture : ses lignes ; tes parties dans cette ouverture sont à un geste, en haut à droite
+        shell(famTitle(fam[0].titre), '', oFrom, TRAIN, `<a class="hlink" href="#/o/${fam[0].id}?v=parties">Mes parties</a>`); viewOpening(view, fam); } }
+    else if (p[0] === 'seance') { const one = q.get('c') || undefined, line = q.get('l') || undefined, o = q.get('o'), gb = REP.blocs.find(b => b.id === q.get('g'));
       // la portée : une position, une ouverture (o), tout un groupe (g), ou la séance du jour ; on revient d'où on l'a lancée
-      const fam = o ? familySystems(o).map(x => x.id) : gb ? gb.systemes.map(x => x.id) : [], from = backOf(q, o && fam.length ? `#/t/${fam[0]}` : '#/rep');
+      const fam = o ? familySystems(o).map(x => x.id) : gb ? gb.systemes.map(x => x.id) : [], from = backOf(q, o && fam.length ? `#/o/${fam[0]}` : line && BR[line] ? `#/o/${BR[line].sys.id}` : '#/rep');
       shell('Séance', '', from, null, '', 'session');
-      cleanup = mountTrunkSession(view, (t, sub) => { $('#title').textContent = t; $('#subtitle').textContent = sub; document.title = `${t} · Chess Drill`; }, { only: one, sys: fam.length ? fam : undefined, back: one ? undefined : from }); }
-    else if (p[0] === 't' && p[1]) { const fam = familySystems(p[1]); if (!fam.length) { location.replace('#/rep'); return; }
-      shell(famTitle(fam[0].titre), 'Les positions que tu rencontres', '#/rep', TRAIN); viewTrunkList(view, fam); }
+      cleanup = mountTrunkSession(view, (t, sub) => { $('#title').textContent = t; $('#subtitle').textContent = sub; document.title = `${t} · Chess Drill`; }, { only: one, line: line && BR[line] ? line : undefined, sys: fam.length ? fam : undefined, back: one && !q.get('r') ? undefined : from }); }
+    else if (p[0] === 't' && p[1]) { location.replace(`#/o/${p[1]}`); return; }
     else if (p[0] === 'rep' && p[1] === 'chercher') { shell('Chercher en jouant les coups', 'Tes lignes qui passent par la position', '#/rep', TRAIN, '', 'board'); cleanup = mountFreeExplorer(view, '#/rep', true); }
     else if (p[0] === 'rep') { shell('Ouvertures', '', null, TRAIN); viewOpeningList(view); view.insertAdjacentHTML('afterbegin', `<header class="pagehead pickhead"><h1>Ouvertures</h1><a class="hicon" href="#/rep/chercher" aria-label="Chercher une position en jouant les coups">${icon('search')}</a></header>`); }
     else if (p[0] === 'ouvertures') { location.replace('#/progres?v=ouvertures'); return; }

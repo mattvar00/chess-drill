@@ -6,6 +6,7 @@ import { esc, plural, $, icon } from '../ui/dom';
 import { miniBoard, pieceSrc } from '../ui/board';
 import { meetCounts } from '../core/rank';
 import { endDue, endFen, endgameGames, material } from './endgame';
+import { openingPlan } from './trunk';
 import { bindPath, courseBoard, courseDock, devRow, familyColor, nextUp, openCourse, otherUps, pathBlock, runUp, setCourseView, shortName, unitFor } from './path';
 import { caseOf, chaptersOf, knownLines, ownLines } from '../core/path';
 import { lineName, lineTitle, nomTitle, plainName, popBars, roleLabel, shortNom, typeLabel, variantTitle } from '../core/names';
@@ -58,17 +59,16 @@ const PLAIN_THEME: Record<string, string> = { 'Coup calme': 'un bon coup tranqui
   'Pion perdu': 'un pion perdu', 'Menace ignorée': 'une menace ignorée', 'Mat adverse ignoré': 'un mat oublié', 'Mat raté': 'un mat manqué', 'Tactique ratée': 'une tactique manquée', 'Mauvaise reprise': 'une mauvaise reprise' };
 /** Les étapes du plan du jour, tirées de tes parties et de ton répertoire : tactique, lignes, un coup à retrouver. */
 function dailyPlan() {
-  const done = planDone(), steps: { key: string; thumb: string; title: string; sub: string; min: number; done: boolean; go: () => void }[] = [];
+  const done = planDone(), steps: { key: string; kick?: string; cta?: string; thumb: string; title: string; sub: string; min: number; done: boolean; go: () => void }[] = [];
   const faults = priorityFaults(store.faults, store.state.fault, 5);
   if (faults.length) { const th: Record<string, number> = {}; for (const f of faults) th[f.theme] = (th[f.theme] || 0) + 1; const top = Object.entries(th).sort((x, y) => y[1] - x[1])[0][0];
-    steps.push({ key: 'tac', thumb: miniBoard(new Chess(faults[0].fen), faults[0].side), title: `${plural(faults.length, 'position')} à résoudre`, sub: `Tirées de tes fautes : ${PLAIN_THEME[top] ?? top.toLowerCase()}`, min: Math.max(1, Math.round(faults.length * 0.6)), done: done.includes('tac'),
+    steps.push({ key: 'tac', kick: 'Tes fautes', thumb: miniBoard(new Chess(faults[0].fen), faults[0].side), title: `${plural(faults.length, 'position')} à résoudre`, sub: `Tirées de tes fautes : ${PLAIN_THEME[top] ?? top.toLowerCase()}`, min: Math.max(1, Math.round(faults.length * 0.6)), done: done.includes('tac'),
       go: () => startCycle('Séance du jour', faults, '#/', true) }); }
-  // la révision du jour : toutes les variantes dues, tous cours confondus (les nouvelles viennent du bouton « Continuer »)
-  const due = ALL_IDS.filter(id => st(id)?.runs && isDue(st(id)) && BR[id].sys.statut !== 'plan').sort((x, y) => st(x).due - st(y).due), nCours = new Set(due.map(id => BR[id].sys.id)).size;
-  if (due.length) steps.push({ key: 'lines', thumb: preview(due[0]), title: `${plural(due.length, 'variante')} à revoir`,
-    sub: nCours > 1 ? `Dans ${nCours} cours, les plus anciennes d'abord` : plainBloc(due[0]), min: Math.max(1, Math.round(due.length * 0.7)), done: done.includes('lines'), go: () => { location.hash = startSession(PLAN_LINES, due, '#/', due[0]); } });
+  // les ouvertures : la même suite que le bouton « Continuer » de l'onglet Ouvertures (une seule révision, un seul compteur)
+  const op = openingPlan();
+  if (op) steps.push({ key: 'open', kick: 'Ouvertures', cta: 'Continuer', thumb: op.thumb, title: op.name, sub: op.parts.join(' · '), min: 5, done: false, go: () => { location.hash = '#/seance?r=%23%2F'; } });
   const g = store.games.filter(x => x.st && x.wp).sort((x, y) => y.t - x.t)[0], k = g ? keyMoment(g) : null;
-  if (g && k) steps.push({ key: 'review', thumb: miniBoard(positionAt(g.sans, k.ply), g.color), title: 'Un coup à retrouver', sub: `${Math.floor(k.ply / 2) + 1}${k.ply % 2 ? '…' : '.'}${k.san} ${ago(g.t * 1000)}, contre ${g.opp}`, min: 2, done: done.includes('review'),
+  if (g && k) steps.push({ key: 'review', kick: 'Ta dernière partie', thumb: miniBoard(positionAt(g.sans, k.ply), g.color), title: 'Un coup à retrouver', sub: `${Math.floor(k.ply / 2) + 1}${k.ply % 2 ? '…' : '.'}${k.san} ${ago(g.t * 1000)}, contre ${g.opp}`, min: 2, done: done.includes('review'),
     go: () => { markPlan('review'); location.hash = gameUrl(g.id, k.ply + 1, '#/'); } });
   return steps;
 }
@@ -113,7 +113,7 @@ export function viewHome(root: HTMLElement) {
       const brd = fb && sysId ? courseBoard(unitFor(fb, fb.systemes.find(x => x.id === sysId)!)).replace('mini cthumb', 'mini') : cv ? miniBoard(new Chess(cv.fen), cv.g.color) : ft ? miniBoard(new Chess(ft.fen), ft.side) : '';
       cards.unshift({ kick: `Ta semaine · ${nDone} sur ${st.length}`, title: nx ? nx.x.title : 'Semaine terminée', why: `${nx ? esc(nx.x.sub) : 'Les trois étapes sont faites. Le nouveau programme arrive lundi.'}${list}`,
         board: brd, cta: nx ? 'Commencer' : 'Voir mes progrès', go: () => { location.hash = nx ? nx.x.href : '#/progres'; } }); } }
-  for (const s of todo) cards.push({ kick: 'Ta séance', title: s.title, why: s.sub, board: s.thumb, cta: `Commencer · ${s.min} min`, go: s.go });
+  for (const s of todo) cards.push({ kick: s.kick ?? 'Ta séance', title: s.title, why: s.sub, board: s.thumb, cta: s.cta ?? `Commencer · ${s.min} min`, go: s.go });
   // les autres cours ne sont plus poussés ici : ils sont dans l'onglet Ouvertures, rangés par ouverture
   const head = `<header class="hello fhead"><h1>Pour toi</h1>
       <div class="hello-r">${n ? `<span class="pill${trainedToday(days) ? '' : ' off'}" title="${trainedToday(days) ? 'Série d\'entraînement en cours' : 'Entraîne-toi aujourd\'hui pour garder ta série'}">${n > 1 ? `${n} jours` : '1 jour'}</span>` : ''}<a class="iconbtn" href="#/reglages" aria-label="Réglages">${icon('sliders')}</a></div></header>`;

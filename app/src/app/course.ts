@@ -88,8 +88,8 @@ export function mountTree(root: HTMLElement, bloc: Bloc, sys: System, lines: Bra
     // la variante à apprendre : la plus courte qui passe par ce coup ; sous le coup, la suite jusqu'au prochain embranchement
     const br = r ? r.node.brs.map(id => BR[id]?.br).filter(Boolean).sort((a, b) => a!.moves.length - b!.moves.length)[0] : undefined;
     const next: string[] = []; if (r) { let c = r.node; while (c.kids.size === 1 && next.length < 6) { c = [...c.kids.values()][0]; next.push(num(c.ply, c.san).replace(/^\d+…/, m => c.ply % 2 && next.length ? '' : m)); } }
-    root.innerHTML = `${r ? `<section class="surf card tprev">${miniBoard(g, side)}<div class="body"><b>${esc(num(r.node.ply, r.node.san))}</b><small>${next.length ? `Suite : ${esc(next.join(' '))}${r.node.kids.size === 1 && next.length >= 6 ? '…' : ''}` : 'Fin de la variante.'}</small>
-      ${br ? `<a class="btn pri" href="${lineUrl(br.id, 'drill')}">Apprendre cette variante</a>` : ''}</div></section>` : ''}
+    root.innerHTML = `${r ? `<section class="surf card tprev">${miniBoard(g, side)}<div class="body"><b>${esc(num(r.node.ply, r.node.san))}</b><small>${next.length ? `Suite : ${esc(next.join(' '))}${r.node.kids.size === 1 && next.length >= 6 ? '…' : ''}` : 'Fin de la ligne.'}</small>
+      ${br ? `<a class="btn pri" href="#/seance?l=${br.id}">Apprendre cette ligne</a>` : ''}</div></section>` : ''}
       <p class="pnote">${trunkLine ? `Après ${esc(trunkLine)}. ` : ''}Touche un coup pour voir la position.</p>
       <div class="surf card tree" role="list">${rows.map((x, i) => `<button class="trow${i === sel ? ' on' : ''}${x.last ? ' last' : ''}" role="listitem" data-i="${i}" style="--d:${x.depth}" aria-pressed="${i === sel}">
         <b>${esc(num(x.node.ply, x.node.san))}</b><span class="tst"><i class="sdot ${x.n ? scoreCls(x.p) : 'none'}"></i>${x.n ? `${plural(x.n, 'partie')} · ${x.p} %` : 'jamais jouée'}</span></button>`).join('')}</div>`;

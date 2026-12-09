@@ -3,11 +3,12 @@
  * et ce que l'onglet Ouvertures en montre. Une seule porte d'entrée : le bouton « Séance du jour ».
  */
 import { Chess, tryMove, uciOf, uciToObj, type Move } from '../core/chess';
-import { SESSION_SIZE, cardById, cardKnown, cardState, cardStatus, drawReply, edgesOf, freeTargets, learnLines, linesOf, pathTo, reviewCard, reviewTargets, shouldReschedule, tree, trunk, trunkCount, trunkOf, trunkOk, type TrunkCard } from '../core/trunk';
+import { SESSION_SIZE, anyCard, courseLines, deepDue, deepLearn, deepLines, lineStatus, type CourseLine, type Via, cardById, cardKnown, cardState, cardStatus, drawReply, edgesOf, freeTargets, learnLines, linesOf, pathTo, reviewCard, reviewTargets, shouldReschedule, tree, trunk, trunkCount, trunkOf, trunkOk, type TrunkCard } from '../core/trunk';
 import type { PosState, System } from '../core/types';
 import { Board, miniFen } from '../ui/board';
 import { $, esc, icon, plural } from '../ui/dom';
 import { coachSay, type Mood } from '../ui/coach';
+import { lineTitle } from '../core/names';
 import { SFX } from '../ui/sound';
 import { BR, REP, markActive, save, store } from './store';
 import { syncSoon } from './api';
@@ -27,7 +28,7 @@ export function trunkNow(sysIds?: string[]) {
 /** En haut de la liste : ton tronc, en un chiffre et une barre. */
 export function trunkTiles(): string {
   const n = trunkNow(), w = n.total ? Math.round(100 * n.known / n.total) : 0;
-  return `<div class="tiles ttiles"><div class="surf tile padded"><h2>Ton tronc</h2><span class="tn">${n.known}</span><small>sur ${plural(n.total, 'position')} que tu rencontres vraiment</small>
+  return `<div class="tiles ttiles"><div class="surf tile padded"><h2>Positions sues</h2><span class="tn">${n.known}</span><small>sur ${n.total} que tu rencontres vraiment</small>
     <span class="obar" aria-hidden="true"><i style="--w:${w}%"></i></span></div></div>`;
 }
 /** Le socle de la liste : un seul bouton, qui dit ce que la séance contient. */
@@ -43,20 +44,43 @@ export function trunkRow(sysIds: string[]): { text: string; w: number } | null {
   return { text: `${n.known} sur ${plural(n.total, 'position')}`, w: Math.round(100 * n.known / n.total) };
 }
 
-/* ---------- les positions d'une ouverture ---------- */
+/* ---------- la page d'une ouverture : ses lignes, de la plus fréquente à la plus rare, puis celles qui vont plus loin ---------- */
 const STATUS = { new: ['Nouvelle', 'new'], known: ['Sue', 'ok'], due: ['À revoir', 'due'] } as const;
-/** La liste des positions du tronc d'une ouverture : pour regarder où tu en es. On en touche une pour la jouer. */
-export function viewTrunkList(root: HTMLElement, systems: System[]) {
-  const cards = systems.flatMap(s => trunkOf(s.id)).sort((a, b) => b.p - a.p), n = trunkCount(cards, stateOf);
-  const row = (c: TrunkCard) => { const s = stateOf(c), [label, cls] = STATUS[cardStatus(s)];
-    const before = c.ply ? numbered(c.ply - 1, BR[c.line].br.moves[c.k - 1]?.san ?? '') : 'Premier coup';
-    return `<a class="orow trow" href="#/seance?c=${c.id}">${miniFen(c.fen, c.side).replace('class="mini"', 'class="mini cthumb"')}
-      <span class="ot"><b>${c.ply ? 'Après ' : ''}${esc(before)}</b><small>Tu joues ${esc(numbered(c.ply, c.san))} · ${pctOf(c.p)} des parties</small></span><span class="tstat ${cls}">${label}</span></a>`; };
-  root.innerHTML = `<div class="tlist">
-    <div class="tiles ttiles"><div class="surf tile padded"><h2>Positions sues</h2><span class="tn">${n.known} sur ${n.total}</span><span class="obar" aria-hidden="true"><i style="--w:${n.total ? Math.round(100 * n.known / n.total) : 0}%"></i></span></div></div>
-    ${cards.length ? `<div class="surf ocard">${cards.map(row).join('')}</div>` : '<p class="onote">Aucune position de cette ouverture n\'est assez fréquente pour faire partie du tronc.</p>'}
-</div>
-    ${cards.length ? `<div class="cdock"><a class="btn pri cgo" href="#/seance?o=${systems[0].id}"><b>Séance sur cette ouverture</b><small>${n.fresh ? 'Ses lignes, depuis le coup 1' : 'Tout est vu : en parties, comme en vrai'}</small></a></div>` : ''}`;
+/** Des coups à la suite, numérotés comme sur une feuille de partie : « 4.Bg5 dxc4 5.e4 ». */
+function sanSeq(items: { ply: number; san: string }[], max = 6): string {
+  const out = items.slice(0, max).map((m, i) => (m.ply % 2 === 0 ? `${m.ply / 2 + 1}.${m.san}` : i === 0 ? `${(m.ply + 1) / 2}…${m.san}` : m.san));
+  return out.join(' ') + (items.length > max ? ' …' : '');
+}
+/** Les coups d'une ligne à partir de sa fiche `from` : le coup adverse qui y mène, ton coup, et ainsi de suite. */
+const movesFrom = (path: TrunkCard[], opp: (Via | undefined)[], from: number) => path.slice(from).flatMap((c, i) => { const o = opp[from + i], ply = c.deep ? c.k : c.ply;
+  return [...(o ? [{ ply: ply - 1, san: o.san }] : []), { ply, san: c.san }]; });
+/**
+ * La page d'une ouverture. En haut ce que tu en sais ; puis ses lignes, chacune désignée par les coups qui la distinguent
+ * des précédentes ; puis les lignes du cours qui vont plus loin. On touche une ligne pour la jouer ; le socle continue l'ouverture.
+ */
+export function viewOpening(root: HTMLElement, systems: System[]) {
+  const ids = systems.map(s => s.id), n = trunkNow(ids), here = encodeURIComponent(`#/o/${ids[0]}`);
+  const pill = (path: TrunkCard[]) => { const [label, cls] = STATUS[lineStatus(path, stateOf)]; return `<span class="tstat ${cls}">${label}</span>`; };
+  // l'essentiel : les lignes de l'arbre, la plus fréquente d'abord ; chacune commence là où elle quitte celles d'avant
+  const shown = new Set<string>(), rest = linesOf(ids), essential: string[] = [];
+  while (rest.length) {
+    // la prochaine : celle dont la première position pas encore listée est la plus fréquente
+    let bi = 0, bs = -1; rest.forEach((l, k) => { const f = l.find(c => !shown.has(c.id)), sc = f ? f.p + l[l.length - 1].p * 1e-3 : 0; if (sc > bs) { bs = sc; bi = k; } });
+    const path = rest.splice(bi, 1)[0]; let from = path.findIndex(c => !shown.has(c.id)); if (from < 0) from = path.length - 1; for (const c of path) shown.add(c.id);
+    const end = path[path.length - 1], opp = path.map(c => c.via);
+    essential.push(`<a class="orow trow" href="#/seance?c=${end.id}&r=${here}">${miniFen(end.fen, end.side).replace('class="mini"', 'class="mini cthumb"')}
+      <span class="ot"><b>${esc(sanSeq(movesFrom(path, opp, from)))}</b><small>${pctOf((path.slice(from).find(c => ids.includes(c.sys)) ?? path[from]).p)} de tes parties</small></span>${pill(path)}</a>`);
+  }
+  // plus loin : le reste du cours, par son nom
+  const further = deepLines(ids).map(l => `<a class="orow trow" href="#/seance?l=${l.id}&r=${here}">${miniFen(l.path[l.path.length - 1].fen, l.side).replace('class="mini"', 'class="mini cthumb"')}
+      <span class="ot"><b>${esc(lineTitle(l.titre))}</b><small>${esc(sanSeq(movesFrom(l.path, l.opp, l.deepFrom), 4))}</small></span>${pill(l.path)}</a>`);
+  const q = countPlan(ids), parts = planParts(q);
+  root.innerHTML = `<div class="tlist ol">
+    ${n.total ? `<div class="tiles ttiles"><div class="surf tile padded"><h2>Positions sues</h2><span class="tn">${n.known} sur ${n.total}</span><span class="obar" aria-hidden="true"><i style="--w:${Math.round(100 * n.known / n.total)}%"></i></span></div></div>` : ''}
+    ${essential.length ? `<section><h2 class="oh"><span>Les lignes que tu rencontres</span></h2><div class="surf ocard">${essential.join('')}</div></section>` : ''}
+    ${further.length ? `<section><h2 class="oh"><span>Aller plus loin</span></h2><div class="surf ocard">${further.join('')}</div></section>` : ''}
+    ${essential.length || further.length ? '' : '<p class="onote">Cette ouverture n\'a pas encore de ligne.</p>'}</div>
+    <div class="cdock"><a class="btn cside" href="#/arena/${ids[0]}">${icon('rook')}Jouer</a><a class="btn pri cgo" href="#/seance?o=${ids[0]}"><b>Continuer</b><small>${parts.length ? parts.join(' · ') : 'Tout est vu : parties libres'}</small></a></div>`;
 }
 
 /* ---------- la séance ---------- */
@@ -65,15 +89,26 @@ export function viewTrunkList(root: HTMLElement, systems: System[]) {
  * tout seul). `game` : une partie de révision, où tu tapes tout et où l'adversaire tire la suite au sort après `path`.
  * `redo` : on rejoue le chemin tout seul et on ne te redemande que les positions ratées (`ask`).
  */
-interface Seg { kind: 'line' | 'game' | 'redo'; path: TrunkCard[]; ask?: Set<string> }
+interface Seg { kind: 'line' | 'game' | 'redo'; path: TrunkCard[]; ask?: Set<string>; opp?: (Via | undefined)[] }
+const segOf = (kind: Seg['kind'], l: CourseLine): Seg => ({ kind, path: l.path, opp: l.opp });
 const inScope = (sys?: string[]) => (c: TrunkCard) => !sys || sys.includes(c.sys);
-/** Ce que contient une séance : d'abord les parties de révision, puis les lignes nouvelles. Rien à faire : quelques parties libres. */
+/**
+ * Ce que contient une séance. D'abord la révision (positions de l'arbre à revoir, puis au plus deux lignes plus profondes),
+ * ensuite du nouveau : les lignes de l'arbre tant qu'il en reste, puis celles qui vont plus loin. Rien à faire : des parties libres.
+ */
 function planSession(sys?: string[], free = true): Seg[] {
-  const cards = tree().filter(inScope(sys));
+  const cards = tree().filter(inScope(sys)), deep = sys ? deepLines(sys) : [];
   const games: Seg[] = reviewTargets(cards, stateOf).map(t => ({ kind: 'game', path: pathTo(t) }));
-  const lines: Seg[] = learnLines(linesOf(sys), stateOf, SESSION_SIZE).map(path => ({ kind: 'line', path }));
+  if (games.length < 2) games.push(...deepDue(deep, stateOf, Date.now(), 2 - games.length).map(l => segOf('game', l)));
+  let lines: Seg[] = learnLines(linesOf(sys), stateOf, SESSION_SIZE).map(path => ({ kind: 'line', path }));
+  if (!lines.length) lines = deepLearn(deep, stateOf).map(l => segOf('line', l));
   if (games.length || lines.length || !free) return [...games, ...lines];
   return freeTargets(cards, stateOf).map(t => ({ kind: 'game', path: pathTo(t) }));
+}
+/** Une ligne du cours, lancée depuis la page de l'ouverture ou depuis une partie : jouée en entier depuis le coup 1. */
+function planLine(lineId: string): Seg[] {
+  const sys = BR[lineId]?.sys.id, l = sys ? courseLines(sys).find(x => x.id === lineId) : undefined;
+  return l ? [segOf('line', l)] : [];
 }
 /** Les ouvertures (familles de cours) : fournies par l'onglet Ouvertures, qui sait les regrouper. */
 let families: () => { name: string; ids: string[] }[] = () => [];
@@ -87,7 +122,10 @@ function todayOpening(now = Date.now()): { name: string; ids: string[] } | null 
   for (const f of families()) { let need = 0;
     for (const c of tree()) { if (!f.ids.includes(c.sys)) continue; const st = stateOf(c); if (!st || !st.reps) need += c.p; else if ((st.due ?? 0) <= now) need += c.p * (1 + (st.lapses || 0)); }
     if (need > top) { top = need; best = f; } }
-  return best;
+  if (best) return best;
+  // l'essentiel est su partout : l'ouverture où il reste des lignes plus profondes à apprendre ou à revoir
+  for (const f of families()) { const d = deepLines(f.ids); if (deepLearn(d, stateOf, 1).length || deepDue(d, stateOf, now, 1).length) return f; }
+  return null;
 }
 /** Depuis une position de la liste : les lignes qui passent par elle, celles qui ont du nouveau d'abord. */
 function planFrom(card: TrunkCard): Seg[] {
@@ -98,7 +136,7 @@ function planFrom(card: TrunkCard): Seg[] {
 const SYS_NAME = new Map(REP.blocs.flatMap(b => b.systemes.map(s => [s.id, s.titre] as const)));
 /** Le coup adverse, dit par le coach : sa fréquence, et son écart avec le meilleur coup quand il y en a un. */
 function viaText(num: string, v: { f: number; q?: 'weak' | 'best'; top?: 1 } | undefined): string {
-  if (!v) return `Il joue ${num}.`;
+  if (!v || !v.f) return `Il joue ${num}.`;
   if (v.q === 'weak' && v.top) return `Il joue ${num} : le plus joué à ton niveau (${v.f} %), mais pas le meilleur coup.`;
   if (v.q === 'weak') return `Il joue ${num} (${v.f} % des parties) : un coup moins bon, à toi d'en profiter.`;
   if (v.q === 'best') return `Il joue ${num} : moins joué (${v.f} %), mais c'est le meilleur coup.`;
@@ -108,12 +146,16 @@ function viaText(num: string, v: { f: number; q?: 'weak' | 'best'; top?: 1 } | u
  * Une séance : des lignes et des parties jouées depuis le coup 1. `scope.only` : une seule position, ouverte depuis la
  * liste ; `scope.sys` : une ouverture ou un groupe. `header` met à jour le titre et le sous-titre de la page.
  */
-export function mountTrunkSession(root: HTMLElement, header: (title: string, sub: string) => void, scope: { only?: string; sys?: string[]; back?: string } = {}): () => void {
-  const { only, sys: sysIds } = scope, one = only ? cardById(only) : undefined;
+export function mountTrunkSession(root: HTMLElement, header: (title: string, sub: string) => void, scope: { only?: string; line?: string; sys?: string[]; back?: string } = {}): () => void {
+  const { only, sys: scopeSys } = scope, one = only ? cardById(only) : undefined, lineSys = scope.line ? BR[scope.line]?.sys.id : undefined;
+  // une ligne lancée seule : la suite se cherche dans son ouverture
+  // sans rien de choisi : l'ouverture qui en a le plus besoin, et on y reste tant qu'il y a à faire
+  const dayIds = !one && !scope.line && !scopeSys ? todayOpening()?.ids : undefined;
+  const sysIds = scopeSys ?? (lineSys ? families().find(f => f.ids.includes(lineSys))?.ids ?? [lineSys] : dayIds);
   if (only && !one) { location.replace('#/rep'); return () => { /* rien à nettoyer */ }; }
   // sans ouverture choisie : celle du jour
-  const segs: Seg[] = one ? planFrom(one) : planSession(sysIds ?? todayOpening()?.ids);
-  const back = scope.back ?? (one ? `#/t/${one.sys}` : '#/rep');
+  const segs: Seg[] = one ? planFrom(one) : scope.line ? planLine(scope.line) : planSession(sysIds);
+  const back = scope.back ?? (one ? `#/o/${one.sys}` : lineSys ? `#/o/${lineSys}` : '#/rep');
   const hright = document.getElementById('hright');
   root.innerHTML = `<div class="trainer cours tsess"><div class="tboard"><div id="board"></div><div class="stepper" id="stepper"></div></div>
     <div class="tside"><div class="tmain"><div class="coach" id="coach" aria-live="polite"></div><div id="tx"></div><div class="actions" id="actions"></div></div></div></div>`;
@@ -158,7 +200,7 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
       const e = S.kind === 'game' ? drawReply(path[path.length - 1], stateOf) : null;
       if (!e) return endSeg();
       path.push(e.to); edge = e.via ?? e;
-    } else edge = path[ki].via;
+    } else edge = S.opp ? S.opp[ki] : path[ki].via;
     C = path[ki]; const auto = !mustAsk(C);
     if (auto) phase = 'auto';
     if (edge) { await wait(auto ? 200 : 320); if (!alive) return; last = tryMove(game, uciToObj(edge.uci)); board.set(game, C.side, last, true, auto);
@@ -212,7 +254,7 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
   function endSeg() {
     phase = 'done'; segRes[si] = !segBad.size; if (hright) hright.innerHTML = '';
     // une position ratée : sa ligne repasse une fois en fin de séance, où l'on ne te redemande qu'elle (sans changer sa date)
-    if (segBad.size && (S.kind === 'line' || S.kind === 'game')) { const lastBad = Math.max(...path.map((c, k) => (segBad.has(c.id) ? k : -1))); segs.push({ kind: 'redo', path: path.slice(0, lastBad + 1), ask: new Set(segBad) }); }
+    if (segBad.size && (S.kind === 'line' || S.kind === 'game')) { const lastBad = Math.max(...path.map((c, k) => (segBad.has(c.id) ? k : -1))); segs.push({ kind: 'redo', path: path.slice(0, lastBad + 1), ask: new Set(segBad), opp: S.opp?.slice(0, lastBad + 1) }); }
     steps();
     if (S.kind === 'redo') { si++; return startSeg(); }
     const end = path[path.length - 1], reps = end.reps, nextSeg = segs[si + 1];
@@ -232,14 +274,14 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
     header(total ? 'Séance terminée' : 'Rien à faire ici', total ? `${plural(total, 'coup')} à toi` : '');
     // la suite : d'abord ce qui reste au même endroit (l'ouverture ou le groupe choisi), sinon l'ouverture qui en a le plus besoin
     const fam = (id: string) => families().find(f => f.ids.includes(id)), hereIds = sysIds ?? (one ? fam(one.sys)?.ids ?? [one.sys] : undefined);
-    const here = hereIds ? planParts({ games: reviewTargets(tree().filter(inScope(hereIds)), stateOf).length, lines: learnLines(linesOf(hereIds), stateOf, SESSION_SIZE).length }) : [];
+    const here = hereIds ? planParts(countPlan(hereIds)) : [];
     const day = planCount(), dayParts = planParts(day), hereFam = hereIds ? fam(hereIds[0]) : undefined, same = (href: string) => href === location.hash;
-    const nxt = here.length && hereIds ? { href: one ? `#/seance?o=${one.sys}` : location.hash, name: hereFam && hereIds.every(id => hereFam.ids.includes(id)) ? hereFam.name : 'Ce groupe', parts: here }
+    const nxt = here.length && hereIds ? { href: one ? `#/seance?o=${one.sys}` : scope.line && lineSys ? `#/seance?o=${lineSys}` : dayIds ? `#/seance?o=${dayIds[0]}&r=${encodeURIComponent(back)}` : location.hash, name: hereFam && hereIds.every(id => hereFam.ids.includes(id)) ? hereFam.name : 'Ce groupe', parts: here }
       : dayParts.length ? { href: '#/seance', name: day.name, parts: dayParts }
       : { href: '#/seance', name: 'Parties libres', parts: ['Tout est vu : pour garder la main'] };
     root.innerHTML = `<div class="tend"><div class="tiles">
       ${total ? `<div class="surf tile padded thero"><h2>Coups trouvés du premier coup</h2><span class="tn">${good} sur ${total}</span></div>` : ''}
-      <div class="surf tile t2 padded"><h2>Ton tronc</h2><span class="tn">${n.known}</span><small>sur ${plural(n.total, 'position')}</small></div>
+      <div class="surf tile t2 padded"><h2>Positions sues</h2><span class="tn">${n.known}</span><small>sur ${n.total}</small></div>
       <div class="surf tile t2 padded"><h2>À découvrir</h2><span class="tn">${n.fresh}</span><small>${n.fresh > 1 ? 'positions' : 'position'}</small></div>
       <div class="surf tile padded"><h2>Ensuite</h2><span class="tn tname">${esc(nxt.name)}</span><small>${nxt.parts.join(' · ')}</small></div>
     </div></div><div class="tendact"><a class="btn" href="${back}">Terminer</a><a class="btn pri"${same(nxt.href) ? ' data-again' : ''} href="${nxt.href}">Continuer</a></div>`;
@@ -258,7 +300,18 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
 /** Ce qui t'attend à une date : l'ouverture du jour, ses parties de révision et ses lignes nouvelles. */
 function planCount(now = Date.now()): { name: string; lines: number; games: number } {
   const o = todayOpening(now); if (!o) return { name: '', lines: 0, games: 0 };
-  return { name: o.name, games: reviewTargets(tree().filter(inScope(o.ids)), stateOf, now).length, lines: learnLines(linesOf(o.ids), stateOf, SESSION_SIZE).length };
+  return { name: o.name, ...countPlan(o.ids, now) };
+}
+/** Combien de parties de révision et de lignes nouvelles une séance contiendrait pour ces cours. */
+function countPlan(ids: string[], now = Date.now()): { lines: number; games: number } {
+  const deep = deepLines(ids); let games = reviewTargets(tree().filter(inScope(ids)), stateOf, now).length; if (games < 2) games += deepDue(deep, stateOf, now, 2 - games).length;
+  return { games, lines: learnLines(linesOf(ids), stateOf, SESSION_SIZE).length || deepLearn(deep, stateOf).length };
+}
+/** La suite des ouvertures, pour l'accueil : la même que le bouton « Continuer » de l'onglet Ouvertures. */
+export function openingPlan(): { name: string; parts: string[]; thumb: string } | null {
+  const o = todayOpening(); if (!o) return null; const parts = planParts(countPlan(o.ids)); if (!parts.length) return null;
+  const first = planSession(o.ids, false)[0]?.path, c = first?.[first.length - 1];
+  return { name: o.name, parts, thumb: c ? miniFen(c.fen, c.side) : '' };
 }
 const planParts = (q: { lines: number; games: number }) => [q.games ? `${plural(q.games, 'partie')} à réviser` : '', q.lines ? `${plural(q.lines, 'ligne')} à apprendre` : ''].filter(Boolean);
 /** Une fiche sue, pour les écrans qui veulent le savoir sans connaître l'état. */

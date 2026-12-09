@@ -3,7 +3,9 @@
  * Construit par scripts/trunk/build.mjs à partir du cours, de la base Lichess (blitz et rapide, 1800-2000) et de Stockfish.
  */
 import data from '../data/trunk.json';
-import type { BranchState, Color, PosState } from './types';
+import rep from '../data/repertoire.json';
+import type { BranchState, Color, PosState, Repertoire } from './types';
+import { Chess, fenKey } from './chess';
 import { posDue, schedulePos, type PosResult } from './schedule';
 
 export interface TrunkCard {
@@ -30,6 +32,8 @@ export interface TrunkCard {
   joins?: { uci: string; san: string; f: number; to: string }[];
   /** Sous le seuil du tronc, mais gardée : c'est la suite principale d'une ligne, prolongée de quelques coups. */
   ext?: 1;
+  /** Hors de l'arbre : une position plus profonde du cours (« aller plus loin »), sans fréquence connue. */
+  deep?: 1;
 }
 /**
  * Un coup adverse : sa part des parties (en %), et, seulement quand « le plus joué » et « le meilleur » se séparent,
@@ -164,3 +168,64 @@ export function drawReply(c: TrunkCard, stateOf: (c: TrunkCard) => PosState | un
 }
 /** Faut-il déplacer la date de révision ? Oui si la position était nouvelle ou à revoir, ou si tu t'es trompé : une position sue rejouée en passant ne bouge pas. */
 export const shouldReschedule = (s: PosState | undefined, ok: boolean, now = Date.now()): boolean => !ok || cardStatus(s, now) !== 'known';
+
+
+/* ---------- aller plus loin : le reste du cours, dans le même entraînement ---------- */
+
+/**
+ * Une ligne du cours vue comme une suite de fiches depuis le coup 1 : celles de l'arbre tant que la position y est,
+ * puis des fiches « plus loin » fabriquées à la volée (même identifiant qu'une fiche de l'arbre : la position).
+ * `opp[i]` est le coup adverse joué juste avant `path[i]`, `deepFrom` l'indice de la première fiche hors de l'arbre.
+ */
+export interface CourseLine { id: string; titre: string; sys: string; side: Color; path: TrunkCard[]; opp: (Via | undefined)[]; deepFrom: number }
+const REPERTOIRE = rep as unknown as Repertoire;
+const hashId = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };
+const DEEP = new Map<string, TrunkCard>(), BY_SYS = new Map<string, CourseLine[]>();
+const ideaOf = (note: string | undefined) => { const t = (note ?? '').replace(/^\d*[.…]*\s*\S+(\s*[!?]+)?\s*:\s*/, ''); return t ? t[0].toUpperCase() + t.slice(1) : ''; };
+/** Les lignes d'un cours, telles que l'entraînement les joue. Calculé à la demande, une fois par cours. */
+export function courseLines(sysId: string): CourseLine[] {
+  const hit = BY_SYS.get(sysId); if (hit) return hit;
+  const out: CourseLine[] = [];
+  for (const b of REPERTOIRE.blocs) for (const sy of b.systemes) { if (sy.id !== sysId) continue;
+    for (const br of sy.branches) { const g = new Chess(), path: TrunkCard[] = [], opp: (Via | undefined)[] = []; let prev: Via | undefined, ok = true;
+      for (let k = 0; k < br.moves.length && ok; k++) { const m = br.moves[k];
+        if ((k % 2 === 0) === (b.side === 'w')) { const fen = g.fen(), id = hashId(b.side + fenKey(fen)); let c = BY_ID.get(id) ?? DEEP.get(id);
+          if (!c) { c = { id, side: b.side, fen, uci: m.uci, san: m.san, p: 0, idea: ideaOf(br.notes?.[k]), ok: [], reps: [], line: br.id, k, sys: sysId, last: prev?.uci ?? '', ply: k, deep: 1 }; DEEP.set(id, c); }
+          if (c.uci !== m.uci) break;   // le cours joue ici un autre coup que la fiche : la ligne s'arrête à ce qui est commun
+          path.push(c); opp.push(prev && c.via && c.via.uci === prev.uci ? c.via : prev); }
+        else prev = { uci: m.uci, san: m.san, f: 0 };
+        try { g.move(m.san); } catch { ok = false; } }
+      if (path.length) { const d = path.findIndex(c => c.deep); out.push({ id: br.id, titre: br.titre, sys: sysId, side: b.side, path, opp, deepFrom: d < 0 ? path.length : d }); } } }
+  BY_SYS.set(sysId, out); return out;
+}
+/** Une fiche, de l'arbre ou plus loin (les fiches « plus loin » n'existent qu'une fois leur cours parcouru par `courseLines`). */
+export const anyCard = (id: string): TrunkCard | undefined => BY_ID.get(id) ?? DEEP.get(id);
+/**
+ * Les lignes qui vont plus loin que l'arbre, pour un ensemble de cours : celles qui prolongent les positions les plus
+ * fréquentes d'abord, puis dans l'ordre du cours. Deux lignes qui s'arrêtent aux mêmes positions n'en font qu'une.
+ */
+export function deepLines(sys: string[]): CourseLine[] {
+  const seenEnd = new Set<string>(), all = sys.flatMap(courseLines).filter(l => l.deepFrom < l.path.length)
+    .filter(l => { const k = l.path.map(c => c.id).join(' '); if (seenEnd.has(k)) return false; seenEnd.add(k); return true; });
+  const w = (l: CourseLine) => (l.deepFrom ? l.path[l.deepFrom - 1].p : 0);
+  return all.map((l, i) => ({ l, i })).sort((a, b) => w(b.l) - w(a.l) || a.i - b.i).map(x => x.l);
+}
+/** Parmi des lignes « plus loin », celles à apprendre maintenant : dans l'ordre, jusqu'à `budget` positions jamais vues. */
+export function deepLearn(lines: CourseLine[], stateOf: (c: TrunkCard) => PosState | undefined, budget = SESSION_SIZE): CourseLine[] {
+  const out: CourseLine[] = [], covered = new Set<string>(); let n = 0;
+  for (const l of lines) { if (n >= budget) break; const fresh = l.path.filter(c => !seen(stateOf(c)) && !covered.has(c.id)); if (!fresh.length) continue; out.push(l); n += fresh.length; for (const c of l.path) covered.add(c.id); }
+  return out;
+}
+/** Parmi des lignes « plus loin », celles qui ont une position profonde à revoir : coupées à la dernière position due. */
+export function deepDue(lines: CourseLine[], stateOf: (c: TrunkCard) => PosState | undefined, now = Date.now(), max = 2): CourseLine[] {
+  const out: CourseLine[] = [], covered = new Set<string>();
+  for (const l of lines) { if (out.length >= max) break; let last = -1;
+    l.path.forEach((c, i) => { const s = stateOf(c); if (c.deep && !covered.has(c.id) && seen(s) && posDue(s, now)) last = i; });
+    if (last < 0) continue; out.push({ ...l, path: l.path.slice(0, last + 1), opp: l.opp.slice(0, last + 1) }); for (const c of l.path) covered.add(c.id); }
+  return out;
+}
+/** Où en est une ligne : `new` s'il reste une position jamais vue, `due` s'il y en a une à revoir, sinon `known`. */
+export function lineStatus(path: TrunkCard[], stateOf: (c: TrunkCard) => PosState | undefined, now = Date.now()): CardStatus {
+  let due = false; for (const c of path) { const st = cardStatus(stateOf(c), now); if (st === 'new') return 'new'; if (st === 'due') due = true; }
+  return due ? 'due' : 'known';
+}

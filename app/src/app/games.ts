@@ -285,7 +285,7 @@ export function mountReview(root: HTMLElement, id: string, start: number | null,
           <div class="counts">${counts.map(k => `<span class="cnt c-${k}"><i>${CLASS[k][1]}</i>${A.counts[k]} ${CLASS[k][0].toLowerCase()}</span>`).join('')}</div>
         </div></section>
         <div class="surf card list">
-          ${ref ? `<a class="rowi" href="${lineUrl(ref, 'drill', g.id)}"><span class="ico">${icon('book')}</span><span class="body"><b>Corriger la sortie de répertoire</b><small>Tu as joué ${esc(g.a.played ?? '')} dans « ${esc(lineTitle(BR[ref].br.titre))} »</small></span>${chev}</a>` : ''}
+          ${ref ? `<a class="rowi" href="#/seance?l=${ref}&r=${encodeURIComponent(location.hash)}"><span class="ico">${icon('book')}</span><span class="body"><b>Rejouer cette ligne</b><small>Tu as joué ${esc(g.a.played ?? '')} dans « ${esc(lineTitle(BR[ref].br.titre))} »</small></span>${chev}</a>` : ''}
           ${g.url?.startsWith('http') ? `<a class="rowi" href="${esc(g.url)}" target="_blank" rel="noopener"><span class="ico">${icon('link')}</span><span class="body"><b>Voir sur chess.com</b></span>${chev}</a>` : ''}
         </div>
         <div class="actions rvbar" id="rvbar"><button class="btn" data-to="prev" aria-label="Coup précédent">${icon('back')}</button><span id="mid"></span><button class="btn" data-to="next" aria-label="Coup suivant">${icon('chev')}</button></div>

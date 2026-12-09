@@ -246,18 +246,19 @@ const WHY: Record<RecoKind, (f: Facts) => string> = {
   revoir: () => 'À revoir avant d\'oublier.',
   fragile: () => 'Tu la rencontres souvent et tu y perds des points.',
   milieu: () => 'Tu sors bien de l\'ouverture, puis tu perds le fil.',
-  nouveau: f => f.games ? 'Vue dans tes parties, pas encore apprise.' : 'La suite de ton cours.',
-  avancer: f => f.games ? 'Tu la joues souvent.' : 'La suite de ton cours.',
+  nouveau: f => f.games ? 'Vue dans tes parties, pas encore apprise.' : 'La suite de cette ouverture.',
+  avancer: f => f.games ? 'Tu la joues souvent.' : 'La suite de cette ouverture.',
   apprendre: () => 'Tu n\'as pas encore de réponse ici.',
 };
 /** L'action qui va avec une recommandation : son libellé, et soit un lien, soit un geste. */
 function actionOf(r: Reco): { label: string; href?: string; run?: () => void } {
   const u = r.f.u, i = u.lessons.findIndex(l => l.state === 'cur' || l.state === 'crack');
-  const lesson = i >= 0 ? { label: u.lessons[i].state === 'crack' ? 'Réviser' : 'Apprendre la suite', run: () => startLesson(u, i) } : { label: 'Voir l\'ouverture', href: openingUrl(u) };
+  const go = `#/seance?o=${u.sys.id}&r=%23%2F`;   // tout passe par le même entraînement : la séance de cette ouverture
+  const lesson = i >= 0 ? { label: 'Continuer', href: go } : { label: 'Voir l\'ouverture', href: openingUrl(u) };
   if (r.kind === 'oubli') { const g = recentDeviations(store.games, store.state.fixed, BR, Date.now(), 30, 50).find(x => BR[refBranch(x, BR)!]?.sys.id === u.sys.id);
-    return g ? { label: 'Rejouer la ligne', href: lineUrl(refBranch(g, BR)!, 'drill', g.id) } : lesson; }
+    return g ? { label: 'Rejouer la ligne', href: `#/seance?l=${refBranch(g, BR)!}&r=%23%2F` } : lesson; }
   if (r.kind === 'revoir') { const ids = ownLines(u.sys).map(b => b.id).filter(id => { const s = store.state.br[id]; return s?.runs && isDue(s); });
-    return { label: 'Revoir maintenant', run: () => { setLS(LAST_KEY, u.sys.id); location.hash = startSession(`${shortName(u.sys.titre)}, à revoir`, ids, `#/o/${u.sys.id}`); } }; }
+    return ids.length ? { label: 'Revoir maintenant', href: go } : lesson; }
   return lesson;
 }
 const sideWord = (u: Unit) => `${u.bloc.titre}, ${u.bloc.side === 'w' ? 'avec les Blancs' : 'avec les Noirs'}`;
@@ -268,7 +269,7 @@ export function nextUp(): { u: Unit; why: string; side: string; label: string; l
   // une partie récente est passée par une variante précise : c'est elle qu'on lance, pas le chapitre en cours
   if (top.kind === 'oubli') { const g = recentDeviations(store.games, store.state.fixed, BR, Date.now(), 30, 50).find(x => BR[refBranch(x, BR)!]?.sys.id === top.f.u.sys.id), id = g ? refBranch(g, BR)! : null;
     if (g && id) { const br = BR[id].br, known = passed(store.state.br[id]), name = lineTitle(br.titre);
-      return { u: top.f.u, side: sideWord(top.f.u), line: id, href: lineUrl(id, 'drill', g.id), label: known ? 'Rejouer cette variante' : 'Apprendre cette variante',
+      return { u: top.f.u, side: sideWord(top.f.u), line: id, href: `#/seance?l=${id}&r=%23%2F`, label: known ? 'Rejouer cette ligne' : 'Apprendre cette ligne',
         why: `${known ? 'Tu la connaissais et tu l\'as quittée' : br.role === 'erreur' ? 'Ton adversaire a joué ce piège et tu n\'as pas trouvé la punition' : 'Tu l\'as rencontrée et tu ne la connais pas encore'} contre ${esc(g.opp)} : ${esc(name)}.` }; } }
   const L = top.f.u.lessons.find(l => l.state === 'cur' || l.state === 'crack');
   return { u: top.f.u, why: WHY[top.kind](top.f), side: sideWord(top.f.u), line: L ? lessonIds(L)[0] ?? L.ids[0] : undefined, ...actionOf(top) };

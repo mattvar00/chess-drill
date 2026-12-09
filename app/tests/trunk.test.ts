@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { Chess } from 'chess.js';
 import rep from '../src/data/repertoire.json';
-import { tree, cardById, kidsOf, pathTo, edgesOf, linesOf, learnLines, reviewTargets, freeTargets, drawReply, shouldReschedule, trunk, trunkOf, trunkOk, TRUNK_MIN, cardState, cardKnown, cardStatus, sessionQueue, reviewCard, trunkCount, SESSION_SIZE, SESSION_NEW } from '../src/core/trunk';
+import { courseLines, deepLines, deepLearn, deepDue, lineStatus, anyCard, tree, cardById, kidsOf, pathTo, edgesOf, linesOf, learnLines, reviewTargets, freeTargets, drawReply, shouldReschedule, trunk, trunkOf, trunkOk, TRUNK_MIN, cardState, cardKnown, cardStatus, sessionQueue, reviewCard, trunkCount, SESSION_SIZE, SESSION_NEW } from '../src/core/trunk';
 import type { PosState } from '../src/core/types';
 import type { Repertoire } from '../src/core/types';
 
@@ -125,5 +125,33 @@ describe('l\'arbre : les lignes depuis le coup 1', () => {
     const now = Date.now(), known = reviewCard(undefined, true, now);
     expect(shouldReschedule(known, true, now)).toBe(false); expect(shouldReschedule(known, false, now)).toBe(true);
     expect(shouldReschedule(undefined, true, now)).toBe(true); expect(shouldReschedule(reviewCard(undefined, true, now - 10 * 86400000), true, now)).toBe(true);
+  });
+});
+
+describe('aller plus loin : le reste du cours dans le même entraînement', () => {
+  const key = (f: string) => f.split(' ').slice(0, 4).join(' ');
+  it('chaque ligne du cours se rejoue fiche par fiche, et partage ses positions avec l\'arbre', () => {
+    let deep = 0, shared = 0;
+    for (const b of R.blocs) for (const s of b.systemes) for (const l of courseLines(s.id)) {
+      const g = new Chess(); expect(l.path.length, l.id).toBeGreaterThan(0); expect(l.side).toBe(b.side);
+      l.path.forEach((c, i) => { const o = l.opp[i]; if (o) g.move({ from: o.uci.slice(0, 2), to: o.uci.slice(2, 4), promotion: o.uci[4] });
+        expect(key(g.fen()), `${l.id}:${i}`).toBe(key(c.fen)); expect(anyCard(c.id)).toBe(c); if (c.deep) deep++; else { shared++; expect(cardById(c.id)).toBe(c); }
+        g.move({ from: c.uci.slice(0, 2), to: c.uci.slice(2, 4), promotion: c.uci[4] }); });
+      expect(l.path.slice(0, l.deepFrom).every(c => !c.deep)).toBe(true);
+    }
+    expect(deep).toBeGreaterThan(1000); expect(shared).toBeGreaterThan(300);
+  });
+  it('les lignes plus loin d\'une ouverture : uniques, les suites des positions fréquentes d\'abord', () => {
+    const sys = tree().find(c => c.p > 0.03 && c.par)!.sys, L = deepLines([sys]);
+    expect(L.length).toBeGreaterThan(0); expect(L.every(l => l.deepFrom < l.path.length)).toBe(true);
+    expect(new Set(L.map(l => l.path.map(c => c.id).join(' '))).size).toBe(L.length);
+    const w = L.map(l => (l.deepFrom ? l.path[l.deepFrom - 1].p : 0)); expect(w).toEqual([...w].sort((a, b) => b - a));
+  });
+  it('apprendre plus loin : dans l\'ordre, sans dépasser le budget ; réviser : la ligne coupée à la dernière position due', () => {
+    const sys = tree().find(c => c.p > 0.03 && c.par)!.sys, L = deepLines([sys]), now = Date.now(), old = reviewCard(undefined, true, now - 10 * 86400000), fresh = reviewCard(undefined, true, now);
+    const first = deepLearn(L, () => undefined, 4); expect(first[0]).toBe(L[0]); expect(deepLearn(L, () => fresh, 4)).toEqual([]);
+    expect(lineStatus(L[0].path, () => undefined)).toBe('new'); expect(lineStatus(L[0].path, () => fresh, now)).toBe('known'); expect(lineStatus(L[0].path, () => old, now)).toBe('due');
+    const target = L[0].path[L[0].deepFrom], due = deepDue(L, c => (c === target ? old : fresh), now);
+    expect(due.length).toBe(1); expect(due[0].path[due[0].path.length - 1]).toBe(target); expect(deepDue(L, () => fresh, now)).toEqual([]);
   });
 });
