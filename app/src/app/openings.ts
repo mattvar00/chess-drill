@@ -4,6 +4,7 @@
  * - la page d'une ouverture : ton score, où se jouent tes défaites, tes variantes, tes parties, puis de quoi travailler.
  * Un score n'est coloré que s'il s'écarte nettement de 50 % ; sous 15 parties, il reste gris (trop peu pour juger).
  */
+import { trunkDock, trunkRow, trunkTiles } from './trunk';
 import { Chess, tryMove, uciToObj } from '../core/chess';
 import { refBranch } from '../core/drill';
 import { keyMoment, myWp } from '../core/stats';
@@ -15,7 +16,7 @@ import { $, esc, icon, plural } from '../ui/dom';
 import { BR, REP, store } from './store';
 import { lossPhase } from './course';
 import { arenaUrl } from './arena';
-import { bindListDock, bindPath, courseBoard, courseDock, listDock, pathBlock, setCurrentCourse, shortName, unitFor } from './path';
+import { bindPath, courseBoard, courseDock, pathBlock, setCurrentCourse, shortName, unitFor } from './path';
 import { lineUrl } from './session';
 import { gameUrl } from './games';
 import { passed } from '../core/path';
@@ -43,6 +44,8 @@ function gamesBySys(): Map<string, Game[]> {
 /** Le nom de l'ouverture : la partie avant « : », sauf quand elle ne dit rien (« Les autres : Fermée, Grand Prix… »). */
 export const famTitle = (t: string) => { const [a, ...r] = t.split(' : '); return shortName(r.length && /^les autres$/i.test(a.trim()) ? r.join(' : ') : a); };
 const famName = (s: System) => famTitle(s.titre);
+/** Les cours d'une même ouverture (« Sveshnikov : ligne principale », « … quand il prend en c6 »). */
+export const familySystems = (sysId: string): System[] => familyOf(sysId)?.list ?? [];
 const partName = (s: System) => { const t = s.titre.split(' : '); return t.length > 1 ? t.slice(1).join(' : ') : 'le cours'; };
 function familyOf(sysId: string): { b: Bloc; list: System[] } | null {
   for (const b of REP.blocs) { const s = b.systemes.find(x => x.id === sysId); if (s) return { b, list: b.systemes.filter(x => famName(x) === famName(s) && (x.statut !== 'alternatif' || x.id === s.id)) }; }
@@ -81,17 +84,18 @@ export function viewOpeningList(root: HTMLElement) {
   }).filter(g => g.played.length).sort((a, c) => (a.b.side === c.b.side ? c.all.length - a.all.length : a.b.side === 'w' ? -1 : 1));
   /** Une ouverture qui a plusieurs cours les nomme dans la liste : on sait qu'ils existent avant d'ouvrir la page. */
   const courses = (s: System) => { const l = familyOf(s.id)?.list ?? []; return l.length > 1 ? ` · ${l.length} cours : ${l.map(x => esc(partName(x))).join(', ')}` : ''; };
-  const row = (b: Bloc, s: System, gs: Game[]) => { const p = scoreOf(gs), v = verdict(p, gs.length);
-    return `<a class="orow" href="${openingUrl(s.id)}">${courseBoard(unitFor(b, s))}<span class="ot"><b>${esc(famName(s))}</b>${bar(p, v)}<small>${plural(gs.length, 'partie')}${courses(s)}</small></span>${pct(p, v)}</a>`; };
+  // chaque ouverture : ce que tu sais de son tronc (la barre et « x sur y positions »), et ton score en partie
+  const fam = (s: System) => (familyOf(s.id)?.list ?? [s]).map(x => x.id);
+  const row = (b: Bloc, s: System, gs: Game[]) => { const p = scoreOf(gs), v = verdict(p, gs.length), t = trunkRow(fam(s));
+    return `<a class="orow" href="#/t/${s.id}">${courseBoard(unitFor(b, s))}<span class="ot"><b>${esc(famName(s))}</b>${t ? `<span class="obar" aria-hidden="true"><i style="--w:${t.w}%"></i></span>` : bar(p, v)}<small>${t ? `${t.text} · ` : ''}${plural(gs.length, 'partie')}</small></span>${pct(p, v)}</a>`; };
   // le sommaire : une pastille par groupe, qui reste en haut pendant qu'on défile et mène droit au groupe (tout reste visible, rien n'est replié)
   const short = (b: Bloc) => { const t = b.titre.replace(/^contre\s+/i, ''); return /^les autres/i.test(t) ? 'Autres coups' : t; };
   const jump = groups.length > 1 ? `<nav class="ojump" aria-label="Aller à un groupe">${groups.map((g, i) => `<button type="button" data-g="${g.b.id}"${i ? '' : ' class="on"'}><i class="${g.b.side}" aria-hidden="true"></i><span class="sr">${g.b.side === 'w' ? 'Avec les Blancs, ' : 'Avec les Noirs, '}</span>${esc(short(g.b))}</button>`).join('')}</nav>` : '';
-  root.innerHTML = `${jump}<div class="ol">${groups.map(g => { const p = scoreOf(g.all), v = verdict(p, g.all.length);
+  root.innerHTML = `${jump}${trunkTiles()}<div class="ol">${groups.map(g => { const p = scoreOf(g.all), v = verdict(p, g.all.length);
       return `<section id="og-${g.b.id}"><h2 class="oh">${esc(groupName(g.b))}<span class="opct ${v}">${p} %</span></h2><div class="surf ocard">${g.played.map(x => row(g.b, x.s, x.gs)).join('')}</div></section>`; }).join('')}
-    ${unseen.length ? `<details class="ounseen"><summary>Pas encore jouées <span>${unseen.length}</span></summary><div class="surf ocard">${unseen.map(x => `<a class="orow" href="${openingUrl(x.s.id)}">${courseBoard(unitFor(x.b, x.s))}<span class="ot"><b>${esc(famName(x.s))}</b><small>${x.b.side === 'w' ? 'Blancs' : 'Noirs'} · ${esc(x.b.titre.toLowerCase())}</small></span>${icon('chev', 'chev')}</a>`).join('')}</div></details>` : ''}
-    <p class="onote">Vert ou rouge : nettement au-dessus ou en dessous de 50 %. Gris : moins de ${MIN_N} parties, trop peu pour juger.</p></div>${listDock()}`;
+    ${unseen.length ? `<details class="ounseen"><summary>Pas encore jouées <span>${unseen.length}</span></summary><div class="surf ocard">${unseen.map(x => `<a class="orow" href="#/t/${x.s.id}">${courseBoard(unitFor(x.b, x.s))}<span class="ot"><b>${esc(famName(x.s))}</b><small>${x.b.side === 'w' ? 'Blancs' : 'Noirs'} · ${esc(x.b.titre.toLowerCase())}</small></span>${icon('chev', 'chev')}</a>`).join('')}</div></details>` : ''}
+    <p class="onote">Vert ou rouge : nettement au-dessus ou en dessous de 50 %. Gris : moins de ${MIN_N} parties, trop peu pour juger.</p></div>${trunkDock()}`;
   bindJump(root);
-  bindListDock(root);
 }
 
 /* ---------- la page d'une ouverture ---------- */

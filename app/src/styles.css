@@ -1493,3 +1493,19 @@ main .surf.card.list:has(>.egrow){--inset:76px}
 .stback .ic{width:20px;height:20px}
 .stepper i.pk{box-shadow:0 0 0 2px var(--ground),0 0 0 4px var(--c-ink)}
 #peeknav .btn.pri{font-weight:600}
+
+/* ---------- le tronc : la séance du jour, les positions d'une ouverture ---------- */
+.ttiles{margin:0 0 6px}.ttiles .obar{margin-top:6px}
+.tlist .ttiles{margin-top:4px}.tlist .ocard{margin:10px 0 0}
+.trow .tstat{flex:none;padding:5px 10px;border-radius:999px;font-size:12.5px;font-weight:600;background:var(--soft);color:var(--c-mute)}
+.trow .tstat.ok{color:var(--ok)}.trow .tstat.due{color:var(--soft-ink)}
+.tmore{margin:18px var(--pad) 0;font-size:14px}.tmore a{color:var(--c-mute);text-decoration:underline;text-underline-offset:3px}
+.cdock a.cgo{display:flex;justify-content:center;text-decoration:none}.cdock .cgo.calm{background:var(--soft);color:var(--ink)}.cdock .cgo.solo{align-items:center}
+.tsess #tx{margin:10px 0 0}.tsess #tx:empty{display:none}
+@media(max-width:899px){.tsess .stepper{padding:0 var(--pad)}}
+.actions.tduo{display:grid;grid-template-columns:1fr 1.6fr;gap:10px}
+.mvb-freq{--k:#0B1626;min-width:58%}
+.tend{padding:18px var(--pad) 0}.tend .thero{align-items:center;padding:26px 14px}.tend .thero .tn{font-size:44px}
+.tend .tline{margin:0;font-size:15px;line-height:1.45;color:var(--c-ink)}
+.tendact{position:fixed;left:0;right:0;bottom:0;padding:16px var(--pad) calc(22px + env(safe-area-inset-bottom));display:flex;justify-content:center}
+.tendact .btn{flex:1;max-width:420px;display:flex;justify-content:center;align-items:center;text-decoration:none}

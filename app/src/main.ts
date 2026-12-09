@@ -1,6 +1,7 @@
 /** Point d'entrée : coquille de l'app et navigation par adresse (#/…), pour que le bouton retour du téléphone fonctionne. */
 import '@fontsource-variable/onest';
-import { famTitle, viewOpeningList, viewOpeningPage } from './app/openings';
+import { famTitle, familySystems, viewOpeningList, viewOpeningPage } from './app/openings';
+import { mountTrunkSession, viewTrunkList } from './app/trunk';
 import { mountConvert } from './app/convert';
 import { mountArena } from './app/arena';
 import './styles.css';
@@ -129,6 +130,11 @@ function routeTo() {
       // « Mes parties » est une sous-page du cours : la flèche y ramène
       if (v === 'parties') shell(so ? famTitle(so.titre) : 'Ouverture', 'Mes parties', `#/o/${p[1]}`, TRAIN); else shell(so ? famTitle(so.titre) : 'Ouverture', '', oFrom, TRAIN);
       cleanup = viewOpeningPage(view, p[1], v === 'parties' ? v : 'chemin') || null; }
+    else if (p[0] === 'seance') { const one = q.get('c') || undefined;
+      shell('Séance', '', '#/rep', null, '', 'session');
+      cleanup = mountTrunkSession(view, (t, sub) => { $('#title').textContent = t; $('#subtitle').textContent = sub; document.title = `${t} · Chess Drill`; }, one); }
+    else if (p[0] === 't' && p[1]) { const fam = familySystems(p[1]); if (!fam.length) { location.replace('#/rep'); return; }
+      shell(famTitle(fam[0].titre), 'Les positions que tu rencontres', '#/rep', TRAIN); viewTrunkList(view, fam); }
     else if (p[0] === 'rep' && p[1] === 'chercher') { shell('Chercher en jouant les coups', 'Tes lignes qui passent par la position', '#/rep', TRAIN, '', 'board'); cleanup = mountFreeExplorer(view, '#/rep', true); }
     else if (p[0] === 'rep') { shell('Ouvertures', '', null, TRAIN); viewOpeningList(view); view.insertAdjacentHTML('afterbegin', '<header class="pagehead"><h1>Ouvertures</h1></header>'); }
     else if (p[0] === 'ouvertures') { location.replace('#/progres?v=ouvertures'); return; }

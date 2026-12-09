@@ -13,6 +13,8 @@ export interface AppState {
   br: Record<string, BranchState>; fault: Record<string, PosState>; ignored: Record<string, boolean>;
   pref: Record<string, string>; fixed: Record<string, boolean>; settings: Record<string, unknown>;
   wood?: unknown[]; woodCur?: unknown; maia?: unknown; planDone?: Record<string, unknown>;
+  /** Le tronc : l'état de chaque position, par identifiant de fiche. */
+  trunk?: Record<string, PosState>;
   /** Dames gagnées : ouverture → date de la promotion. Une dame gagnée reste gagnée, même si des lignes s'ajoutent. */
   queens?: Record<string, number>;
   /** Parties Arena : les plus récentes d'abord (voir app/arena.ts). */

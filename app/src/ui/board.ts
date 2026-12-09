@@ -52,9 +52,9 @@ export class Board {
    * Dessine par-dessus la position (à rappeler après chaque `set`) : flèches, cases colorées, pastille sur une case.
    * `cls` choisit la couleur (classes CSS .arr-*, .mk-*, .mvb-*).
    */
-  overlay(o: { arrows?: { from: string; to: string; cls: string }[]; marks?: { sq: string; cls: string }[]; badge?: { sq: string; text: string; cls: string; label: string } | null }) {
+  overlay(o: { arrows?: { from: string; to: string; cls: string }[]; marks?: { sq: string; cls: string }[]; badge?: { sq: string; text: string; cls: string; label: string } | null; badges?: { sq: string; text: string; cls: string; label: string }[] }) {
     for (const m of o.marks ?? []) this.sq(m.sq)?.classList.add('mk', 'mk-' + m.cls);
-    if (o.badge) this.sq(o.badge.sq)?.insertAdjacentHTML('beforeend', `<span class="mvb mvb-${o.badge.cls}" role="img" aria-label="${o.badge.label}">${o.badge.text}</span>`);
+    for (const b of [...(o.badge ? [o.badge] : []), ...(o.badges ?? [])]) this.sq(b.sq)?.insertAdjacentHTML('beforeend', `<span class="mvb mvb-${b.cls}" role="img" aria-label="${b.label}">${b.text}</span>`);
     const c = (s: string): [number, number] => { const f = FILES.indexOf(s[0]), r = +s[1]; return this.orient === 'w' ? [(f + 0.5) * 100, (8 - r + 0.5) * 100] : [(7 - f + 0.5) * 100, (r - 0.5) * 100]; };
     this.svg.innerHTML = (o.arrows ?? []).map(a => { const [x1, y1] = c(a.from), [x2, y2] = c(a.to), dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1;
       const ex = x2 - (dx / L) * 34, ey = y2 - (dy / L) * 34, nx = -dy / L, ny = dx / L;   // la tige s'arrête sous la pointe

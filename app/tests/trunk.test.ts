@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { Chess } from 'chess.js';
 import rep from '../src/data/repertoire.json';
-import { trunk, trunkOf, trunkOk, TRUNK_MIN } from '../src/core/trunk';
+import { trunk, trunkOf, trunkOk, TRUNK_MIN, cardState, cardKnown, cardStatus, sessionQueue, reviewCard, trunkCount, SESSION_SIZE, SESSION_NEW } from '../src/core/trunk';
+import type { PosState } from '../src/core/types';
 import type { Repertoire } from '../src/core/types';
 
 const R = rep as unknown as Repertoire;
@@ -37,4 +38,39 @@ describe('le tronc', () => {
     const c = T.find(x => x.ok.length)!; expect(trunkOk(c, c.uci)).toBe(true); expect(trunkOk(c, c.ok[0])).toBe(true); expect(trunkOk(c, 'a1a1')).toBe(false);
   });
   it('les fiches d\'un cours sont rangées dedans', () => { const s = T[5].sys; expect(trunkOf(s).length).toBeGreaterThan(0); expect(trunkOf(s).every(c => c.sys === s)).toBe(true); });
+});
+
+describe('la séance', () => {
+  const T = trunk(), now = 1_800_000_000_000, DAY = 86400000;
+  it('sans rien savoir : les positions les plus fréquentes, pas plus que la taille d\'une séance', () => {
+    const q = sessionQueue(T, () => undefined, now);
+    expect(q.length).toBe(SESSION_SIZE); expect(q.map(c => c.id)).toEqual(T.slice(0, SESSION_SIZE).map(c => c.id));
+  });
+  it('les positions à revoir passent avant les nouvelles, et il reste de la place pour du nouveau', () => {
+    const st = new Map<string, PosState>(T.slice(20, 40).map(c => [c.id, { reps: 2, ivl: 3, due: now - DAY, last: now - 4 * DAY }]));
+    const q = sessionQueue(T, c => st.get(c.id), now);
+    expect(q.length).toBe(SESSION_SIZE); expect(q.filter(c => st.has(c.id)).length).toBe(SESSION_SIZE - SESSION_NEW); expect(st.has(q[0].id)).toBe(true);
+  });
+  it('une position ratée repasse avant une position plus fréquente réussie', () => {
+    const a = T[30], b = T[10]; const st = new Map<string, PosState>([[a.id, { reps: 3, ivl: 1, lapses: 8, due: now - 1 }], [b.id, { reps: 3, ivl: 3, lapses: 0, due: now - 1 }]]);
+    const q = sessionQueue([a, b], c => st.get(c.id), now); expect(q[0].id).toBe(a.p * 9 > b.p ? a.id : b.id);
+  });
+  it('quand tout est su et rien n\'est dû, la séance est vide', () => {
+    expect(sessionQueue(T, () => ({ reps: 1, ivl: 5, due: now + DAY }), now)).toEqual([]);
+  });
+  it('réussie : sue et revue dans trois jours ; ratée : à revoir demain', () => {
+    const ok = reviewCard(undefined, true, now); expect(cardKnown(ok)).toBe(true); expect(ok.due).toBe(now + 3 * DAY); expect(cardStatus(ok, now)).toBe('known');
+    const ko = reviewCard(ok, false, now); expect(cardKnown(ko)).toBe(false); expect(ko.due).toBe(now + DAY); expect(cardStatus(ko, now + 2 * DAY)).toBe('due');
+    expect(cardStatus(undefined, now)).toBe('new');
+  });
+  it('une variante du cours déjà réussie valide ses positions, tant que la fiche n\'a pas été jouée', () => {
+    const c = T[3], line = { clean: 2, runs: 3, last: now - DAY, due: now + 5 * DAY, ivl: 6, ease: 2.4, fails: 0 };
+    const s = cardState(c, {}, { [c.line]: line }); expect(cardKnown(s)).toBe(true); expect(s!.due).toBe(line.due);
+    expect(cardState(c, {}, { [c.line]: { ...line, clean: 0 } })).toBeUndefined();
+    const own = { reps: 4, ivl: 1, due: now }; expect(cardState(c, { [c.id]: own }, { [c.line]: line })).toBe(own);
+  });
+  it('le compte : sues, à revoir, nouvelles', () => {
+    const st = new Map<string, PosState>([[T[0].id, { reps: 1, ivl: 3, due: now + 2 * DAY }], [T[1].id, { reps: 1, ivl: 1, due: now - 1 }], [T[2].id, { reps: 2, ivl: 3, due: now + DAY / 2 }]]);
+    const n = trunkCount(T, c => st.get(c.id), now); expect(n).toEqual({ total: T.length, known: 2, due: 1, fresh: T.length - 3, tomorrow: 1 });
+  });
 });
