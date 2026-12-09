@@ -1509,9 +1509,10 @@ main .surf.card.list:has(>.egrow){--inset:76px}
 .cdock a.cgo{display:flex;justify-content:center;text-decoration:none}.cdock .cgo.calm{background:var(--soft);color:var(--ink)}.cdock .cgo.solo{align-items:center}
 .tsess #tx{margin:10px 0 0}.tsess #tx:empty{display:none}
 @media(max-width:899px){.tsess .stepper{padding:0 var(--pad)}}
-.actions.tduo{display:grid;grid-template-columns:1fr 1.6fr;gap:10px}
+.actions.tduo{display:grid;grid-template-columns:1fr 1.6fr;gap:10px}.actions.tduo a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none}
 .mvb-freq{--k:#0B1626;min-width:58%}
 .tend{padding:18px var(--pad) 0}.tend .thero{align-items:center;padding:26px 14px}.tend .thero .tn{font-size:44px}
+.tend .tile .tn.tname{font-size:19px;line-height:1.2;letter-spacing:-.01em;margin:4px 0 2px}
 .tend .tline{margin:0;font-size:15px;line-height:1.45;color:var(--c-ink)}
 .tendact{position:fixed;left:0;right:0;bottom:0;padding:16px var(--pad) calc(22px + env(safe-area-inset-bottom));display:flex;justify-content:center}
 .tendact .btn{flex:1;max-width:420px;display:flex;justify-content:center;align-items:center;text-decoration:none}

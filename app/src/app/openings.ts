@@ -4,7 +4,7 @@
  * - la page d'une ouverture : ton score, où se jouent tes défaites, tes variantes, tes parties, puis de quoi travailler.
  * Un score n'est coloré que s'il s'écarte nettement de 50 % ; sous 15 parties, il reste gris (trop peu pour juger).
  */
-import { trunkDock, trunkRow, trunkTiles } from './trunk';
+import { registerFamilies, trunkDock, trunkRow, trunkTiles } from './trunk';
 import { Chess, tryMove, uciToObj } from '../core/chess';
 import { refBranch } from '../core/drill';
 import { keyMoment, myWp } from '../core/stats';
@@ -172,3 +172,8 @@ export function viewOpeningPage(root: HTMLElement, sysId: string, tab: OTab = 'c
 }
 /** Le cours s'ouvre comme « cours en cours » : c'est lui que montre la page du cours. */
 function bindCourse(root: HTMLElement) { root.querySelectorAll<HTMLElement>('[data-course]').forEach(a => a.addEventListener('click', () => setCurrentCourse(a.dataset.course!))); }
+
+/** Toutes les ouvertures (familles de cours), pour que la séance du jour en choisisse une. */
+registerFamilies(() => { const seen = new Set<string>(), out: { name: string; ids: string[] }[] = [];
+  for (const b of REP.blocs) for (const s of b.systemes) { const l = familyOf(s.id)?.list ?? [s]; if (seen.has(l[0].id)) continue; seen.add(l[0].id); out.push({ name: famName(l[0]), ids: l.map(x => x.id) }); }
+  return out; });

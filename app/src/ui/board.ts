@@ -28,15 +28,15 @@ export class Board {
 
   constructor(private el: HTMLElement, private o: BoardOpts) { el.classList.add('board'); }
 
-  /** Affiche une position. `animate` : fait glisser la pièce du dernier coup et joue son bruit. */
-  set(game: Chess, orient: Color, last: Move | null = null, animate = false) {
+  /** Affiche une position. `animate` : fait glisser la pièce du dernier coup et joue son bruit (`quiet` : sans le bruit). */
+  set(game: Chess, orient: Color, last: Move | null = null, animate = false, quiet = false) {
     this.game = game; this.last = last; this.sel = null; this.legal = []; this.shown = []; this.pin = null;
     if (this.built !== orient) { this.orient = orient; this.build(); }
     this.render();
     if (animate && last) {
       if (!this.dropped) { this.slide(last.from, last.to);
         if (last.flags.includes('k') || last.flags.includes('q')) { const r = last.color === 'w' ? '1' : '8', k = last.flags.includes('k'); this.slide((k ? 'h' : 'a') + r, (k ? 'f' : 'd') + r); } }
-      if (lastGesture > this.born) SFX.forMove(last);
+      if (!quiet && lastGesture > this.born) SFX.forMove(last);
     }
     this.dropped = false;
   }
