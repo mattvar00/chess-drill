@@ -157,7 +157,7 @@ describe('cours : chapitres et méthode', () => {
     expect(u.lessons.map(l => l.name)).toEqual([...chaptersOf(course.filter(b => !b.plus))!.map(c => c.name), 'Tirées de tes parties']);
     const sh = u.lessons.slice(0, -1).map(l => c5.shares![l.name!]); expect(sh).toEqual([...sh].sort((x, y) => y - x));
     expect(u.lessons.length).toBeLessThanOrEqual(6); expect(course.filter(b => !b.plus).length).toBeLessThanOrEqual(16);
-    expect(u.lessons[2].ids).toEqual(['C5b6', 'C5b10', 'C5b3', 'C5b2']);
+    expect(u.lessons[2].ids).toEqual(['C5b3', 'C5b2']);
   });
   it('chaque variante du cours a un rôle, une explication, des coups légaux, finit sur un coup à soi, et explique chacun de tes coups', () => {
     expect(course.length).toBeGreaterThanOrEqual(19);
@@ -205,7 +205,7 @@ describe('cours : chapitres et méthode', () => {
     expect(mv('C1x3')[t].san).toBe('Nxd4');
   });
   it('il reste toujours un coup à jouer soi-même', () => {
-    const a = mv('C5b5'), t = trunkOf(a, [a], 'w');
+    const a = mv('C5b4'), t = trunkOf(a, [a], 'w');
     expect(t).toBeLessThan(a.length); expect(t % 2).toBe(0);
   });
 });
