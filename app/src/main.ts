@@ -137,7 +137,7 @@ function routeTo() {
       const only = q.get('c') || undefined, line = q.get('l') || undefined, review = q.get('rv') || undefined, learn = q.get('a') || q.get('o') || undefined;
       const home = only || line || learn ? undefined : review ? '#/rep' : undefined, from = q.get('r') ? backOf(q, '#/rep') : home;
       shell('Ouvertures', '', from ?? '#/rep', null, '', 'session');
-      cleanup = mountTrunkSession(view, (t, sub) => { $('#title').textContent = t; $('#subtitle').textContent = sub; document.title = `${t} · Chess Drill`; }, { only, line: line && BR[line] ? line : undefined, review, learn, back: from });
+      cleanup = mountTrunkSession(view, (t, sub) => { $('#title').textContent = t; $('#subtitle').textContent = sub; document.title = `${t} · Chess Drill`; }, { only, line: line && BR[line] ? line : undefined, review, learn, variant: q.get('v') != null ? Number(q.get('v')) : undefined, back: from });
       // sans retour imposé, la croix ramène à la page de l'ouverture travaillée : la séance vient de la choisir
       if (!from) { const b = document.getElementById('back') as HTMLAnchorElement | null, f = getLastOpening(); if (b && f) b.href = `#/o/${f}`; } }
     else if (p[0] === 't' && p[1]) { location.replace(`#/o/${p[1]}`); return; }

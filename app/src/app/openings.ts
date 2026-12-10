@@ -89,7 +89,7 @@ export function viewOpeningList(root: HTMLElement) {
   const row = (b: Bloc, s: System, gs: Game[]) => { const p = scoreOf(gs), v = verdict(p, gs.length), t = trunkRow(fam(s));
     // toute la ligne ouvre les positions ; le bouton à droite lance la séance de cette ouverture
     if (!t) return `<a class="orow" href="#/o/${s.id}">${courseBoard(unitFor(b, s))}<span class="ot"><b>${esc(famName(s))}</b>${bar(p, v)}<small>${plural(gs.length, 'partie')}</small></span>${pct(p, v)}</a>`;
-    return `<div class="orow osplit"><a class="olink" href="#/o/${s.id}">${courseBoard(unitFor(b, s))}<span class="ot"><b>${esc(famName(s))}</b><span class="obar" aria-hidden="true"><i style="--w:${t.w}%"></i></span><small>${t.text}</small></span></a>${t.next ? play(`a=${s.id}`, `Apprendre la ligne suivante : ${famName(s)}`) : ''}</div>`; };
+    return `<div class="orow osplit"><a class="olink" href="#/o/${s.id}">${courseBoard(unitFor(b, s))}<span class="ot"><b>${esc(famName(s))}</b><span class="obar" aria-hidden="true"><i style="--w:${t.w}%"></i></span><small>${t.text} · ${p} % en ${plural(gs.length, 'partie')}</small></span></a>${t.next ? play(`a=${s.id}`, `Apprendre la ligne suivante : ${famName(s)}`) : ''}</div>`; };
   const play = (scope: string, label: string) => `<a class="oplay" href="#/seance?${scope}&r=%23%2Frep" aria-label="${esc(label)}">${icon('play')}</a>`;
   // le sommaire : une pastille par groupe, qui reste en haut pendant qu'on défile et mène droit au groupe (tout reste visible, rien n'est replié)
   const short = (b: Bloc) => { const t = b.titre.replace(/^contre\s+/i, ''); return /^les autres/i.test(t) ? 'Autres coups' : t; };

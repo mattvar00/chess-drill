@@ -245,27 +245,32 @@ export function stateById(id: string, own: Record<string, PosState> | undefined,
   return cardState({ id, line: BY_ID.get(id)?.line ?? OWNER.get(id) ?? '' } as TrunkCard, own, lines);
 }
 /**
- * Une ligne d'une ouverture, telle que la liste la montre. `ids` : ses positions depuis le coup 1. Deux sortes, une seule liste :
- * les lignes fréquentes (`end` : leur dernière position dans l'arbre, `from` : l'endroit où elles quittent les lignes d'avant),
- * puis les lignes du cours qui vont plus loin (`line` : leur identifiant, `d` : le rang où elles sortent de l'arbre).
+ * Une ligne d'une ouverture : une ligne du cours, avec son nom. `ids` : ses positions depuis le coup 1 ; `d` : le rang où
+ * elle sort de l'arbre des positions fréquentes ; `end` : sa dernière position dans cet arbre (pour sa fréquence et sa vignette).
  */
-export interface OpeningLine { key: string; ids: string[]; end?: TrunkCard; from?: number; line?: string; d?: number }
-const OPEN_CACHE = new Map<string, OpeningLine[]>();
-/** Les lignes d'une ouverture (un ou plusieurs cours), dans l'ordre où on les apprend : la plus fréquente d'abord, les plus profondes à la fin. */
-export function openingLines(sys: string[]): OpeningLine[] {
-  const ck = sys.join(','), hit = OPEN_CACHE.get(ck); if (hit) return hit;
-  const out: OpeningLine[] = [], shown = new Set<string>(), rest = linesOf(sys);
-  while (rest.length) {
-    let bi = 0, bs = -1; rest.forEach((l, k) => { const f = l.find(c => !shown.has(c.id)), sc = f ? f.p + l[l.length - 1].p * 1e-3 : 0; if (sc > bs) { bs = sc; bi = k; } });
-    const path = rest.splice(bi, 1)[0]; let from = path.findIndex(c => !shown.has(c.id)); if (from < 0) from = path.length - 1; for (const c of path) shown.add(c.id);
-    out.push({ key: `c:${path[path.length - 1].id}`, ids: path.map(c => c.id), end: path[path.length - 1], from });
-  }
-  // plus loin : les lignes du cours qui sortent de l'arbre ; celles qui prolongent les positions les plus fréquentes d'abord
-  const seenPath = new Set<string>(), deep = INDEX.filter(l => sys.includes(l.s) && l.d < l.ids.length).filter(l => { const k = l.ids.join(' '); if (seenPath.has(k)) return false; seenPath.add(k); return true; });
-  const w = (l: IndexedLine) => (l.d ? BY_ID.get(l.ids[l.d - 1])?.p ?? 0 : 0);
-  for (const { l } of deep.map((l, i) => ({ l, i })).sort((a, b) => w(b.l) - w(a.l) || a.i - b.i)) out.push({ key: `l:${l.id}`, ids: l.ids, line: l.id, d: l.d, end: l.d ? BY_ID.get(l.ids[l.d - 1]) : undefined });
-  OPEN_CACHE.set(ck, out); return out;
+export interface OpeningLine { key: string; ids: string[]; line: string; d: number; end?: TrunkCard }
+/** Une variante : un chapitre du cours, avec ses lignes. `name` : « La Méran » ; `moves` : « 5.e3 Nbd7 6.Bd3 » quand le cours le dit. */
+export interface Variant { name: string; moves: string; lines: OpeningLine[] }
+const VAR_CACHE = new Map<string, Variant[]>(), CH = new Map<string, string>();
+for (const b of REPERTOIRE.blocs) for (const sy of b.systemes) for (const br of sy.branches) if (br.ch) CH.set(br.id, br.ch);
+const OTHER = 'Autres lignes';
+/**
+ * Les variantes d'une ouverture (un ou plusieurs cours), de la plus jouée contre toi à la plus rare, et dans chacune ses
+ * lignes dans le même ordre. Deux lignes qui passent par exactement les mêmes positions n'en font qu'une.
+ */
+export function variantsOf(sys: string[]): Variant[] {
+  const ck = sys.join(','), hit = VAR_CACHE.get(ck); if (hit) return hit;
+  const seenPath = new Set<string>(), w = (l: OpeningLine) => l.end?.p ?? 0, groups = new Map<string, OpeningLine[]>();
+  for (const l of INDEX) { if (!sys.includes(l.s)) continue; const k = l.ids.join(' '); if (seenPath.has(k)) continue; seenPath.add(k);
+    const ch = CH.get(l.id) ?? OTHER, list = groups.get(ch) ?? []; if (!list.length) groups.set(ch, list);
+    list.push({ key: `l:${l.id}`, ids: l.ids, line: l.id, d: l.d, end: l.d ? BY_ID.get(l.ids[l.d - 1]) : undefined }); }
+  const out: Variant[] = [...groups.entries()].map(([ch, lines]) => { const cut = ch.indexOf(' : '), nm = cut > 0 ? ch.slice(cut + 3) : ch;
+    return { name: nm[0].toUpperCase() + nm.slice(1), moves: cut > 0 ? ch.slice(0, cut) : '', lines: lines.map((l, i) => ({ l, i })).sort((a, b) => w(b.l) - w(a.l) || a.i - b.i).map(x => x.l) }; });
+  const top = (v: Variant) => (v.name === OTHER ? -1 : Math.max(...v.lines.map(w)));
+  out.sort((a, b) => top(b) - top(a)); VAR_CACHE.set(ck, out); return out;
 }
+/** Toutes les lignes d'une ouverture, variante après variante. */
+export const openingLines = (sys: string[]): OpeningLine[] => variantsOf(sys).flatMap(v => v.lines);
 export type LineStatus = 'new' | 'due' | 'done';
 /** Où en est une ligne : `new` tant qu'une de ses positions n'a jamais été jouée, `due` si l'une est à revoir, sinon `done` (apprise). */
 export function statusOfLine(ids: string[], st: (id: string) => PosState | undefined, now = Date.now()): LineStatus {
@@ -284,9 +289,8 @@ export function linesToReview(lines: OpeningLine[], st: (id: string) => PosState
     if (!l.ids.some(id => !covered.has(id) && posDue(st(id), now))) continue; out.push(l); for (const id of l.ids) covered.add(id); }
   return out;
 }
-/** Le chemin jouable d'une ligne de la liste : ses fiches et les coups adverses. (Rejoue le cours concerné pour les lignes plus loin.) */
+/** Le chemin jouable d'une ligne : ses fiches et les coups adverses. (Rejoue le cours concerné.) */
 export function playable(l: OpeningLine): { path: TrunkCard[]; opp: (Via | undefined)[] } | null {
-  if (!l.line) { const path = l.end ? pathTo(l.end) : []; return path.length ? { path, opp: path.map(c => c.via) } : null; }
   const idx = INDEX_BY_ID.get(l.line), cl = idx ? courseLines(idx.s).find(x => x.id === l.line) : undefined;
   return cl ? { path: cl.path, opp: cl.opp } : null;
 }

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { Chess } from 'chess.js';
 import rep from '../src/data/repertoire.json';
-import { openingLines, statusOfLine, nextToLearn, linesToReview, playable, stateById, courseLines, deepLines, deepLearn, deepDue, lineStatus, anyCard, tree, cardById, kidsOf, pathTo, edgesOf, linesOf, learnLines, reviewTargets, freeTargets, drawReply, shouldReschedule, trunk, trunkOf, trunkOk, TRUNK_MIN, cardState, cardKnown, cardStatus, sessionQueue, reviewCard, trunkCount, SESSION_SIZE, SESSION_NEW } from '../src/core/trunk';
+import { variantsOf, openingLines, statusOfLine, nextToLearn, linesToReview, playable, stateById, courseLines, deepLines, deepLearn, deepDue, lineStatus, anyCard, tree, cardById, kidsOf, pathTo, edgesOf, linesOf, learnLines, reviewTargets, freeTargets, drawReply, shouldReschedule, trunk, trunkOf, trunkOk, TRUNK_MIN, cardState, cardKnown, cardStatus, sessionQueue, reviewCard, trunkCount, SESSION_SIZE, SESSION_NEW } from '../src/core/trunk';
 import type { PosState } from '../src/core/types';
 import type { Repertoire } from '../src/core/types';
 
@@ -161,11 +161,15 @@ describe('une ouverture = une liste de lignes', () => {
   it('l\'index calculé à la construction dit la même chose que le cours rejoué', () => {
     for (const sys of allSys) for (const l of openingLines([sys])) { const p = playable(l); expect(p, l.key).toBeTruthy(); expect(p!.path.map(c => c.id), l.key).toEqual(l.ids); expect(p!.opp.length).toBe(l.ids.length); }
   });
-  it('la liste : les lignes fréquentes d\'abord (de la plus à la moins fréquente), puis celles qui vont plus loin, sans doublon', () => {
-    const sys = tree().find(c => c.p > 0.03 && c.par)!.sys, L = openingLines([sys]), firstDeep = L.findIndex(l => l.line);
-    expect(L.length).toBeGreaterThan(3); expect(firstDeep).toBeGreaterThan(0); expect(L.slice(firstDeep).every(l => l.line)).toBe(true);
+  it('les variantes : nommées, sans doublon de ligne, de la plus jouée à la plus rare, « Autres lignes » en dernier', () => {
+    const sys = tree().find(c => c.p > 0.03 && c.par)!.sys, V = variantsOf([sys]), L = openingLines([sys]);
+    expect(V.length).toBeGreaterThan(1); expect(V.every(v => v.name && v.lines.length)).toBe(true); expect(L.length).toBe(V.reduce((a, v) => a + v.lines.length, 0));
     expect(new Set(L.map(l => l.key)).size).toBe(L.length); expect(new Set(L.map(l => l.ids.join(' '))).size).toBe(L.length);
-    const freq = L.slice(0, firstDeep).map(l => cardById(l.ids[l.from!])!.p); expect(freq).toEqual([...freq].sort((a, b) => b - a));
+    const named = V.filter(v => v.name !== 'Autres lignes'), top = named.map(v => Math.max(...v.lines.map(l => l.end?.p ?? 0))); expect(top).toEqual([...top].sort((a, b) => b - a));
+    if (V.some(v => v.name === 'Autres lignes')) expect(V[V.length - 1].name).toBe('Autres lignes');
+    for (const v of V) { const w = v.lines.map(l => l.end?.p ?? 0); expect(w).toEqual([...w].sort((a, b) => b - a)); }
+    // toutes les lignes du cours sont dans une variante, à un doublon de chemin près
+    const all = R.blocs.flatMap(b => b.systemes.map(s => s.id)).flatMap(id => openingLines([id])); expect(all.length).toBeGreaterThan(350);
   });
   it('apprendre : la première ligne pas encore jouée en entier ; réviser : seulement des lignes apprises, sans doublon', () => {
     const sys = tree().find(c => c.p > 0.03 && c.par)!.sys, L = openingLines([sys]), now = Date.now(), ok = reviewCard(undefined, true, now), old = reviewCard(undefined, true, now - 30 * 86400000);
@@ -173,12 +177,11 @@ describe('une ouverture = une liste de lignes', () => {
     const first = new Set(L[0].ids), st1 = (id: string) => (first.has(id) ? ok : undefined);
     expect(statusOfLine(L[0].ids, st1, now)).toBe('done'); expect(nextToLearn(L, st1)).toBe(L.find(l => l.ids.some(id => !first.has(id))));
     expect(linesToReview(L, st1, now)).toEqual([]);
-    // une seule position due, partagée par plusieurs lignes apprises : une seule ligne à réviser
     const shared = L[0].ids[0]; expect(linesToReview(L, id => (id === shared ? old : ok), now).length).toBe(1);
     expect(statusOfLine(L[0].ids, id => (id === shared ? old : ok), now)).toBe('due');
   });
   it('une position hors de l\'arbre hérite de la ligne du cours déjà apprise', () => {
-    const l = openingLines(allSys.slice(0, 3)).find(x => x.line)!, deepId = l.ids[l.d!], now = Date.now();
+    const l = openingLines(allSys.slice(0, 3)).find(x => x.d < x.ids.length)!, deepId = l.ids[l.d], now = Date.now();
     expect(stateById(deepId, undefined, {})).toBeUndefined();
     const owner = [...R.blocs.flatMap(b => b.systemes.flatMap(s => s.branches.map(x => x.id)))].find(id => stateById(deepId, undefined, { [id]: { clean: 1, last: now, due: now + 86400000 } as never }));
     expect(owner).toBeTruthy(); expect(stateById(deepId, { [deepId]: reviewCard(undefined, false, now) }, {})!.lapses).toBe(1);
