@@ -3,15 +3,14 @@
  * (en haut de sa page), et le bilan d'une leçon. Une ouverture = une réponse à un plan adverse, 6 cases au plus ;
  * le pion avance d'une case par leçon réussie, la dame au bout. Une dame gagnée reste gagnée.
  */
-import { caseOf, earnedQueen, freshFromGames, ownLines, passed, unitOf, unitsOf, type Lesson, type Unit } from '../core/path';
+import { earnedQueen, freshFromGames, ownLines, passed, unitOf, unitsOf, type Lesson, type Unit } from '../core/path';
 import type { Bloc, System } from '../core/types';
 import { syncSoon } from './api';
 import { recommend, type Facts, type Reco, type RecoKind } from '../core/reco';
-import { punishLines, punishRow } from './exits';
 import { scanExits } from '../core/scan';
 import { myWp } from '../core/stats';
 import type { Game } from '../core/types';
-import { chapParts, lineName, lineTitle, nomTitle, plainName, popBars, roleLabel, shortNom, typeLabel, varLabel, variantTitle } from '../core/names';
+import { chapParts, lineTitle, varLabel } from '../core/names';
 import { recentDeviations, refBranch } from '../core/drill';
 import { lineUrl } from './session';
 import { isDue } from '../core/schedule';
@@ -19,7 +18,7 @@ import { meetCounts } from '../core/rank';
 import { miniBoard, pieceSrc } from '../ui/board';
 import { confetti } from '../ui/fx';
 import { Chess, tryMove, uciToObj } from '../core/chess';
-import { $, esc, icon, plural } from '../ui/dom';
+import { esc, icon, plural } from '../ui/dom';
 import { BR, REP, lastLesson, planLines, save, store } from './store';
 import { startSession } from './session';
 
@@ -42,8 +41,6 @@ const played = (u: Unit) => u.sys.statut !== 'alternatif';
 function currentUnit(units = allUnits()): Unit {
   return recommend(factsOf(units)).todo[0]?.f.u ?? units.find(played) ?? units[0];
 }
-/** Ouvre la page d'une ouverture (son chemin en haut). */
-export function openUnit(_blocId: string, sysId: string) { location.hash = `#/o/${sysId}`; }
 
 /** Les lignes à jouer quand on (re)lance une case : celles qui ne sont pas encore sues pour la case en cours,
  *  celles qui reviennent en révision pour une case à revoir, toutes pour une case réussie qu'on veut rejouer. */
@@ -99,15 +96,6 @@ function bubble(u: Unit, L: Lesson, i: number, x: number) {
     ${L.name ? (() => { const c = chapParts(L.name!); return `<p class="pbn">${c.key ? esc(c.key) : esc(c.idea)}</p>${c.key ? `<p class="pbo">${esc(c.idea)}</p>` : ''}`; })() : `<p class="pbn">Case ${i + 1}</p>`}
     ${note ? `<p class="pbw">${note}</p>` : ''}${pips}${count}${goal}</div>`;
 }
-/** Nom court d'un chapitre pour le chemin : ce qui précède la virgule, les deux-points ou la parenthèse (le nom complet est dans la bulle). */
-/** Sur le chemin : un chapitre nommé par ses coups (« 7.Bc4 Nb6… ») prend le nom officiel que partagent ses variantes, quand il y en a un. */
-const chapLabel = (L: Lesson) => { const n = L.name!;
-  const c = new Map<string, number>(); for (const id of L.ids) { const x = BR[id].br.nom; if (x) c.set(x, (c.get(x) ?? 0) + 1); }
-  const best = [...c].sort((a, b) => b[1] - a[1])[0]; return best && best[1] * 2 >= L.ids.length ? nomTitle(best[0]) : shortChap(n); };
-const shortChap = (n: string) => { const s = n.split(/,| : | \(/)[0].trim(); return s.length >= 3 ? s : n; };
-/** Ce que contient une case, en trois mots : combien de pièges à punir, combien de variantes de théorie. */
-const trapsOf = (L: Lesson) => { const t = L.ids.filter(id => BR[id].br.role === 'erreur').length, th = L.ids.filter(id => BR[id].br.role === 'theorie').length;
-  return t || th ? [t ? plural(t, 'piège') : '', th ? `${th} théorie` : ''].filter(Boolean).join(' · ') : plural(L.ids.length, 'ligne'); };
 /** Une case du chemin : réussie (or), à revoir (point rouge), le pion (case en cours), pas encore ouverte, et la dame au bout. Toutes se touchent : la bulle dit ce qu'elles contiennent. */
 function step(u: Unit, L: Lesson, i: number, sel: number) {
   const kept = u.promoted && u.lessons.some(l => l.state === 'cur' || l.state === 'lock'), last = i === u.lessons.length - 1 && !kept, x = X[i % X.length], cur = L.state === 'cur', on = i === sel;
@@ -117,7 +105,6 @@ function step(u: Unit, L: Lesson, i: number, sel: number) {
     ${L.name && !on ? (() => { const c = chapParts(L.name!); return `<span class="plab ${x <= 50 ? 'r' : 'l'}" style="${x <= 50 ? `left:calc(${x}% + 46px);max-width:calc(${100 - x}% - 50px)` : `right:calc(${100 - x}% + 46px);max-width:calc(${x}% - 50px)`}"><b>${esc(c.key || c.idea)}</b>${c.key ? `<small class="pid">${esc(c.idea)}</small>` : ''}${/good|bad/.test(playStat(L.ids).html) ? playStat(L.ids).html : ''}</span>`; })() : ''}
     ${on ? bubble(u, L, i, x) : ''}</div>`;
 }
-const legend = `<p class="plegend"><span><i class="lg done"></i>réussie</span><span><i class="lg crack"></i>à revoir</span><span><i class="lg cur"></i>le pion : en cours</span><span><i class="lg lock"></i>à venir</span></p>`;
 
 const pathCells = (u: Unit) => { const sel = selOf(u), open = u.lessons.some(l => l.state === 'cur' || l.state === 'lock');
   // dame déjà gagnée et nouvelles lignes ajoutées : la dame reste au bout du chemin, après la nouvelle case
@@ -128,8 +115,6 @@ export function strip(u: Unit) {
   return `<span class="estrip mini">${u.lessons.map((l, i) => { const last = i === u.lessons.length - 1;
     return `<span class="ecell ${l.state}${l.state === 'cur' ? ' pawn' : ''}">${l.state === 'cur' ? `<img src="${pieceSrc('p')}" alt="">` : last && !u.promoted && l.state === 'lock' ? `<img class="qghost" src="${pieceSrc('q')}" alt="">` : ''}</span>`; }).join('')}</span>`;
 }
-const where = (u: Unit) => { const c = caseOf(u), fresh = u.lessons.some(l => l.state === 'cur');
-  return u.promoted ? (fresh ? `Promue, nouvelle case : ${c.k} sur ${c.n}` : 'Promue') : `Case ${c.k} sur ${c.n}`; };
 
 /** Les variantes à revoir d'un cours (déjà jouées, et dues). */
 const dueIds = (u: Unit) => ownLines(u.sys).map(b => b.id).filter(id => { const s = store.state.br[id]; return s?.runs && isDue(s); });
@@ -199,26 +184,6 @@ export function bindPath(root: HTMLElement, u: Unit) {
     path.querySelector<HTMLElement>('.psq.sel')?.focus({ preventScroll: true });
   });
 }
-/** Ce que le socle de la liste propose (gardé entre le dessin et les gestes). */
-let dockUp: ReturnType<typeof nextUp> = null;
-const allDue = () => allUnits().flatMap(dueIds);
-/**
- * Le socle de la liste des ouvertures, au même endroit que sur la page d'un cours : la suite que les recommandations mettent en tête
- * (le cours et son chapitre), et « Réviser » pour ce qui est à revoir, tous cours confondus.
- */
-export function listDock(): string {
-  const up = dockUp = nextUp(), due = allDue().length; if (!up && !due) return '';
-  const L = up?.u.lessons.find(l => l.state === 'cur' || l.state === 'crack'), c = L?.name ? chapParts(L.name) : null, chap = c ? c.key || c.idea : '';
-  const main = up ? `<button class="btn pri cgo" id="bUp"><b>${esc(up.label)}</b><small>${esc(shortName(up.u.sys.titre))}${chap ? ` · ${esc(chap)}` : ''}</small></button>` : '';
-  const rev = !due ? '' : up ? `<button class="btn cside" id="bRevAll" aria-label="Réviser, ${due} à revoir">${icon('refresh')}<span>Réviser</span><i class="cnb">${due}</i></button>`
-    : `<button class="btn pri cgo" id="bRevAll"><b>Réviser</b><small>${due} à revoir</small></button>`;
-  return `<div class="cdock">${main}${rev}</div>`;
-}
-/** Les gestes du socle de la liste. La révision prend au plus 15 lignes à la fois : une séance qui se termine. */
-export function bindListDock(root: HTMLElement) {
-  root.querySelector('#bUp')?.addEventListener('click', () => { if (dockUp) runUp(dockUp); });
-  root.querySelector('#bRevAll')?.addEventListener('click', () => { const ids = allDue().slice(0, 15); if (ids.length) location.hash = startSession('À revoir', ids, '#/rep', ids[0], { exit: '#/rep', ordered: true }); });
-}
 /** L'ouverture d'une page, avec sa progression (pour `pathBlock`). */
 export const unitFor = (bloc: Bloc, sys: System) => allUnits().find(u => u.sys.id === sys.id) ?? unitOf(bloc, sys, store.state.br, {}, Date.now(), queens());
 
@@ -274,23 +239,11 @@ export function nextUp(): { u: Unit; why: string; side: string; label: string; l
   const L = top.f.u.lessons.find(l => l.state === 'cur' || l.state === 'crack');
   return { u: top.f.u, why: WHY[top.kind](top.f), side: sideWord(top.f.u), line: L ? lessonIds(L)[0] ?? L.ids[0] : undefined, ...actionOf(top) };
 }
-/** La carte du cours recommandé : la position qui t'attend, pourquoi maintenant, où en est le pion, et un bouton. La même sur l'accueil et sur Ouvertures. */
-export function featured(up: NonNullable<ReturnType<typeof nextUp>>, id = 'bUp'): string {
-  let board = ''; if (up.line && BR[up.line]) { const { br, bloc } = BR[up.line], g = new Chess(); for (const m of br.moves) if (!tryMove(g, uciToObj(m.uci))) break; board = miniBoard(g, bloc.side); }
-  return `<section class="surf today feat2"><p class="label">Recommandé maintenant</p>
-    <div class="today-top"><div class="today-text"><h2>${esc(shortName(up.u.sys.titre))}</h2><p class="rside">${esc(up.side)}</p><p>${up.why}</p></div>${board}</div>
-    ${strip(up.u)}
-    <button class="btn pri block" id="${id}">${up.label}</button><a class="quiet" href="${openingUrl(up.u)}">Voir le cours</a></section>`;
-}
 export const runUp = (up: NonNullable<ReturnType<typeof nextUp>>) => { if (up.run) up.run(); else location.hash = up.href!; };
 
 /** Une couleur par famille d'ouvertures (le premier coup de l'adversaire) : on repère d'un coup d'œil où l'on est. */
 const FAMILY: Record<string, string> = { A: '#7FB0FF', B: '#F58CA8', F: '#4FD1C5', C: '#5FC58A', D: '#F0A35E', E: '#B79CFF' };
 export const familyColor = (blocId: string) => FAMILY[blocId] ?? 'var(--accent-text)';
-/** Les recommandations suivantes, après celle de la carte : pour avoir le choix sans chercher. */
-export function otherUps(skip: string): { u: Unit; why: string }[] {
-  return recommend(factsOf(allUnits()), 6).todo.filter(r => r.f.u.sys.id !== skip).slice(0, 2).map(r => ({ u: r.f.u, why: WHY[r.kind](r.f) }));
-}
 /** Ouvertures : la liste des cours, rangés par couleur puis par premier coup adverse, avec l'avancement de chacun. Rien d'autre. */
 /** La vignette d'un cours : la position où ses variantes se séparent, vue de ton côté. */
 export function courseBoard(u: Unit): string {
@@ -299,53 +252,11 @@ export function courseBoard(u: Unit): string {
   const g = new Chess(); for (let i = 0; i < k; i++) if (!tryMove(g, uciToObj(ls[0][i].uci))) break;
   return miniBoard(g, u.bloc.side).replace('class="mini"', 'class="mini cthumb"');
 }
-/**
- * L'onglet Ouvertures tombe tout de suite sur le chemin du cours en cours : rien à chercher. Le nom du cours, en haut,
- * est un bouton : il ouvre « Tes cours » (#/rep/choisir) pour en changer.
- */
-export function viewPath(root: HTMLElement) {
-  const units = allUnits(), up = nextUp(), cur = units.find(u => u.sys.id === getLS(LAST_KEY)) ?? up?.u ?? currentUnit(units);
-  if (location.hash.startsWith('#/rep/choisir')) return pickCourse(root, units, cur);
-  // le nom du cours est dans l'en-tête ; on change de cours depuis la liste des ouvertures
-  root.innerHTML = `<div id="ccourse"></div>`;
-  // le cours lui-même, avec son bilan et ses deux vues (chemin, arbre) : une seule page par cours
-  const v = new URLSearchParams(location.hash.split('?')[1] ?? '').get('v');
-  showCourse(root.querySelector<HTMLElement>('#ccourse')!, cur.bloc, cur.sys, v === 'arbre' ? v : 'chemin', '#/cours');
-}
 /** Fait de ce cours le cours en cours (celui que montre l'onglet Ouvertures). */
 export const setCurrentCourse = (sysId: string) => setLS(LAST_KEY, sysId);
 let showCourse: (root: HTMLElement, bloc: Bloc, sys: System, tab: 'chemin' | 'arbre', base: string) => void = () => {};
 /** Branché par la page du cours (pour éviter une dépendance circulaire). */
 export const setCourseView = (f: typeof showCourse) => { showCourse = f; };
-/**
- * « Tes cours », classés par besoin : d'abord ceux qu'il est le plus utile de travailler (souvent joués et mal réussis, ou oubliés),
- * puis ceux que tu joues bien, puis ceux que tu n'as pas encore rencontrés. Un seul ordre, décidé par les recommandations.
- * Chaque ligne dit pourquoi elle est là : combien de parties, combien de points, et où tu en es dans le cours.
- */
-function pickCourse(root: HTMLElement, units: Unit[], cur: Unit) {
-  const facts = factsOf(units), fBy = new Map(facts.map(f => [f.u.sys.id, f])), rec = recommend(facts, 99);
-  const rank = new Map(rec.todo.map((r, i) => [r.f.u.sys.id, i]));
-  const needs = (f: Facts) => rank.has(f.u.sys.id) && (f.games > 0 || f.due > 0 || f.devs > 0 || f.punir > 0);
-  const work = facts.filter(needs).sort((a, b) => rank.get(a.u.sys.id)! - rank.get(b.u.sys.id)!);
-  const form = facts.filter(f => f.games > 0 && !needs(f)).sort((a, b) => (b.score ?? 0) - (a.score ?? 0) || b.games - a.games);
-  const rest = facts.filter(f => f.games === 0 && !needs(f)).sort((a, b) => knownN(b.u) - knownN(a.u) || +played(b.u) - +played(a.u));
-  const row = (f: Facts) => { const u = f.u, n = pathLines(u).length, k = knownN(u), on = u.sys.id === cur.sys.id;
-    const meta = f.games ? `${plural(f.games, 'partie')}${f.score != null ? ` · ${Math.round(f.score)} %` : ''}` : on ? 'en cours' : '';
-    return `<button type="button" class="rowi crow" data-pick="${u.sys.id}" data-name="${esc(norm(u.sys.titre))}" style="--fam:${familyColor(u.bloc.id)}">${courseBoard(u)}<span class="body"><span class="ctop2"><b><i class="cdisc ${u.bloc.side}" title="${u.bloc.side === 'w' ? 'Avec les Blancs' : 'Avec les Noirs'}"></i>${esc(shortName(u.sys.titre))}</b>${meta ? `<small>${meta}</small>` : ''}</span>
-      <span class="prog" role="img" aria-label="${k} variantes sues sur ${n}"><b style="width:${n ? Math.round(100 * k / n) : 0}%"></b></span></span>${u.promoted ? `<img class="qwon" src="${pieceSrc('q')}" alt="Dame gagnée">` : ''}</button>`; };
-  const sec = (title: string, fs: Facts[], fold = 0) => !fs.length ? '' : `<section class="grp"><h2>${title}</h2><div class="surf card list">${(fold ? fs.slice(0, fold) : fs).map(row).join('')}</div>
-    ${fold && fs.length > fold ? `<details class="others"><summary>Voir les ${fs.length - fold} autres</summary><div class="surf card list">${fs.slice(fold).map(row).join('')}</div></details>` : ''}</section>`;
-  void fBy;
-  root.innerHTML = `<header class="pagehead pickhead"><h1>Tes cours</h1><a class="btn" href="#/rep">Fermer</a></header>
-    <div class="rsearch"><label class="sr" for="qRep">Chercher une ouverture</label><input id="qRep" type="search" placeholder="Chercher : Londres, Alapin, Slave…" autocomplete="off"></div>
-    ${sec('À travailler', work)}${sec('En forme', form)}${sec(work.length || form.length ? 'Pas encore rencontrées' : 'Tous les cours', rest, work.length || form.length ? 5 : 0)}
-    <a class="quiet" href="#/explorer?r=${encodeURIComponent('#/rep')}">Explorer une position</a>`;
-  root.addEventListener('click', e => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-pick]'); if (!b) return; setLS(LAST_KEY, b.dataset.pick!); location.hash = '#/rep'; });
-  const q = $<HTMLInputElement>('#qRep', root);
-  q.addEventListener('input', () => { const t = norm(q.value.trim()); if (t) root.querySelectorAll<HTMLDetailsElement>('details.others').forEach(d => { d.open = true; });
-    root.querySelectorAll<HTMLElement>('[data-pick]').forEach(r => { r.hidden = !!t && !r.dataset.name!.includes(t); }); });
-}
-const norm = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 /** Une ligne quittée en partie : contre qui, ce que tu as joué, ce que dit ta ligne. Mène au drill de cette ligne. */
 export function devRow(g: import('../core/types').Game) {
@@ -353,12 +264,6 @@ export function devRow(g: import('../core/types').Game) {
   const when = new Date(g.t * 1000).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
   return `<a class="rowi" href="${lineUrl(id, 'drill', g.id)}"><span class="body"><b>${esc(lineTitle(BR[id].br.titre))}</b>
     <small>Contre ${esc(g.opp)}, ${when} : tu as joué <span class="mv no">${esc(g.a.played ?? '')}</span>${exp.length ? `, ta ligne dit ${exp.map(x => `<span class="mv yes">${esc(x)}</span>`).join(' ou ')}` : ''}</small></span>${icon('chev', 'chev')}</a>`;
-}
-
-/** Ce que la carte « Tes ouvertures » de S'entraîner affiche : l'ouverture en cours et où en est son pion. */
-export function pathSummary() {
-  const u = currentUnit();
-  return { u, cells: u.lessons.map(l => l.state) };
 }
 
 /** Bilan d'une leçon : le pion avance (ou pas encore), et la promotion si l'ouverture est finie. */
@@ -389,7 +294,5 @@ export function viewLessonEnd(root: HTMLElement) {
   root.querySelector('#bNext')?.addEventListener('click', () => startLesson(u, ni));
 }
 
-/** Le cours d'une carte « Pour toi » : on l'ouvre comme cours en cours. */
-export function openCourse(u: Unit) { setLS(LAST_KEY, u.sys.id); location.hash = `#/o/${u.sys.id}`; }
 /** Le cours en cours (celui que montre #/cours). */
 export const courseNow = () => { const u = allUnits(); return (u.find(x => x.sys.id === getLS(LAST_KEY)) ?? nextUp()?.u ?? currentUnit(u))?.sys ?? null; };

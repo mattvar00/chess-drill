@@ -5,7 +5,6 @@
  *  - multicœur quand la page est « cross-origin isolated » (en-têtes COOP/COEP de Cloudflare Pages), sinon plusieurs moteurs mono-thread en parallèle.
  */
 import { cleanFen } from '../core/chess';
-import type { EvalEntry } from '../core/types';
 
 export interface EngineResult { cp: number | null; mate: number | null; best: string | null; pv: string[]; alt: { uci: string; cp: number | null; mate: number | null } | null }
 export const canThread = () => typeof SharedArrayBuffer !== 'undefined' && (globalThis as { crossOriginIsolated?: boolean }).crossOriginIsolated === true;
@@ -54,11 +53,6 @@ export class Engine {
   }
   kill() { try { this.w.terminate(); } catch { /* déjà arrêté */ } }
 }
-export const toEntry = (e: EngineResult, deep = false): EvalEntry => {
-  const o: EvalEntry = { c: e.cp, m: e.mate, b: e.best, p: e.pv.slice(0, 4) }; if (e.alt) { o.b2 = e.alt.uci; o.c2 = e.alt.cp; o.m2 = e.alt.mate; } if (deep) o.deep = 1; return o;
-};
-/** Nombre de moteurs en parallèle quand on n'a pas le multicœur. */
-export function laneCount(): number { const hc = navigator.hardwareConcurrency || 2; const mobile = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent); return Math.max(1, Math.min(mobile ? 2 : 4, hc - 1)); }
 
 let main: Engine | null = null;
 const NO_THREADS = 'cd_engine_single';
@@ -73,12 +67,4 @@ export async function mainEngine(): Promise<Engine> {
     try { await e.ready; main = e; return e; } catch { e.kill(); localStorage.setItem(NO_THREADS, '1'); }
   }
   main = new Engine(1); try { await main.ready; } catch (e) { main = null; throw e; } return main;
-}
-/** Vérification en profondeur ; en cas de plantage, on relance le moteur et on réessaie moins profond. */
-export async function deepEval(fen: string, depth: number, movetime: number): Promise<EvalEntry | null> {
-  for (const [d, mpv] of [[depth + 6, 2], [depth + 3, 1]] as const) {
-    try { const e = await mainEngine(); return toEntry(await e.eval(fen, d, Math.max(1200, movetime * 4), mpv), true); }
-    catch { if (main) main.kill(); main = null; }
-  }
-  return null;
 }

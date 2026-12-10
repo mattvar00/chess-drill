@@ -6,13 +6,11 @@ import { Chess, tryMove } from '../core/chess';
 import { devOk, refBranch } from '../core/drill';
 import { phaseAt, type Phase } from '../core/phase';
 import { myWp } from '../core/stats';
-import type { Bloc, Branch, Color, Game, System } from '../core/types';
+import type { Bloc, Branch, Game, System } from '../core/types';
 import { miniBoard } from '../ui/board';
-import { esc, icon, plural } from '../ui/dom';
+import { esc, plural } from '../ui/dom';
 import { BR, REP, store } from './store';
-import { lineUrl } from './session';
 
-const chev = icon('chev', 'chev');
 export type CourseTab = 'chemin' | 'arbre';
 export const gamesOfSystem = (sys: System) => store.games.filter(g => { const id = refBranch(g, BR); return !!id && BR[id].sys.id === sys.id; }).sort((a, b) => b.t - a.t);
 
@@ -27,7 +25,6 @@ export function lossPhase(g: Game): Phase | null {
   return at < 0 ? null : phaseAt(at, g.st?.ph);
 }
 const PH: Record<Phase, string> = { ouv: "dès l'ouverture", mil: 'en milieu de partie', fin: 'en finale' };
-const WHY: Record<Phase, string> = { ouv: 'c\'est la théorie qui te manque.', mil: 'ce sont les plans qui te manquent.', fin: 'c\'est la finale qui te coûte.' };
 export interface Bilan { n: number; score: number; losses: number; phase: Phase | null; inPhase: number; exit: string; exitN: number }
 export function bilanOf(sys: System, games = gamesOfSystem(sys)): Bilan {
   const n = games.length, pts = games.reduce((a, g) => a + (g.res === 'W' ? 1 : g.res === 'D' ? .5 : 0), 0);
@@ -45,11 +42,6 @@ export function bilanOf(sys: System, games = gamesOfSystem(sys)): Bilan {
   return { n, score: n ? Math.round(100 * pts / n) : 0, losses: lost.length, phase: top && top[1] ? top[0] : null, inPhase: top ? top[1] : 0, exit, exitN: e?.[1] ?? 0 };
 }
 const scoreCls = (p: number) => p < 40 ? 'low' : p < 55 ? 'mid' : 'high';
-function bilanBlock(b: Bilan): string {
-  if (!b.n) return '<section class="surf card cbilan"><span class="dim">Pas encore de partie dans cette ouverture.</span></section>';
-  return `<section class="surf card cbilan"><div class="cbtop"><b class="cbs ${scoreCls(b.score)}">${b.score} %</b><span class="dim">sur tes ${plural(b.n, 'partie')}</span></div>
-    ${b.phase && b.inPhase >= 2 ? `<p>${b.inPhase} défaite${b.inPhase > 1 ? 's' : ''} sur ${b.losses} se jouent <b>${PH[b.phase]}</b> : ${WHY[b.phase]}</p>` : ''}</section>`;
-}
 
 /* ---------- les vues ---------- */
 export function courseTabs(base: string, tab: CourseTab): string {
@@ -60,7 +52,6 @@ export function courseTabs(base: string, tab: CourseTab): string {
 export function courseHead(sys: System, base: string, tab: CourseTab): string {
   return courseTabs(base, tab);
 }
-export const bilanHtml = (sys: System) => bilanBlock(bilanOf(sys));
 
 /* ---------- l'arbre ---------- */
 interface TNode { san: string; ply: number; kids: Map<string, TNode>; brs: string[] }

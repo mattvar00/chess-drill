@@ -1,57 +1,33 @@
 /** Écrans de listes : Aujourd'hui, Répertoire (blocs → systèmes → lignes). */
-import { isDue, isValid } from '../core/schedule';
+import { isDue } from '../core/schedule';
 import { recentDeviations, refBranch } from '../core/drill';
 import type { Bloc, Branch, System } from '../core/types';
 import { esc, plural, $, icon } from '../ui/dom';
-import { miniBoard, pieceSrc } from '../ui/board';
-import { meetCounts } from '../core/rank';
+import { miniBoard } from '../ui/board';
 import { endDue, endFen, endgameGames, material } from './endgame';
 import { openingPlan } from './trunk';
-import { bindPath, courseBoard, courseDock, devRow, familyColor, nextUp, openCourse, otherUps, pathBlock, runUp, setCourseView, shortName, unitFor } from './path';
-import { caseOf, chaptersOf, knownLines, ownLines } from '../core/path';
-import { lineName, lineTitle, nomTitle, plainName, popBars, roleLabel, shortNom, typeLabel, variantTitle } from '../core/names';
-import { structureStats } from '../core/stats';
+import { bindPath, courseBoard, courseDock, devRow, familyColor, nextUp, pathBlock, runUp, setCourseView, shortName, unitFor } from './path';
+import { chaptersOf, knownLines, ownLines } from '../core/path';
+import { nomTitle, variantTitle } from '../core/names';
 import { Chess, tryMove, uciToObj } from '../core/chess';
-import { ALL_IDS, BR, REP, markPlan, planDone, store, trainingDays } from './store';
-import { dayKey, streak, trainedToday } from '../core/streak';
+import { BR, REP, markPlan, planDone, store, trainingDays } from './store';
+import { streak, trainedToday } from '../core/streak';
 import { lineUrl, startSession } from './session';
-import { duePositions, hangFaults, priorityFaults } from '../core/wood';
+import { priorityFaults } from '../core/wood';
 import { gameRow, gameUrl } from './games';
-import { PLAN_LINES } from './trainer';
 import { startCycle } from './wood';
 import { currentWeek, stepDone } from './week';
 import { convertList } from './convert';
-import { woodHistory } from './store';
-import { coldStart, keyMoment, lastSession, myWp } from '../core/stats';
+import { keyMoment, myWp } from '../core/stats';
 import { courseHead, gamesOfSystem, mountTree, type CourseTab } from './course';
 
 const DAY = 864e5;
-const st = (id: string) => store.state.br[id];
-const validCount = (ids: string[]) => ids.filter(id => isValid(st(id))).length;
-const idsOf = (b: Bloc | System) => 'systemes' in b ? b.systemes.flatMap(s => s.branches.map(x => x.id)) : b.branches.map(x => x.id);
 const go = (label: string, pool: string[], back: string) => { location.hash = startSession(label, pool, back); };
 /** « aujourd'hui », « hier », « il y a 3 jours » : en jours de calendrier, pas en tranches de 24 heures. */
 const ago = (t: number) => { const a = new Date(t), b = new Date(); a.setHours(0, 0, 0, 0); b.setHours(0, 0, 0, 0); const d = Math.round((b.getTime() - a.getTime()) / DAY); return d <= 0 ? "aujourd'hui" : d === 1 ? 'hier' : `il y a ${d} jours`; };
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const chev = icon('chev', 'chev');
-const dueLines = (ids: string[]) => ids.filter(id => st(id)?.runs && isDue(st(id))).length;
-const dueTag = (n: number) => n ? `<span class="due">${n} à revoir</span>` : '';
-const bar = (done: number, total: number, cls = '') => `<span class="prog ${cls}" role="img" aria-label="${done} sur ${total} validées"><b style="width:${total ? Math.round(100 * done / total) : 0}%"></b></span>`;
-/** Barre d'avancement suivie du décompte « validées / total ». */
-const progLine = (ids: string[]) => { const v = validCount(ids); return `<span class="pl">${bar(v, ids.length)}<i>${v}/${ids.length}</i></span>`; };
-const validPhrase = (v: number, total: number) => `${v} ${v > 1 ? 'lignes validées' : 'ligne validée'} sur ${total}`;
-const nf = (n: number) => n.toLocaleString('fr-FR');
-
-/** Aperçu d'une ligne : la position atteinte au bout de la ligne. */
-function preview(id: string): string {
-  const { br, bloc } = BR[id], g = new Chess(); for (const m of br.moves) if (!tryMove(g, uciToObj(m.uci))) break;
-  return miniBoard(g, bloc.side);
-}
-const small = (h: string) => h.replace('class="mini"', 'class="mini sm"');
 /** Position après les `n` premiers demi-coups d'une partie. */
 function positionAt(sans: string[], n: number): Chess { const g = new Chess(); for (let i = 0; i < n; i++) if (!tryMove(g, sans[i])) break; return g; }
-/** Nom d'une ligne en mots simples : le camp et l'ouverture adverse, pas le nom de la variante. */
-const plainBloc = (id: string) => { const { bloc: b, sys } = BR[id]; return `${shortName(sys.titre)}, ${b.titre.toLowerCase()}`; };
 
 /** Les thèmes de faute, dits simplement. */
 const PLAIN_THEME: Record<string, string> = { 'Coup calme': 'un bon coup tranquille manqué', 'Pièce en prise oubliée': 'une pièce en prise oubliée', 'Pièce déposée en prise': 'une pièce donnée', 'Pièce mise en prise': 'une pièce laissée en prise',
@@ -74,19 +50,10 @@ function dailyPlan() {
   return steps;
 }
 
-/** Les 7 derniers jours, aujourd'hui à droite : un point plein par jour d'entraînement. */
-function weekStrip(days: string[]) {
-  const set = new Set(days), cells: string[] = []; let n = 0;
-  for (let k = 6; k >= 0; k--) { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - k); const on = set.has(dayKey(d.getTime())); if (on) n++;
-    cells.push(`<span class="${on ? 'on' : ''}${k ? '' : ' now'}"><i></i>${d.toLocaleDateString('fr-FR', { weekday: 'narrow' })}</span>`); }
-  return `<div class="week" role="img" aria-label="${plural(n, "jour d'entraînement", "jours d'entraînement")} sur les 7 derniers">${cells.join('')}</div>`;
-}
-
 /**
  * Aujourd'hui = « Pour toi » : une pile de cartes plein écran, une chose à faire par carte, la plus utile d'abord.
  * Pas d'étiquette « recommandé » : c'est l'ordre qui recommande. On glisse vers le haut pour la suivante.
  */
-const WARM = 'Échauffement : pièces en prise';
 export function viewHome(root: HTMLElement) {
   const up = nextUp(), steps = dailyPlan(), todo = steps.filter(s => !s.done), did = steps.filter(s => s.done);
   const days = trainingDays(), n = streak(days);
@@ -135,13 +102,6 @@ export function viewHome(root: HTMLElement) {
     if (c) cards[+c.dataset.card!].go(); else if (nx) feed.children[+nx.dataset.next!].scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   feed.addEventListener('scroll', () => { const k = Math.round(feed.scrollTop / Math.max(1, feed.clientHeight)); dots.forEach((d, i) => d.classList.toggle('on', i === k)); }, { passive: true });
 }
-
-function lineStatus(br: Branch): string {
-  const s = st(br.id), parts = [plural(Math.ceil(br.moves.length / 2), 'coup')];
-  if (s?.runs) parts.push(isValid(s) ? (isDue(s) ? 'à revoir' : `validée, revient dans ${plural(Math.max(1, Math.ceil((s.due - Date.now()) / DAY)), 'jour')}`) : `${s.clean}/2 sans faute`);
-  else parts.push('jamais jouée');
-  return parts.join(', ');
-}
 /** Tes parties jouées dans un système (d'après la ligne du répertoire suivie le plus longtemps), les plus récentes d'abord. */
 /** Ce que tes parties disent de cette ouverture : score, et ce que tu fais de la sortie d'ouverture. */
 function inYourGames(sys: System): string {
@@ -156,10 +116,9 @@ function inYourGames(sys: System): string {
 export function viewSystem(root: HTMLElement, bloc: Bloc, sys: System, tab: CourseTab = 'chemin', base?: string) {
   const back = base ?? `#/rep/${bloc.id}/${sys.id}`, played = gamesOfSystem(sys);
   const u = unitFor(bloc, sys), known = knownLines(u, store.state.br);
-  const own = ownLines(sys), nPun = sys.branches.length - own.length;
+  const own = ownLines(sys);
   const devs = recentDeviations(store.games, store.state.fixed, BR, Date.now(), 60, 10).filter(g => BR[refBranch(g, BR)!]?.sys.id === sys.id).slice(0, 3);
   const gids = new Set(played.map(g => g.id)), nFaults = store.faults.filter(f => gids.has(f.game)).length;
-  const cells = u.lessons.map(l => `<i class="${l.state}"></i>`).join('');
   // un cours : les lignes sous le nom de leur chapitre (une case du chemin), avec leur rôle ; sinon une seule liste
   const chapters = chaptersOf(own.filter(b => !b.type)), rest = own.filter(b => b.type);
   const groups: { name: string; lines: Branch[] }[] = chapters ? [...chapters, ...(rest.length ? [{ name: 'Tirées de tes parties', lines: rest }] : [])] : [{ name: '', lines: own }];

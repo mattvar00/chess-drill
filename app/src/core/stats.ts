@@ -155,5 +155,3 @@ export function byMoment(list: Game[]): { label: string; n: number; pct: number 
   const M: [string, number, number][] = [['Matin', 5, 12], ['Après-midi', 12, 18], ['Soir', 18, 22], ['Nuit', 22, 29]];
   return M.map(([label, a, b]) => { const l = list.filter(g => { const h = (new Date(g.t * 1000).getHours() + 24 - 5) % 24 + 5; return h >= a && h < b; }); return { label, n: l.length, pct: l.length ? Math.round((100 * l.filter(g => g.res === 'W').length) / l.length) : 0 }; }).filter(x => x.n >= 15);
 }
-/** La dernière session de parties (les parties séparées de moins de 20 minutes). */
-export function lastSession(list: Game[]): { t: number; games: Game[] } | null { const s = sessions(list); const last = s[s.length - 1]; return last ? { t: last[last.length - 1].t, games: last } : null; }

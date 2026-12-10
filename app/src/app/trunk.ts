@@ -16,7 +16,6 @@ import { BR, REP, markActive, save, store } from './store';
 import { syncSoon } from './api';
 
 const st = (id: string): PosState | undefined => stateById(id, store.state.trunk, store.state.br);
-const pctOf = (p: number) => { const v = p * 100; return (v >= 10 ? Math.round(v) : Math.round(v * 10) / 10).toString().replace('.', ',') + ' %'; };
 /** « 3.Bc4 » ou « 3…e6 » : le coup joué au demi-coup `ply` (compté depuis zéro). */
 const numbered = (ply: number, san: string) => `${Math.floor(ply / 2) + 1}${ply % 2 === 0 ? '.' : '…'}${san}`;
 const getLS = (k: string) => { try { return localStorage.getItem(k) || ''; } catch { return ''; } };
@@ -288,4 +287,32 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
   window.addEventListener('keydown', onKey);
   startRun();
   return () => { alive = false; for (const t of timers) clearTimeout(t); root.removeEventListener('click', onClick); window.removeEventListener('keydown', onKey); };
+}
+
+/* ---------- voir une ligne : la feuilleter coup par coup, avec ce que le coach en dit ---------- */
+
+/**
+ * La visionneuse d'une ligne : le plateau, deux flèches pour avancer et reculer (ou les touches ← →), et sous chaque coup
+ * sa note du cours. Rien n'est noté ; le bouton jaune lance la ligne dans l'entraînement. `back` : où revenir après.
+ */
+export function viewLine(root: HTMLElement, lineId: string, back: string): () => void {
+  const { br, bloc } = BR[lineId], side = bloc.side, n = br.moves.length;
+  root.innerHTML = `<div class="trainer cours tsess"><div class="tboard"><div id="board"></div><div class="stepper" id="stepper"></div></div>
+    <div class="tside"><div class="tmain"><div class="coach" id="coach" aria-live="polite"></div><div class="actions tduo" id="actions">
+      <span class="vnav"><button class="btn" id="bPrev" aria-label="Coup précédent">${icon('back')}</button><button class="btn" id="bFwd" aria-label="Coup suivant">${icon('chev')}</button></span>
+      <a class="btn pri" href="#/seance?l=${lineId}&r=${encodeURIComponent(back)}">Jouer la ligne</a></div></div></div></div>`;
+  { const t = $('.tsess', root), c = $('#coach', root); if (matchMedia('(max-width:899px)').matches) { c.classList.add('ctop'); t.insertBefore(c, t.firstChild); } }
+  const coach = $('#coach', root), stepper = $('#stepper', root), board = new Board($('#board', root), { movable: () => null, onMove: () => { /* on regarde, on ne joue pas */ } });
+  let k = 0;   // nombre de demi-coups joués sur le plateau
+  const show = (animate: boolean) => { const g = new Chess(); let last: Move | null = null; for (let i = 0; i < k; i++) last = tryMove(g, uciToObj(br.moves[i].uci));
+    board.set(g, side, last, animate);
+    const note = k ? br.notes?.[k - 1] : undefined, num = k ? numbered(k - 1, br.moves[k - 1].san) : '';
+    coach.innerHTML = coachSay(k ? 'talk' : 'idle', k ? `<p class="lead">${esc(num)}</p>${note ? `<p class="why">${esc(note.replace(/^\d*[.…]*\s*\S+(\s*[!?]+)?\s*:\s*/, ''))}</p>` : ''}` : `<p class="lead">${esc(lineTitle(br.titre))}</p><p class="why">${esc(br.intro ?? `${Math.ceil(n / 2)} coups. Avance avec la flèche.`)}</p>`);
+    stepper.innerHTML = br.moves.map((_, i) => `<i class="${i < k ? 'ok' : i === k ? 'cur' : ''}"></i>`).join('');
+    $<HTMLButtonElement>('#bPrev', root).disabled = k === 0; $<HTMLButtonElement>('#bFwd', root).disabled = k === n; };
+  const go = (d: number) => { const to = Math.max(0, Math.min(n, k + d)); if (to === k) return; k = to; show(d > 0); };
+  const onClick = (e: Event) => { const b = (e.target as HTMLElement).closest('button'); if (b?.id === 'bPrev') go(-1); else if (b?.id === 'bFwd') go(1); };
+  const onKey = (e: KeyboardEvent) => { if (e.key === 'ArrowRight') { e.preventDefault(); go(1); } else if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); } };
+  root.addEventListener('click', onClick); window.addEventListener('keydown', onKey); show(false);
+  return () => { root.removeEventListener('click', onClick); window.removeEventListener('keydown', onKey); };
 }

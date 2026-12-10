@@ -10,7 +10,6 @@ import { advantageChart, bindChart, eloChart, setAdvantageCursor } from '../ui/c
 import { $, esc, icon, plural } from '../ui/dom';
 import { BR, store } from './store';
 import { pullChessCom, fullGame } from './api';
-import { lineUrl } from './session';
 import { devOk, refBranch } from '../core/drill';
 import { insightsHtml } from './insights';
 import { skillGames, skillProfile, type SkillRow } from '../core/skill';
@@ -18,8 +17,6 @@ import { themeLabel } from '../core/wood';
 import { punishRate } from './exits';
 import { lineTitle } from '../core/names';
 import { shortName } from './path';
-import { passed } from '../core/path';
-import { isDue } from '../core/schedule';
 import { explorerSlot } from './explorer';
 import { endRecord } from './endgame';
 import { viewOpenings } from './course';
@@ -30,20 +27,6 @@ const TC: Record<string, string> = { bullet: 'Bullet', blitz: 'Blitz', rapid: 'R
 const day = (t: number, long = false) => new Date(t * 1000).toLocaleDateString('fr-FR', long ? { day: 'numeric', month: 'long', year: 'numeric' } : { day: 'numeric', month: 'short' });
 const num = (i: number) => `${Math.floor(i / 2) + 1}${i % 2 ? '…' : '.'}`;
 export const gameUrl = (id: string, ply?: number, back?: string) => `#/partie/${encodeURIComponent(id)}${ply != null || back ? '?' + new URLSearchParams({ ...(ply != null ? { i: String(ply) } : {}), ...(back ? { r: back } : {}) }) : ''}`;
-
-/** Progrès : la part des erreurs adverses punies dans l'ouverture, sur 4 semaines, et vers les sorties d'ouverture. */
-/** Ce que tu sais : les variantes apprises dans tes cours, celles à revoir, ce que tu as travaillé cette semaine, tes dames. */
-export function knowBlock(): string {
-  const ids = Object.keys(BR).filter(id => BR[id].sys.statut !== 'plan'), st = store.state.br, now = Date.now();
-  const known = ids.filter(id => passed(st[id])), due = ids.filter(id => st[id]?.runs && isDue(st[id], now)), week = ids.filter(id => (st[id]?.last ?? 0) > now - 7 * 864e5);
-  const by = (side: 'w' | 'b') => { const all = ids.filter(id => BR[id].bloc.side === side); return `${all.filter(id => passed(st[id])).length} sur ${all.length}`; };
-  const courses = [...new Set(ids.filter(id => BR[id].sys.statut !== 'alternatif').map(id => BR[id].sys.id))], q = courses.filter(s => store.state.queens?.[s]).length;
-  return `<section class="grp know"><h2>Ce que tu sais</h2><div class="surf card padded">
-      <p class="kbig"><b>${known.length}</b> ${known.length > 1 ? 'variantes sues' : 'variante sue'} sur ${ids.length}</p>
-      <span class="prog" role="img" aria-label="${known.length} sur ${ids.length}"><b style="width:${ids.length ? Math.max(known.length ? 2 : 0, Math.round(100 * known.length / ids.length)) : 0}%"></b></span>
-      <p class="ksub">Avec les Blancs : ${by('w')} · avec les Noirs : ${by('b')}</p></div>
-    <div class="etiles"><div><b${due.length ? ' class="combo"' : ''}>${due.length}</b><span>à revoir</span></div><div><b>${week.length}</b><span>jouées cette semaine</span></div><div><b>${q}</b><span>${q > 1 ? 'dames' : 'dame'} sur ${courses.length} cours</span></div></div></section>`;
-}
 function punishTile() {
   const R = punishRate(); if (!R.now.e && !R.before.e) return '';
   const pc = (x: { e: number; p: number }) => (x.e ? Math.round((100 * x.p) / x.e) : null), a = pc(R.now), b = pc(R.before);
@@ -210,7 +193,6 @@ export function viewGames(root: HTMLElement, tab?: PTab) {
   root.querySelectorAll<HTMLElement>('.chart.elo').forEach(el => bindChart(el));
   const more = root.querySelector<HTMLButtonElement>('#bMore'); if (more) more.onclick = () => { shown += 30; const y = scrollY; viewGames(root); scrollTo(0, y); };
 }
-const cap = (s: string) => s.replace(/^./, c => c.toUpperCase());
 
 /** Détail de la carte joueur : le radar des six notes, puis chaque axe avec ce qui l'explique. */
 export function viewProfile(root: HTMLElement) {

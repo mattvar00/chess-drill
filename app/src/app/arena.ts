@@ -26,7 +26,6 @@ export const ARENA_MOVES = 25;
 const MIN_GAMES = 10, OPP_DEPTH = 12, OPP_TIME = 700, REVIEW_DEPTH = 11, REVIEW_TIME = 300, KEEP = 60, SHOWN = 3;
 
 export const arenaUrl = (sys: string, mode?: ArenaMode) => `#/arena/${sys}${mode ? `?m=${mode}` : ''}`;
-export const arenaHistory = (sys?: string): ArenaRec[] => (store.state.arena ?? []).filter(r => !sys || r.sys === sys).sort((a, b) => b.t - a.t);
 
 /** Le verdict sur la position finale, d'après tes chances de gain (0-100). */
 export function verdictOf(w: number): { label: string; cls: string } {

@@ -28,8 +28,6 @@ export function plainName(titre: string): { title: string; detail: string } {
   return { title: n.title.replace(/\s+[?!]{1,2}$/, ''), detail: n.detail };
 }
 export const lineTitle = (titre: string) => plainName(titre).title;
-/** Étiquette d'une variante de cours : ce que joue la théorie, ou une erreur classique de l'adversaire. */
-export const roleLabel = (r?: 'theorie' | 'erreur') => r === 'theorie' ? 'Théorie' : r === 'erreur' ? 'Piège' : '';
 const PIECE: Record<string, string> = { N: 'le cavalier', B: 'le fou', R: 'la tour', Q: 'la dame', K: 'le roi' };
 /** Un coup dit en mots, comme le dirait un coach : « Joue le cavalier en f3. », « Prends en a8 avec la tour. », « Roque. » */
 export function tell(m: { san: string; uci: string }): string {
@@ -41,15 +39,6 @@ export function tell(m: { san: string; uci: string }): string {
 }
 /** Étiquette d'une ligne tirée de tes parties. */
 export const typeLabel = (t?: 'punir' | 'bon') => t === 'punir' ? 'Punir' : t === 'bon' ? 'Bon coup' : '';
-
-/** À quel point une variante est jouée à ton niveau (parties Lichess entre 1600 et 2000, blitz et rapide) : 0 inconnu, 1 rare, 2 jouée, 3 très jouée. */
-export const popLevel = (pop?: number): 0 | 1 | 2 | 3 => pop == null ? 0 : pop >= 100000 ? 3 : pop >= 5000 ? 2 : 1;
-export const popLabel = (pop?: number) => ['', 'rare à ton niveau', 'jouée à ton niveau', 'très jouée à ton niveau'][popLevel(pop)];
-/** Trois petites barres, comme un signal : plus il y en a de pleines, plus la variante est jouée. */
-export const popBars = (pop?: number) => { const l = popLevel(pop); return l ? `<span class="pop p${l}" role="img" aria-label="${popLabel(pop)}" title="${popLabel(pop)}"><i></i><i></i><i></i></span>` : ''; };
-
-/** Le nom d'une variante sans celui de sa famille (on est déjà dans le cours) : « Slave, variante d'échange » → « Variante d'échange ». */
-export const shortNom = (nom: string) => { const p = nom.split(', '), t = (p.length > 1 ? p.slice(1).slice(-2) : p).join(', '); return t.charAt(0).toUpperCase() + t.slice(1); };
 
 const GENERIC = /^(ligne principale|ligne moderne|variante (moderne|classique|normale|calme|positionnelle|d'échange|du fianchetto|de retrait)|ouverte|fermée|ancienne|traditionnelle|système classique|défense (classique|moderne)|formation classique|ordre accéléré|échange moderne|par transposition|avec g3)$/;
 /** Le nom officiel en titre : sa dernière partie (« Défense McDonnell »), précédée de la précédente quand elle ne dit rien seule (« Slave, variante d'échange »). */

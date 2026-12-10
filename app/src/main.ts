@@ -1,26 +1,24 @@
 /** Point d'entrée : coquille de l'app et navigation par adresse (#/…), pour que le bouton retour du téléphone fonctionne. */
 import '@fontsource-variable/onest';
 import { famTitle, familySystems, viewOpeningList, viewOpeningPage } from './app/openings';
-import { getLastOpening, mountTrunkSession, viewOpening } from './app/trunk';
+import { getLastOpening, mountTrunkSession, viewLine, viewOpening } from './app/trunk';
 import { mountConvert } from './app/convert';
 import { mountArena } from './app/arena';
 import './styles.css';
 import { $, esc, icon } from './ui/dom';
 import { setSound, setSoundSet } from './ui/sound';
 import { BR, REP, loadStore, store, woodCur } from './app/store';
-import { viewHome, viewSystem, } from './app/views';
-import { mountTrainer } from './app/trainer';
+import { viewHome } from './app/views';
 import { viewSettings } from './app/settings';
 import { mountExercise, viewWood } from './app/wood';
-import { endSession, lineUrl, session } from './app/session';
+import { endSession } from './app/session';
 import { pullChessCom, sync } from './app/api';
 import { applyLook, restoreLook } from './app/theme';
 import { gameUrl, mountReview, retryFault, reviewTitle, viewGames, viewProfile } from './app/games';
 import { LESSONS, endDue, endgameStart, lessonDrill, mountDrill, turnDrill, viewCourse, viewEndgame, viewEndgames } from './app/endgame';
 import { gameStructure } from './core/structures';
 import { mountFreeExplorer, mountTool, setTool } from './app/explorer';
-import { courseNow, setCurrentCourse, shortName, viewLessonEnd, viewPath } from './app/path';
-import { popLevel, lineTitle } from './core/names';
+import { courseNow, viewLessonEnd } from './app/path';
 
 restoreLook();
 /** Cinq onglets : ce que je fais maintenant, mes cours d'ouvertures, les finales, mes fautes à rejouer, où j'en suis. */
@@ -74,14 +72,11 @@ function route() {
 function routeTo() {
   const [path, query = ''] = location.hash.slice(1).split('?'), p = path.split('/').filter(Boolean), q = new URLSearchParams(query);
   if (p[0] === 'l' && BR[p[1]]) {
-    const { br, sys, bloc } = BR[p[1]], mode = p[2] === 'drill' ? 'drill' : 'explore', S = session();
-    if (S && !S.pool.includes(br.id)) endSession();
-    const cur = session(), g = q.get('g');
-    const kind = br.role === 'erreur' ? 'Erreur à punir' : br.role === 'theorie' ? 'Théorie' : '';   // on sait toujours si on apprend une punition ou la théorie
-    // en séance : le nom de l'ouverture en titre (lisible sur téléphone), et où on en est en dessous ; le nom de la variante, c'est le coach qui le dit
-    const where = cur ? `${cur.done.size + (cur.done.has(br.id) ? 0 : 1)} sur ${cur.pool.length}` : `${kind ? kind + ' · ' : ''}${sys.titre}`; void popLevel;
-    shell(cur ? shortName(sys.titre) : lineTitle(br.titre), where, cur ? (cur.exit ?? cur.back) : backOf(q, `#/o/${sys.id}`), TRAIN, cur || mode !== 'drill' ? '' : `<a class="hchip" href="${lineUrl(br.id, 'explore')}">Voir la ligne</a>`, cur || mode === 'drill' ? 'session' : 'board');
-    cleanup = mountTrainer(view, br.id, mode, g ? store.games.find(x => x.id === g) : undefined);
+    // voir une ligne : on la feuillette ; pour la jouer, c'est l'entraînement (les anciens liens « drill » y mènent aussi)
+    const { br, sys } = BR[p[1]], back = backOf(q, `#/o/${sys.id}`);
+    if (p[2] === 'drill') { location.replace(`#/seance?l=${br.id}`); return; }
+    shell(famTitle(sys.titre), 'Voir la ligne', back, null, '', 'session');   // le nom de la ligne, c'est le coach qui le dit
+    cleanup = viewLine(view, br.id, back);
   } else if (p[0] === 'partie' && p[1] && p[2] === 'refaire') {
     const id = decodeURIComponent(p[1]), ply = +p[3], f = retryFault(id, ply), backTo = gameUrl(id, ply + 1);
     if (!f) { location.replace(backTo); return; }

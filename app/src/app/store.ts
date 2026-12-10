@@ -1,6 +1,5 @@
 /** État de l'app en mémoire, chargé depuis IndexedDB. */
 import rep from '../data/repertoire.json';
-import { Chess, tryMove, uciOf } from '../core/chess';
 import type { Game, Repertoire, BranchState } from '../core/types';
 import { analyseGame, buildBook, indexBranches } from '../core/book';
 import { devCounts } from '../core/drill';
@@ -14,7 +13,6 @@ export const BR = indexBranches(REP);
 /** Le livre du répertoire actuel : chaque partie y est recomparée au chargement, pour que ses sorties suivent les lignes ajoutées depuis son analyse. */
 export const BOOK = buildBook(REP);
 const rematch = (g: Game): Game => { try { return { ...g, a: analyseGame(BOOK, BR, g.sans, g.color) }; } catch { return g; } };
-export const ALL_IDS = Object.keys(BR);
 
 /** Nombre de variantes « Le milieu de jeu » d'un cours : le plan joué au-delà de l'ouverture. */
 export const planLines = (sysId: string) => REP.blocs.flatMap(b => b.systemes).find(x => x.id === sysId)?.branches.filter(b => b.plan).length ?? 0;
@@ -87,5 +85,4 @@ const today = () => new Date().toLocaleDateString('sv');
 export const planDone = (): string[] => { const p = store.state.settings.plan as { day: string; done: string[] } | undefined; return p?.day === today() && Array.isArray(p.done) ? p.done : []; };
 /** Bilan de la dernière leçon finie, pour l'écran qui suit. */
 export let lastLesson: { bloc: string; sys: string; rank: number; doneBefore: number; clean: number; lines: number; best: number; ms: number } | null = null;
-export const setLastLesson = (l: typeof lastLesson) => { lastLesson = l; };
 export function markPlan(step: string) { const d = planDone(); if (!d.includes(step)) { store.state.settings.plan = { day: today(), done: [...d, step] }; save(); } }

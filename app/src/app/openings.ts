@@ -5,21 +5,16 @@
  * Un score n'est coloré que s'il s'écarte nettement de 50 % ; sous 15 parties, il reste gris (trop peu pour juger).
  */
 import { registerFamilies, trunkDock, trunkRow, trunkTiles } from './trunk';
-import { Chess, tryMove, uciToObj } from '../core/chess';
 import { refBranch } from '../core/drill';
 import { keyMoment, myWp } from '../core/stats';
 import { PHASE_LABEL, type Phase } from '../core/phase';
-import { variantTitle } from '../core/names';
 import type { Bloc, Game, System } from '../core/types';
-import { miniBoard } from '../ui/board';
 import { $, esc, icon, plural } from '../ui/dom';
 import { BR, REP, store } from './store';
 import { lossPhase } from './course';
 import { arenaUrl } from './arena';
 import { bindPath, courseBoard, courseDock, pathBlock, setCurrentCourse, shortName, unitFor } from './path';
-import { lineUrl } from './session';
 import { gameUrl } from './games';
-import { passed } from '../core/path';
 
 const MIN_N = 15;
 const pts = (gs: Game[]) => gs.reduce((a, g) => a + (g.res === 'W' ? 1 : g.res === 'D' ? .5 : 0), 0);
@@ -82,8 +77,6 @@ export function viewOpeningList(root: HTMLElement) {
     const played = rows.filter(x => x.gs.length).sort((a, c) => c.gs.length - a.gs.length);
     return { b, played, all: played.flatMap(x => x.gs) };
   }).filter(g => g.played.length).sort((a, c) => (a.b.side === c.b.side ? c.all.length - a.all.length : a.b.side === 'w' ? -1 : 1));
-  /** Une ouverture qui a plusieurs cours les nomme dans la liste : on sait qu'ils existent avant d'ouvrir la page. */
-  const courses = (s: System) => { const l = familyOf(s.id)?.list ?? []; return l.length > 1 ? ` · ${l.length} cours : ${l.map(x => esc(partName(x))).join(', ')}` : ''; };
   // chaque ouverture : ce que tu sais de son tronc (la barre et « x sur y positions »), et ton score en partie
   const fam = (s: System) => (familyOf(s.id)?.list ?? [s]).map(x => x.id);
   const row = (b: Bloc, s: System, gs: Game[]) => { const p = scoreOf(gs), v = verdict(p, gs.length), t = trunkRow(fam(s));
@@ -111,15 +104,6 @@ function spark(g: Game, w = 84, h = 28): string {
 /** La revue d'une partie, ouverte sur son moment clé (le coup qui t'a coûté le plus). */
 const keyUrl = (g: Game, back: string) => { const k = keyMoment(g); return gameUrl(g.id, k ? k.ply + 1 : undefined, back); };
 const dateFr = (t: number) => new Date(t * 1000).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
-function ring(p: number, v: string): string {
-  const r = 34, c = 2 * Math.PI * r;
-  return `<svg class="oring ${v}" width="88" height="88" viewBox="0 0 88 88" aria-hidden="true"><circle cx="44" cy="44" r="${r}" class="otrack"/><circle cx="44" cy="44" r="${r}" class="ofill" style="--c:${c.toFixed(1)};--off:${(c * (1 - p / 100)).toFixed(1)}" transform="rotate(-90 44 44)"/></svg>`;
-}
-/** Position au bout d'une variante, pour sa miniature. */
-function endBoard(id: string): string {
-  const { br, bloc } = BR[id], g = new Chess(); for (const m of br.moves) if (!tryMove(g, uciToObj(m.uci))) break;
-  return miniBoard(g, bloc.side).replace('class="mini"', 'class="mini othumb"');
-}
 
 export type OTab = 'chemin' | 'parties';
 /**
@@ -170,8 +154,6 @@ export function viewOpeningPage(root: HTMLElement, sysId: string, tab: OTab = 'c
   const hr = document.getElementById('hright'); if (hr) hr.innerHTML = `<a class="hlink" href="${here}?v=parties">Mes parties${n ? ` <span class="cn">${n}</span>` : ''}</a>`;
   bindPath(root, u);
 }
-/** Le cours s'ouvre comme « cours en cours » : c'est lui que montre la page du cours. */
-function bindCourse(root: HTMLElement) { root.querySelectorAll<HTMLElement>('[data-course]').forEach(a => a.addEventListener('click', () => setCurrentCourse(a.dataset.course!))); }
 
 /** Toutes les ouvertures (familles de cours), pour que la séance du jour en choisisse une. */
 registerFamilies(() => { const seen = new Set<string>(), out: { name: string; ids: string[] }[] = [];

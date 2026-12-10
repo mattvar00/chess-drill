@@ -293,7 +293,6 @@ export const exos = (l: Lesson) => [l.fen, ...(COURS[l.id]?.pos ?? [])];
 const turnOf = (fen: string): Color => fen.split(' ')[1] === 'b' ? 'b' : 'w';
 /** Sans faute sur toutes les positions de la leçon (pour savoir si elle remonte d'un cran). */
 const RUN: Record<string, boolean> = {};
-export const lessonHref = (l: Lesson) => isDone(l.id) ? `#/finales/${l.id}/1` : `#/finales/${l.id}`;
 export function lessonDrill(l: Lesson, k = 1): Drill {
   const ex = exos(l), N = ex.length, i = Math.min(Math.max(k, 1), N), fen = ex[i - 1], nx = nextLesson(l.id);
   return { fen, side: turnOf(fen), goal: l.goal, n: l.n, title: l.titre, back: '#/finales', nom: l.nom, idea: l.idea, cours: `#/finales/${l.id}`,

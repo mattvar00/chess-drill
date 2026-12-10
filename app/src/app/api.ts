@@ -7,7 +7,6 @@ import type { Ev } from '../core/journal';
 
 const TOKEN = 'cd_token', PUSHED = 'cd_pushed', SYNCED = 'cd_synced', CURSOR = 'cd_games_cursor', JCURSOR = 'cd_journal_cursor';
 export const getToken = () => localStorage.getItem(TOKEN) || '';
-export const setToken = (t: string) => { if (t) localStorage.setItem(TOKEN, t.trim()); else localStorage.removeItem(TOKEN); };
 export const lastSync = () => +(localStorage.getItem(SYNCED) || 0);
 
 async function call<T>(path: string, init?: RequestInit): Promise<T> {

@@ -1,5 +1,5 @@
 /** Woodpecker : tes fautes de partie rejouées en cycles chronométrés. */
-import { Chess, fenKey, tryMove, uciOf, uciToObj, type Move } from '../core/chess';
+import { Chess, fenKey, tryMove, uciOf, type Move } from '../core/chess';
 import type { Fault } from '../core/analysis';
 import { schedulePos } from '../core/schedule';
 import { HANG, costliestFaults, duePositions, fmtTime, hangFaults, matPhrase, priorityFaults, themeCounts, themeHint, themeLabel } from '../core/wood';

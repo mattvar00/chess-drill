@@ -50,13 +50,6 @@ export const trunk = (min = TRUNK_MIN): TrunkCard[] => ALL.filter(c => c.p >= mi
 export const trunkOf = (sys: string, min = TRUNK_MIN): TrunkCard[] => trunk(min).filter(c => c.sys === sys);
 /** Un coup joué dans la position de la fiche compte-t-il comme bon ? */
 export const trunkOk = (c: TrunkCard, uci: string): boolean => uci === c.uci || c.ok.includes(uci);
-
-/* ---------- la révision, position par position ---------- */
-
-/** Nombre de positions d'une séance : environ cinq minutes. */
-export const SESSION_SIZE = 8;
-/** Au plus tant de positions jamais vues par séance, pour que la séance reste faisable. */
-export const SESSION_NEW = 4;
 const DAY = 86400000;
 
 /**
@@ -69,31 +62,11 @@ export function cardState(c: TrunkCard, own: Record<string, PosState> | undefine
   return { reps: 1, ivl: Math.max(3, Math.round(l.ivl || 3)), ease: l.ease || 2.3, lapses: 0, last: l.last, due: l.due || l.last + 3 * DAY, done: true };
 }
 /** Une position est sue quand son dernier passage est réussi (l'intervalle repart à un jour après une faute). */
-export const cardKnown = (s: PosState | undefined) => !!s && !!s.reps && (s.ivl ?? 0) >= 3;
+const cardKnown = (s: PosState | undefined) => !!s && !!s.reps && (s.ivl ?? 0) >= 3;
 export type CardStatus = 'new' | 'known' | 'due';
 export const cardStatus = (s: PosState | undefined, now = Date.now()): CardStatus => (!s || !s.reps ? 'new' : cardKnown(s) && !posDue(s, now) ? 'known' : 'due');
-
-/**
- * La séance du jour : d'abord les positions à revoir (les plus fréquentes et les plus ratées en tête),
- * puis quelques positions jamais vues, de la plus fréquente à la plus rare. Elle a toujours la même taille :
- * ce qui déborde attend demain.
- */
-export function sessionQueue(cards: TrunkCard[], stateOf: (c: TrunkCard) => PosState | undefined, now = Date.now(), size = SESSION_SIZE, maxNew = SESSION_NEW): TrunkCard[] {
-  const due: TrunkCard[] = [], fresh: TrunkCard[] = [];
-  for (const c of cards) { const s = stateOf(c); if (!s || !s.reps) fresh.push(c); else if (posDue(s, now)) due.push(c); }
-  const weight = (c: TrunkCard) => c.p * (1 + (stateOf(c)?.lapses || 0));
-  due.sort((a, b) => weight(b) - weight(a)); fresh.sort((a, b) => b.p - a.p);
-  const nNew = Math.min(fresh.length, Math.max(maxNew, size - due.length)), nDue = Math.min(due.length, size - Math.min(nNew, maxNew));
-  return [...due.slice(0, nDue), ...fresh.slice(0, size - nDue)].slice(0, size);
-}
 /** Le résultat d'un passage : `good` du premier coup, `fail` sinon. */
 export const reviewCard = (prev: PosState | undefined, ok: boolean, now = Date.now()): PosState => schedulePos(prev, (ok ? 'good' : 'fail') as PosResult, undefined, now);
-/** Où tu en es : positions sues, positions à revoir aujourd'hui, positions qui reviendront d'ici demain soir. */
-export function trunkCount(cards: TrunkCard[], stateOf: (c: TrunkCard) => PosState | undefined, now = Date.now()): { total: number; known: number; due: number; fresh: number; tomorrow: number } {
-  let known = 0, due = 0, fresh = 0, tomorrow = 0;
-  for (const c of cards) { const s = stateOf(c); if (!s || !s.reps) { fresh++; continue; } if (cardKnown(s)) known++; if (posDue(s, now)) due++; else if ((s.due ?? 0) <= now + DAY) tomorrow++; }
-  return { total: cards.length, known, due, fresh, tomorrow };
-}
 
 
 /* ---------- l'arbre : les lignes depuis le coup 1 ---------- */
@@ -123,49 +96,6 @@ export function linesOf(sys?: string[]): TrunkCard[][] {
   return TREE.filter(c => inScope(c) && !kidsOf(c).some(inScope)).map(pathTo);
 }
 const seen = (s: PosState | undefined) => !!s && !!s.reps;
-/**
- * Les lignes à apprendre dans une séance. On prend d'abord la ligne dont la première position jamais vue est la plus
- * fréquente, puis les autres lignes de la même ouverture, jusqu'à avoir `budget` positions nouvelles (au moins une ligne).
- */
-export function learnLines(lines: TrunkCard[][], stateOf: (c: TrunkCard) => PosState | undefined, budget = SESSION_NEW): TrunkCard[][] {
-  const fresh = (c: TrunkCard) => !seen(stateOf(c)), covered = new Set<string>(), out: TrunkCard[][] = [], rest = lines.filter(l => l.some(fresh));
-  let n = 0;
-  while (rest.length && n < budget) {
-    let best = -1, bi = -1;
-    rest.forEach((l, i) => { const f = l.find(c => fresh(c) && !covered.has(c.id)); if (!f) return;
-      const end = l[l.length - 1], same = out.length ? (end.sys === out[0][out[0].length - 1].sys ? 20 : l[0].side === out[0][0].side ? 10 : 0) : 0, sc = same + f.p + end.p * 1e-3;
-      if (sc > best) { best = sc; bi = i; } });
-    if (bi < 0) break;
-    const l = rest.splice(bi, 1)[0]; out.push(l);
-    for (const c of l) { if (fresh(c) && !covered.has(c.id)) n++; covered.add(c.id); }
-  }
-  return out;
-}
-/**
- * Les parties de révision : pour chaque position à revoir (la plus fréquente et la plus ratée d'abord), le chemin qui y
- * mène. Une partie revoit au passage toutes les positions qu'elle traverse : on ne les prend pas deux fois.
- */
-export function reviewTargets(cards: TrunkCard[], stateOf: (c: TrunkCard) => PosState | undefined, now = Date.now(), max = 4): TrunkCard[] {
-  const due = cards.filter(c => { const s = stateOf(c); return seen(s) && posDue(s, now); }), weight = (c: TrunkCard) => c.p * (1 + (stateOf(c)?.lapses || 0));
-  // la plus profonde d'abord dans chaque branche : la partie qui va jusqu'à elle revoit aussi celles d'avant
-  const inPath = new Set<string>(); for (const c of due) for (const a of pathTo(c)) if (a !== c) inPath.add(a.id);
-  return due.filter(c => !inPath.has(c.id)).sort((a, b) => weight(b) - weight(a)).slice(0, max);
-}
-/** Des parties libres, quand rien n'est à revoir : des positions déjà vues, tirées selon leur fréquence. */
-export function freeTargets(cards: TrunkCard[], stateOf: (c: TrunkCard) => PosState | undefined, n = 3, rnd: () => number = Math.random): TrunkCard[] {
-  const pool = cards.filter(c => seen(stateOf(c)) && !kidsOf(c).some(k => seen(stateOf(k)))), out: TrunkCard[] = [];
-  while (pool.length && out.length < n) { let r = rnd() * pool.reduce((a, c) => a + c.p, 0), i = 0; while (i < pool.length - 1 && (r -= pool[i].p) > 0) i++; out.push(pool.splice(i, 1)[0]); }
-  return out;
-}
-/**
- * En partie, le coup adverse après une fiche : tiré selon sa fréquence, parmi ceux qui mènent à une position déjà vue.
- * `null` : la partie s'arrête là (tu n'as pas encore appris la suite, ou l'arbre s'arrête).
- */
-export function drawReply(c: TrunkCard, stateOf: (c: TrunkCard) => PosState | undefined, rnd: () => number = Math.random): Edge | null {
-  const es = edgesOf(c).filter(e => seen(stateOf(e.to))); if (!es.length) return null;
-  let r = rnd() * es.reduce((a, e) => a + e.f, 0), i = 0; while (i < es.length - 1 && (r -= es[i].f) > 0) i++;
-  return es[i];
-}
 /** Faut-il déplacer la date de révision ? Oui si la position était nouvelle ou à revoir, ou si tu t'es trompé : une position sue rejouée en passant ne bouge pas. */
 export const shouldReschedule = (s: PosState | undefined, ok: boolean, now = Date.now()): boolean => !ok || cardStatus(s, now) !== 'known';
 
@@ -199,37 +129,6 @@ export function courseLines(sysId: string): CourseLine[] {
       const cut = INDEX_BY_ID.get(br.id)?.ids.length ?? 0; path.length = Math.min(path.length, cut); opp.length = path.length;
       if (path.length) { const d = path.findIndex(c => c.deep); out.push({ id: br.id, titre: br.titre, sys: sysId, side: b.side, path, opp, deepFrom: d < 0 ? path.length : d }); } } }
   BY_SYS.set(sysId, out); return out;
-}
-/** Une fiche, de l'arbre ou plus loin (les fiches « plus loin » n'existent qu'une fois leur cours parcouru par `courseLines`). */
-export const anyCard = (id: string): TrunkCard | undefined => BY_ID.get(id) ?? DEEP.get(id);
-/**
- * Les lignes qui vont plus loin que l'arbre, pour un ensemble de cours : celles qui prolongent les positions les plus
- * fréquentes d'abord, puis dans l'ordre du cours. Deux lignes qui s'arrêtent aux mêmes positions n'en font qu'une.
- */
-export function deepLines(sys: string[]): CourseLine[] {
-  const seenEnd = new Set<string>(), all = sys.flatMap(courseLines).filter(l => l.deepFrom < l.path.length)
-    .filter(l => { const k = l.path.map(c => c.id).join(' '); if (seenEnd.has(k)) return false; seenEnd.add(k); return true; });
-  const w = (l: CourseLine) => (l.deepFrom ? l.path[l.deepFrom - 1].p : 0);
-  return all.map((l, i) => ({ l, i })).sort((a, b) => w(b.l) - w(a.l) || a.i - b.i).map(x => x.l);
-}
-/** Parmi des lignes « plus loin », celles à apprendre maintenant : dans l'ordre, jusqu'à `budget` positions jamais vues. */
-export function deepLearn(lines: CourseLine[], stateOf: (c: TrunkCard) => PosState | undefined, budget = SESSION_SIZE): CourseLine[] {
-  const out: CourseLine[] = [], covered = new Set<string>(); let n = 0;
-  for (const l of lines) { if (n >= budget) break; const fresh = l.path.filter(c => !seen(stateOf(c)) && !covered.has(c.id)); if (!fresh.length) continue; out.push(l); n += fresh.length; for (const c of l.path) covered.add(c.id); }
-  return out;
-}
-/** Parmi des lignes « plus loin », celles qui ont une position profonde à revoir : coupées à la dernière position due. */
-export function deepDue(lines: CourseLine[], stateOf: (c: TrunkCard) => PosState | undefined, now = Date.now(), max = 2): CourseLine[] {
-  const out: CourseLine[] = [], covered = new Set<string>();
-  for (const l of lines) { if (out.length >= max) break; let last = -1;
-    l.path.forEach((c, i) => { const s = stateOf(c); if (c.deep && !covered.has(c.id) && seen(s) && posDue(s, now)) last = i; });
-    if (last < 0) continue; out.push({ ...l, path: l.path.slice(0, last + 1), opp: l.opp.slice(0, last + 1) }); for (const c of l.path) covered.add(c.id); }
-  return out;
-}
-/** Où en est une ligne : `new` s'il reste une position jamais vue, `due` s'il y en a une à revoir, sinon `known`. */
-export function lineStatus(path: TrunkCard[], stateOf: (c: TrunkCard) => PosState | undefined, now = Date.now()): CardStatus {
-  let due = false; for (const c of path) { const st = cardStatus(stateOf(c), now); if (st === 'new') return 'new'; if (st === 'due') due = true; }
-  return due ? 'due' : 'known';
 }
 
 
@@ -277,8 +176,6 @@ export function statusOfLine(ids: string[], st: (id: string) => PosState | undef
   let due = false; for (const id of ids) { const s = st(id); if (!seen(s)) return 'new'; if (posDue(s, now)) due = true; }
   return due ? 'due' : 'done';
 }
-/** La ligne à apprendre maintenant : la première de la liste qui a encore une position jamais jouée. */
-export const nextToLearn = (lines: OpeningLine[], st: (id: string) => PosState | undefined): OpeningLine | undefined => lines.find(l => statusOfLine(l.ids, st) === 'new');
 /**
  * Les lignes à réviser, sans doublon : on avance dans la liste et on ne garde une ligne que si elle a une position due
  * qu'aucune ligne déjà gardée ne revoit. Le compte affiché est donc celui des lignes qu'on te fera vraiment jouer.

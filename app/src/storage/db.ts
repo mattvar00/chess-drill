@@ -44,7 +44,6 @@ const req = <T>(r: IDBRequest<T>) => new Promise<T>((res, rej) => { r.onsuccess 
 
 export async function getAllGames(): Promise<Game[]> { const db = await openDB(); return req(db.transaction('games').objectStore('games').getAll()) as Promise<Game[]>; }
 export async function putGames(games: Game[]): Promise<void> { if (!games.length) return; const db = await openDB(); const t = db.transaction('games', 'readwrite'); const s = t.objectStore('games'); for (const g of games) s.put(stripCache(g)); return done(t); }
-export async function deleteGames(ids: string[]): Promise<void> { const db = await openDB(); const t = db.transaction('games', 'readwrite'); for (const id of ids) t.objectStore('games').delete(id); return done(t); }
 export async function getAllGFaults(): Promise<Record<string, unknown[]>> { const db = await openDB(); const t = db.transaction('gfaults'); const s = t.objectStore('gfaults');
   const [keys, vals] = await Promise.all([req(s.getAllKeys()), req(s.getAll())]); const out: Record<string, unknown[]> = {}; keys.forEach((k, i) => { out[String(k)] = vals[i] as unknown[]; }); return out; }
 export async function putGFaults(map: Record<string, unknown[]>): Promise<void> { const db = await openDB(); const t = db.transaction('gfaults', 'readwrite'); for (const k in map) t.objectStore('gfaults').put(map[k], k); return done(t); }
