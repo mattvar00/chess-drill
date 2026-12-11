@@ -79,10 +79,11 @@ export function trunkRow(sysIds: string[]): { text: string; w: number; next: boo
   const p = progress(sysIds); if (!p.total) return null;
   return { text: `${p.done} sur ${plural(p.total, 'ligne')}`, w: Math.round(100 * p.done / p.total), next: !!p.next };
 }
-/** Pour l'accueil : la ligne à apprendre (la même que le bouton de l'onglet), et le nombre de lignes à revoir. */
-export function openingPlan(): { learn: { sys: string; name: string; sub: string; thumb: string } | null; review: number } {
-  const f = currentOpening(), n = f ? nextIn(f.ids) : null, c = n?.l.end;
-  return { learn: n && f ? { sys: f.ids[0], name: f.name, sub: `${n.v.name} · ligne ${n.v.lines.indexOf(n.l) + 1} sur ${n.v.lines.length}`, thumb: c ? miniFen(c.fen, c.side) : '' } : null, review: allReview().length };
+/** Pour l'accueil : la ligne à apprendre (la même que le bouton de l'onglet) avec l'avancement de son ouverture, et les lignes à revoir. */
+export function openingPlan(): { learn: { sys: string; name: string; sub: string; thumb: string; done: number; total: number } | null; review: number; reviewThumb: string } {
+  const f = currentOpening(), n = f ? nextIn(f.ids) : null, c = n?.l.end, p = f ? progress(f.ids) : null, rv = allReview(), r = rv[0]?.end;
+  return { learn: n && f && p ? { sys: f.ids[0], name: f.name, sub: `${n.v.name} · ligne ${n.v.lines.indexOf(n.l) + 1} sur ${n.v.lines.length}`, thumb: c ? miniFen(c.fen, c.side) : '', done: p.done, total: p.total } : null,
+    review: rv.length, reviewThumb: r ? miniFen(r.fen, r.side) : '' };
 }
 
 /* ---------- la page d'une ouverture : ses variantes, et dans chacune ses lignes ---------- */

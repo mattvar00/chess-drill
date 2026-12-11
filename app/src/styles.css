@@ -1520,3 +1520,6 @@ main .surf.card.list:has(>.egrow){--inset:76px}
 .tend .tline{margin:0;font-size:15px;line-height:1.45;color:var(--c-ink)}
 .tendact{position:fixed;left:0;right:0;bottom:0;padding:16px var(--pad) calc(22px + env(safe-area-inset-bottom));display:flex;justify-content:center}
 .tendact .btn{flex:1;max-width:420px;display:flex;justify-content:center;align-items:center;text-decoration:none}
+
+/* Pour toi : l'avancement de l'ouverture sous la ligne à apprendre */
+.ftext .fprog{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:13px;color:var(--c-mute)}.ftext .fprog .obar{flex:1;max-width:160px}

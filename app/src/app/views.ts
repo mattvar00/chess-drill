@@ -40,10 +40,6 @@ function dailyPlan() {
   if (faults.length) { const th: Record<string, number> = {}; for (const f of faults) th[f.theme] = (th[f.theme] || 0) + 1; const top = Object.entries(th).sort((x, y) => y[1] - x[1])[0][0];
     steps.push({ key: 'tac', kick: 'Tes fautes', thumb: miniBoard(new Chess(faults[0].fen), faults[0].side), title: `${plural(faults.length, 'position')} à résoudre`, sub: `Tirées de tes fautes : ${PLAIN_THEME[top] ?? top.toLowerCase()}`, min: Math.max(1, Math.round(faults.length * 0.6)), done: done.includes('tac'),
       go: () => startCycle('Séance du jour', faults, '#/', true) }); }
-  // les ouvertures : la même suite que le bouton « Continuer » de l'onglet Ouvertures (une seule révision, un seul compteur)
-  const op = openingPlan();
-  if (op.learn) { const l = op.learn; steps.push({ key: 'open', kick: 'Ouvertures', cta: 'Apprendre', thumb: l.thumb, title: l.name, sub: l.sub, min: 3, done: false, go: () => { location.hash = `#/seance?a=${l.sys}&r=%23%2F`; } }); }
-  if (op.review) steps.push({ key: 'rev', kick: 'Ouvertures', cta: 'Réviser', thumb: '', title: 'Révision', sub: `${op.review} ${op.review > 1 ? 'lignes' : 'ligne'} à revoir`, min: 3, done: false, go: () => { location.hash = '#/seance?rv=all&r=%23%2F'; } });
   const g = store.games.filter(x => x.st && x.wp).sort((x, y) => y.t - x.t)[0], k = g ? keyMoment(g) : null;
   if (g && k) steps.push({ key: 'review', kick: 'Ta dernière partie', thumb: miniBoard(positionAt(g.sans, k.ply), g.color), title: 'Un coup à retrouver', sub: `${Math.floor(k.ply / 2) + 1}${k.ply % 2 ? '…' : '.'}${k.san} ${ago(g.t * 1000)}, contre ${g.opp}`, min: 2, done: done.includes('review'),
     go: () => { markPlan('review'); location.hash = gameUrl(g.id, k.ply + 1, '#/'); } });
@@ -57,31 +53,29 @@ function dailyPlan() {
 export function viewHome(root: HTMLElement) {
   const up = nextUp(), steps = dailyPlan(), todo = steps.filter(s => !s.done), did = steps.filter(s => s.done);
   const days = trainingDays(), n = streak(days);
-  type Card = { kick: string; fam?: string; title: string; why: string; board: string; cta: string; go: () => void };
-  const cards: Card[] = [];
-  if (up) {
-    let board = courseBoard(up.u);
-    if (up.line && BR[up.line]) { const { br, bloc } = BR[up.line], g = new Chess(), stop = br.marks ? Math.max(...Object.keys(br.marks).map(Number)) + 1 : Math.min(br.moves.length, 10);
-      for (const m of br.moves.slice(0, stop)) if (!tryMove(g, uciToObj(m.uci))) break; board = miniBoard(g, bloc.side); }
-    cards.push({ kick: shortName(up.u.sys.titre), fam: familyColor(up.u.bloc.id), title: up.line ? variantTitle(BR[up.line].br).title : shortName(up.u.sys.titre), why: up.line && variantTitle(BR[up.line].br).sub ? `${esc(variantTitle(BR[up.line].br).sub)}. ${up.why}` : up.why, board, cta: up.label, go: () => runUp(up) });
-  }
-  // ta dernière partie s'est jouée en finale et tu n'as pas gagné : la table dit où ça s'est décidé
-  const eg = endgameGames(1)[0];
-  if (eg && eg.res !== 'W' && Date.now() / 1000 - eg.t < 3 * 86400) { const c = new Chess(endFen(eg));
-    cards.splice(Math.min(1, cards.length), 0, { kick: 'Ta finale', title: material(c.fen(), eg.color), why: `${eg.res === 'L' ? 'Perdue' : 'Nulle'} contre ${esc(eg.opp)}. La table dit où ça s'est joué.`, board: miniBoard(c, eg.color), cta: 'Voir ma finale', go: () => { location.hash = `#/finale/${encodeURIComponent(eg.id)}`; } }); }
-  // des finales à revoir (tes fautes d'abord, puis les leçons dont le délai est passé)
-  else { const due = endDue(); if (due) cards.splice(Math.min(1, cards.length), 0, { kick: 'Finales', title: due.title, why: `${plural(due.n, 'position')} à revoir.`, board: miniBoard(new Chess(due.fen), due.side), cta: 'Revoir', go: () => { location.hash = due.href; } }); }
-  // le plan de la semaine : l'étape du jour d'abord, les trois étapes en dessous
-  { const w = currentWeek(), st = w.steps.map(x => ({ x, ok: stepDone(w, x) })), nx = st.find(y => !y.ok), nDone = st.filter(y => y.ok).length;
-    if (st.length) {
-      const list = `<span class="wsteps">${st.map(({ x, ok }) => `<span class="${ok ? 'ok' : x === nx?.x ? 'now' : ''}"><i></i>${esc(x.title)}</span>`).join('')}</span>`;
-      // la miniature de l'étape : l'ouverture, la position à conclure, ou une de ces fautes
-      const sysId = nx?.x.id === 'open' ? (/o=([^,&]+)/.exec(nx.x.href)?.[1] ?? null) : null, fb = sysId ? REP.blocs.find(b => b.systemes.some(x => x.id === sysId)) : null;
-      const cv = nx?.x.id === 'conv' ? convertList()[0] : null, ft = store.faults.find(f => nx?.x.label === 'Pièces en prise' ? /en prise/.test(f.theme) : true);
+  type Card = { kick: string; fam?: string; title: string; why: string; extra?: string; board: string; cta: string; go: () => void };
+  const cards: Card[] = [], stepOf = (k: string) => todo.find(x => x.key === k);
+  // 1. les ouvertures, comme sur les vraies apps de révision : d'abord ce qui est à revoir, ensuite la ligne suivante
+  { const op = openingPlan(), l = op.learn;
+    if (op.review) cards.push({ kick: 'Ouvertures · à revoir', title: `${op.review} ${op.review > 1 ? 'lignes' : 'ligne'} à revoir`, why: 'Avant d\'apprendre du nouveau : les lignes que tu risques d\'oublier.', board: op.reviewThumb, cta: 'Réviser', go: () => { location.hash = '#/seance?rv=all&r=%23%2F'; } });
+    if (l) cards.push({ kick: 'Ouvertures · à apprendre', title: l.name, why: esc(l.sub), extra: `<span class="fprog"><span class="obar" aria-hidden="true"><i style="--w:${Math.round(100 * l.done / Math.max(1, l.total))}%"></i></span>${l.done} sur ${l.total} lignes apprises</span>`, board: l.thumb, cta: 'Apprendre', go: () => { location.hash = `#/seance?a=${l.sys}&r=%23%2F`; } }); }
+  // 2. ta dernière partie, une seule carte : la finale perdue, sinon la ligne que tu as quittée, sinon un coup à retrouver
+  { const eg = endgameGames(1)[0], rev = stepOf('review');
+    if (eg && eg.res !== 'W' && Date.now() / 1000 - eg.t < 3 * 86400) { const c = new Chess(endFen(eg));
+      cards.push({ kick: 'Ta dernière partie', title: material(c.fen(), eg.color), why: `${eg.res === 'L' ? 'Finale perdue' : 'Finale nulle'} contre ${esc(eg.opp)}. La table dit où ça s'est joué.`, board: miniBoard(c, eg.color), cta: 'Voir ma finale', go: () => { location.hash = `#/finale/${encodeURIComponent(eg.id)}`; } }); }
+    else if (up?.line && BR[up.line]) { const { br, bloc } = BR[up.line], g = new Chess(), stop = br.marks ? Math.max(...Object.keys(br.marks).map(Number)) + 1 : Math.min(br.moves.length, 10);
+      for (const m of br.moves.slice(0, stop)) if (!tryMove(g, uciToObj(m.uci))) break;
+      cards.push({ kick: 'Ta dernière partie', fam: familyColor(up.u.bloc.id), title: variantTitle(br).title, why: up.why, board: miniBoard(g, bloc.side), cta: up.label, go: () => runUp(up) }); }
+    else if (rev) cards.push({ kick: 'Ta dernière partie', title: rev.title, why: rev.sub, board: rev.thumb, cta: rev.cta ?? `Commencer · ${rev.min} min`, go: rev.go }); }
+  // 3. tes fautes, une seule carte : le thème de la semaine tant qu'il en reste, sinon les positions du jour
+  { const w = currentWeek(), nx = w.steps.find(x => !stepDone(w, x)), tac = stepOf('tac');
+    if (nx) { const sysId = nx.id === 'open' ? (/o=([^,&]+)/.exec(nx.href)?.[1] ?? null) : null, fb = sysId ? REP.blocs.find(b => b.systemes.some(x => x.id === sysId)) : null;
+      const cv = nx.id === 'conv' ? convertList()[0] : null, ft = store.faults.find(f => (nx.label === 'Pièces en prise' ? /en prise/.test(f.theme) : true));
       const brd = fb && sysId ? courseBoard(unitFor(fb, fb.systemes.find(x => x.id === sysId)!)).replace('mini cthumb', 'mini') : cv ? miniBoard(new Chess(cv.fen), cv.g.color) : ft ? miniBoard(new Chess(ft.fen), ft.side) : '';
-      cards.unshift({ kick: `Ta semaine · ${nDone} sur ${st.length}`, title: nx ? nx.x.title : 'Semaine terminée', why: `${nx ? esc(nx.x.sub) : 'Les trois étapes sont faites. Le nouveau programme arrive lundi.'}${list}`,
-        board: brd, cta: nx ? 'Commencer' : 'Voir mes progrès', go: () => { location.hash = nx ? nx.x.href : '#/progres'; } }); } }
-  for (const s of todo) cards.push({ kick: s.kick ?? 'Ta séance', title: s.title, why: s.sub, board: s.thumb, cta: s.cta ?? `Commencer · ${s.min} min`, go: s.go });
+      cards.push({ kick: 'Tes fautes', title: nx.title, why: esc(nx.sub), board: brd, cta: 'Commencer', go: () => { location.hash = nx.href; } }); }
+    else if (tac) cards.push({ kick: 'Tes fautes', title: tac.title, why: tac.sub, board: tac.thumb, cta: tac.cta ?? `Commencer · ${tac.min} min`, go: tac.go }); }
+  // 4. les finales, seulement s'il y en a à revoir
+  { const due = endDue(); if (due) cards.push({ kick: 'Finales', title: due.title, why: `${plural(due.n, 'position')} à revoir.`, board: miniBoard(new Chess(due.fen), due.side), cta: 'Revoir', go: () => { location.hash = due.href; } }); }
   // les autres cours ne sont plus poussés ici : ils sont dans l'onglet Ouvertures, rangés par ouverture
   const head = `<header class="hello fhead"><h1>Pour toi</h1>
       <div class="hello-r">${n ? `<span class="pill${trainedToday(days) ? '' : ' off'}" title="${trainedToday(days) ? 'Série d\'entraînement en cours' : 'Entraîne-toi aujourd\'hui pour garder ta série'}">${n > 1 ? `${n} jours` : '1 jour'}</span>` : ''}<a class="iconbtn" href="#/reglages" aria-label="Réglages">${icon('sliders')}</a></div></header>`;
@@ -93,7 +87,7 @@ export function viewHome(root: HTMLElement) {
     <div class="feed" id="feed">${cards.map((c, i) => `<section class="fcard" style="${c.fam ? `--fam:${c.fam}` : ''}" aria-label="${esc(c.title)}">
       <p class="fkick"><i class="famdot" aria-hidden="true"></i>${esc(c.kick)}</p>
       <div class="fboard">${c.board}</div>
-      <div class="ftext"><h2>${esc(c.title)}</h2><p>${c.why}</p></div>
+      <div class="ftext"><h2>${esc(c.title)}</h2><p>${c.why}</p>${c.extra ?? ''}</div>
       <button class="btn pri block" data-card="${i}">${esc(c.cta)}</button>
       ${i < cards.length - 1 ? `<button class="fnext" data-next="${i + 1}" aria-label="Carte suivante">${icon('chev')}</button>` : ''}</section>`).join('')}</div>
     ${cards.length > 1 ? `<div class="fdots" aria-hidden="true">${cards.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div>` : ''}`;
