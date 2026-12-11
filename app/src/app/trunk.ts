@@ -126,10 +126,10 @@ function viaText(num: string, v: Via | undefined): string {
   return `Il joue ${num}, comme dans ${v.f} % des parties.`;
 }
 /** Une ligne à jouer : ses positions, les coups adverses, l'ouverture et la variante où elle est rangée, son rang dans la variante. */
-interface Run { path: TrunkCard[]; opp: (Via | undefined)[]; fam: Family; v: Variant | null; rank: number; total: number; fresh: boolean }
+interface Run { path: TrunkCard[]; opp: (Via | undefined)[]; fam: Family; v: Variant | null; rank: number; total: number; fresh: boolean; line?: string }
 function runOf(l: OpeningLine, fam: Family): Run | null {
   const p = playable(l), v = variantsOf(fam.ids).find(x => x.lines.includes(l)) ?? null; if (!p) return null;
-  return { ...p, fam, v, rank: v ? v.lines.indexOf(l) + 1 : 0, total: v ? v.lines.length : 0, fresh: statusL(l) === 'new' };
+  return { ...p, fam, v, rank: v ? v.lines.indexOf(l) + 1 : 0, total: v ? v.lines.length : 0, fresh: statusL(l) === 'new', line: l.line };
 }
 export interface SessionScope { learn?: string; variant?: number; review?: string; only?: string; line?: string; back?: string }
 /**
@@ -184,7 +184,8 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
     if (si >= runs.length) return finish();
     R = runs[si]; ki = 0; marks = []; faults = 0; game = new Chess(); last = null; edge = undefined; praise = null; swap = false; tx.innerHTML = '';
     if (!memory) fresh = new Set(R.path.filter(c => { const x = st(c.id); return !x || !x.reps; }).map(c => c.id));
-    guided = !memory && mode !== 'review' && fresh.size > 0;
+    // une ligne déjà apprise dans l'ancien cours est affichée « Apprise » : pas de leçon, on la joue de mémoire
+    guided = !memory && mode !== 'review' && fresh.size > 0 && !(R.line && store.state.br[R.line]?.clean);
     const where = R.v && R.v.name !== 'Autres lignes' ? R.v.name : R.fam.name;
     header(mode === 'review' ? `Révision ${si + 1} sur ${runs.length}` : `${guided ? 'Leçon · ' : ''}${R.rank ? `ligne ${R.rank} sur ${R.total}` : 'une ligne'}`.replace(/^./, c => c.toUpperCase()), where);
     board.set(game, R.path[0].side, null); actions.className = 'actions'; actions.innerHTML = ''; steps();
