@@ -16,11 +16,20 @@ for (const b of rep.blocs) for (const s of b.systemes) for (const br of s.branch
 const OK = 30, ALT = 15, MIN = 0.003;
 const ideas = JSON.parse(readFileSync(here + 'ideas.json', 'utf8'));
 // là où le cours a deux coups pour une même position, celui que la fiche retient
-const FORCE = { 'r1bqkbnr/pp1ppppp/8/1B6/3pP3/2P5/PP1P1PPP/RNBQK2R b KQkq -': 'a7a6' };
+const FORCE = { 'r1bqkbnr/pp1ppppp/8/1B6/3pP3/2P5/PP1P1PPP/RNBQK2R b KQkq -': 'a7a6',
+  // Smith-Morra (1.e4 c5 2.d4 cxd4 3.c3) : 3…e5, le coup joué en partie, à la place de 3…Nf6
+  'rnbqkbnr/pp1ppppp/8/8/3pP3/2P5/PP3PPP/RNBQKBNR b KQkq -': 'e7e5' };
 const cap = t => t ? t[0].toUpperCase() + t.slice(1) : t;
 const out = []; const byKey = new Map();
 const dropped = [];
-cards.forEach((c, i) => { if (c.p < MIN) return; if (dropped.some(d => c.side === d.side && c.pre.slice(0, d.pre.length + 1).join(' ') === [...d.pre, d.old].join(' '))) return;
+// une position rangée sous un coup remplacé reste dans l'arbre si le cours y arrive aussi par un autre ordre de coups (Smith-Morra 3…Nf6 = Alapin)
+const under = (pre, side) => dropped.some(d => side === d.side && pre.slice(0, d.pre.length + 1).join(' ') === [...d.pre, d.old].join(' '));
+const preSet = new Set(cards.filter(c => c.p >= MIN).map(c => c.side + c.pre.join(' '))), hasCard = (side, pre) => preSet.has(side + pre.join(' '));
+const otherWay = c => { for (const b of rep.blocs) { if (b.side !== c.side) continue; for (const s of b.systemes) for (const br of s.branches) { const g = new Chess(), path = [];
+  for (const m of br.moves) { if (key(g.fen()) === key(c.fen)) { if (!under(path, c.side) && hasCard(c.side, path.slice(0, -2))) return path.slice(); break; } path.push(m.uci); g.move(m.san); } } } return null; };
+// … ou si elle descend d'une position ainsi gardée : elle la suit sous son nouveau chemin
+const moved = [], follow = c => { const m = moved.find(m => m.side === c.side && c.pre.length > m.from.length && c.pre.slice(0, m.from.length).join(' ') === m.from.join(' ')); return m ? [...m.to, ...c.pre.slice(m.from.length)] : null; };
+cards.forEach((c, i) => { if (c.p < MIN) return; if (under(c.pre, c.side)) { const alt = otherWay(c) ?? follow(c); if (!alt) return; moved.push({ side: c.side, from: c.pre, to: alt }); c = { ...c, pre: alt }; }
   const f = FORCE[key(c.fen)]; if (f && f !== c.uci) { dropped.push({ side: c.side, pre: c.pre, old: c.uci }); const d = new Chess(c.fen); c = { ...c, uci: f, san: d.move({ from: f.slice(0, 2), to: f.slice(2, 4) }).san, reps: [] }; i = -1; }
   const hits = where[c.side].get(key(c.fen) + '|' + c.uci) ?? []; if (!hits.length) throw new Error('position hors du cours : ' + c.pre.join(' '));
   const e = eng[i]; const alts = [], ok = [];
