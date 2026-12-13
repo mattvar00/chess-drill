@@ -18,7 +18,13 @@ const ideas = JSON.parse(readFileSync(here + 'ideas.json', 'utf8'));
 // là où le cours a deux coups pour une même position, celui que la fiche retient
 const FORCE = { 'r1bqkbnr/pp1ppppp/8/1B6/3pP3/2P5/PP1P1PPP/RNBQK2R b KQkq -': 'a7a6',
   // Smith-Morra (1.e4 c5 2.d4 cxd4 3.c3) : 3…e5, le coup joué en partie, à la place de 3…Nf6
-  'rnbqkbnr/pp1ppppp/8/8/3pP3/2P5/PP3PPP/RNBQKBNR b KQkq -': 'e7e5' };
+  'rnbqkbnr/pp1ppppp/8/8/3pP3/2P5/PP3PPP/RNBQKBNR b KQkq -': 'e7e5',
+  // le cours suit tes coups : là où tu joues toujours un autre coup, aussi bon que celui du cours (parties d'oct. à déc. 2026)
+  'rnbqkb1r/ppppp1pp/5n2/5p2/2PP4/8/PP2PPPP/RNBQKBNR w KQkq -': 'b1c3',     // Hollandaise : 3.Nc3 (6 parties sur 6), pas 3.g3
+  'rnbqk2r/pppp1ppp/4pn2/8/1bPP4/2N5/PP2PPPP/R1BQKBNR w KQkq -': 'g1f3',    // Nimzo-Indienne : 4.Nf3 (5 sur 7), pas 4.Qc2
+  'r1bqkbnr/ppp2ppp/2n5/4P3/2Pp4/5N2/PP2PPPP/RNBQKB1R w KQkq -': 'a2a3',    // Albin : 5.a3 (4 sur 5), pas 5.g3
+  'r1b1kbnr/ppppqppp/2n5/4P3/8/5N2/PPP1PPPP/RNBQKB1R w KQkq -': 'b1c3',     // Englund : 4.Nc3 (4 sur 4), pas 4.Bf4
+  'r2qkbnr/ppp1pppp/2n5/8/2pPP1b1/5N2/PP3PPP/RNBQKB1R w KQkq -': 'f1c4' };  // Gambit Dame accepté, 3…Nc6 4.Nf3 Bg4 : 5.Bxc4 (3 sur 3), pas 5.d5
 const cap = t => t ? t[0].toUpperCase() + t.slice(1) : t;
 const out = []; const byKey = new Map();
 const dropped = [];
@@ -52,7 +58,8 @@ const byPos = new Map(out.map(c => [c.side + key(c.fen), c]));
 const ext = JSON.parse(readFileSync(here + 'ext.json', 'utf8')); let made = 0; const extJobs = [];
 const eng2 = (() => { try { return JSON.parse(readFileSync(here + 'ext-engine.json', 'utf8')); } catch { return {}; } })();
 for (const e of ext) { const path = e.pre.split(','), side = path.length % 2 ? 'w' : 'b';
-  let cur = byKey.get(side + path.slice(0, -1).join(' ')); if (!cur || nz(cur.uci) !== path[path.length - 1]) throw new Error('feuille introuvable : ' + e.pre);
+  let cur = byKey.get(side + path.slice(0, -1).join(' '));
+  if (!cur || nz(cur.uci) !== path[path.length - 1]) { if (under(path, side)) continue; throw new Error('feuille introuvable : ' + e.pre); }   // sous un coup remplacé : plus rien à prolonger
   for (const st of e.steps) { const g = posOf(path);
     const reps = st.top.filter(([, p]) => p >= 8).map(([u, p]) => { const d = new Chess(g.fen()); return { uci: u, san: play(d, u).san, p }; });
     if (!cur.reps.length) cur.reps = reps; if (!st.mine) break;
@@ -99,7 +106,7 @@ for (const c of out) { delete c.sysSet; delete c.lag; delete c.alts; c.last = c.
 const treeUci = new Map(out.filter(c => c.p >= 0.005 || c.ext).map(c => [c.id, c.uci])), deepUci = new Map(), courseIdx = [];
 for (const b of rep.blocs) for (const sy of b.systemes) for (const br of sy.branches) { const g = new Chess(), ids = []; let d = -1, cut = 0;
   for (let k = 0; k < br.moves.length; k++) { const m = br.moves[k];
-    if ((k % 2 === 0) === (b.side === 'w')) { const id = hash(b.side + key(g.fen())); let u = treeUci.get(id) ?? deepUci.get(id); if (!u) { deepUci.set(id, m.uci); u = m.uci; }
+    if ((k % 2 === 0) === (b.side === 'w')) { const id = hash(b.side + key(g.fen())); let u = treeUci.get(id) ?? deepUci.get(id); if (!u) { u = FORCE[key(g.fen())] ?? m.uci; deepUci.set(id, u); }
       if (u !== m.uci) { cut = 1; break; } if (!treeUci.has(id) && d < 0) d = ids.length; ids.push(id); }
     g.move(m.san); }
   // `x` : la ligne joue un autre coup que le cours à une position déjà prise ; elle ne se joue pas en entier, l'app ne la liste pas

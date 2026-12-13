@@ -120,6 +120,8 @@ export function mountExercise(root: HTMLElement, header: (title: string, sub: st
   const coach = $('#coach', root), actions = $('#actions', root), meta = $('#meta', root);
   // `L` : la ligne à jouer (ton coup, la réponse, ton coup…) ; `k` : l'indice du coup attendu dans cette ligne.
   let F: Fault, L: PuzzleLine, k = 0, game = new Chess(), last: Move | null = null, tries = 0, solved = false, hintLevel = 0, ended = false;
+  // `shown` : la solution est affichée ; on ne la regarde pas défiler, on la joue soi-même en suivant la flèche
+  let shown = false;
   let since = Date.now(); const elapsed = () => cyc.elapsed + (ended ? 0 : Date.now() - since);
   const xa = () => XS.active();
   const board = new Board($('#board', root), { movable: () => xa() ? xa()!.movable() : solved || ended ? null : F.side, onMove: m => xa() ? xa()!.onMove(m) : attempt(m) });
@@ -141,7 +143,7 @@ export function mountExercise(root: HTMLElement, header: (title: string, sub: st
     XS.available(false, 'Trouve le coup, ou affiche la solution, pour explorer la position.');
     while (cyc.i < cyc.ids.length && !faults.has(cyc.ids[cyc.i])) cyc.i++;   // position disparue du stock : on passe
     if (cyc.i >= cyc.ids.length) return finish();
-    F = faults.get(cyc.ids[cyc.i])!; game = new Chess(F.fen); last = null; tries = 0; solved = false; hintLevel = 0; k = 0;
+    F = faults.get(cyc.ids[cyc.i])!; game = new Chess(F.fen); last = null; tries = 0; solved = false; shown = false; hintLevel = 0; k = 0;
     L = puzzleLine(F.fen, F.side, [F.best.san, ...sanTokens(F.best.suite)]);
     board.set(game, F.side); sub();
     meta.innerHTML = `Contre <b>${esc(F.opp)}</b>, ${esc(F.date.split('.').reverse().join('/'))}, coup ${F.move_no}`;
@@ -149,7 +151,7 @@ export function mountExercise(root: HTMLElement, header: (title: string, sub: st
     actions.className = 'actions duo';
     actions.innerHTML = `<button class="btn" id="bHint">${icon('bulb')}Indice</button><button class="btn" id="bSol">Solution</button><button class="quiet" id="bSkip">Passer cette position</button>`;
     $('#bHint', actions).onclick = () => { hintLevel++; const u = expected(); board.hint(hintLevel >= 2 ? [u.slice(0, 2), u.slice(2, 4)] : [u.slice(0, 2)]); };
-    $('#bSol', actions).onclick = () => reveal(false); $('#bSkip', actions).onclick = next;
+    $('#bSol', actions).onclick = solution; $('#bSkip', actions).onclick = next;
     if (one) $('#bSkip', actions).remove();
   }
   function explain(found: boolean) {
@@ -173,7 +175,14 @@ export function mountExercise(root: HTMLElement, header: (title: string, sub: st
     const again = actions.querySelector<HTMLButtonElement>('#bAgain1'); if (again) { again.onclick = () => { since = Date.now(); load(); }; return; }
     $('#bNext', actions).onclick = next;
   }
-  /** Montre la solution. `found` : trouvée par le joueur (sinon c'est un échec pour la répétition espacée). */
+  const arrow = () => { const u = expected(); board.overlay({ arrows: [{ from: u.slice(0, 2), to: u.slice(2, 4), cls: 'plan' }] }); };
+  /** « Solution » : la ligne s'affiche et une flèche montre le coup, mais c'est toi qui la joues. Comptée comme non trouvée. */
+  function solution() {
+    if (solved || shown) return; shown = true; tries = Math.max(tries, 1); arrow();
+    coach.innerHTML = `<p class="lead">La solution : ${esc(fmtLine(L.sans))}</p><p class="why">Joue-la sur l'échiquier${L.sans.length - k > 1 ? ', coup après coup' : ''} : la flèche te montre le coup.</p>`;
+    actions.querySelector('#bHint')?.remove(); actions.querySelector('#bSol')?.remove();
+  }
+  /** La fin de la position. `found` : trouvée par le joueur (sinon c'est un échec pour la répétition espacée). */
   function reveal(found: boolean, m?: Move) {
     if (solved) return; solved = true; if (!found) tries = Math.max(tries, 1);
     if (m) last = tryMove(game, m);
@@ -188,15 +197,16 @@ export function mountExercise(root: HTMLElement, header: (title: string, sub: st
   function attempt(m: Move) {
     if (k === 0) tries++;
     const want = expected(), right = uciOf(m) === want || m.san.includes('#');
-    if (right && (k + 1 >= L.sans.length || m.san.includes('#'))) return reveal(true, m);
+    if (right && (k + 1 >= L.sans.length || m.san.includes('#'))) return reveal(!shown, m);
     if (right) {
       // bon coup en cours de ligne : on le joue, l'adversaire répond, et on continue
       last = tryMove(game, m); board.set(game, F.side, last, true); board.flash(m.to, 'good');
       coach.innerHTML = `<p class="lead"><span class="okb">${icon('check')}</span>${esc(fmtLine(L.sans.slice(0, k + 1)))}</p><p class="why">Bien. Continue : ${plural(mine() - (k / 2 + 1), 'coup')} encore.</p>`;
       const reply = L.sans[k + 1]; k += 2;
-      setTimeout(() => { if (solved || ended) return; last = tryMove(game, reply); board.set(game, F.side, last, true); }, 250);
+      setTimeout(() => { if (solved || ended) return; last = tryMove(game, reply); board.set(game, F.side, last, true); if (shown) arrow(); }, 250);
       return;
     }
+    if (shown) { board.set(game, F.side, last); board.flash(m.to, 'bad'); arrow(); return; }   // la solution est affichée : on remontre la flèche
     if (k > 0) tries++;
     board.set(game, F.side, last); board.flash(m.to, 'bad');
     coach.innerHTML = k === 0

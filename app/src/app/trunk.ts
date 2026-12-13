@@ -65,7 +65,7 @@ export function trunkTiles(): string {
 }
 /** Le socle : « Réviser » s'il y a des lignes à revoir, et « Apprendre », qui dit dans quelle ouverture et quelle ligne. */
 function dock(learn: { sys: string; where: string; rank: number; total: number } | null, review: number, reviewHref: string, play?: string): string {
-  const go = learn ? `<a class="btn pri cgo" href="#/seance?a=${learn.sys}"><b>Apprendre</b><small>${esc(learn.where.length > 14 ? learn.where : `${learn.where} · ligne ${learn.rank} sur ${learn.total}`)}</small></a>`
+  const go = learn ? `<a class="btn pri cgo" href="#/seance?a=${learn.sys}"><b>Apprendre</b><small>${esc(learn.where.length > 14 || /^Ligne \d/.test(learn.where) ? learn.where : `${learn.where} · ligne ${learn.rank} sur ${learn.total}`)}</small></a>`
     : review ? `<a class="btn pri cgo" href="${reviewHref}"><b>Réviser</b><small>${plural(review, 'ligne')} à revoir</small></a>`
     : '<span class="btn pri cgo calm"><b>Tout est appris</b><small>Rejoue une ligne quand tu veux</small></span>';
   const rv = learn && review ? `<a class="btn cside" href="${reviewHref}">${icon('restart')}Réviser<i class="ccnt">${review}</i></a>` : '';
