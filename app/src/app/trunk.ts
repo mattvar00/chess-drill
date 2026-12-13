@@ -121,10 +121,10 @@ export function viewOpening(root: HTMLElement, systems: System[], mine?: { n: nu
 /** Le coup adverse, dit par le coach : sa fréquence quand on la connaît, et son écart avec le meilleur coup quand il y en a un. */
 function viaText(num: string, v: Via | undefined): string {
   if (!v || !v.f) return `Il joue ${num}.`;
-  if (v.q === 'weak' && v.top) return `Il joue ${num} : le plus joué à ton niveau (${v.f} %), mais pas le meilleur coup.`;
-  if (v.q === 'weak') return `Il joue ${num} (${v.f} % des parties) : un coup moins bon, à toi d'en profiter.`;
-  if (v.q === 'best') return `Il joue ${num} : moins joué (${v.f} %), mais c'est le meilleur coup.`;
-  return `Il joue ${num}, comme dans ${v.f} % des parties.`;
+  if (v.q === 'weak' && v.top) return `Il joue ${num} (${v.f} %) : le plus joué, pas le meilleur.`;
+  if (v.q === 'weak') return `Il joue ${num} (${v.f} %) : un coup moins bon, profites-en.`;
+  if (v.q === 'best') return `Il joue ${num} (${v.f} %) : rare, mais le meilleur coup.`;
+  return `Il joue ${num} (${v.f} % des parties).`;
 }
 /**
  * Deux flèches dans la barre du haut : la ligne d'avant et la ligne d'après dans l'ouverture, variante après variante.

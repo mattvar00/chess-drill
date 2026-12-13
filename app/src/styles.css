@@ -1533,16 +1533,22 @@ main .surf.card.list:has(>.egrow){--inset:76px}
 
 /* ---------- le coach au-dessus de l'échiquier (séance, ligne, finales, Arena) ----------
    Sa bulle n'est jamais coupée. Ailleurs que sur téléphone elle prend la hauteur de son texte.
-   Sur téléphone le coach occupe toute la place libre de l'écran (plus de vide sous l'échiquier) : la bulle reste posée
-   sur l'échiquier, un texte trop long défile, et la zone des boutons garde sa hauteur pour que l'échiquier ne bouge pas. */
+   Sur téléphone rien ne bouge d'un coup à l'autre : l'écran ne défile pas, la zone du coach a une hauteur fixe sous la barre du haut,
+   la bulle la remplit et le texte s'y écrit toujours à partir du haut. La place en trop va sous les boutons, pas au-dessus de la bulle. */
 .coach.ctop{height:auto;min-height:132px}
 @media(max-width:899px) and (orientation:portrait){
-  body.fit .trainer>.coach.ctop{flex:1 1 0;min-height:96px;overflow-y:auto;overscroll-behavior:contain;justify-content:flex-start}
-  body.fit .trainer>.coach.ctop>:first-child{margin-top:auto}
-  body.fit .trainer:has(>.coach.ctop) .tside{flex:none;overflow:visible;min-height:84px}
+  html:has(body.fit){overflow:hidden}
+  body.fit,body.fit #app{height:100dvh;min-height:0;overflow:hidden}
+  body.fit main,body.fit .top:not([hidden])+main{flex:1 1 0;height:auto;min-height:0}
+  body.fit .trainer>.coach.ctop{flex:0 1 196px;min-height:96px;overflow:visible;justify-content:flex-start;padding-top:4px}
+  body.fit .trainer>.coach.ctop>.crow{flex:1 1 0;min-height:0}
+  body.fit .trainer>.coach.ctop>.crow>.cbub{align-self:stretch;min-height:0;overflow-y:auto;overscroll-behavior:contain;justify-content:flex-start}
+  body.fit .trainer:has(>.coach.ctop) .tside{flex:1 1 84px;overflow:visible;min-height:84px}
   body.fit .trainer.cours:has(>.coach.ctop) .tboard .board{width:min(100%,calc(100dvh - var(--top) - 250px))}
   /* fin de ligne : le bilan prend sa hauteur, l'échiquier rétrécit pour laisser les boutons à l'écran */
   body.fit .trainer.fin>.coach.ctop{flex:0 0 auto;overflow:visible}
+  body.fit .trainer.fin>.coach.ctop>.crow{flex:none}
+  body.fit .trainer.fin>.coach.ctop>.crow>.cbub{overflow:visible}
   body.fit .trainer.cours.fin:has(>.coach.ctop) .tboard .board{width:min(100%,calc(100dvh - var(--top) - 430px))}
 }
 /* barre du haut sur téléphone : l'outil « Explorateur » se réduit à son icône, le titre garde la place de s'écrire en entier */

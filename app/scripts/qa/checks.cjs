@@ -29,6 +29,9 @@ exports.check = page => page.evaluate(() => {
   // l'échiquier entier dans l'écran, et les boutons de l'exercice aussi
   const b = document.querySelector('#board'); if (b) { const r = b.getBoundingClientRect(); if (r.top < topB - 1 || r.bottom > vh + 1 || r.left < -1 || r.right > vw + 1) out.push('l\'échiquier sort de l\'écran (' + Math.round(r.top) + '→' + Math.round(r.bottom) + ' / ' + vh + ')'); }
   for (const a of document.querySelectorAll('#actions button, #actions a')) { if (!vis(a)) continue; const r = a.getBoundingClientRect(); if (r.bottom > vh + 1 && document.body.classList.contains('fit')) out.push('bouton hors écran : ' + label(a)); if (r.height < 40) out.push('bouton trop petit (' + Math.round(r.height) + 'px) : ' + label(a)); }
+  // la bulle du coach, quand elle a une hauteur fixe : son texte doit y tenir sans défiler
+  // (sous 700 px de haut l'échiquier garde la priorité : une note très longue défile dans la bulle)
+  if (innerHeight >= 700) for (const b of document.querySelectorAll('.trainer>.coach.ctop .cbub')) { const o = b.scrollHeight - b.clientHeight; if (b.offsetParent && o > 2) out.push('bulle du coach : le texte dépasse de ' + o + ' px'); }
   return [...new Set(out)]; });
 /** Joue le coup montré par la flèche (leçon, réponse). */
 exports.follow = async page => { const pts = await page.evaluate(() => { const svg = document.querySelector('#board svg.arrows'); const el = svg && svg.querySelector('line, path, polyline, polygon'); if (!el) return null; const r = svg.getBoundingClientRect();
@@ -36,3 +39,7 @@ exports.follow = async page => { const pts = await page.evaluate(() => { const s
     const all = [...svg.querySelectorAll('line, path, polyline, polygon')].flatMap(x => x.tagName === 'line' ? ['x1', 'y1', 'x2', 'y2'].map(a => +x.getAttribute(a)) : (x.getAttribute('d') || x.getAttribute('points')).match(/-?\d+(\.\d+)?/g).map(Number));
     const s = r.width / 800, sq = v => (Math.floor(Math.min(799, Math.max(0, v)) / 100) + 0.5) * 100; return [[r.left + sq(n[0]) * s, r.top + sq(n[1]) * s], [r.left + sq(all[all.length - 2]) * s, r.top + sq(all[all.length - 1]) * s]]; });
   if (!pts) return false; const t = page.touch; for (const p of pts) { if (t) await page.touchscreen.tap(p[0], p[1]); else await page.mouse.click(p[0], p[1]); await page.waitForTimeout(220); } await page.waitForTimeout(650); return true; };
+
+/** Où sont les repères de l'écran d'exercice (bulle, échiquier, zone des boutons) : pour vérifier que rien ne bouge d'un coup à l'autre. */
+exports.frame = page => page.evaluate(() => { const r = s => { const e = document.querySelector(s); if (!e) return '-'; const b = e.getBoundingClientRect(); return Math.round(b.top) + '+' + Math.round(b.height); };
+  return [r('.trainer>.coach.ctop .cbub'), r('.tboard .board'), r('.tside'), Math.round(scrollY)].join(' '); });

@@ -11,6 +11,10 @@ const only = process.argv[2] ? +process.argv[2] : null;
         if (await page.evaluate(() => /Pas ce coup|Erreur classique|Joue /.test(document.querySelector('#coach').innerText))) return true; } return false; };
     // ---- rien d'appris : les leçons, coup par coup, sur les lignes aux textes les plus longs
     { const { browser, page, errs } = await L.open(w, h); await L.inject(page, { fresh: true });
+      // une leçon, coup après coup : la bulle, l'échiquier et la zone des boutons ne bougent pas
+      { await L.go(page, '#/seance?a=B12&v=0', 1200); const f0 = await Q.frame(page); let moved = '';
+        for (let i = 0; i < 7 && !moved; i++) { if (!await Q.follow(page).catch(() => false)) break; await page.waitForTimeout(900); const f = await Q.frame(page); if (f !== f0) moved = f0 + ' → ' + f; }
+        states++; if (moved) { total++; const k = 'leçon, coup après coup → l\'écran bouge : ' + moved; if (!seen.has(k)) seen.set(k, []); seen.get(k).push(w + '×' + h); } }
       for (const [id, side] of [['D3b', 'w'], ['B1j', 'b'], ['B1i', 'b']]) { await L.go(page, '#/seance?l=' + id, 1300); let n = 0; while (n < 30) { await note(page, 'leçon ' + id); if (n === 3 && await tap(page, '#xtool')) { await note(page, 'leçon ' + id + ', explorateur ouvert'); await tap(page, '#xtool'); await note(page, 'leçon ' + id + ', explorateur refermé'); } if (!await Q.follow(page)) break; n++; }
         await note(page, 'leçon ' + id + ' fin'); if (await tap(page, '#bMem')) { await note(page, 'mémoire ' + id + ' départ'); if (await wrong(page, side)) await note(page, 'mémoire ' + id + ' 1 faute'); if (await tap(page, '#bHint')) await note(page, 'mémoire ' + id + ' indice');
           if (await tap(page, '#bShow')) await note(page, 'mémoire ' + id + ' réponse'); let k = 0; while (k < 30) { if (!await Q.follow(page)) { if (!await tap(page, '#bShow')) break; } await note(page, 'mémoire ' + id + ' suite'); k++; } await note(page, 'mémoire ' + id + ' bilan'); } }
