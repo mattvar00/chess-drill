@@ -150,7 +150,8 @@ export function stateById(id: string, own: Record<string, PosState> | undefined,
  */
 export interface OpeningLine { key: string; ids: string[]; line: string; d: number; end?: TrunkCard }
 /** Une variante : un chapitre du cours, avec ses lignes. `name` : « La Méran » ; `moves` : « 5.e3 Nbd7 6.Bd3 » quand le cours le dit. */
-export interface Variant { name: string; moves: string; lines: OpeningLine[] }
+/** `f` : la part des parties de l'ouverture qui passent par cette variante (0 à 1) ; absente quand les statistiques ne la donnent pas. */
+export interface Variant { name: string; moves: string; lines: OpeningLine[]; f?: number }
 const VAR_CACHE = new Map<string, Variant[]>(), CH = new Map<string, string>();
 for (const b of REPERTOIRE.blocs) for (const sy of b.systemes) for (const br of sy.branches) if (br.ch) CH.set(br.id, br.ch);
 const OTHER = 'Autres lignes';
@@ -160,14 +161,30 @@ const OTHER = 'Autres lignes';
  */
 export function variantsOf(sys: string[]): Variant[] {
   const ck = sys.join(','), hit = VAR_CACHE.get(ck); if (hit) return hit;
-  const seenPath = new Set<string>(), w = (l: OpeningLine) => l.end?.p ?? 0, groups = new Map<string, OpeningLine[]>();
+  const seenPath = new Set<string>(), groups = new Map<string, OpeningLine[]>();
   for (const l of INDEX) { if (!sys.includes(l.s) || l.x) continue; const k = l.ids.join(' '); if (seenPath.has(k)) continue; seenPath.add(k);
     const ch = CH.get(l.id) ?? OTHER, list = groups.get(ch) ?? []; if (!list.length) groups.set(ch, list);
     list.push({ key: `l:${l.id}`, ids: l.ids, line: l.id, d: l.d, end: l.d ? BY_ID.get(l.ids[l.d - 1]) : undefined }); }
-  const out: Variant[] = [...groups.entries()].map(([ch, lines]) => { const cut = ch.indexOf(' : '), nm = cut > 0 ? ch.slice(cut + 3) : ch;
-    return { name: nm[0].toUpperCase() + nm.slice(1), moves: cut > 0 ? ch.slice(0, cut) : '', lines: lines.map((l, i) => ({ l, i })).sort((a, b) => w(b.l) - w(a.l) || a.i - b.i).map(x => x.l) }; });
-  const top = (v: Variant) => (v.name === OTHER ? -1 : Math.max(...v.lines.map(w)));
-  out.sort((a, b) => top(b) - top(a)); VAR_CACHE.set(ck, out); return out;
+  // La fréquence d'une variante est celle de la position où elle se sépare des autres (pas celle de sa dernière position :
+  // une grande ligne va loin, donc finit sur une position rare, et se retrouvait classée derrière les coups de côté).
+  // une position absente des statistiques est sous le seuil de l'arbre : elle passe après celles qu'on connaît
+  const P = (id: string) => BY_ID.get(id)?.p ?? 0, RARE = 0.0009;
+  /** La fréquence de la première position d'une ligne que `others` ne contient pas ; `known` : lue dans les statistiques, pas estimée. */
+  const entry = (ids: string[], others: Set<string>) => { let prev = 0;
+    for (const id of ids) { if (!others.has(id)) return P(id) ? { p: P(id), known: true } : { p: Math.min(prev / 10, RARE), known: false }; if (P(id)) prev = P(id); }
+    return { p: Math.min(prev / 10, RARE), known: false }; };
+  const all = [...groups.values()].flat(); let cp = 0; while (all.length && all.every(l => l.ids[cp] && l.ids[cp] === all[0].ids[cp])) cp++;
+  const rootP = cp ? P(all[0].ids[cp - 1]) : 0;
+  const out = [...groups.entries()].map(([ch, lines]) => { const cut = ch.indexOf(' : '), nm = cut > 0 ? ch.slice(cut + 3) : ch;
+    const outside = new Set<string>(); for (const [k, ls] of groups) if (k !== ch) for (const l of ls) for (const id of l.ids) outside.add(id);
+    const es = lines.map(l => entry(l.ids, outside)), best = es.reduce((a, e) => (e.p > a.p ? e : a), { p: 0, known: false });
+    // dans la variante : d'abord la ligne la plus jouée, à l'endroit où elle quitte les autres lignes de la variante
+    const inner = lines.map((l, i) => { const o = new Set<string>(); lines.forEach((x, k) => { if (k !== i) for (const id of x.ids) o.add(id); }); return { l, i, p: entry(l.ids, o).p }; }).sort((a, b) => b.p - a.p || a.i - b.i).map(x => x.l);
+    const v: Variant = { name: nm[0].toUpperCase() + nm.slice(1), moves: cut > 0 ? ch.slice(0, cut) : '', lines: inner };
+    if (best.known && rootP && ch !== OTHER) v.f = Math.min(1, best.p / rootP);
+    return { v, key: ch === OTHER ? -1 : best.p }; });
+  const res = out.map((x, i) => ({ ...x, i })).sort((a, b) => b.key - a.key || a.i - b.i).map(x => x.v);
+  VAR_CACHE.set(ck, res); return res;
 }
 /** Toutes les lignes d'une ouverture, variante après variante. */
 export const openingLines = (sys: string[]): OpeningLine[] => variantsOf(sys).flatMap(v => v.lines);

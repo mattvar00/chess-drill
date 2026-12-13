@@ -53,7 +53,9 @@ export interface Branch { id: string; titre: string; moves: RepMove[]; notes: Re
   nom?: string }
 export interface System { id: string; titre: string; statut: string; resume: string; branches: Branch[];
   /** Part des parties (à ton niveau) où l'adversaire choisit chaque réponse : nom du chapitre → fraction. */
-  shares?: Record<string, number> }
+  shares?: Record<string, number>;
+  /** Le rang de l'ouverture dans la théorie : grande ligne (`g`), variante sérieuse (`s`), coup de côté (`c`). */
+  rang?: 'g' | 's' | 'c' }
 export interface Bloc { id: string; titre: string; sous: string; side: Color; systemes: System[] }
 export interface Repertoire { version: number; blocs: Bloc[]; faults: unknown[] }
 

@@ -1555,3 +1555,50 @@ main .surf.card.list:has(>.egrow){--inset:76px}
 /* … et un titre long passe sur deux lignes au lieu d'être tronqué */
 @media(max-width:480px){.htitle b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.15;text-overflow:clip}
   .htitle small{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.2;text-overflow:clip}.htitle small:empty{display:none}}
+
+/* ---------- la liste des ouvertures : un camp à la fois, une hiérarchie qui se lit d'un coup d'œil ----------
+   Trois signes, toujours les mêmes : le nombre et la barre (ce que tu rencontres), le rang en toutes lettres, ton score en couleur.
+   Tout s'écrit avec les couleurs du thème ; rien n'est tronqué, un nom long passe à la ligne. */
+.rp{display:flex;flex-direction:column}
+.rp-side{margin:16px 0 0}.rp-side button{height:40px;font-size:15px}
+.rp-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:28px 4px 10px;font-size:17px;font-weight:650;letter-spacing:-.01em}
+.rp-h small{flex:none;font-size:13px;font-weight:500;color:var(--mute)}
+.rp-card{display:block;overflow:hidden;border-radius:18px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 7%,transparent)}
+.rp-row{position:relative;display:flex;align-items:stretch}
+.rp-row+.rp-row::before,.rp-mini+.rp-mini::before{content:"";position:absolute;left:16px;right:0;top:0;height:1px;background:var(--line)}
+.rp-link{flex:1;min-width:0;display:flex;align-items:center;gap:14px;padding:15px 12px 15px 16px;color:var(--ink)}
+.rp-link:active,.rp-mini:active{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.rp-n{flex:none;width:46px;display:flex;flex-direction:column}
+.rp-n b{font-size:25px;font-weight:700;line-height:1;letter-spacing:-.03em}
+.rp-n small{margin-top:4px;font-size:11px;color:var(--mute)}
+.rp-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.rp-body>b{font-size:16px;font-weight:600;line-height:1.25;letter-spacing:-.01em}
+.rp-body>small{font-size:13px;line-height:1.35;color:var(--mute)}
+.rp-f{display:flex;align-items:center;gap:10px;margin-top:7px}
+.rp-bar{flex:1;height:6px;border-radius:3px;background:color-mix(in srgb,var(--ink) 9%,transparent);overflow:hidden}
+.rp-bar i{display:block;width:var(--w);height:100%;border-radius:3px;background:color-mix(in srgb,var(--ink) 58%,transparent)}
+.rp-sc{flex:none;min-width:46px;text-align:right;font-size:15px;font-weight:650;letter-spacing:-.01em}
+.rp-sc.few{color:var(--mute)}.rp-sc.good{color:var(--ok)}.rp-sc.bad{color:var(--bad)}
+.rp-go{flex:none;align-self:stretch;width:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border-left:1px solid var(--line);color:var(--soft-ink)}
+.rp-go .ic{width:22px;height:22px}.rp-go small{font-size:12px;color:var(--mute);white-space:nowrap}
+a.rp-go:active{background:var(--soft)}.rp-go.done{color:var(--ok)}
+/* à travailler d'abord : la même carte, des lignes courtes, le score en rouge */
+.rp-todo{margin-top:22px}.rp-todo h2{margin:0 4px;font-size:17px;font-weight:650;letter-spacing:-.01em}
+.rp-todo p{margin:3px 4px 10px;font-size:13px;color:var(--mute)}
+.rp-chips{display:flex;flex-direction:column;border-radius:18px;background:var(--surface);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--bad) 45%,transparent);overflow:hidden}
+.rp-chips a{position:relative;display:flex;justify-content:space-between;align-items:baseline;gap:12px;min-height:50px;padding:14px 16px;color:var(--ink)}
+.rp-chips a+a::before{content:"";position:absolute;left:16px;right:0;top:0;height:1px;background:var(--line)}
+.rp-chips b{font-size:16px;font-weight:600}.rp-chips small{flex:none;font-size:14px;font-weight:600;color:var(--bad)}
+/* plus rares : repliées, une ligne chacune */
+.rp-rare{margin-top:26px}
+.rp-rare summary{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 4px;cursor:pointer;list-style:none}
+.rp-rare summary::-webkit-details-marker{display:none}
+.rp-rare summary span{font-size:17px;font-weight:650;letter-spacing:-.01em}
+.rp-rare summary small{flex:1;min-width:0;font-size:13px;color:var(--mute)}
+.rp-rare summary .chev{flex:none;width:20px;height:20px;color:var(--chev);transform:rotate(90deg);transition:transform .2s}
+.rp-rare[open] summary .chev{transform:rotate(-90deg)}
+.rp-rare .rp-card{margin-top:6px}
+.rp-mini{position:relative;display:flex;align-items:center;gap:12px;min-height:50px;padding:12px 12px 12px 16px;color:var(--ink)}
+.rp-mini b{flex:1;min-width:0;font-size:15px;font-weight:600}.rp-mini small{flex:none;font-size:13px;color:var(--mute)}
+.rp-mini .chev{flex:none;width:18px;height:18px;color:var(--chev)}
+.rp .onote{margin:16px 4px 0}

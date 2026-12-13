@@ -76,9 +76,9 @@ function dock(learn: { sys: string; where: string; rank: number; total: number }
 const learnOf = (f: Family | null, named = true) => { const n = f ? nextIn(f.ids) : null; return f && n ? { sys: f.ids[0], where: named ? (f.name.length + n.v.name.length > 30 ? f.name : `${f.name}, ${n.v.name}`) : n.v.name.length > 30 ? `Ligne ${n.v.lines.indexOf(n.l) + 1} sur ${n.v.lines.length}` : n.v.name, rank: n.v.lines.indexOf(n.l) + 1, total: n.v.lines.length } : null; };
 export function trunkDock(): string { return dock(learnOf(currentOpening()), allReview().length, '#/seance?rv=all'); }
 /** Sous le nom d'une ouverture, dans la liste : « 4 sur 21 lignes ». `null` : elle n'a pas de ligne. */
-export function trunkRow(sysIds: string[]): { text: string; w: number; next: boolean } | null {
+export function trunkRow(sysIds: string[]): { text: string; w: number; next: boolean; done: number; total: number } | null {
   const p = progress(sysIds); if (!p.total) return null;
-  return { text: `${p.done} sur ${plural(p.total, 'ligne')}`, w: Math.round(100 * p.done / p.total), next: !!p.next };
+  return { text: `${p.done} sur ${plural(p.total, 'ligne')}`, w: Math.round(100 * p.done / p.total), next: !!p.next, done: p.done, total: p.total };
 }
 /** Pour l'accueil : la ligne à apprendre (la même que le bouton de l'onglet) avec l'avancement de son ouverture, et les lignes à revoir. */
 export function openingPlan(): { learn: { sys: string; name: string; sub: string; thumb: string; done: number; total: number } | null; review: number; reviewThumb: string } {
@@ -109,8 +109,11 @@ export function viewOpening(root: HTMLElement, systems: System[]) {
   const row = (l: OpeningLine) => { const [label, cls] = PILL[statusL(l)], e = l.end;
     return `<a class="orow trow" href="#/seance?l=${l.line}&r=${here}">${e ? miniFen(e.fen, e.side).replace('class="mini"', 'class="mini cthumb"') : ''}
       <span class="ot"><b>${esc(lineTitle(BR[l.line].br.titre))}</b><small>${esc(lineMoves(l))}</small></span><span class="tstat ${cls}">${label}</span></a>`; };
+  // sous le nom : les coups de la variante, et la part des parties de l'ouverture qui y passent quand on la connaît
+  const share = (f: number | undefined) => (f == null ? '' : f < 0.01 ? 'moins de 1 % des parties' : `${Math.round(100 * f)} % des parties`);
+  const sub = (v: Variant) => [v.moves, share(v.f)].filter(Boolean).join(' · ');
   const sections = V.map((v, vi) => { const done = v.lines.filter(l => statusL(l) !== 'new').length, more = done < v.lines.length;
-    return `<section><h2 class="oh vh"><span class="vt">${esc(v.name)}${v.moves ? `<small>${esc(v.moves)}</small>` : ''}</span><span class="ohr"><span class="opct">${done} sur ${v.lines.length}</span>${more ? `<a class="oplay" href="#/seance?a=${ids[0]}&v=${vi}&r=${here}" aria-label="Apprendre la ligne suivante : ${esc(v.name)}">${icon('play')}</a>` : ''}</span></h2>
+    return `<section><h2 class="oh vh"><span class="vt">${esc(v.name)}${sub(v) ? `<small>${esc(sub(v))}</small>` : ''}</span><span class="ohr"><span class="opct">${done} sur ${v.lines.length}</span>${more ? `<a class="oplay" href="#/seance?a=${ids[0]}&v=${vi}&r=${here}" aria-label="Apprendre la ligne suivante : ${esc(v.name)}">${icon('play')}</a>` : ''}</span></h2>
       <div class="surf ocard">${v.lines.map(row).join('')}</div></section>`; });
   root.innerHTML = `<div class="tlist ol">
     ${p.total ? `<div class="tiles ttiles"><div class="surf tile padded"><h2>Lignes apprises</h2><span class="tn">${p.done} sur ${p.total}</span><span class="obar" aria-hidden="true"><i style="--w:${Math.round(100 * p.done / p.total)}%"></i></span></div></div>${sections.join('')}` : '<p class="onote">Cette ouverture n\'a pas encore de ligne.</p>'}</div>

@@ -82,9 +82,13 @@ describe('une ouverture = une liste de lignes', () => {
     const sys = tree().find(c => c.p > 0.03 && c.par)!.sys, V = variantsOf([sys]), L = openingLines([sys]);
     expect(V.length).toBeGreaterThan(1); expect(V.every(v => v.name && v.lines.length)).toBe(true); expect(L.length).toBe(V.reduce((a, v) => a + v.lines.length, 0));
     expect(new Set(L.map(l => l.key)).size).toBe(L.length); expect(new Set(L.map(l => l.ids.join(' '))).size).toBe(L.length);
-    const named = V.filter(v => v.name !== 'Autres lignes'), top = named.map(v => Math.max(...v.lines.map(l => l.end?.p ?? 0))); expect(top).toEqual([...top].sort((a, b) => b - a));
+    // l'ordre suit la part des parties qui passent par la variante (là où elle quitte les autres), pas la rareté de sa dernière position
+    const named = V.filter(v => v.name !== 'Autres lignes'), top = named.map(v => v.f ?? 0); expect(top).toEqual([...top].sort((a, b) => b - a));
+    expect(top[0]).toBeGreaterThan(0); expect(top.every(f => f <= 1)).toBe(true);
     if (V.some(v => v.name === 'Autres lignes')) expect(V[V.length - 1].name).toBe('Autres lignes');
-    for (const v of V) { const w = v.lines.map(l => l.end?.p ?? 0); expect(w).toEqual([...w].sort((a, b) => b - a)); }
+    // la Sveshnikov : la grande ligne 9.Nd5 passe avant les coups de côté du 6e coup
+    const sv = variantsOf(['B2', 'B8', 'B9', 'Bn2']).map(v => v.name), at = (re: RegExp) => sv.findIndex(n => re.test(n));
+    expect(at(/^9\.Nd5/)).toBe(0); expect(at(/^9\.Bxf6/)).toBeLessThan(at(/^6\.Nde2/));
     // toutes les lignes du cours sont dans une variante, à un doublon de chemin près
     const all = R.blocs.flatMap(b => b.systemes.map(s => s.id)).flatMap(id => openingLines([id])); expect(all.length).toBeGreaterThan(350);
   });
