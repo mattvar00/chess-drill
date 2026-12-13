@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "build:fast": "node scripts/copy-maia.mjs && vite build"
+    "build:fast": "node scripts/copy-maia.mjs && vite build",
+    "qa": "node scripts/qa/matrix.cjs"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.3.0",

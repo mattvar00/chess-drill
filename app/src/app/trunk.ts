@@ -14,6 +14,7 @@ import { lineTitle } from '../core/names';
 import { SFX } from '../ui/sound';
 import { BR, REP, markActive, save, store } from './store';
 import { syncSoon } from './api';
+import { explorerSlot } from './explorer';
 
 const st = (id: string): PosState | undefined => stateById(id, store.state.trunk, store.state.br);
 /** « 3.Bc4 » ou « 3…e6 » : le coup joué au demi-coup `ply` (compté depuis zéro). */
@@ -176,7 +177,7 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
   if (fam && mode !== 'review' && runs[0]?.v) setLS(LASTV + fam.ids[0], runs[0].v.name);
   const back = scope.back ?? (fam ? `#/o/${fam.ids[0]}` : '#/rep');
   root.innerHTML = `<div class="trainer cours tsess"><div class="tboard"><div id="board"></div><div class="stepper" id="stepper"></div></div>
-    <div class="tside"><div class="tmain"><div class="coach" id="coach" aria-live="polite"></div><div id="tx"></div><div class="actions" id="actions"></div></div></div></div>`;
+    <div class="tside"><div class="tmain"><div class="coach" id="coach" aria-live="polite"></div><div id="tx"></div><div class="actions" id="actions"></div></div><div id="xp" hidden></div></div></div>`;
   // sur téléphone, le coach parle au-dessus du plateau, comme dans les cours
   { const t = $('.tsess', root), c = $('#coach', root); if (matchMedia('(max-width:899px)').matches) { c.classList.add('ctop'); t.insertBefore(c, t.firstChild); } }
   const coach = $('#coach', root), actions = $('#actions', root), tx = $('#tx', root), stepper = $('#stepper', root), sess = $('.tsess', root);
@@ -187,7 +188,16 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
   let guided = false, fresh = new Set<string>();
   const showMove = () => board.overlay({ arrows: [{ from: C.uci.slice(0, 2), to: C.uci.slice(2, 4), cls: 'plan' }] });
   const timers = new Set<number>(), wait = (ms: number) => new Promise<void>(r => { const t = window.setTimeout(() => { timers.delete(t); r(); }, ms); timers.add(t); });
-  const board = new Board($('#board', root), { movable: () => (phase === 'ask' || phase === 'fix' ? C.side : null), onMove: m => attempt(m) });
+  const board = new Board($('#board', root), { movable: () => (XS.active() ? XS.active()!.movable() : phase === 'ask' || phase === 'fix' ? C.side : null), onMove: m => (XS.active() ? XS.active()!.onMove(m) : attempt(m)) });
+  /**
+   * L'explorateur, par le bouton de la barre du haut, quand c'est à toi de jouer : la position du moment, l'avis du moteur, tes propres coups.
+   * Pendant la leçon il montre aussi la suite de la ligne ; de mémoire il ne la montre pas, et la position compte comme vue avec de l'aide.
+   */
+  const XS = explorerSlot(board, () => $('.tmain', root), () => $('#xp', root), () => {
+    const done = game.history(), all = guided && R.line ? BR[R.line].br.moves.map(m => m.san) : done;
+    if (!guided && phase === 'ask') hinted = 2;
+    return { fen: new Chess().fen(), orient: R.path[0].side, lines: [{ label: guided ? 'La ligne du cours' : 'La ligne jusqu\'ici', sans: all }], start: done.length };
+  }, () => { board.set(game, R.path[0].side, last); if (phase === 'fix' || (phase === 'ask' && guided && fresh.has(C.id))) showMove(); });
   const MOOD: Record<string, Mood> = { you: 'talk', ok: 'happy', bad: 'oops', '': 'idle' };
   const say = (cls: string, lead: string, why: string) => { coach.innerHTML = coachSay(MOOD[cls] ?? 'idle', `<p class="lead ${cls}">${lead}</p>${why ? `<p class="why">${why}</p>` : ''}`); };
   /** Un trait par coup de la ligne : fait (juste ou raté), en cours, à venir. */
@@ -203,7 +213,8 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
     // une ligne déjà apprise dans l'ancien cours est affichée « Apprise » : pas de leçon, on la joue de mémoire
     guided = !memory && mode !== 'review' && fresh.size > 0 && !(R.line && store.state.br[R.line]?.clean);
     const where = R.v && R.v.name !== 'Autres lignes' ? R.v.name : R.fam.name;
-    header(mode === 'review' ? `Révision ${si + 1} sur ${runs.length}` : `${guided ? 'Leçon · ' : ''}${R.rank ? `ligne ${R.rank} sur ${R.total}` : 'une ligne'}`.replace(/^./, c => c.toUpperCase()), where);
+    // le titre reste court : il partage la barre avec les flèches de ligne et l'explorateur
+    header(mode === 'review' ? `Révision ${si + 1} sur ${runs.length}` : R.rank ? `${guided ? 'Leçon' : 'Ligne'} ${R.rank} sur ${R.total}` : guided ? 'Leçon' : 'Une ligne', where);
     board.set(game, R.path[0].side, null); actions.className = 'actions'; actions.innerHTML = ''; steps();
     if (mode !== 'review') lineNav(R.line, R.fam.ids, id => `#/seance?l=${id}&r=${encodeURIComponent(back)}`);
     void advance();
@@ -211,6 +222,7 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
   /** Le coup adverse (s'il y en a un), puis à toi. */
   async function advance(): Promise<void> {
     if (!alive) return;
+    XS.available(false, 'L\'explorateur revient quand c\'est à toi de jouer.');
     if (ki >= R.path.length) return guided ? endLesson() : endRun();
     C = R.path[ki]; edge = R.opp[ki];
     if (edge) { await wait(320); if (!alive) return; last = tryMove(game, uciToObj(edge.uci)); board.set(game, C.side, last, true);
@@ -218,7 +230,7 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
       if (last && edge.q === 'weak') board.mark({ sq: last.to, text: '?', cls: 'mistake', label: 'Coup moins bon de ton adversaire' }); }
     // garde-fou : la position du plateau doit être celle de la fiche
     if (game.fen().split(' ').slice(0, 4).join(' ') !== C.fen.split(' ').slice(0, 4).join(' ')) { game = new Chess(C.fen); last = null; board.set(game, C.side, null); }
-    phase = 'ask'; tries = 0; hinted = 0; tx.innerHTML = ''; sess.dataset.card = C.id; steps();
+    phase = 'ask'; tries = 0; hinted = 0; tx.innerHTML = ''; sess.dataset.card = C.id; steps(); XS.available(true);
     const via = last ? esc(viaText(lastNum(), edge)) : 'Ton premier coup.';
     if (guided && fresh.has(C.id)) { showMove(); say('you', `<i class="stm ${C.side}"></i>Joue ${esc(numbered(game.history().length, C.san))}`, `${C.idea ? `${esc(C.idea)}</p><p class="why">` : ''}${via}`); actions.className = 'actions'; actions.innerHTML = ''; return; }
     // après un coup nouveau trouvé seul : le coach dit en une phrase ce qu'il faisait, pendant que tu cherches le suivant
@@ -234,7 +246,7 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
   }
   /** Le bon coup est sur le plateau : la ligne continue toute seule, sans bouton. Le coach dit l'idée pendant que tu cherches la suite. */
   function settle(ok: boolean, played: Move) {
-    phase = 'done'; const wasNew = record(ok), num = numbered(game.history().length - 1, C.san);
+    phase = 'done'; XS.available(false, 'L\'explorateur revient quand c\'est à toi de jouer.'); const wasNew = record(ok), num = numbered(game.history().length - 1, C.san);
     actions.className = 'actions'; actions.innerHTML = '';
     // un autre coup qui se vaut : le coach le dit, le plateau reprend le coup du cours, et la suite est la bonne
     swap = uciOf(played) !== C.uci;
@@ -272,12 +284,12 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
   }
   /** La fin de la leçon : la même ligne, tout de suite, de mémoire. */
   function endLesson() {
-    phase = 'done'; steps(); say('ok', 'À toi, de mémoire', 'La même ligne, sans les flèches.');
+    phase = 'done'; steps(); XS.available(true); say('ok', 'À toi, de mémoire', 'La même ligne, sans les flèches.');
     actions.className = 'actions'; actions.innerHTML = '<button class="btn pri" id="bMem">C\'est parti</button>';
   }
   /** La fin d'une ligne : sans faute elle est apprise, sinon on propose de la refaire. Ce que les adversaires jouent ensuite s'affiche en flèches. */
   function endRun() {
-    phase = 'done'; markActive(); steps();
+    phase = 'done'; markActive(); steps(); XS.available(true);
     const end = R.path[R.path.length - 1], reps = end.reps, n = game.history().length;
     if (reps.length) board.overlay({ arrows: reps.map(r => ({ from: r.uci.slice(0, 2), to: r.uci.slice(2, 4), cls: 'plan' })), badges: reps.map(r => ({ sq: r.uci.slice(2, 4), text: `${r.p} %`, cls: 'freq', label: `${r.san}, ${r.p} % des parties` })) });
     const said = [praise ? esc(praise.idea) : '', reps.length ? `Ensuite, le plus joué est ${esc(numbered(n, reps[0].san))}.` : ''].filter(Boolean); praise = null;
@@ -316,7 +328,7 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
   const onKey = (e: KeyboardEvent) => { if ((e.key === 'Enter' || e.key === 'ArrowRight') && phase === 'done') { const b = root.querySelector<HTMLButtonElement>('#bMem,#bRedo,#bSeg.pri'); if (b) { e.preventDefault(); b.click(); } } };
   window.addEventListener('keydown', onKey);
   startRun();
-  return () => { alive = false; for (const t of timers) clearTimeout(t); root.removeEventListener('click', onClick); window.removeEventListener('keydown', onKey); };
+  return () => { alive = false; XS.destroy(); for (const t of timers) clearTimeout(t); root.removeEventListener('click', onClick); window.removeEventListener('keydown', onKey); };
 }
 
 /* ---------- voir une ligne : la feuilleter coup par coup, avec ce que le coach en dit ---------- */
@@ -330,9 +342,9 @@ export function viewLine(root: HTMLElement, lineId: string, back: string, start 
   root.innerHTML = `<div class="trainer cours tsess"><div class="tboard"><div id="board"></div><div class="stepper" id="stepper"></div></div>
     <div class="tside"><div class="tmain"><div class="coach" id="coach" aria-live="polite"></div><div class="actions tduo" id="actions">
       <span class="vnav"><button class="btn" id="bPrev" aria-label="Coup précédent">${icon('back')}</button><button class="btn" id="bFwd" aria-label="Coup suivant">${icon('chev')}</button></span>
-      <a class="btn pri" href="#/seance?l=${lineId}&r=${encodeURIComponent(back)}">Jouer la ligne</a></div></div></div></div>`;
+      <a class="btn pri" href="#/seance?l=${lineId}&r=${encodeURIComponent(back)}">Jouer la ligne</a></div></div><div id="xp" hidden></div></div></div>`;
   { const t = $('.tsess', root), c = $('#coach', root); if (matchMedia('(max-width:899px)').matches) { c.classList.add('ctop'); t.insertBefore(c, t.firstChild); } }
-  const coach = $('#coach', root), stepper = $('#stepper', root), board = new Board($('#board', root), { movable: () => null, onMove: () => { /* on regarde, on ne joue pas */ } });
+  const coach = $('#coach', root), stepper = $('#stepper', root), board = new Board($('#board', root), { movable: () => XS.active()?.movable() ?? null, onMove: m => XS.active()?.onMove(m) });   // on regarde ; on ne joue que dans l'explorateur
   let k = Math.max(0, Math.min(n, start));   // nombre de demi-coups joués sur le plateau
   lineNav(lineId, famOf(sys.id).ids, id => `#/l/${id}?r=${encodeURIComponent(back)}`);
   const show = (animate: boolean) => { const g = new Chess(); let last: Move | null = null; for (let i = 0; i < k; i++) last = tryMove(g, uciToObj(br.moves[i].uci));
@@ -343,7 +355,9 @@ export function viewLine(root: HTMLElement, lineId: string, back: string, start 
     $<HTMLButtonElement>('#bPrev', root).disabled = k === 0; $<HTMLButtonElement>('#bFwd', root).disabled = k === n; };
   const go = (d: number) => { const to = Math.max(0, Math.min(n, k + d)); if (to === k) return; k = to; show(d > 0); };
   const onClick = (e: Event) => { const b = (e.target as HTMLElement).closest('button'); if (b?.id === 'bPrev') go(-1); else if (b?.id === 'bFwd') go(1); };
-  const onKey = (e: KeyboardEvent) => { if (e.key === 'ArrowRight') { e.preventDefault(); go(1); } else if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); } };
-  root.addEventListener('click', onClick); window.addEventListener('keydown', onKey); show(false);
-  return () => { root.removeEventListener('click', onClick); window.removeEventListener('keydown', onKey); };
+  const onKey = (e: KeyboardEvent) => { if (XS.active()) return; if (e.key === 'ArrowRight') { e.preventDefault(); go(1); } else if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); } };   // dans l'explorateur, les flèches sont à lui
+  // l'explorateur, au coup où l'on est : la suite de la ligne, l'avis du moteur, tes propres coups
+  const XS = explorerSlot(board, () => $('.tmain', root), () => $('#xp', root), () => ({ fen: new Chess().fen(), orient: side, lines: [{ label: 'La ligne du cours', sans: br.moves.map(m => m.san) }], start: k }), () => show(false));
+  root.addEventListener('click', onClick); window.addEventListener('keydown', onKey); show(false); XS.available(true);
+  return () => { XS.destroy(); root.removeEventListener('click', onClick); window.removeEventListener('keydown', onKey); };
 }
