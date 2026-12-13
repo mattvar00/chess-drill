@@ -90,33 +90,29 @@ export function openingPlan(): { learn: { sys: string; name: string; sub: string
 /* ---------- la page d'une ouverture : ses variantes, et dans chacune ses lignes ---------- */
 
 const PILL = { new: ['À apprendre', 'new'], done: ['Apprise', 'ok'], due: ['À revoir', 'due'] } as const;
-/** Des coups à la suite, numérotés comme sur une feuille de partie : « 4.Bg5 dxc4 5.e4 ». */
-function sanSeq(items: { ply: number; san: string }[], max = 6): string {
-  const out = items.slice(0, max).map((m, i) => (m.ply % 2 === 0 ? `${m.ply / 2 + 1}.${m.san}` : i === 0 ? `${(m.ply + 1) / 2}…${m.san}` : m.san));
-  return out.join(' ') + (items.length > max ? ' …' : '');
-}
-/** Sous le nom d'une ligne : ses coups à partir de l'endroit où elle quitte les positions fréquentes (ou ses derniers coups). */
-function lineMoves(l: OpeningLine): string {
-  const b = BR[l.line], n = b.br.moves.length, d = Math.min(l.d, l.ids.length - 1), ply = b.bloc.side === 'w' ? 2 * d : 2 * d + 1, start = Math.max(0, Math.min(ply - 1, n - 4));
-  return sanSeq(b.br.moves.slice(start).map((m, i) => ({ ply: start + i, san: m.san })), 4);
-}
 /**
  * La page d'une ouverture : un chiffre, puis ses variantes (de la plus jouée contre toi à la plus rare) avec leurs lignes par leur nom.
  * On touche une ligne pour la jouer, le ▶ d'une variante pour y apprendre la ligne suivante. En bas : Apprendre, Réviser, Jouer.
  */
-export function viewOpening(root: HTMLElement, systems: System[]) {
-  const ids = systems.map(s => s.id), p = progress(ids), V = variantsOf(ids), here = encodeURIComponent(`#/o/${ids[0]}`);
-  const row = (l: OpeningLine) => { const [label, cls] = PILL[statusL(l)], e = l.end;
-    return `<a class="orow trow" href="#/seance?l=${l.line}&r=${here}">${e ? miniFen(e.fen, e.side).replace('class="mini"', 'class="mini cthumb"') : ''}
-      <span class="ot"><b>${esc(lineTitle(BR[l.line].br.titre))}</b><small>${esc(lineMoves(l))}</small></span><span class="tstat ${cls}">${label}</span></a>`; };
-  // sous le nom : les coups de la variante, et la part des parties de l'ouverture qui y passent quand on la connaît
-  const share = (f: number | undefined) => (f == null ? '' : f < 0.01 ? 'moins de 1 % des parties' : `${Math.round(100 * f)} % des parties`);
-  const sub = (v: Variant) => [v.moves, share(v.f)].filter(Boolean).join(' · ');
-  const sections = V.map((v, vi) => { const done = v.lines.filter(l => statusL(l) !== 'new').length, more = done < v.lines.length;
-    return `<section><h2 class="oh vh"><span class="vt">${esc(v.name)}${sub(v) ? `<small>${esc(sub(v))}</small>` : ''}</span><span class="ohr"><span class="opct">${done} sur ${v.lines.length}</span>${more ? `<a class="oplay" href="#/seance?a=${ids[0]}&v=${vi}&r=${here}" aria-label="Apprendre la ligne suivante : ${esc(v.name)}">${icon('play')}</a>` : ''}</span></h2>
-      <div class="surf ocard">${v.lines.map(row).join('')}</div></section>`; });
-  root.innerHTML = `<div class="tlist ol">
-    ${p.total ? `<div class="tiles ttiles"><div class="surf tile padded"><h2>Lignes apprises</h2><span class="tn">${p.done} sur ${p.total}</span><span class="obar" aria-hidden="true"><i style="--w:${Math.round(100 * p.done / p.total)}%"></i></span></div></div>${sections.join('')}` : '<p class="onote">Cette ouverture n\'a pas encore de ligne.</p>'}</div>
+export function viewOpening(root: HTMLElement, systems: System[], mine?: { n: number; p: number | null; v: string }) {
+  const ids = systems.map(s => s.id), p = progress(ids), V = variantsOf(ids), here = encodeURIComponent(`#/o/${ids[0]}`), open = nextIn(ids)?.vi ?? -1;
+  const MARK = { new: '', done: icon('check'), due: icon('refresh') } as const;
+  const row = (l: OpeningLine) => { const s = statusL(l), [label, cls] = PILL[s];
+    return `<a class="ov-line" href="#/seance?l=${l.line}&r=${here}"><span class="ov-m s-${cls}" aria-hidden="true">${MARK[s]}</span>
+      <span class="ov-t"><b>${esc(lineTitle(BR[l.line].br.titre))}</b></span>${s === 'new' ? `<span class="sr">${label}</span>` : `<span class="ov-s s-${cls}">${label}</span>`}</a>`; };
+  // une variante = une ligne de la même grammaire que la liste : à gauche ce que tu rencontres, au milieu son nom, à droite tes lignes apprises
+  const share = (f: number | undefined) => (f == null ? '<b>–</b>' : `<b>${f < 0.01 ? '< 1' : Math.round(100 * f)}<i> %</i></b>`);
+  const vrow = (v: Variant, vi: number) => { const done = v.lines.filter(l => statusL(l) !== 'new').length, more = done < v.lines.length;
+    return `<details class="ov"${vi === open ? ' open' : ''}><summary><span class="rp-n">${share(v.f)}</span>
+      <span class="rp-body"><b>${esc(v.name)}</b>${v.moves ? `<small>${esc(v.moves)}</small>` : ''}</span><span class="ov-c" aria-hidden="true">${icon('chev')}</span>
+      ${more ? `<a class="rp-go" href="#/seance?a=${ids[0]}&v=${vi}&r=${here}" aria-label="Apprendre la ligne suivante : ${esc(v.name)} (${done} sur ${v.lines.length} apprises)">${icon('play')}<small>${done} sur ${v.lines.length}</small></a>`
+        : `<span class="rp-go done" aria-label="${done} sur ${v.lines.length} apprises">${icon('check')}<small>${done} sur ${v.lines.length}</small></span>`}</summary>
+      <div class="ov-lines">${v.lines.map(row).join('')}</div></details>`; };
+  const sum = `<div class="surf op-sum"><div><small>Lignes apprises</small><b>${p.done} sur ${p.total}</b><span class="obar" aria-hidden="true"><i style="--w:${p.total ? Math.round(100 * p.done / p.total) : 0}%"></i></span></div>
+    ${mine?.n ? `<a href="#/o/${ids[0]}?v=parties"><small>Tes parties</small><b>${mine.n}<span class="rp-sc ${mine.v}">${mine.p == null ? '' : `${mine.p} %`}</span></b><small class="op-more">Voir tes parties</small></a>` : ''}</div>`;
+  root.innerHTML = `<div class="tlist ol op">
+    ${p.total ? `${sum}<h2 class="rp-h">Variantes<small>part des parties · lignes apprises</small></h2><div class="surf rp-card">${V.map(vrow).join('')}</div>
+      <p class="onote">Part des parties : d'après les parties Lichess de ton niveau. Un tiret : pas de mesure.</p>` : '<p class="onote">Cette ouverture n\'a pas encore de ligne.</p>'}</div>
     ${dock(learnOf({ name: '', ids }, false), p.review.length, `#/seance?rv=${ids[0]}`, `#/arena/${ids[0]}`)}`;
 }
 

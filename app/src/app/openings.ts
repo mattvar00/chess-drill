@@ -35,6 +35,11 @@ function gamesBySys(): Map<string, Game[]> {
   for (const l of m.values()) l.sort((a, b) => b.t - a.t);
   return m;
 }
+/** Tes parties dans une ouverture (tous ses cours) : leur nombre, ton score, et la couleur du score comme dans la liste. */
+export function openingScore(ids: string[]): { n: number; p: number | null; v: 'few' | 'bad' | 'good' | 'mid' } {
+  const byS = gamesBySys(), gs = ids.flatMap(id => byS.get(id) ?? []), n = gs.length, p = scoreOf(gs);
+  return { n, p, v: p == null || n < MIN_N ? 'few' : p <= 45 ? 'bad' : p >= 55 ? 'good' : 'mid' };
+}
 /** Une ouverture = une famille de cours : « Sveshnikov : ligne principale » et « Sveshnikov : quand il prend en c6 » n'en font qu'une. */
 /** Le nom de l'ouverture : la partie avant « : », sauf quand elle ne dit rien (« Les autres : Fermée, Grand Prix… »). */
 export const famTitle = (t: string) => { const [a, ...r] = t.split(' : '); return shortName(r.length && /^les autres$/i.test(a.trim()) ? r.join(' : ') : a); };

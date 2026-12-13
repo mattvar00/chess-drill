@@ -1,6 +1,6 @@
 /** Point d'entrée : coquille de l'app et navigation par adresse (#/…), pour que le bouton retour du téléphone fonctionne. */
 import '@fontsource-variable/onest';
-import { famTitle, familySystems, viewOpeningList, viewOpeningPage } from './app/openings';
+import { famTitle, familySystems, viewOpeningList, viewOpeningPage, openingScore } from './app/openings';
 import { getLastOpening, mountTrunkSession, viewLine, viewOpening } from './app/trunk';
 import { mountConvert } from './app/convert';
 import { mountArena } from './app/arena';
@@ -126,7 +126,7 @@ function routeTo() {
       if (v === 'parties') { shell(so ? famTitle(so.titre) : 'Ouverture', 'Mes parties', `#/o/${p[1]}`, TRAIN); cleanup = viewOpeningPage(view, p[1], 'parties') || null; }
       else { const fam = familySystems(p[1]); if (!fam.length) { location.replace('#/rep'); return; }
         // une seule page par ouverture : ses lignes ; tes parties dans cette ouverture sont à un geste, en haut à droite
-        shell(famTitle(fam[0].titre), '', oFrom, TRAIN, `<a class="hlink" href="#/o/${fam[0].id}?v=parties">Mes parties</a>`); viewOpening(view, fam); } }
+        shell(famTitle(fam[0].titre), '', oFrom, TRAIN, `<a class="hlink" href="#/o/${fam[0].id}?v=parties">Mes parties</a>`); viewOpening(view, fam, openingScore(fam.map(s => s.id))); } }
     else if (p[0] === 'seance') {
       // apprendre la ligne suivante d'une ouverture (a), réviser (rv : une ouverture ou « all »), ou jouer une ligne choisie (c, l)
       const only = q.get('c') || undefined, line = q.get('l') || undefined, review = q.get('rv') || undefined, learn = q.get('a') || q.get('o') || undefined;
