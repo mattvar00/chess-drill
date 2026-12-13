@@ -126,6 +126,21 @@ function viaText(num: string, v: Via | undefined): string {
   if (v.q === 'best') return `Il joue ${num} : moins joué (${v.f} %), mais c'est le meilleur coup.`;
   return `Il joue ${num}, comme dans ${v.f} % des parties.`;
 }
+/**
+ * Deux flèches dans la barre du haut : la ligne d'avant et la ligne d'après dans l'ouverture, variante après variante.
+ * Le même geste partout où l'on est « dans » une ligne (la jouer, la voir) : plus besoin de revenir à la liste.
+ */
+function lineNav(lineId: string | undefined, ids: string[], href: (id: string) => string) {
+  const slot = document.getElementById('hright'); if (!slot) return;
+  const flat = openingLines(ids), i = lineId ? flat.findIndex(l => l.line === lineId) : -1;
+  if (i < 0 || flat.length < 2) { slot.innerHTML = ''; return; }
+  const a = (l: OpeningLine | undefined, ic: string, label: string) => (l
+    ? `<a class="iconbtn lnav" href="${href(l.line)}" aria-label="${label} : ${esc(lineTitle(BR[l.line].br.titre))}">${icon(ic)}</a>`
+    : `<span class="iconbtn lnav off" aria-hidden="true">${icon(ic)}</span>`);
+  slot.innerHTML = a(flat[i - 1], 'back', 'Ligne précédente') + a(flat[i + 1], 'chev', 'Ligne suivante');
+  // on remplace la page au lieu d'empiler : « Retour » ramène à la liste, pas à la ligne d'avant
+  slot.onclick = e => { const x = (e.target as HTMLElement).closest<HTMLAnchorElement>('a.lnav'); if (x) { e.preventDefault(); location.replace(x.getAttribute('href')!); } };
+}
 /** Une ligne à jouer : ses positions, les coups adverses, l'ouverture et la variante où elle est rangée, son rang dans la variante. */
 interface Run { path: TrunkCard[]; opp: (Via | undefined)[]; fam: Family; v: Variant | null; rank: number; total: number; fresh: boolean; line?: string }
 function runOf(l: OpeningLine, fam: Family): Run | null {
@@ -167,12 +182,12 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
   const coach = $('#coach', root), actions = $('#actions', root), tx = $('#tx', root), stepper = $('#stepper', root), sess = $('.tsess', root);
   const res = new Map<string, boolean>();   // sur toute la séance : le premier essai de chaque position, pour le bilan
   let si = 0, R: Run, ki = 0, C: TrunkCard, game = new Chess(), last: Move | null = null, marks: boolean[] = [], faults = 0;
-  let phase: 'auto' | 'ask' | 'done' = 'auto', tries = 0, hinted = 0, edge: Via | undefined, alive = true, swap = false, praise: { num: string; idea: string } | null = null;
+  let phase: 'auto' | 'ask' | 'fix' | 'done' = 'auto', tries = 0, hinted = 0, edge: Via | undefined, alive = true, swap = false, praise: { lead: string; idea: string } | null = null;
   // la leçon : la première fois, le coach montre chaque coup nouveau (flèche et raison) ; rien n'est noté, puis on rejoue de mémoire
   let guided = false, fresh = new Set<string>();
   const showMove = () => board.overlay({ arrows: [{ from: C.uci.slice(0, 2), to: C.uci.slice(2, 4), cls: 'plan' }] });
   const timers = new Set<number>(), wait = (ms: number) => new Promise<void>(r => { const t = window.setTimeout(() => { timers.delete(t); r(); }, ms); timers.add(t); });
-  const board = new Board($('#board', root), { movable: () => (phase === 'ask' ? C.side : null), onMove: m => attempt(m) });
+  const board = new Board($('#board', root), { movable: () => (phase === 'ask' || phase === 'fix' ? C.side : null), onMove: m => attempt(m) });
   const MOOD: Record<string, Mood> = { you: 'talk', ok: 'happy', bad: 'oops', '': 'idle' };
   const say = (cls: string, lead: string, why: string) => { coach.innerHTML = coachSay(MOOD[cls] ?? 'idle', `<p class="lead ${cls}">${lead}</p>${why ? `<p class="why">${why}</p>` : ''}`); };
   /** Un trait par coup de la ligne : fait (juste ou raté), en cours, à venir. */
@@ -190,6 +205,7 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
     const where = R.v && R.v.name !== 'Autres lignes' ? R.v.name : R.fam.name;
     header(mode === 'review' ? `Révision ${si + 1} sur ${runs.length}` : `${guided ? 'Leçon · ' : ''}${R.rank ? `ligne ${R.rank} sur ${R.total}` : 'une ligne'}`.replace(/^./, c => c.toUpperCase()), where);
     board.set(game, R.path[0].side, null); actions.className = 'actions'; actions.innerHTML = ''; steps();
+    if (mode !== 'review') lineNav(R.line, R.fam.ids, id => `#/seance?l=${id}&r=${encodeURIComponent(back)}`);
     void advance();
   }
   /** Le coup adverse (s'il y en a un), puis à toi. */
@@ -206,23 +222,31 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
     const via = last ? esc(viaText(lastNum(), edge)) : 'Ton premier coup.';
     if (guided && fresh.has(C.id)) { showMove(); say('you', `<i class="stm ${C.side}"></i>Joue ${esc(numbered(game.history().length, C.san))}`, `${C.idea ? `${esc(C.idea)}</p><p class="why">` : ''}${via}`); actions.className = 'actions'; actions.innerHTML = ''; return; }
     // après un coup nouveau trouvé seul : le coach dit en une phrase ce qu'il faisait, pendant que tu cherches le suivant
-    if (praise) say('ok', `Bien, ${esc(praise.num)} !`, `${esc(praise.idea)}</p><p class="why">${via}`); else say('you', `<i class="stm ${C.side}"></i>À toi`, via);
+    if (praise) say('ok', esc(praise.lead), `${esc(praise.idea)}</p><p class="why">${via}`); else say('you', `<i class="stm ${C.side}"></i>À toi`, via);
     praise = null; actions.className = 'actions'; actions.innerHTML = `<button class="btn" id="bHint">${icon('bulb')}Indice</button>`;
   }
-  /** Le verdict. Un bon coup n'arrête rien ; une faute montre la réponse et son idée, puis « Continuer ». */
-  function settle(ok: boolean, played: Move | null) {
-    phase = 'done'; marks[ki] = ok; if (!ok) faults++;
+  /** Note la position (une fois par séance) et l'inscrit sur la frise. Renvoie vrai si la position était nouvelle. */
+  function record(ok: boolean): boolean {
+    marks[ki] = ok; if (!ok) faults++;
     const s0 = st(C.id), wasNew = !s0 || !s0.reps;
     if (!res.has(C.id)) { res.set(C.id, ok); if (shouldReschedule(s0, ok)) { (store.state.trunk ??= {})[C.id] = reviewCard(s0, ok); save(); syncSoon(); } }
-    steps();
-    // un autre coup qui se vaut : on le dit, puis le plateau reprend le coup du cours pour que la suite soit la bonne
-    swap = ok && !!played && uciOf(played) !== C.uci;
-    if (ok && !swap) { actions.innerHTML = ''; praise = wasNew && C.idea ? { num: lastNum(), idea: C.idea } : null; return next(); }
-    if (swap) say('ok', 'Ça se joue aussi', `Le cours joue ${esc(numbered(game.history().length - 1, C.san))}. ${esc(C.idea)}`);
-    else say('', `La réponse : ${esc(lastNum())}`, esc(C.idea));
-    actions.className = 'actions tduo'; actions.innerHTML = `${seeLine(C.line)}<button class="btn pri" id="bNext">Continuer</button>`;
+    steps(); return wasNew;
+  }
+  /** Le bon coup est sur le plateau : la ligne continue toute seule, sans bouton. Le coach dit l'idée pendant que tu cherches la suite. */
+  function settle(ok: boolean, played: Move) {
+    phase = 'done'; const wasNew = record(ok), num = numbered(game.history().length - 1, C.san);
+    actions.className = 'actions'; actions.innerHTML = '';
+    // un autre coup qui se vaut : le coach le dit, le plateau reprend le coup du cours, et la suite est la bonne
+    swap = uciOf(played) !== C.uci;
+    if (swap) { praise = { lead: 'Ça se joue aussi', idea: `Le cours joue ${num}. ${C.idea}` }; say('ok', praise.lead, esc(praise.idea)); void wait(900).then(() => { if (alive) next(); }); return; }
+    praise = C.idea && (wasNew || !ok) ? { lead: ok ? `Bien, ${num} !` : num, idea: C.idea } : null;
+    next();
   }
   function attempt(m: Move) {
+    // après la réponse montrée : c'est toi qui joues le coup, et la ligne repart
+    if (phase === 'fix') {
+      if (uciOf(m) !== C.uci) { board.set(game, C.side, last); board.flash(m.to, 'bad'); showMove(); return; }
+      last = tryMove(game, m); board.set(game, C.side, last, true); phase = 'done'; praise = null; return next(); }
     if (phase !== 'ask') return;
     if (guided) {   // la leçon ne note rien : le bon coup fait avancer, un autre te remontre la flèche
       if (uciOf(m) !== C.uci) { board.set(game, C.side, last); board.flash(m.to, 'bad'); showMove(); return; }
@@ -234,11 +258,15 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
     say('bad', why ? 'Erreur classique' : 'Pas ce coup-là', why ? esc(why) : 'Essaie encore une fois.');
     actions.className = 'actions tduo'; actions.innerHTML = `<button class="btn" id="bHint">${icon('bulb')}Indice</button><button class="btn" id="bShow">Réponse</button>`;
   }
-  /** Montre le coup du cours et le joue sur le plateau. */
-  function reveal() { tries = Math.max(tries, 1); last = tryMove(game, uciToObj(C.uci)); board.set(game, C.side, last, true); SFX.bad?.(); settle(false, null); }
+  /** Deux essais ratés, ou « Réponse » : le coach montre le coup avec une flèche et c'est toi qui le joues. Compté faux. */
+  function reveal() {
+    tries = Math.max(tries, 1); SFX.bad?.(); record(false); phase = 'fix'; board.set(game, C.side, last); showMove();
+    say('', `<i class="stm ${C.side}"></i>Joue ${esc(numbered(game.history().length, C.san))}`, esc(C.idea));
+    actions.className = 'actions'; actions.innerHTML = '';
+  }
   function hint() { hinted++; const u = C.uci; board.hint(hinted >= 2 ? [u.slice(0, 2), u.slice(2, 4)] : [u.slice(0, 2)]); }
   function next() {
-    if (phase !== 'done') return; phase = 'auto';   // un double appui sur « Continuer » ne saute pas une position
+    if (phase !== 'done') return; phase = 'auto';   // un seul passage par position
     if (swap) { swap = false; game.undo(); last = tryMove(game, uciToObj(C.uci)); board.set(game, C.side, last, true); }
     ki++; void advance();
   }
@@ -282,10 +310,10 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
     // « Continuer » la révision : la même adresse, donc on relance la page à la main
     if ((e.target as HTMLElement).closest('a[data-again]')) { e.preventDefault(); window.dispatchEvent(new HashChangeEvent('hashchange')); return; }
     const b = (e.target as HTMLElement).closest('button'); if (!b) return;
-    if (b.id === 'bHint') hint(); else if (b.id === 'bShow') reveal(); else if (b.id === 'bNext') next();
+    if (b.id === 'bHint') hint(); else if (b.id === 'bShow') reveal();
     else if (b.id === 'bSeg' && phase === 'done') { phase = 'auto'; goNext(); } else if (b.id === 'bRedo' && phase === 'done') { phase = 'auto'; startRun(true); } else if (b.id === 'bMem' && phase === 'done') { phase = 'auto'; startRun(true); } };
   root.addEventListener('click', onClick);
-  const onKey = (e: KeyboardEvent) => { if ((e.key === 'Enter' || e.key === 'ArrowRight') && phase === 'done') { const b = root.querySelector<HTMLButtonElement>('#bNext,#bMem,#bRedo,#bSeg.pri'); if (b) { e.preventDefault(); b.click(); } } };
+  const onKey = (e: KeyboardEvent) => { if ((e.key === 'Enter' || e.key === 'ArrowRight') && phase === 'done') { const b = root.querySelector<HTMLButtonElement>('#bMem,#bRedo,#bSeg.pri'); if (b) { e.preventDefault(); b.click(); } } };
   window.addEventListener('keydown', onKey);
   startRun();
   return () => { alive = false; for (const t of timers) clearTimeout(t); root.removeEventListener('click', onClick); window.removeEventListener('keydown', onKey); };
@@ -297,15 +325,16 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
  * La visionneuse d'une ligne : le plateau, deux flèches pour avancer et reculer (ou les touches ← →), et sous chaque coup
  * sa note du cours. Rien n'est noté ; le bouton jaune lance la ligne dans l'entraînement. `back` : où revenir après.
  */
-export function viewLine(root: HTMLElement, lineId: string, back: string): () => void {
-  const { br, bloc } = BR[lineId], side = bloc.side, n = br.moves.length;
+export function viewLine(root: HTMLElement, lineId: string, back: string, start = 0): () => void {
+  const { br, bloc, sys } = BR[lineId], side = bloc.side, n = br.moves.length;
   root.innerHTML = `<div class="trainer cours tsess"><div class="tboard"><div id="board"></div><div class="stepper" id="stepper"></div></div>
     <div class="tside"><div class="tmain"><div class="coach" id="coach" aria-live="polite"></div><div class="actions tduo" id="actions">
       <span class="vnav"><button class="btn" id="bPrev" aria-label="Coup précédent">${icon('back')}</button><button class="btn" id="bFwd" aria-label="Coup suivant">${icon('chev')}</button></span>
       <a class="btn pri" href="#/seance?l=${lineId}&r=${encodeURIComponent(back)}">Jouer la ligne</a></div></div></div></div>`;
   { const t = $('.tsess', root), c = $('#coach', root); if (matchMedia('(max-width:899px)').matches) { c.classList.add('ctop'); t.insertBefore(c, t.firstChild); } }
   const coach = $('#coach', root), stepper = $('#stepper', root), board = new Board($('#board', root), { movable: () => null, onMove: () => { /* on regarde, on ne joue pas */ } });
-  let k = 0;   // nombre de demi-coups joués sur le plateau
+  let k = Math.max(0, Math.min(n, start));   // nombre de demi-coups joués sur le plateau
+  lineNav(lineId, famOf(sys.id).ids, id => `#/l/${id}?r=${encodeURIComponent(back)}`);
   const show = (animate: boolean) => { const g = new Chess(); let last: Move | null = null; for (let i = 0; i < k; i++) last = tryMove(g, uciToObj(br.moves[i].uci));
     board.set(g, side, last, animate);
     const note = k ? br.notes?.[k - 1] : undefined, num = k ? numbered(k - 1, br.moves[k - 1].san) : '';

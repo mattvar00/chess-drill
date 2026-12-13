@@ -135,7 +135,8 @@ export function courseLines(sysId: string): CourseLine[] {
 /* ---------- une ouverture = une liste de lignes ---------- */
 
 /** L'index des lignes du cours, calculé à la construction : pour chacune, ses positions (identifiants) depuis le coup 1. */
-interface IndexedLine { s: string; id: string; ids: string[]; d: number }
+/** `x` : la ligne joue un autre coup que le cours à une position déjà prise par une autre ligne : elle ne se joue pas en entier, donc elle n'est pas listée. */
+interface IndexedLine { s: string; id: string; ids: string[]; d: number; x?: 1 }
 const INDEX = ((data as unknown as { lines?: IndexedLine[] }).lines ?? []), INDEX_BY_ID = new Map(INDEX.map(l => [l.id, l]));
 /** Pour une position hors de l'arbre : la première ligne du cours qui y passe (c'est elle qui prête sa progression d'avant). */
 const OWNER = new Map<string, string>(); for (const l of INDEX) for (let i = l.d; i < l.ids.length; i++) if (!OWNER.has(l.ids[i])) OWNER.set(l.ids[i], l.id);
@@ -160,7 +161,7 @@ const OTHER = 'Autres lignes';
 export function variantsOf(sys: string[]): Variant[] {
   const ck = sys.join(','), hit = VAR_CACHE.get(ck); if (hit) return hit;
   const seenPath = new Set<string>(), w = (l: OpeningLine) => l.end?.p ?? 0, groups = new Map<string, OpeningLine[]>();
-  for (const l of INDEX) { if (!sys.includes(l.s)) continue; const k = l.ids.join(' '); if (seenPath.has(k)) continue; seenPath.add(k);
+  for (const l of INDEX) { if (!sys.includes(l.s) || l.x) continue; const k = l.ids.join(' '); if (seenPath.has(k)) continue; seenPath.add(k);
     const ch = CH.get(l.id) ?? OTHER, list = groups.get(ch) ?? []; if (!list.length) groups.set(ch, list);
     list.push({ key: `l:${l.id}`, ids: l.ids, line: l.id, d: l.d, end: l.d ? BY_ID.get(l.ids[l.d - 1]) : undefined }); }
   const out: Variant[] = [...groups.entries()].map(([ch, lines]) => { const cut = ch.indexOf(' : '), nm = cut > 0 ? ch.slice(cut + 3) : ch;

@@ -1523,3 +1523,10 @@ main .surf.card.list:has(>.egrow){--inset:76px}
 
 /* Pour toi : l'avancement de l'ouverture sous la ligne à apprendre */
 .ftext .fprog{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:13px;color:var(--c-mute)}.ftext .fprog .obar{flex:1;max-width:160px}
+
+/* les flèches « ligne précédente / suivante » de la barre du haut */
+.hright .lnav{margin:-6px -2px;color:var(--c-ink,inherit)}.hright .lnav.off{opacity:.25}
+
+/* l'explorateur : les flèches et « retourner » juste sous l'échiquier, puis ce que l'écran y ajoute */
+.explnav.five{grid-template-columns:repeat(5,minmax(0,1fr))}
+.xextra:empty{display:none}.xextra.xrep{margin-bottom:0}

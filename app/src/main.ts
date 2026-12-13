@@ -76,7 +76,7 @@ function routeTo() {
     const { br, sys } = BR[p[1]], back = backOf(q, `#/o/${sys.id}`);
     if (p[2] === 'drill') { location.replace(`#/seance?l=${br.id}`); return; }
     shell(famTitle(sys.titre), 'Voir la ligne', back, null, '', 'session');   // le nom de la ligne, c'est le coach qui le dit
-    cleanup = viewLine(view, br.id, back);
+    cleanup = viewLine(view, br.id, back, +(q.get('k') ?? 0) || 0);
   } else if (p[0] === 'partie' && p[1] && p[2] === 'refaire') {
     const id = decodeURIComponent(p[1]), ply = +p[3], f = retryFault(id, ply), backTo = gameUrl(id, ply + 1);
     if (!f) { location.replace(backTo); return; }
@@ -136,7 +136,7 @@ function routeTo() {
       // sans retour imposé, la croix ramène à la page de l'ouverture travaillée : la séance vient de la choisir
       if (!from) { const b = document.getElementById('back') as HTMLAnchorElement | null, f = getLastOpening(); if (b && f) b.href = `#/o/${f}`; } }
     else if (p[0] === 't' && p[1]) { location.replace(`#/o/${p[1]}`); return; }
-    else if (p[0] === 'rep' && p[1] === 'chercher') { shell('Chercher en jouant les coups', 'Tes lignes qui passent par la position', '#/rep', TRAIN, '', 'board'); cleanup = mountFreeExplorer(view, '#/rep', true); }
+    else if (p[0] === 'rep' && p[1] === 'chercher') { shell('Chercher en jouant les coups', 'Tes lignes qui passent par la position', '#/rep', TRAIN, '', 'board'); cleanup = mountFreeExplorer(view, '#/rep', true, undefined, 'w', (q.get('m') ?? '').split(',').filter(Boolean).map(decodeURIComponent)); }
     else if (p[0] === 'rep') { shell('Ouvertures', '', null, TRAIN); viewOpeningList(view); view.insertAdjacentHTML('afterbegin', `<header class="pagehead pickhead"><h1>Ouvertures</h1><a class="hicon" href="#/rep/chercher" aria-label="Chercher une position en jouant les coups">${icon('search')}</a></header>`); }
     else if (p[0] === 'ouvertures') { location.replace('#/progres?v=ouvertures'); return; }
     else if (p[0] === 'finales' && p[1] && LESSONS.some(l => l.id === p[1])) { const l = LESSONS.find(x => x.id === p[1])!;
