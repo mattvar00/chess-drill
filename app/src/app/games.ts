@@ -50,7 +50,7 @@ const inScope = () => { const cut = period ? Date.now() / 1000 - period * 86400 
 export function gameRow(g: Game, back?: string) {
   return `<a class="rowi" href="${gameUrl(g.id, undefined, back)}"><span class="chip ${g.color}" role="img" aria-label="${g.color === 'w' ? 'Avec les Blancs' : 'Avec les Noirs'}"></span>
     <span class="body"><b>${esc(g.opp)} <span class="dim">${g.oppElo || ''}</span></b><small>${[opName(g), day(g.t), TC[g.tc] ?? g.tc].filter(Boolean).map(esc).join(', ')}</small></span>
-    ${g.st?.acc != null ? `<span class="acc" title="Ta précision">${g.st.acc}</span>` : ''}<span class="res res-${g.res}">${RES[g.res]}</span>${chev}</a>`;
+    ${g.st?.acc != null ? `<span class="acc a-${g.res}" title="Ta précision">${g.st.acc}</span>` : ''}<span class="res res-${g.res}">${RES[g.res]}</span>${chev}</a>`;
 }
 /** Profil de la période et de la cadence choisies, avec les fautes les plus fréquentes. */
 function scopeProfile(list: Game[]) {
@@ -135,9 +135,10 @@ export function viewGames(root: HTMLElement, tab?: PTab) {
   const S = structureStats(list), weak = Object.entries(S).filter(([, o]) => o.n >= 3 && o.errMe - o.errOp > 2).sort((a, b) => (b[1].errMe - b[1].errOp) * b[1].n - (a[1].errMe - a[1].errOp) * a[1].n)[0];
   const seg = (name: string, opts: readonly (readonly [string | number, string])[], cur: string | number) => `<div class="seg" role="group" aria-label="${name === 'period' ? 'Période' : 'Cadence'}">${opts.map(([v, l]) => `<button type="button" data-${name}="${v}" aria-pressed="${v === cur}">${l}</button>`).join('')}</div>`;
   const pseg = (k: PTab, label: string, n?: number) => `<a class="cseg${k === ptab ? ' on' : ''}" href="#/progres${k === 'bilan' ? '' : '?v=' + k}" ${k === ptab ? 'aria-current="page"' : ''}>${label}${n != null ? ` <span class="cn">${n}</span>` : ''}</a>`;
-  const psegs = `<nav class="csegs" aria-label="Vues de Progrès">${pseg('bilan', 'Bilan')}${pseg('parties', 'Parties', list.length)}${pseg('ouvertures', 'Ouvertures')}</nav>`;
+  const psegs = `<nav class="csegs" aria-label="Vues de Progrès">${pseg('bilan', 'Bilan')}${pseg('ouvertures', 'Par ouverture')}</nav>`;
   if (ptab === 'ouvertures') { root.innerHTML = `${progHead()}${psegs}<div id="ptab"></div>`; bindPull(root); viewOpenings(root.querySelector<HTMLElement>('#ptab')!); return; }
-  const filters = `${periods.length > 1 ? seg('period', periods, period) : ''}${tcs.length > 1 ? seg('tc', [['all', 'Toutes'], ...tcs.map(x => [x, TC[x]] as const)], cadence) : ''}`;
+  const pickOne = (name: string, label: string, opts: readonly (readonly [string | number, string])[], cur: string | number) => `<label class="pickl"><span class="sr">${label}</span><select data-${name}>${opts.map(([v, l]) => `<option value="${v}"${v === cur ? ' selected' : ''}>${l}</option>`).join('')}</select>${icon('chev')}</label>`;
+  const filters = `<div class="frow1">${periods.length > 1 ? pickOne('period', 'Période', periods.map(([v, l]) => [v, v ? l : 'Toute la période'] as const), period) : ''}${tcs.length > 1 ? pickOne('tc', 'Cadence', [['all', 'Toutes cadences'], ...tcs.map(x => [x, TC[x]] as const)], cadence) : ''}</div>`;
   const elo = Object.entries(pr.elo).filter(([, p]) => p.length >= 3).sort((a, b) => b[1].length - a[1].length);
   const phase = (l: string, v: number | null) => v == null ? '' : `<span>${l}</span><span class="prog"><b style="width:${v}%"></b></span><b>${v}</b>`;
   // Les tuiles : un libellé, un chiffre, un petit dessin, une phrase. Les demi-tuiles vont par deux ; une demi-tuile seule prend toute la largeur.
@@ -169,8 +170,8 @@ export function viewGames(root: HTMLElement, tab?: PTab) {
     '',   // les fautes les plus fréquentes sont dans « Ce qui te coûte des points » et dans l'onglet Fautes
   ];
   root.innerHTML = `
-    ${progHead()}${psegs}<header class="pagehead"><div class="sumrow"><p>${plural(list.length, 'partie')}${period ? ` sur ${period} jours` : ` depuis le ${day(oldest, true)}`}, ${plural(pr.nAn, 'analysée', 'analysées')}</p></div></header>
-    ${ptab === 'parties' ? `${filters}${list.length ? `<div class="surf card list" id="glist">${list.slice(0, shown).map(g => gameRow(g, '#/progres?v=parties')).join('')}</div>
+    ${ptab === 'parties' ? '' : `${progHead()}${psegs}`}${filters}
+    ${ptab === 'parties' ? `${list.length ? `<div class="surf card list" id="glist">${list.slice(0, shown).map(g => gameRow(g, '#/progres?v=parties')).join('')}</div>
       ${list.length > shown ? `<button class="btn block" id="bMore">Afficher ${Math.min(30, list.length - shown)} parties de plus</button>` : ''}` : '<p class="empty">Aucune partie sur cette période.</p>'}`
     : `${list.length ? `${card.overall != null ? `<a class="pcard" href="#/profil" aria-label="Ta carte joueur. Voir le détail">
       <div class="pcard-top"><div class="pcard-id"><b>${esc(String(store.state.settings.user || ''))}</b><span>${esc(card.type)}${card.best && card.worst ? ` : fort sur ${article(card.best)}, à travailler sur ${article(card.worst)}` : ''}</span></div>
@@ -178,7 +179,6 @@ export function viewGames(root: HTMLElement, tab?: PTab) {
       <div class="pcard-grid">${AXES.filter(([k]) => card.scores[k] != null).map(([k, l]) => `<div><b>${card.scores[k]}</b><span>${l}</span></div>`).join('')}</div>
       ${AXES.some(([k]) => card.scores[k] == null) ? `<p class="pcard-miss"><b>${AXES.filter(([k]) => card.scores[k] == null).map(([, l]) => l).join(', ')}</b> : pas encore assez de parties sur la période.</p>` : ''}
       <span class="pcard-more">Voir le radar et le détail${icon('chev')}</span></a>` : ''}` : ''}
-    ${filters}
     ${list.length ? `
     ${insightsHtml(list)}
     <section class="isec tsec"><h2>Tes chiffres</h2></section>
@@ -189,8 +189,8 @@ export function viewGames(root: HTMLElement, tab?: PTab) {
     </div>`
     : `<p class="empty">Aucune partie sur cette période.</p>`}`}`;
   bindPull(root);
-  root.querySelectorAll<HTMLButtonElement>('[data-period]').forEach(b => b.onclick = () => { period = +b.dataset.period!; shown = 30; viewGames(root); });
-  root.querySelectorAll<HTMLButtonElement>('[data-tc]').forEach(b => b.onclick = () => { cadence = b.dataset.tc!; shown = 30; viewGames(root); });
+  root.querySelector<HTMLSelectElement>('[data-period]')?.addEventListener('change', e => { period = +(e.target as HTMLSelectElement).value; shown = 30; viewGames(root); });
+  root.querySelector<HTMLSelectElement>('[data-tc]')?.addEventListener('change', e => { cadence = (e.target as HTMLSelectElement).value; shown = 30; viewGames(root); });
   root.querySelectorAll<HTMLElement>('.chart.elo').forEach(el => bindChart(el));
   const more = root.querySelector<HTMLButtonElement>('#bMore'); if (more) more.onclick = () => { shown += 30; const y = scrollY; viewGames(root); scrollTo(0, y); };
 }

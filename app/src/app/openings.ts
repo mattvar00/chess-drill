@@ -55,14 +55,12 @@ const groupName = (b: Bloc) => `${b.side === 'w' ? 'Avec les Blancs' : 'Avec les
 export const openingUrl = (sysId: string) => `#/o/${sysId}`;
 
 /* ---------- la liste ---------- */
-const RANG = { g: 'Grande ligne', s: 'Variante sérieuse', c: 'Coup de côté' } as const;
 const SIDE_KEY = 'cd_rep_side';
 /**
  * La liste des ouvertures : un camp à la fois, et dans ce camp une hiérarchie lisible d'un coup d'œil.
- * - le nombre de parties et la longueur de la barre disent ce que tu rencontres le plus (c'est l'ordre de la liste) ;
- * - le rang dit ce que vaut l'ouverture dans la théorie (grande ligne, variante sérieuse, coup de côté) ;
+ * - l'ordre dit ce que tu rencontres le plus ; chaque ligne donne le nom, le nombre de parties et ton score ;
  * - à droite, tes lignes apprises et le bouton qui lance la suivante ;
- * - le pourcentage est ton score ; « À travailler d'abord » réunit celles qui sont fréquentes et sous 45 %.
+ * - « À travailler d'abord » réunit celles qui sont fréquentes et sous 45 %.
  * Les ouvertures vues moins d'une partie sur trente sont repliées à la fin.
  */
 export function viewOpeningList(root: HTMLElement) {
@@ -80,15 +78,13 @@ export function viewOpeningList(root: HTMLElement) {
     ? `<a class="rp-go" href="#/seance?a=${s.id}&r=%23%2Frep" aria-label="Apprendre la ligne suivante : ${esc(famName(s))} (${t.text} apprises)">${icon('play')}<small>${t.done} sur ${t.total}</small></a>`
     : `<span class="rp-go done" aria-label="${t.text} apprises">${icon('check')}<small>${t.done} sur ${t.total}</small></span>`);
   const draw = () => {
-    const mine = rows.filter(r => r.b.side === side).sort((a, c) => c.gs.length - a.gs.length), total = mine.reduce((a, r) => a + r.gs.length, 0), max = mine[0]?.gs.length || 1;
+    const mine = rows.filter(r => r.b.side === side).sort((a, c) => c.gs.length - a.gs.length), total = mine.reduce((a, r) => a + r.gs.length, 0);
     const few = Math.max(5, Math.ceil(total / 30)), main = mine.filter(r => r.gs.length >= few), rare = mine.filter(r => r.gs.length < few);
     // une ouverture de la liste : à gauche combien de fois tu la rencontres, puis son nom, son rang, tes lignes, et ton score au bout de la barre
     // la même règle que « À travailler d'abord », lisible sans légende : rouge à 45 % ou moins, vert à 55 % ou plus
     const row = (r: Row) => { const n = r.gs.length, p = scoreOf(r.gs), v = p == null || n < MIN_N ? 'few' : p <= 45 ? 'bad' : p >= 55 ? 'good' : 'mid', t = trunkRow(fam(r.s));
       return `<div class="rp-row"><a class="rp-link" href="#/o/${r.s.id}">
-        <span class="rp-n"><b>${n}</b><small>${n > 1 ? 'parties' : 'partie'}</small></span>
-        <span class="rp-body"><b>${esc(famName(r.s))}</b><small>${RANG[r.s.rang ?? 'c']}</small>
-          <span class="rp-f"><span class="rp-bar" aria-hidden="true"><i style="--w:${Math.max(3, Math.round(100 * n / max))}%"></i></span><span class="rp-sc ${v}">${p == null ? '–' : `${p} %`}</span></span></span></a>${t ? lines(r.s, t) : ''}</div>`; };
+        <span class="rp-body"><b>${esc(famName(r.s))}</b><small>${plural(n, 'partie')}</small></span><span class="rp-sc ${v}">${p == null ? '–' : `${p} %`}</span></a>${t ? lines(r.s, t) : ''}</div>`; };
     // fréquentes et sous 45 % : ce sont elles qui te coûtent des points
     const todo = main.filter(r => r.gs.length >= MIN_N && (scoreOf(r.gs) ?? 100) <= 45).sort((a, c) => c.gs.length * (50 - scoreOf(c.gs)!) - a.gs.length * (50 - scoreOf(a.gs)!)).slice(0, 3);
     const groups = REP.blocs.filter(b => b.side === side).map(b => ({ b, rs: main.filter(r => r.b === b) })).filter(g => g.rs.length).sort((a, c) => c.rs.reduce((x, r) => x + r.gs.length, 0) - a.rs.reduce((x, r) => x + r.gs.length, 0));
@@ -101,7 +97,7 @@ export function viewOpeningList(root: HTMLElement) {
       ${rare.length ? `<details class="rp-rare"><summary><span>Plus rares</span><small>${plural(rare.length, 'ouverture')}, moins de ${few} parties chacune</small>${icon('chev', 'chev')}</summary>
         <div class="surf rp-card">${rare.map(r => { const n = r.gs.length, p = scoreOf(r.gs);
           return `<a class="rp-mini" href="#/o/${r.s.id}"><b>${esc(famName(r.s))}</b><small>${n ? `${plural(n, 'partie')} · ${p} %` : 'pas encore jouée'}</small>${icon('chev', 'chev')}</a>`; }).join('')}</div></details>` : ''}
-      <p class="onote">Le nombre et la barre : tes parties depuis le ${since()}. Le pourcentage : ton score, en rouge à 45 % ou moins, en vert à 55 % ou plus, en gris sous ${MIN_N} parties. À droite : tes lignes apprises.</p>`;
+      <p class="onote">Le pourcentage est ton score depuis le ${since()} ; à droite, tes lignes apprises.</p>`;
     root.querySelectorAll<HTMLButtonElement>('#rpSide button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.side === side)));
   };
   const since = () => { const t = store.games.reduce((a, g) => Math.min(a, g.t), Infinity); return Number.isFinite(t) ? new Date(t * 1000).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) : 'le début'; };

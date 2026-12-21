@@ -29,9 +29,12 @@ export interface DayFacts {
 
 const dayOf = (t: number) => { const d = new Date(t * 1000); return d.getFullYear() * 1e4 + d.getMonth() * 100 + d.getDate(); };
 /** Les parties de ta dernière journée de jeu, de la plus récente à la plus ancienne. Le bullet ne se débriefe pas. */
-export function lastDay(games: Game[], ignored: Record<string, unknown> = {}): Game[] {
-  const l = games.filter(g => g.tc !== 'bullet' && !ignored[g.id]).sort((a, b) => b.t - a.t);
-  return l.length ? l.filter(g => dayOf(g.t) === dayOf(l[0].t)) : [];
+export const lastDay = (games: Game[], ignored: Record<string, unknown> = {}): Game[] => playDays(games, ignored)[0] ?? [];
+/** Tes journées de jeu, la dernière d'abord ; dans chacune, les parties de la plus récente à la plus ancienne. */
+export function playDays(games: Game[], ignored: Record<string, unknown> = {}): Game[][] {
+  const out = new Map<number, Game[]>();
+  for (const g of games.filter(g => g.tc !== 'bullet' && !ignored[g.id]).sort((a, b) => b.t - a.t)) { const d = dayOf(g.t); (out.get(d) ?? out.set(d, []).get(d)!).push(g); }
+  return [...out.values()];
 }
 
 /** Le moment d'une partie analysée ; null si aucun coup n'a fait bouger la partie (moins de 5 points). */

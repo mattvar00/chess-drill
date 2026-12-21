@@ -52,6 +52,8 @@ function filtered(q: URLSearchParams): { label: string; faults: Fault[] } | null
 /** Un cycle : les positions les plus utiles d'abord, au plus 10. */
 const cycleOf = (faults: Fault[]) => priorityFaults(faults, store.state.fault, Math.min(10, faults.length));
 
+/** Le seul choix en haut de l'onglet Exercices. */
+export const exoSeg = (on: 'wood' | 'finales') => `<nav class="csegs" aria-label="Exercices">${([['wood', 'Fautes'], ['finales', 'Finales']] as const).map(([k, l]) => `<a class="cseg${k === on ? ' on' : ''}" href="#/${k}"${k === on ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</nav>`;
 export function viewWood(root: HTMLElement, q = new URLSearchParams()) {
   const all = store.faults, cur = woodCur(), hist = woodHistory().filter(c => c.solved > 0 || c.time >= 5000), due = duePositions(all, store.state.fault);
   if (!all.length) {
@@ -68,16 +70,13 @@ export function viewWood(root: HTMLElement, q = new URLSearchParams()) {
     : cur ? `<p class="label">Cycle en cours</p><h2>${esc(cur.label)}</h2><p>Position ${Math.min(cur.i + 1, cur.ids.length)} sur ${cur.ids.length}, ${fmtTime(cur.elapsed)} au compteur</p>`
     : `<p class="label">Cycle conseillé</p><h2>${plural(n, 'position prioritaire', 'positions prioritaires')}</h2><p>Celles à revoir, puis les plus coûteuses et les plus récentes.</p>`;
   const maxOf = (xs: [string, number][]) => Math.max(1, ...xs.map(x => x[1]));
-  // trois vues au lieu d'une page longue : ce qu'il y a à faire, puis le stock rangé par type de faute ou par ouverture (un cycle choisi garde sa page à lui)
+  // ce qu'il y a à faire ; le stock rangé par type de faute ou par ouverture a sa propre page (un cycle choisi aussi)
   const v = q.get('v'), tab = F ? 'faire' : v === 'type' && themes.length ? 'type' : v === 'ouv' && opens.length ? 'ouv' : 'faire';
-  const seg = (k: string, label: string) => `<a class="cseg${k === tab ? ' on' : ''}" href="#/wood${k === 'faire' ? '' : '?v=' + k}" ${k === tab ? 'aria-current="page"' : ''}>${label}</a>`;
-  const segs = F || (!themes.length && !opens.length) ? '' : `<nav class="csegs" aria-label="Vues des fautes">${seg('faire', 'À faire')}${themes.length ? seg('type', 'Par type') : ''}${opens.length ? seg('ouv', 'Par ouverture') : ''}</nav>`;
   const pickNote = '<p class="foot">Touche une ligne pour lancer un cycle de ses positions, les plus utiles d\'abord.</p>';
+  const link = (href: string, ic: string, t: string, sub: string) => `<a class="rowi" href="${href}"><span class="ico">${icon(ic)}</span><span class="body"><b>${t}</b><small>${sub}</small></span>${icon('chev', 'chev')}</a>`;
   const chip = (key: string, label: string, k: number, max: number) => `<button type="button" class="fchip frow" data-c="${esc(key)}"><span class="ft"><b>${esc(label)}</b><span class="obar" aria-hidden="true"><i style="--w:${Math.round(100 * k / max)}%"></i></span></span><span class="fn">${k}</span></button>`;
   root.innerHTML = `
-    <header class="pagehead">${F ? '' : '<h1>Fautes</h1>'}
-      <div class="sumrow"><p>${plural(all.length, 'position tirée', 'positions tirées')} de tes parties</p>${due ? `<p class="duetxt">${due} à revoir</p>` : ''}</div></header>
-    ${segs}
+    ${F || tab !== 'faire' ? '' : `<header class="pagehead"><h1>Exercices</h1></header>${exoSeg('wood')}`}
     ${tab === 'type' ? `<div class="fchips surf">${themes.map(([t, k]) => chip('t:' + t, themeLabel(t), k, maxOf(themes))).join('')}</div>${pickNote}`
     : tab === 'ouv' ? `<div class="fchips surf">${opens.map(([o, k]) => chip('o:' + o, sysName(o), k, maxOf(opens))).join('')}</div>${pickNote}`
     : `<section class="surf today">
@@ -86,7 +85,8 @@ export function viewWood(root: HTMLElement, q = new URLSearchParams()) {
     </section>
     ${F ? '<a class="quiet" href="#/wood">Voir tous les cycles</a>' : ''}
     ${!F && hang.length >= 5 && hang.length >= other ? `<section class="grp"><h2>Ta faute la plus fréquente</h2><div class="surf card list">${row('bHang', 'target', 'Pièces en prise', `${plural(hang.length, 'position')} de tes parties : une pièce attaquée oubliée, ou posée sur une case attaquée. 10 par cycle.`)}</div></section>` : ''}
-    <section class="grp"><h2>Autres cycles</h2><div class="surf card list">
+    <section class="grp"><h2>Choisir</h2><div class="surf card list">
+      ${themes.length ? link('#/wood?v=type', 'target', 'Par type de faute', 'Pièce en prise, échec oublié, menace…') : ''}${opens.length ? link('#/wood?v=ouv', 'book', 'Par ouverture', 'Tes fautes, rangées par ouverture') : ''}
       ${cur || F ? row('bPrio', 'target', plural(n, 'position prioritaire', 'positions prioritaires'), 'Celles à revoir, puis les plus coûteuses et les plus récentes') : ''}
       ${month.length ? row('bMonth', 'calendar', 'Fautes du mois', `Les ${month.length > 1 ? month.length + ' plus coûteuses' : 'plus coûteuse'} des 30 derniers jours`) : ''}
       ${row('bAll', 'stack', 'Tout le stock', plural(all.length, 'position'))}

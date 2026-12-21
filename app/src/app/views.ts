@@ -4,24 +4,17 @@ import { recentDeviations, refBranch } from '../core/drill';
 import type { Bloc, Branch, System } from '../core/types';
 import { esc, plural, $, icon } from '../ui/dom';
 import { miniBoard } from '../ui/board';
-import { endDue, endFen, endgameGames, material } from './endgame';
 import { openingPlan, slipPlan } from './trunk';
-import { bindPath, courseBoard, courseDock, devRow, familyColor, nextUp, pathBlock, runUp, setCourseView, shortName, unitFor } from './path';
+import { bindPath, courseDock, devRow, pathBlock, setCourseView, shortName, unitFor } from './path';
 import { chaptersOf, knownLines, ownLines } from '../core/path';
 import { nomTitle, variantTitle } from '../core/names';
-import { Chess, tryMove, uciToObj } from '../core/chess';
-import { BR, REP, markPlan, planDone, store, trainingDays } from './store';
-import { streak, trainedToday } from '../core/streak';
+import { Chess } from '../core/chess';
+import { BR, store } from './store';
 import { lineUrl, startSession } from './session';
 import { priorityFaults } from '../core/wood';
-import { gameRow, gameUrl } from './games';
-import { startCycle } from './wood';
-import { currentWeek, stepDone } from './week';
-import { score, today } from './debrief';
-import { waiting } from './quick';
-import { dayFacts, dayWords, momentOf } from '../core/debrief';
-import { convertList } from './convert';
-import { keyMoment, myWp } from '../core/stats';
+import { gameRow } from './games';
+import { dayPage, playedDays } from './debrief';
+import { myWp } from '../core/stats';
 import { courseHead, gamesOfSystem, mountTree, type CourseTab } from './course';
 
 const DAY = 864e5;
@@ -29,76 +22,21 @@ const go = (label: string, pool: string[], back: string) => { location.hash = st
 /** « aujourd'hui », « hier », « il y a 3 jours » : en jours de calendrier, pas en tranches de 24 heures. */
 const ago = (t: number) => { const a = new Date(t), b = new Date(); a.setHours(0, 0, 0, 0); b.setHours(0, 0, 0, 0); const d = Math.round((b.getTime() - a.getTime()) / DAY); return d <= 0 ? "aujourd'hui" : d === 1 ? 'hier' : `il y a ${d} jours`; };
 const chev = icon('chev', 'chev');
-/** Position après les `n` premiers demi-coups d'une partie. */
-function positionAt(sans: string[], n: number): Chess { const g = new Chess(); for (let i = 0; i < n; i++) if (!tryMove(g, sans[i])) break; return g; }
-
-/** Les thèmes de faute, dits simplement. */
-const PLAIN_THEME: Record<string, string> = { 'Coup calme': 'un bon coup tranquille manqué', 'Pièce en prise oubliée': 'une pièce en prise oubliée', 'Pièce déposée en prise': 'une pièce donnée', 'Pièce mise en prise': 'une pièce laissée en prise',
-  'Pièce à prendre': 'une pièce à prendre', 'Capture gagnante ratée': 'une prise gagnante manquée', 'Échec gagnant raté': 'un échec gagnant manqué', 'Échec adverse ignoré': 'un échec adverse oublié',
-  'Pion perdu': 'un pion perdu', 'Menace ignorée': 'une menace ignorée', 'Mat adverse ignoré': 'un mat oublié', 'Mat raté': 'un mat manqué', 'Tactique ratée': 'une tactique manquée', 'Mauvaise reprise': 'une mauvaise reprise' };
-/** Les étapes du plan du jour, tirées de tes parties et de ton répertoire : tactique, lignes, un coup à retrouver. */
-function dailyPlan() {
-  const done = planDone(), steps: { key: string; kick?: string; cta?: string; thumb: string; title: string; sub: string; min: number; done: boolean; go: () => void }[] = [];
-  const faults = priorityFaults(store.faults, store.state.fault, 5);
-  if (faults.length) { const th: Record<string, number> = {}; for (const f of faults) th[f.theme] = (th[f.theme] || 0) + 1; const top = Object.entries(th).sort((x, y) => y[1] - x[1])[0][0];
-    steps.push({ key: 'tac', kick: 'Tes fautes', thumb: miniBoard(new Chess(faults[0].fen), faults[0].side), title: `${plural(faults.length, 'position')} à résoudre`, sub: `Tirées de tes fautes : ${PLAIN_THEME[top] ?? top.toLowerCase()}`, min: Math.max(1, Math.round(faults.length * 0.6)), done: done.includes('tac'),
-      go: () => startCycle('Séance du jour', faults, '#/', true) }); }
-  return steps;
-}
 
 /**
- * Aujourd'hui = « Pour toi » : une pile de cartes plein écran, une chose à faire par carte, la plus utile d'abord.
- * Pas d'étiquette « recommandé » : c'est l'ordre qui recommande. On glisse vers le haut pour la suivante.
+ * L'accueil : ta dernière journée de parties (ou une plus ancienne, `j`), puis ce que tu peux faire ensuite : au plus trois lignes,
+ * la ligne qu'une partie vient de jouer autrement, la prochaine à apprendre, et tes fautes.
  */
-export function viewHome(root: HTMLElement) {
-  const steps = dailyPlan(), todo = steps.filter(s => !s.done), did = steps.filter(s => s.done);
-  const days = trainingDays(), n = streak(days);
-  type Card = { kick: string; fam?: string; title: string; why: string; extra?: string; board: string; cta: string; go: () => void };
-  const cards: Card[] = [], stepOf = (k: string) => todo.find(x => x.key === k);
-  // 0. ta dernière journée de parties : c'est ce que tu viens voir. Remplace la carte « Ta dernière partie ».
-  { const day = today(); if (day.length) { const f = dayFacts(day, store.games), left = waiting().length, g = day.find(x => x.res !== 'W') ?? day[0], m = momentOf(g);
-    cards.push({ kick: `Tes parties · ${ago(day[0].t * 1000)}`, title: score(f), why: left ? `Analyse en cours : ${day.length - left} sur ${day.length}.` : dayWords(f)[0] ?? '', board: miniBoard(positionAt(g.sans, m?.ply ?? g.sans.length), g.color), cta: 'Voir le débrief', go: () => { location.hash = '#/debrief'; } }); } }
-  // 1. les ouvertures, comme sur les vraies apps de révision : d'abord ce qui est à revoir, ensuite la ligne suivante
-  { const op = openingPlan(), l = op.learn;
-    // tes parties révisent tes lignes : l'accueil ne montre plus de pile à revoir, seulement le coup du cours que ta dernière partie a joué autrement
-    const sl = slipPlan();
-    if (sl) cards.push({ kick: 'Ouvertures · vu dans tes parties', title: sl.name, why: `${sl.opp ? `Contre ${esc(sl.opp)} ${ago(sl.t)}` : ago(sl.t)[0].toUpperCase() + ago(sl.t).slice(1)}, tu as joué ${esc(sl.played)}. Ton cours joue ${esc(sl.course)}.`, board: sl.thumb, cta: 'Rejouer la ligne', go: () => { location.hash = '#/seance?rv=slips&r=%23%2F'; } });
-    if (l) cards.push({ kick: 'Ouvertures · à apprendre', title: l.name, why: esc(l.sub), extra: `<span class="fprog"><span class="obar" aria-hidden="true"><i style="--w:${Math.round(100 * l.done / Math.max(1, l.total))}%"></i></span>${l.done} sur ${l.total} lignes apprises</span>`, board: l.thumb, cta: 'Apprendre', go: () => { location.hash = `#/seance?a=${l.sys}&r=%23%2F`; } }); }
-  // 3. tes fautes, une seule carte : le thème de la semaine tant qu'il en reste, sinon les positions du jour
-  { const w = currentWeek(), nx = w.steps.find(x => !stepDone(w, x)), tac = stepOf('tac');
-    if (nx) { const sysId = nx.id === 'open' ? (/o=([^,&]+)/.exec(nx.href)?.[1] ?? null) : null, fb = sysId ? REP.blocs.find(b => b.systemes.some(x => x.id === sysId)) : null;
-      const cv = nx.id === 'conv' ? convertList()[0] : null, ft = store.faults.find(f => (nx.label === 'Pièces en prise' ? /en prise/.test(f.theme) : true));
-      const brd = fb && sysId ? courseBoard(unitFor(fb, fb.systemes.find(x => x.id === sysId)!)).replace('mini cthumb', 'mini') : cv ? miniBoard(new Chess(cv.fen), cv.g.color) : ft ? miniBoard(new Chess(ft.fen), ft.side) : '';
-      cards.push({ kick: 'Tes fautes', title: nx.title, why: esc(nx.sub), board: brd, cta: 'Commencer', go: () => { location.hash = nx.href; } }); }
-    else if (tac) cards.push({ kick: 'Tes fautes', title: tac.title, why: tac.sub, board: tac.thumb, cta: tac.cta ?? `Commencer · ${tac.min} min`, go: tac.go }); }
-  // 4. les finales, seulement s'il y en a à revoir
-  { const due = endDue(); if (due) cards.push({ kick: 'Finales', title: due.title, why: `${plural(due.n, 'position')} à revoir.`, board: miniBoard(new Chess(due.fen), due.side), cta: 'Revoir', go: () => { location.hash = due.href; } }); }
-  // les autres cours ne sont plus poussés ici : ils sont dans l'onglet Ouvertures, rangés par ouverture
-  const head = `<header class="hello fhead"><h1>Pour toi</h1>
-      <div class="hello-r">${n ? `<span class="pill${trainedToday(days) ? '' : ' off'}" title="${trainedToday(days) ? 'Série d\'entraînement en cours' : 'Entraîne-toi aujourd\'hui pour garder ta série'}">${n > 1 ? `${n} jours` : '1 jour'}</span>` : ''}<a class="iconbtn" href="#/reglages" aria-label="Réglages">${icon('sliders')}</a></div></header>`;
-  if (!cards.length) {
-    root.innerHTML = `${head}<section class="surf today now"><div class="today-text"><h2>${did.length ? 'Séance terminée' : 'Tout est à jour'}</h2><p>${did.length ? 'Reviens demain, ou avance dans un cours.' : 'Rien à revoir aujourd\'hui.'}</p></div><a class="btn pri block" href="#/rep">Voir mes cours</a></section>`;
-    return;
-  }
-  root.innerHTML = `${head}
-    <div class="feed" id="feed">${cards.map((c, i) => `<section class="fcard" style="${c.fam ? `--fam:${c.fam}` : ''}" aria-label="${esc(c.title)}">
-      <p class="fkick"><i class="famdot" aria-hidden="true"></i>${esc(c.kick)}</p>
-      <div class="fboard">${c.board}</div>
-      <div class="ftext"><h2>${esc(c.title)}</h2><p>${c.why}</p>${c.extra ?? ''}</div>
-      <button class="btn pri block" data-card="${i}">${esc(c.cta)}</button>
-      ${i < cards.length - 1 ? `<button class="fnext" data-next="${i + 1}" aria-label="Carte suivante">${icon('chev')}</button>` : ''}</section>`).join('')}</div>
-    ${cards.length > 1 ? `<div class="fdots" aria-hidden="true">${cards.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div>` : ''}`;
-  const feed = $('#feed', root), dots = [...root.querySelectorAll<HTMLElement>('.fdots i')];
-  feed.addEventListener('click', e => { const t = e.target as HTMLElement, c = t.closest<HTMLElement>('[data-card]'), nx = t.closest<HTMLElement>('[data-next]');
-    if (c) cards[+c.dataset.card!].go(); else if (nx) feed.children[+nx.dataset.next!].scrollIntoView({ behavior: 'smooth', block: 'start' }); });
-  feed.addEventListener('scroll', () => { const k = Math.round(feed.scrollTop / Math.max(1, feed.clientHeight)); dots.forEach((d, i) => d.classList.toggle('on', i === k)); }, { passive: true });
-}
-/** Une partie vient d'être analysée : seule la première carte de l'accueil change, sans bouger l'écran. */
-export function refreshHome() {
-  const feed = document.querySelector('#feed'); if (!feed || !today().length) return;
-  const box = document.createElement('div'); viewHome(box); const a = feed.firstElementChild, b = box.querySelector('#feed')?.firstElementChild;
-  if (!a || !b) return; if (!/^Tes parties/.test(a.querySelector('.fkick')?.textContent ?? '')) { viewHome(document.querySelector<HTMLElement>('#view')!); return; }
-  for (const q of ['.fkick', '.fboard', '.ftext']) a.querySelector(q)!.innerHTML = b.querySelector(q)!.innerHTML;
+export function viewHome(root: HTMLElement, j = 0) {
+  const tools = `<a class="hicon" href="#/reglages" aria-label="Réglages">${icon('sliders')}</a>`, rows: string[] = [];
+  const row = (href: string, board: string, title: string, sub: string) => `<a class="rowi" href="${href}">${board}<span class="body"><b>${esc(title)}</b><small>${sub}</small></span>${chev}</a>`;
+  const sl = slipPlan(), l = openingPlan().learn, fa = priorityFaults(store.faults, store.state.fault, 10);
+  if (sl) rows.push(row('#/seance?rv=slips&r=%23%2F', sl.thumb, 'Rejouer ta ligne', `${esc(sl.name)} : ${esc(sl.played)} ${ago(sl.t)}, ton cours joue ${esc(sl.course)}`));
+  if (l) rows.push(row(`#/seance?a=${l.sys}&r=%23%2F`, l.thumb, 'Apprendre une ligne', `${esc(l.name)}, ${l.done} sur ${l.total} apprises`));
+  if (fa.length) rows.push(row('#/wood', miniBoard(new Chess(fa[0].fen), fa[0].side), `Reprendre ${plural(fa.length, 'faute')}`, 'Tirées de tes parties'));
+  const next = rows.length ? `<section class="grp dy-next"><h2>Ensuite</h2><div class="surf card list">${rows.join('')}</div></section>` : '';
+  if (!playedDays().length) { root.innerHTML = `<header class="pagehead dy-h"><h1>Tes parties</h1><span class="dy-t">${tools}</span></header><section class="empty"><p>Tes parties apparaîtront ici juste après les avoir jouées sur Chess.com.</p></section>${next}`; return; }
+  dayPage(root, j, next, tools);
 }
 /** Tes parties jouées dans un système (d'après la ligne du répertoire suivie le plus longtemps), les plus récentes d'abord. */
 /** Ce que tes parties disent de cette ouverture : score, et ce que tu fais de la sortie d'ouverture. */

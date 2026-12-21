@@ -9,6 +9,7 @@ import { Chess, tryMove, uciOf, uciToObj, type Move } from '../core/chess';
 import type { Color, Game } from '../core/types';
 import { Board, miniFen } from '../ui/board';
 import { coachOnTop, coachSay, type Mood } from '../ui/coach';
+import { exoSeg } from './wood';
 import { $, esc, icon, plural } from '../ui/dom';
 import { confetti } from '../ui/fx';
 import { SFX } from '../ui/sound';
@@ -233,15 +234,15 @@ export function viewEndgames(root: HTMLElement, tab: EgTab = 'lecons'): () => vo
   const nx = nextLesson(), nDone = LESSONS.filter(l => done(l.id)).length, dueL = LESSONS.filter(l => done(l.id) && isDue(l.id)), dm = dueMoments(), rec = endRecord();
   if (!gs.length) tab = 'lecons';
   let dead = false;
-  const seg = (k: EgTab, label: string, n: number) => `<a class="cseg${k === tab ? ' on' : ''}" href="#/finales${k === 'lecons' ? '' : '?v=' + k}" ${k === tab ? 'aria-current="page"' : ''}>${label} <span class="cn">${n}</span></a>`;
-  const segs = gs.length ? `<nav class="csegs" aria-label="Vues des finales">${seg('lecons', 'Leçons', LESSONS.length)}${seg('jouees', 'Tes finales', gs.length)}</nav>` : '';
+  // tes finales jouées : une ligne en tête des leçons ; sur leur page, un retour
+  const mine = gs.length ? `<section class="grp"><div class="surf card list"><a class="rowi" href="#/finales?v=jouees"><span class="ico">${icon('rook')}</span><span class="body"><b>Tes finales jouées</b><small>${esc(rec.text || plural(gs.length, 'partie'))}</small></span>${icon('chev', 'chev')}</a></div></section>` : '';
   const go = dueL.length ? `<a class="btn pri cgo" href="#/finales/${dueL[0].id}/1"><b>Revoir</b><small>${esc(dueL[0].titre)}</small></a>`
     : nx ? `<a class="btn pri cgo" href="#/finales/${nx.id}"><b>${nDone ? 'Continuer' : 'Commencer'}</b><small>Leçon ${nDone + 1} sur ${LESSONS.length} · ${esc(nx.titre)}</small></a>` : '';
   const side = dm.length ? `<a class="btn cside" id="egm2" href="${dm[0].href}" aria-label="Tes fautes de finale, ${plural(dm.length, 'position')} à rejouer">${icon('target')}<span>Tes fautes</span><i class="cnb">${dm.length}</i></a>` : '';
   const lessons = GROUPS.map(([g, title]) => `<section class="grp"><h2>${title}</h2><div class="surf card list">${LESSONS.filter(l => l.g === g).map(l => `<a class="rowi egrow" href="#/finales/${l.id}">${miniFen(l.fen, l.side).replace('class="mini"', 'class="mini cthumb"')}<span class="body"><b>${esc(l.titre)}</b><small>${esc(l.sub)}</small></span>${done(l.id) ? (isDue(l.id) ? '<span class="vdue">à revoir</span>' : `<span class="vok">${icon('check')}</span>`) : ''}${icon('chev', 'chev')}</a>`).join('')}</div></section>`).join('');
   const played = `<section class="grp"><p class="egrec" id="egrec"${rec.text ? '' : ' hidden'}>${esc(rec.text)}</p><div class="surf card list"><a class="rowi egrow" id="egm" href="${dm[0]?.href ?? '#'}"${dm.length ? '' : ' hidden'}><span class="ico">${icon('target')}</span><span class="body"><b>Tes fautes à rejouer</b><small>${plural(dm.length, 'position')}, jugées par la table</small></span>${icon('chev', 'chev')}</a>${gs.map((g, k) => { const f = endFen(g);
       return `<a class="rowi egrow${k >= 8 ? ' egmore' : ''}" href="#/finale/${encodeURIComponent(g.id)}">${miniFen(f, g.color).replace('class="mini"', 'class="mini cthumb"')}<span class="body"><b>${esc(material(f, g.color))}</b><small>${RES[g.res] ?? ''} contre ${esc(g.opp)} · ${dayOf(g.t)}</small></span>${icon('chev', 'chev')}</a>`; }).join('')}${gs.length > 8 ? `<button class="rowi egall" id="egall" type="button"><span class="body"><b>Voir les ${gs.length} finales</b></span>${icon('chev', 'chev')}</button>` : ''}</div></section>`;
-  root.innerHTML = `<header class="pagehead"><h1>Finales</h1></header>${segs}${tab === 'jouees' ? played : lessons}${go || side ? `<div class="cdock">${go}${side}</div>` : ''}`;
+  root.innerHTML = `<header class="pagehead"><h1>${tab === 'jouees' ? 'Tes finales' : 'Exercices'}</h1></header>${tab === 'jouees' ? '<a class="quiet egback" href="#/finales">Retour aux leçons</a>' + played : exoSeg('finales') + mine + lessons}${go || side ? `<div class="cdock">${go}${side}</div>` : ''}`;
   root.querySelector('#egall')?.addEventListener('click', e => { (e.currentTarget as HTMLElement).closest('.list')!.classList.add('all'); });
   // les finales pas encore lues le sont en fond, une à la fois : le bilan se complète, et tes fautes entrent dans les révisions
   void (async () => { for (const g of rec.todo.slice(0, 6)) { if (dead || !(await endReport(g))) return; if (dead) return; const el = root.querySelector<HTMLElement>('#egrec'), t = endRecord().text; if (el && t) { el.textContent = t; el.hidden = false; }

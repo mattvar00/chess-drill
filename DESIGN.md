@@ -21,7 +21,9 @@ Chaque ouverture a trois parties, dans cet ordre :
 2. **Ses menaces typiques** — les positions de milieu de partie tirées de mes parties dans cette ouverture où j'ai raté une menace, à rejouer en cycles (méthode Woodpecker).
 3. **Une position gagnante à convertir** — une de mes positions gagnantes dans cette ouverture, contre Maia à mon niveau. Le but n'est pas de trouver un plan : c'est de ne rien laisser en prise jusqu'au gain.
 
-« Pour toi » propose simplement la suite dans l'ouverture du moment.
+Quatre onglets, un rôle chacun : **Parties** (ma journée, l'accueil), **Ouvertures** (apprendre), **Exercices** (fautes et finales), **Progrès** (où j'en suis).
+Un seul choix en haut d'un écran avant le contenu. Ce qui est secondaire est une ligne, pas une barre de plus.
+L'accueil finit par trois lignes au plus : la ligne à rejouer, la suivante à apprendre, mes fautes.
 
 Sur la page d'une ouverture, « Jouer » lance une partie d'Arena dans cette ouverture : apprendre, puis jouer.
 
@@ -36,7 +38,7 @@ Sur la page d'une ouverture, « Jouer » lance une partie d'Arena dans cette ouv
 
 - L'app s'ouvre sur ma dernière journée de parties, analysée tout de suite sur le téléphone, sans attendre la nuit.
 - Une partie = un seul moment : ma plus grosse erreur si je n'ai pas gagné, la sienne si j'ai gagné. On me l'explique, on ne me fait pas rejouer.
-- Remplace la carte « Ta dernière partie » de l'accueil.
+- C'est l'accueil. Les autres journées sont à une flèche.
 
 La page Ouvertures liste les ouvertures qu'on me joue, triées par fréquence, avec mon score et où j'en suis au coup 10.
 Une ouverture douteuse s'apprend par sa réfutation, pour la punir plus fort.

@@ -1,14 +1,14 @@
 /** Le débrief de ta dernière journée : une carte pour la journée, puis une carte par partie, sur son moment. */
 import { buildFault, replay } from '../core/analysis';
-import { dayFacts, dayWords, lastDay, lostEarly, momentOf, range, WON, type Moment } from '../core/debrief';
+import { dayFacts, dayWords, lostEarly, momentOf, playDays, range, WON, type Moment } from '../core/debrief';
 import { commentMove, ecoName, reviewGame } from '../core/review';
 import type { Game } from '../core/types';
 import { Chess } from '../core/chess';
 import { arrowsSvg, miniFen } from '../ui/board';
-import { $, esc, icon, plural } from '../ui/dom';
+import { esc, icon } from '../ui/dom';
 import { fullGame } from './api';
 import { gameUrl } from './games';
-import { DEBRIEF, failed, refreshGames, waiting } from './quick';
+import { DEBRIEF, failed, waiting } from './quick';
 import { store } from './store';
 
 const RES: Record<string, string> = { W: 'Victoire', D: 'Nulle', L: 'Défaite' };
@@ -17,10 +17,9 @@ const num = (i: number) => `${Math.floor(i / 2) + 1}${i % 2 ? '…' : '.'}`;
 const WHY: Record<string, string> = { 'Pièce en prise oubliée': 'Une pièce en prise oubliée', 'Pièce déposée en prise': 'Une pièce posée en prise', 'Pièce mise en prise': 'Une pièce laissée en prise',
   'Pièce à prendre': 'Une pièce à prendre, pas vue', 'Capture gagnante ratée': 'Une prise gagnante, pas vue', 'Échec gagnant raté': 'Un échec gagnant, pas vu', 'Échec adverse ignoré': 'Un échec adverse, pas vu',
   'Pion perdu': 'Un pion donné', 'Menace ignorée': 'Une menace, pas vue', 'Mat adverse ignoré': 'Un mat, pas vu', 'Mat raté': 'Un mat à jouer, pas vu', 'Tactique ratée': 'Une tactique, pas vue', 'Mauvaise reprise': 'La mauvaise reprise' };
-export const today = () => lastDay(store.games, store.state.ignored);
+export const playedDays = () => playDays(store.games, store.state.ignored);
 const when = (t: number) => { const d = new Date(t * 1000), a = new Date(d), b = new Date(); a.setHours(0, 0, 0, 0); b.setHours(0, 0, 0, 0); const k = Math.round((b.getTime() - a.getTime()) / 864e5);
   return k <= 0 ? "Aujourd'hui" : k === 1 ? 'Hier' : d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, c => c.toUpperCase()); };
-export const score = (f: { w: number; d: number; l: number }) => [f.w && plural(f.w, 'victoire'), f.d && plural(f.d, 'nulle'), f.l && plural(f.l, 'défaite')].filter(Boolean).join(', ');
 
 /** La faute déjà enregistrée pour ce coup : elle suffit à l'expliquer quand les évaluations de la partie ne sont pas sur l'appareil. */
 const faultAt = (g: Game, ply: number) => store.faults.find(f => f.id === `${g.id}:${ply}`);
@@ -40,11 +39,11 @@ function why(g: Game, m: Moment | null, fens: string[], moves: ReturnType<typeof
   const f = buildFault(g, m.ply, fens[m.ply], moves[m.ply], raw(g.ev[m.ply]), raw(g.ev[m.ply + 1]), m.before, m.after, moves[m.ply - 1]);
   return (f && WHY[f.theme]) || 'Le coup qui a tout changé';
 }
-function gameCard(g: Game): string {
+function gameCard(g: Game, back: string): string {
   const op = ecoName(g.eco), kick = `<p class="fkick"><span class="res res-${g.res}">${RES[g.res]}</span><span class="dbo">${esc(g.opp)} <span class="dim">${g.oppElo || ''}</span></span>${g.st?.acc != null ? `<span class="dba" title="Ta précision">${g.st.acc} %</span>` : ''}</p>`;
   const { fens, moves } = replay(g.sans);
   if (!g.st) return `${kick}<div class="fboard"><span class="mwrap off">${miniFen(fens[Math.min(20, fens.length - 1)], g.color)}</span></div><div class="ftext"><h2>${failed.engine ? 'Pas encore analysée' : 'Analyse en cours'}</h2><p>${failed.engine ? "Le moteur ne démarre pas sur cet appareil. L'analyse de la nuit s'en chargera." : `${esc(op)}. Le moteur lit la partie.`}</p></div>`;
-  const m = momentOf(g), url = gameUrl(g.id, m ? m.ply + 1 : undefined, '#/debrief');
+  const m = momentOf(g), url = gameUrl(g.id, m ? m.ply + 1 : undefined, back);
   const A = m && g.ev ? reviewGame({ ...g, ev: g.ev }) : null, r = A && m ? A.R[m.ply] : null;
   const say = r && A ? commentMove({ color: g.color, ev: g.ev! }, A, r, true).replace(/ ?Joué en \d+ s\.$/, '').replace(m!.mine ? /^$/ : / Il fallait .*$/, '') : m?.mine && faultAt(g, m.ply) ? `Il fallait ${faultAt(g, m.ply)!.best.san}.` : '';
   const top = range(g)![0], was = g.res !== 'W' && top >= WON && (!m || m.before < WON) ? `Tu as été à ${Math.round(top)} %. ` : '';
@@ -55,35 +54,41 @@ function gameCard(g: Game): string {
       ${was || say ? `<p class="dbs">${was}${esc(say)}</p>` : ''}</div>
     <a class="btn block" href="${url}">Revoir la partie</a>`;
 }
-function dayCard(day: Game[]): string {
-  const f = dayFacts(day, store.games), left = waiting().length, words = f.ready ? dayWords(f) : [];
-  return `<p class="fkick"><span>${when(day[0].t)}</span>${f.elo ? `<span class="dba">${f.elo[0]}${icon('arrow')}${f.elo[1]}</span>` : ''}</p>
-    <div class="ftext dbt"><h2>${score(f)}</h2>${words.map(w => `<p class="dbs">${w}</p>`).join('')}</div>
-    <div class="dbgrid">${day.map((g, i) => `<button class="dbg res-${g.res}" data-to="${i + 1}" aria-label="${RES[g.res]} contre ${esc(g.opp)}${g.st?.acc != null ? `, ${g.st.acc} % de précision` : ', pas encore analysée'}">${g.st?.acc ?? '<i></i>'}</button>`).join('')}</div>
-    <p class="dbk">${left && !failed.engine ? `Analyse en cours : ${day.length - left} sur ${day.length}` : f.acc != null ? `Ta précision partie par partie, ${f.acc} % en moyenne. Touche une partie, ou glisse vers le haut.` : ''}</p>`;
+/** La page d'accueil : une journée de parties. Les chiffres, ce qu'ils disent, chaque partie à toucher, puis quoi faire ensuite (`next`). */
+export function dayPage(root: HTMLElement, j: number, next: string, tools: string): void {
+  const days = playedDays(); j = Math.max(0, Math.min(days.length - 1, j)); const day = days[j];
+  const f = dayFacts(day, store.games), left = j ? 0 : waiting().length, words = f.ready ? dayWords(f) : [], q = j ? `j=${j}&` : '';
+  const nav = (k: number, ic: string, label: string, on: boolean) => on ? `<a class="hicon${ic === 'back' ? '' : ' nx'}" href="#/${k ? `?j=${k}` : ''}" aria-label="${label}">${icon(ic)}</a>` : '';
+  const num3 = (n: number, one: string, many: string, c: string) => `<div class="dy-n ${c}"><b>${n}</b><span>${n > 1 ? many : one}</span></div>`;
+  root.innerHTML = `<header class="pagehead dy-h"><h1>${when(day[0].t)}</h1><span class="dy-t">${nav(j + 1, 'back', 'Journée précédente', j + 1 < days.length)}${nav(j - 1, 'chev', 'Journée suivante', j > 0)}${tools}</span></header>
+    <section class="surf dy">
+      <div class="dy-s">${num3(f.w, 'gagnée', 'gagnées', 'w')}${num3(f.d, 'nulle', 'nulles', 'd')}${num3(f.l, 'perdue', 'perdues', 'l')}${f.elo ? `<div class="dy-n e"><b>${f.elo[1] - f.elo[0] > 0 ? '+' : f.elo[1] < f.elo[0] ? '−' : ''}${Math.abs(f.elo[1] - f.elo[0])}</b><span>Elo ${f.elo[1]}</span></div>` : ''}</div>
+      ${words.map((w, i) => `<p class="${i ? 'dy-w2' : 'dy-w'}">${w}</p>`).join('')}
+      <h2 class="dy-l">Partie par partie<small>${left && !failed.engine ? `analyse ${day.length - left} sur ${day.length}` : 'ta précision'}</small></h2>
+      <div class="dbgrid">${day.map(g => `<a class="dbg res-${g.res}" href="#/debrief?${q}g=${encodeURIComponent(g.id)}" aria-label="${RES[g.res]} contre ${esc(g.opp)}${g.st?.acc != null ? `, ${g.st.acc} % de précision` : ', pas encore analysée'}">${g.st?.acc ?? '<i></i>'}</a>`).join('')}</div>
+      <a class="btn pri block" href="#/debrief${j ? `?j=${j}` : ''}">Voir les moments clés</a>
+    </section>
+    ${next}
+    <a class="quiet dy-all" href="#/progres?v=parties">Toutes tes parties</a>`;
 }
 
-export function viewDebrief(root: HTMLElement): () => void {
-  let day = today();
-  if (!day.length) { root.innerHTML = '<section class="empty"><p>Tes parties apparaîtront ici juste après les avoir jouées.</p></section>'; }
-  const html = new Map<string, string>(); let mine = false;   // l'écran d'avant a lui aussi un #feed : on ne dessine que dans le nôtre
+/** Les cartes d'une journée, une par partie : on glisse de l'une à l'autre. */
+export function viewDebrief(root: HTMLElement, j = 0, at: string | null = null, onCount?: (i: number, n: number) => void): () => void {
+  const html = new Map<string, string>(); let day: Game[] = [], first = true, gone = false;
+  const feed = () => root.querySelector<HTMLElement>('#feed'), dayUrl = () => `#/debrief?${j ? `j=${j}&` : ''}g=`;
   const paint = () => {
-    const next = today(), same = next.length === day.length && next.every((g, i) => g.id === day[i].id) && mine; day = next; if (!day.length) return;
-    const cards: [string, string][] = [['day', dayCard(day)], ...day.map(g => [g.id, gameCard(g)] as [string, string])];
-    if (!same) { root.innerHTML = `<div class="feed dbf" id="feed">${cards.map(([k]) => `<section class="fcard${k === 'day' ? ' dbday' : ''}" data-k="${esc(k)}"></section>`).join('')}</div>`; html.clear(); mine = true; }
+    const next = playedDays()[j] ?? [], same = !first && next.length === day.length && next.every((g, i) => g.id === day[i].id); day = next;
+    if (!day.length) { root.innerHTML = '<section class="empty"><p>Tes parties apparaîtront ici juste après les avoir jouées.</p></section>'; return; }
+    if (!same) { const keep = first ? at : day[Math.round((feed()?.scrollTop ?? 0) / Math.max(1, feed()?.clientHeight ?? 1))]?.id;
+      root.innerHTML = `<div class="feed dbf" id="feed">${day.map(g => `<section class="fcard" data-k="${esc(g.id)}"></section>`).join('')}</div>`; html.clear();
+      day.forEach((g, i) => put(g, i)); const k = day.findIndex(g => g.id === keep); if (k > 0) feed()!.children[k].scrollIntoView({ block: 'start' });
+      const count = () => onCount?.(Math.min(day.length, Math.round(feed()!.scrollTop / Math.max(1, feed()!.clientHeight)) + 1), day.length); feed()!.addEventListener('scroll', count, { passive: true }); count(); first = false; return; }
     // seules les cartes qui ont changé sont redessinées : on peut lire pendant que l'analyse avance
-    const feed = $('#feed', root); cards.forEach(([k, h], i) => { if (html.get(k) === h) return; html.set(k, h); feed.children[i].innerHTML = h; });
+    day.forEach((g, i) => put(g, i));
   };
-  const click = (e: Event) => { const t = (e.target as HTMLElement).closest<HTMLElement>('[data-to]'); if (t) root.querySelector('#feed')?.children[+t.dataset.to!]?.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
-  root.addEventListener('click', click); window.addEventListener(DEBRIEF, paint); paint();
-  // au retour d'une partie revue, on retrouve sa carte
-  const k = lastSeen ? day.findIndex(g => g.id === lastSeen) : -1; if (k >= 0) root.querySelector('#feed')?.children[k + 1]?.scrollIntoView({ block: 'start' });
-  lastSeen = null;
-  const leave = (e: Event) => { const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a.btn'); if (a) lastSeen = a.closest<HTMLElement>('.fcard')?.dataset.k ?? null; };
-  root.addEventListener('click', leave);
-  void refreshGames();
+  const put = (g: Game, i: number) => { const h = gameCard(g, dayUrl() + encodeURIComponent(g.id)); if (html.get(g.id) === h) return; html.set(g.id, h); feed()!.children[i].innerHTML = h; };
+  window.addEventListener(DEBRIEF, paint); paint();
   // parties analysées la nuit : leurs évaluations se chargent une à une, pour l'explication complète
-  let gone = false; void (async () => { for (const g of today()) { if (gone) return; if (g.st && !g.ev?.length) { try { if ((await fullGame(g.id))?.ev?.length) paint(); } catch { return; } } } })();
-  return () => { gone = true; window.removeEventListener(DEBRIEF, paint); root.removeEventListener('click', click); root.removeEventListener('click', leave); };
+  void (async () => { for (const g of day) { if (gone) return; if (g.st && !g.ev?.length) { try { if ((await fullGame(g.id))?.ev?.length && !gone) paint(); } catch { return; } } } })();
+  return () => { gone = true; window.removeEventListener(DEBRIEF, paint); };
 }
-let lastSeen: string | null = null;

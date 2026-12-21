@@ -8,7 +8,7 @@ import './styles.css';
 import { $, esc, icon } from './ui/dom';
 import { setSound, setSoundSet } from './ui/sound';
 import { BR, REP, loadStore, store, woodCur } from './app/store';
-import { refreshHome, viewHome } from './app/views';
+import { viewHome } from './app/views';
 import { viewSettings } from './app/settings';
 import { mountExercise, viewWood } from './app/wood';
 import { endSession } from './app/session';
@@ -23,9 +23,9 @@ import { mountFreeExplorer, mountTool, setTool } from './app/explorer';
 import { courseNow, viewLessonEnd } from './app/path';
 
 restoreLook();
-/** Cinq onglets : ce que je fais maintenant, mes cours d'ouvertures, les finales, mes fautes à rejouer, où j'en suis. */
-const TABS = [['#/', 'Pour toi', 'home'], ['#/rep', 'Ouvertures', 'book'], ['#/finales', 'Finales', 'rook'], ['#/wood', 'Fautes', 'target'], ['#/progres', 'Progrès', 'chart']] as const;
-const TRAIN = '#/rep', FIN = '#/finales', WOOD = '#/wood', PROG = '#/progres';
+/** Quatre onglets : mes parties, mes ouvertures, m'exercer (fautes et finales), où j'en suis. */
+const TABS = [['#/', 'Parties', 'home'], ['#/rep', 'Ouvertures', 'book'], ['#/wood', 'Exercices', 'target'], ['#/progres', 'Progrès', 'chart']] as const;
+const TRAIN = '#/rep', WOOD = '#/wood', FIN = WOOD, PROG = '#/progres';
 document.getElementById('app')!.innerHTML = `
   <header class="top" id="top" hidden><a class="back" id="back" aria-label="Retour">${icon('back')}</a><div class="htitle"><b id="title"></b><small id="subtitle"></small></div><span class="hright" id="hright"></span><button class="xtool" id="xtool" type="button" hidden>${icon('search')}<span>Explorer</span></button></header>
   <main id="view" tabindex="-1"></main>
@@ -52,8 +52,8 @@ function shell(title: string, sub: string, backHref: string | null, tab: string 
   const fit = quit || kind === 'review';
   $('#tabs').hidden = !tab || quit; document.body.classList.toggle('focus', kind !== 'page'); document.body.classList.toggle('withtabs', !quit && !!tab); document.body.classList.toggle('fit', fit);
   document.querySelectorAll<HTMLAnchorElement>('#tabs a').forEach(a => { if (a.getAttribute('href') === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-  // un point sur l'onglet Finales quand une faute ou une leçon est à revoir
-  try { document.querySelector('#tabs a[href="#/finales"]')?.classList.toggle('dot', !!endDue()); } catch { /* état pas encore chargé */ }
+  // un point sur l'onglet Exercices quand une faute ou une leçon est à revoir
+  try { document.querySelector('#tabs a[href="#/wood"]')?.classList.toggle('dot', !!endDue()); } catch { /* état pas encore chargé */ }
 }
 /** Retour : la page d'où l'on vient quand elle est passée dans l'adresse (`r`), sinon `dflt`. */
 const backOf = (q: URLSearchParams, dflt: string) => { const r = q.get('r'); return r && r.startsWith('#/') ? r : dflt; };
@@ -91,7 +91,8 @@ function routeTo() {
     endSession(); const id = decodeURIComponent(p[1]), r = q.get('r'), backTo = r && r.startsWith('#/') ? r : PROG, [t, sub] = reviewTitle(id);
     shell(t, sub, backTo, PROG, '', 'review'); cleanup = mountReview(view, id, q.has('i') ? +q.get('i')! : null, backTo);
   } else if (p[0] === 'debrief') {
-    endSession(); shell('Débrief', '', '#/', '#/'); cleanup = viewDebrief(view);
+    const j = Math.max(0, Math.floor(+(q.get('j') ?? 0)) || 0); endSession(); shell('Débrief', '', j ? `#/?j=${j}` : '#/', '#/');
+    cleanup = viewDebrief(view, j, q.get('g'), (i, n) => { $('#hright').innerHTML = `<span class="dbn">${i} sur ${n}</span>`; });
   } else if (p[0] === 'conclure') {
     endSession(); shell('Conclure', 'Tes positions gagnantes', '#/progres', PROG, '', 'session');
     cleanup = mountConvert(view, Math.max(0, +(q.get('k') ?? 0) || 0), t => { $('#subtitle').textContent = t; });
@@ -153,14 +154,14 @@ function routeTo() {
         turnDrill(g, +p[2]).then(d => { if (gone) return; if (!d) { location.replace(back); return; } off = mountDrill(view, d); }); }
       else { shell('Ta finale', `contre ${g.opp}`, '#/finales', FIN); cleanup = viewEndgame(view, g); } }
     else if (p[0] === 'lecon') { shell('Bilan', '', null, null); viewLessonEnd(view); }
-    else if (p[0] === 'wood') { shell('Fautes', 'Méthode Woodpecker : les mêmes positions, de plus en plus vite', q.get('r') ? backOf(q, WOOD) : null, WOOD); viewWood(view, q); }
+    else if (p[0] === 'wood') { const v = q.get('v'), by = v === 'type' ? 'Par type de faute' : v === 'ouv' ? 'Par ouverture' : ''; shell(by || 'Fautes', '', by ? WOOD : q.get('r') ? backOf(q, WOOD) : null, WOOD); viewWood(view, q); }
     else if (p[0] === 'explorer') { const back = backOf(q, TRAIN); shell('Explorer une position', q.get('fen') ? 'Le moteur montre le meilleur coup' : '', back, TRAIN, '', 'board');
       cleanup = mountFreeExplorer(view, back, false, q.get('fen') ?? undefined, q.get('o') === 'b' ? 'b' : 'w'); }
     else if (p[0] === 'progres' || p[0] === 'parties') { const v = q.get('v'), tab = p[0] === 'parties' || v === 'parties' ? 'parties' : v === 'ouvertures' ? 'ouvertures' : 'bilan';
-      shell('Progrès', '', null, PROG); viewGames(view, tab); }
+      if (tab === 'parties') shell('Toutes tes parties', '', '#/', '#/'); else shell('Progrès', '', null, PROG); viewGames(view, tab); }
     else if (p[0] === 'profil') { shell('Ta carte joueur', '', PROG, PROG); viewProfile(view); }
     else if (p[0] === 'reglages') { shell('Réglages', '', '#/', '#/reglages'); viewSettings(view); }
-    else { shell('Chess Drill', '', null, '#/'); viewHome(view); }
+    else { shell('Chess Drill', '', null, '#/'); viewHome(view, Math.max(0, Math.floor(+(q.get('j') ?? 0)) || 0)); }
   }
   window.scrollTo(0, 0);
 }
@@ -182,7 +183,7 @@ async function boot() {
   sync().then(r => { if (r.games) warm(); if ((r.games || r.lines) && /^(#\/?)?(rep|wood|parties|progres|entrainer|structures|plans)?$/.test(location.hash)) route(); }).catch(() => { /* hors ligne : l'app reste utilisable */ });
   // Tes dernières parties Chess.com, puis leur analyse sur l'appareil, sans attendre la nuit : à l'ouverture et quand tu reviens dans l'app.
   const listed = () => /^(#\/?)?(progres|parties|finales)?$/.test(location.hash);
-  window.addEventListener(DEBRIEF, () => { if (/^(#\/?)?$/.test(location.hash)) refreshHome(); });
+  window.addEventListener(DEBRIEF, () => { if (/^(#\/?)?$/.test(location.hash)) viewHome(view); });
   void refreshGames().then(n => { if (n > 0 && listed()) route(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) void refreshGames(); });
   if (import.meta.env.PROD && 'serviceWorker' in navigator) void navigator.serviceWorker.register('./sw.js');
