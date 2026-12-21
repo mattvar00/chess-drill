@@ -32,6 +32,12 @@ Sur la page d'une ouverture, « Jouer » lance une partie d'Arena dans cette ouv
 - Une ligne n'est « à revoir » que pour une position que je rencontre vraiment (l'arbre des positions fréquentes), jamais pour sa fin rarement jouée.
 - L'accueil n'affiche pas de pile de lignes à revoir : seulement ma dernière erreur d'ouverture en partie, tant que je ne l'ai pas rejouée.
 
+## Le débrief
+
+- L'app s'ouvre sur ma dernière journée de parties, analysée tout de suite sur le téléphone, sans attendre la nuit.
+- Une partie = un seul moment : ma plus grosse erreur si je n'ai pas gagné, la sienne si j'ai gagné. On me l'explique, on ne me fait pas rejouer.
+- Remplace la carte « Ta dernière partie » de l'accueil.
+
 La page Ouvertures liste les ouvertures qu'on me joue, triées par fréquence, avec mon score et où j'en suis au coup 10.
 Une ouverture douteuse s'apprend par sa réfutation, pour la punir plus fort.
 

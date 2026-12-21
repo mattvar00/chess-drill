@@ -55,10 +55,7 @@ export class Board {
   overlay(o: { arrows?: { from: string; to: string; cls: string }[]; marks?: { sq: string; cls: string }[]; badge?: { sq: string; text: string; cls: string; label: string } | null; badges?: { sq: string; text: string; cls: string; label: string }[] }) {
     for (const m of o.marks ?? []) this.sq(m.sq)?.classList.add('mk', 'mk-' + m.cls);
     for (const b of [...(o.badge ? [o.badge] : []), ...(o.badges ?? [])]) this.sq(b.sq)?.insertAdjacentHTML('beforeend', `<span class="mvb mvb-${b.cls}" role="img" aria-label="${b.label}">${b.text}</span>`);
-    const c = (s: string): [number, number] => { const f = FILES.indexOf(s[0]), r = +s[1]; return this.orient === 'w' ? [(f + 0.5) * 100, (8 - r + 0.5) * 100] : [(7 - f + 0.5) * 100, (r - 0.5) * 100]; };
-    this.svg.innerHTML = (o.arrows ?? []).map(a => { const [x1, y1] = c(a.from), [x2, y2] = c(a.to), dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1;
-      const ex = x2 - (dx / L) * 34, ey = y2 - (dy / L) * 34, nx = -dy / L, ny = dx / L;   // la tige s'arrête sous la pointe
-      return `<g class="arr arr-${a.cls}"><line x1="${x1}" y1="${y1}" x2="${ex}" y2="${ey}"/><polygon points="${x2},${y2} ${ex + nx * 26},${ey + ny * 26} ${ex - nx * 26},${ey - ny * 26}"/></g>`; }).join('');
+    this.svg.innerHTML = arrowShapes(this.orient, o.arrows ?? []);
   }
   private svg!: SVGSVGElement;
   private sq(s: string) { return this.el.querySelector<HTMLElement>(`[data-sq="${s}"]`); }
@@ -172,6 +169,16 @@ export function miniBoard(game: Chess, orient: Color): string {
   for (const r of ranks) for (const f of files) { const p = game.get((FILES[f] + r) as never); h += `<i class="${(f + r) % 2 === 1 ? 'd' : 'l'}">${p ? `<img src="${PIECES[p.color + p.type]}" alt="">` : ''}</i>`; }
   return `<span class="mini" aria-hidden="true">${h}</span>`;
 }
+
+/** Les flèches d'un échiquier vu du côté `orient`, dans un dessin de 800 × 800. */
+function arrowShapes(orient: Color, arrows: { from: string; to: string; cls: string }[]): string {
+  const c = (s: string): [number, number] => { const f = FILES.indexOf(s[0]), r = +s[1]; return orient === 'w' ? [(f + 0.5) * 100, (8 - r + 0.5) * 100] : [(7 - f + 0.5) * 100, (r - 0.5) * 100]; };
+  return arrows.map(a => { const [x1, y1] = c(a.from), [x2, y2] = c(a.to), dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1;
+    const ex = x2 - (dx / L) * 34, ey = y2 - (dy / L) * 34, nx = -dy / L, ny = dx / L;   // la tige s'arrête sous la pointe
+    return `<g class="arr arr-${a.cls}"><line x1="${x1}" y1="${y1}" x2="${ex}" y2="${ey}"/><polygon points="${x2},${y2} ${ex + nx * 26},${ey + ny * 26} ${ex - nx * 26},${ey - ny * 26}"/></g>`; }).join('');
+}
+/** Les mêmes flèches, à poser sur un petit échiquier. */
+export const arrowsSvg = (orient: Color, arrows: { from: string; to: string; cls: string }[]) => `<svg class="arrows" viewBox="0 0 800 800" aria-hidden="true">${arrowShapes(orient, arrows)}</svg>`;
 
 /** Petit échiquier à partir d'une position écrite (FEN). `only` : ne montrer que ces pièces, par exemple « p » pour la structure de pions. */
 export function miniFen(fen: string, orient: Color, only?: string): string {

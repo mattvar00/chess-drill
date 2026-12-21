@@ -8,11 +8,13 @@ import './styles.css';
 import { $, esc, icon } from './ui/dom';
 import { setSound, setSoundSet } from './ui/sound';
 import { BR, REP, loadStore, store, woodCur } from './app/store';
-import { viewHome } from './app/views';
+import { refreshHome, viewHome } from './app/views';
 import { viewSettings } from './app/settings';
 import { mountExercise, viewWood } from './app/wood';
 import { endSession } from './app/session';
-import { pullChessCom, sync } from './app/api';
+import { sync } from './app/api';
+import { DEBRIEF, refreshGames } from './app/quick';
+import { viewDebrief } from './app/debrief';
 import { applyLook, restoreLook } from './app/theme';
 import { gameUrl, mountReview, retryFault, reviewTitle, viewGames, viewProfile } from './app/games';
 import { LESSONS, endDue, endgameStart, lessonDrill, mountDrill, turnDrill, viewCourse, viewEndgame, viewEndgames } from './app/endgame';
@@ -88,6 +90,8 @@ function routeTo() {
   } else if (p[0] === 'partie' && p[1]) {
     endSession(); const id = decodeURIComponent(p[1]), r = q.get('r'), backTo = r && r.startsWith('#/') ? r : PROG, [t, sub] = reviewTitle(id);
     shell(t, sub, backTo, PROG, '', 'review'); cleanup = mountReview(view, id, q.has('i') ? +q.get('i')! : null, backTo);
+  } else if (p[0] === 'debrief') {
+    endSession(); shell('Débrief', '', '#/', '#/'); cleanup = viewDebrief(view);
   } else if (p[0] === 'conclure') {
     endSession(); shell('Conclure', 'Tes positions gagnantes', '#/progres', PROG, '', 'session');
     cleanup = mountConvert(view, Math.max(0, +(q.get('k') ?? 0) || 0), t => { $('#subtitle').textContent = t; });
@@ -176,13 +180,11 @@ async function boot() {
   // Nouvelles parties et progression des autres appareils : on rafraîchit l'écran d'accueil si quelque chose est arrivé.
   // (seulement sur les écrans de liste : une revue ou un exercice en cours n'est pas interrompu)
   sync().then(r => { if (r.games) warm(); if ((r.games || r.lines) && /^(#\/?)?(rep|wood|parties|progres|entrainer|structures|plans)?$/.test(location.hash)) route(); }).catch(() => { /* hors ligne : l'app reste utilisable */ });
-  // Tes dernières parties Chess.com, sans attendre la nuit : une seule requête légère, au plus toutes les 30 minutes, en arrière-plan.
-  // Aucun calcul de moteur ici (il reste pour la nuit) : on lit les coups et on les compare au répertoire.
-  const PULLED = 'cd_pulled';
-  if (navigator.onLine !== false && Date.now() - +(localStorage.getItem(PULLED) || 0) > 30 * 60 * 1000) {
-    localStorage.setItem(PULLED, String(Date.now()));
-    pullChessCom().then(n => { if (n > 0 && /^(#\/?)?(progres|parties|finales)?$/.test(location.hash)) route(); }).catch(() => { /* hors ligne */ });
-  }
+  // Tes dernières parties Chess.com, puis leur analyse sur l'appareil, sans attendre la nuit : à l'ouverture et quand tu reviens dans l'app.
+  const listed = () => /^(#\/?)?(progres|parties|finales)?$/.test(location.hash);
+  window.addEventListener(DEBRIEF, () => { if (/^(#\/?)?$/.test(location.hash)) refreshHome(); });
+  void refreshGames().then(n => { if (n > 0 && listed()) route(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) void refreshGames(); });
   if (import.meta.env.PROD && 'serviceWorker' in navigator) void navigator.serviceWorker.register('./sw.js');
 }
 boot().catch(e => { view.innerHTML = `<p class="status err">L'app n'a pas pu démarrer : ${esc((e as Error).message)}</p>`; });

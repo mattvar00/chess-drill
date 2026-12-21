@@ -352,6 +352,7 @@ body.focus main{display:block;padding:0 var(--pad)}
 .arr{opacity:.82}
 .arr-best line,.arr-engine line{stroke:#2E9E5B}.arr-best polygon,.arr-engine polygon{fill:#2E9E5B}
 .arr-engine{opacity:.6}
+.arr-bad line{stroke:#D64545}.arr-bad polygon{fill:#D64545}
 .arr-plan line{stroke:#E0703C}.arr-plan polygon{fill:#E0703C}
 .sq.mk-key::after{content:"";position:absolute;inset:0;background:rgba(224,112,60,.42);z-index:1}
 .mvb{position:absolute;top:2%;right:2%;z-index:7;display:grid;place-items:center;min-width:42%;height:34%;padding:0 3px;border-radius:999px;background:var(--k);color:#fff;font:700 clamp(9px,2.6vw,13px)/1 var(--f-text);box-shadow:0 0 0 2px var(--surface)}
@@ -1650,3 +1651,19 @@ a.rp-go:active{background:var(--soft)}.rp-go.done{color:var(--ok)}
 .ov-s.s-ok{color:var(--ok)}.ov-s.s-due{color:var(--soft-ink)}
 .op .onote{margin:16px calc(var(--pad) + 4px) 0}
 @media(prefers-reduced-motion:reduce){.ov-c .ic,.rp-rare summary .chev{transition:none}}
+
+/* ---------- débrief : une carte pour la journée, une par partie ---------- */
+.mwrap{position:relative;display:block;width:min(100%,calc(100dvh - 430px));aspect-ratio:1;border-radius:12px;overflow:hidden;box-shadow:0 14px 34px rgba(0,0,0,.4)}
+.mwrap .mini,.fboard .mwrap .mini{width:100%;height:100%;border-radius:0;box-shadow:none}.mwrap.off{opacity:.35}
+.dbf{height:calc(100dvh - var(--tabs) - 84px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+.dbf .fkick{color:var(--ink)}.dbo{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dba{margin-left:auto;display:flex;align-items:center;gap:4px;font-variant-numeric:tabular-nums}.dba .ic{width:14px;height:14px}
+.ftext.dbt p{display:block;overflow:visible;color:var(--ink)}.ftext.dbt .dbs{color:var(--mute);line-height:1.4}
+.ftext .dbm{display:flex!important;align-items:center;gap:0;font-size:15px}.dbm .chg{margin-left:auto;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.dbm .chg .ic{width:14px;height:14px;margin:0}
+.dbday{justify-content:flex-start;gap:18px}.dbday .ftext h2{font-size:24px;text-wrap:balance}.dbday .ftext.dbt .dbs{font-size:16px}
+.dbgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;overflow-y:auto}
+.dbg{min-height:48px;border:0;border-radius:12px;font:700 17px/1 var(--f-title);font-variant-numeric:tabular-nums;display:grid;place-items:center;cursor:pointer}
+.dbg i{width:8px;height:8px;border-radius:50%;background:currentColor;animation:dbp 1.1s ease-in-out infinite alternate}@keyframes dbp{from{opacity:.25}to{opacity:.9}}
+@media(prefers-reduced-motion:reduce){.dbg i{animation:none}}
+.dbk{margin:auto 0 0;font-size:13px;color:var(--mute)}
+@media(min-width:900px){.dbf .mwrap{width:260px}.dbf{height:auto}}

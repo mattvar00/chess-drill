@@ -17,6 +17,9 @@ import { priorityFaults } from '../core/wood';
 import { gameRow, gameUrl } from './games';
 import { startCycle } from './wood';
 import { currentWeek, stepDone } from './week';
+import { score, today } from './debrief';
+import { waiting } from './quick';
+import { dayFacts, dayWords, momentOf } from '../core/debrief';
 import { convertList } from './convert';
 import { keyMoment, myWp } from '../core/stats';
 import { courseHead, gamesOfSystem, mountTree, type CourseTab } from './course';
@@ -40,9 +43,6 @@ function dailyPlan() {
   if (faults.length) { const th: Record<string, number> = {}; for (const f of faults) th[f.theme] = (th[f.theme] || 0) + 1; const top = Object.entries(th).sort((x, y) => y[1] - x[1])[0][0];
     steps.push({ key: 'tac', kick: 'Tes fautes', thumb: miniBoard(new Chess(faults[0].fen), faults[0].side), title: `${plural(faults.length, 'position')} à résoudre`, sub: `Tirées de tes fautes : ${PLAIN_THEME[top] ?? top.toLowerCase()}`, min: Math.max(1, Math.round(faults.length * 0.6)), done: done.includes('tac'),
       go: () => startCycle('Séance du jour', faults, '#/', true) }); }
-  const g = store.games.filter(x => x.st && x.wp).sort((x, y) => y.t - x.t)[0], k = g ? keyMoment(g) : null;
-  if (g && k) steps.push({ key: 'review', kick: 'Ta dernière partie', thumb: miniBoard(positionAt(g.sans, k.ply), g.color), title: 'Un coup à retrouver', sub: `${Math.floor(k.ply / 2) + 1}${k.ply % 2 ? '…' : '.'}${k.san} ${ago(g.t * 1000)}, contre ${g.opp}`, min: 2, done: done.includes('review'),
-    go: () => { markPlan('review'); location.hash = gameUrl(g.id, k.ply + 1, '#/'); } });
   return steps;
 }
 
@@ -51,24 +51,19 @@ function dailyPlan() {
  * Pas d'étiquette « recommandé » : c'est l'ordre qui recommande. On glisse vers le haut pour la suivante.
  */
 export function viewHome(root: HTMLElement) {
-  const up = nextUp(), steps = dailyPlan(), todo = steps.filter(s => !s.done), did = steps.filter(s => s.done);
+  const steps = dailyPlan(), todo = steps.filter(s => !s.done), did = steps.filter(s => s.done);
   const days = trainingDays(), n = streak(days);
   type Card = { kick: string; fam?: string; title: string; why: string; extra?: string; board: string; cta: string; go: () => void };
   const cards: Card[] = [], stepOf = (k: string) => todo.find(x => x.key === k);
+  // 0. ta dernière journée de parties : c'est ce que tu viens voir. Remplace la carte « Ta dernière partie ».
+  { const day = today(); if (day.length) { const f = dayFacts(day, store.games), left = waiting().length, g = day.find(x => x.res !== 'W') ?? day[0], m = momentOf(g);
+    cards.push({ kick: `Tes parties · ${ago(day[0].t * 1000)}`, title: score(f), why: left ? `Analyse en cours : ${day.length - left} sur ${day.length}.` : dayWords(f)[0] ?? '', board: miniBoard(positionAt(g.sans, m?.ply ?? g.sans.length), g.color), cta: 'Voir le débrief', go: () => { location.hash = '#/debrief'; } }); } }
   // 1. les ouvertures, comme sur les vraies apps de révision : d'abord ce qui est à revoir, ensuite la ligne suivante
   { const op = openingPlan(), l = op.learn;
     // tes parties révisent tes lignes : l'accueil ne montre plus de pile à revoir, seulement le coup du cours que ta dernière partie a joué autrement
     const sl = slipPlan();
     if (sl) cards.push({ kick: 'Ouvertures · vu dans tes parties', title: sl.name, why: `${sl.opp ? `Contre ${esc(sl.opp)} ${ago(sl.t)}` : ago(sl.t)[0].toUpperCase() + ago(sl.t).slice(1)}, tu as joué ${esc(sl.played)}. Ton cours joue ${esc(sl.course)}.`, board: sl.thumb, cta: 'Rejouer la ligne', go: () => { location.hash = '#/seance?rv=slips&r=%23%2F'; } });
     if (l) cards.push({ kick: 'Ouvertures · à apprendre', title: l.name, why: esc(l.sub), extra: `<span class="fprog"><span class="obar" aria-hidden="true"><i style="--w:${Math.round(100 * l.done / Math.max(1, l.total))}%"></i></span>${l.done} sur ${l.total} lignes apprises</span>`, board: l.thumb, cta: 'Apprendre', go: () => { location.hash = `#/seance?a=${l.sys}&r=%23%2F`; } }); }
-  // 2. ta dernière partie, une seule carte : la finale perdue, sinon la ligne que tu as quittée, sinon un coup à retrouver
-  { const eg = endgameGames(1)[0], rev = stepOf('review');
-    if (eg && eg.res !== 'W' && Date.now() / 1000 - eg.t < 3 * 86400) { const c = new Chess(endFen(eg));
-      cards.push({ kick: 'Ta dernière partie', title: material(c.fen(), eg.color), why: `${eg.res === 'L' ? 'Finale perdue' : 'Finale nulle'} contre ${esc(eg.opp)}. La table dit où ça s'est joué.`, board: miniBoard(c, eg.color), cta: 'Voir ma finale', go: () => { location.hash = `#/finale/${encodeURIComponent(eg.id)}`; } }); }
-    else if (up?.line && BR[up.line]) { const { br, bloc } = BR[up.line], g = new Chess(), stop = br.marks ? Math.max(...Object.keys(br.marks).map(Number)) + 1 : Math.min(br.moves.length, 10);
-      for (const m of br.moves.slice(0, stop)) if (!tryMove(g, uciToObj(m.uci))) break;
-      cards.push({ kick: 'Ta dernière partie', fam: familyColor(up.u.bloc.id), title: variantTitle(br).title, why: up.why, board: miniBoard(g, bloc.side), cta: up.label, go: () => runUp(up) }); }
-    else if (rev) cards.push({ kick: 'Ta dernière partie', title: rev.title, why: rev.sub, board: rev.thumb, cta: rev.cta ?? `Commencer · ${rev.min} min`, go: rev.go }); }
   // 3. tes fautes, une seule carte : le thème de la semaine tant qu'il en reste, sinon les positions du jour
   { const w = currentWeek(), nx = w.steps.find(x => !stepDone(w, x)), tac = stepOf('tac');
     if (nx) { const sysId = nx.id === 'open' ? (/o=([^,&]+)/.exec(nx.href)?.[1] ?? null) : null, fb = sysId ? REP.blocs.find(b => b.systemes.some(x => x.id === sysId)) : null;
@@ -97,6 +92,13 @@ export function viewHome(root: HTMLElement) {
   feed.addEventListener('click', e => { const t = e.target as HTMLElement, c = t.closest<HTMLElement>('[data-card]'), nx = t.closest<HTMLElement>('[data-next]');
     if (c) cards[+c.dataset.card!].go(); else if (nx) feed.children[+nx.dataset.next!].scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   feed.addEventListener('scroll', () => { const k = Math.round(feed.scrollTop / Math.max(1, feed.clientHeight)); dots.forEach((d, i) => d.classList.toggle('on', i === k)); }, { passive: true });
+}
+/** Une partie vient d'être analysée : seule la première carte de l'accueil change, sans bouger l'écran. */
+export function refreshHome() {
+  const feed = document.querySelector('#feed'); if (!feed || !today().length) return;
+  const box = document.createElement('div'); viewHome(box); const a = feed.firstElementChild, b = box.querySelector('#feed')?.firstElementChild;
+  if (!a || !b) return; if (!/^Tes parties/.test(a.querySelector('.fkick')?.textContent ?? '')) { viewHome(document.querySelector<HTMLElement>('#view')!); return; }
+  for (const q of ['.fkick', '.fboard', '.ftext']) a.querySelector(q)!.innerHTML = b.querySelector(q)!.innerHTML;
 }
 /** Tes parties jouées dans un système (d'après la ligne du répertoire suivie le plus longtemps), les plus récentes d'abord. */
 /** Ce que tes parties disent de cette ouverture : score, et ce que tu fais de la sortie d'ouverture. */

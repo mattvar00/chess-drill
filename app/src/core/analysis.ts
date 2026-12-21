@@ -125,7 +125,8 @@ export function faultTheme(fen: string, m: Move, before: RawEval, after: RawEval
   const bestLine = before.pv.length ? before.pv : before.best ? [before.best] : [];
   const bestM = (() => { const c = new Chess(fen); return bestLine[0] ? tryMove(c, uciToObj(bestLine[0])) : null; })();
   const gain = bestLine.length ? netGain(fen, bestLine, side) : 0;
-  const loss = after.pv.length ? -netGain(afterFen, after.pv, side) : 0;
+  // ce que le coup vient de prendre se déduit : échanger les dames n'est pas perdre la sienne
+  const loss = after.pv.length ? -netGain(afterFen, after.pv, side) - (m.captured ? VAL[m.captured] : 0) : 0;
   const reply = (() => { const c = new Chess(afterFen); return after.pv[0] ? tryMove(c, uciToObj(after.pv[0])) : null; })();
   // une reprise : il vient de prendre, et le meilleur coup comme le tien reprennent sur la même case
   if (prev?.captured && bestM?.captured && m.captured && bestM.to === prev.to && m.to === prev.to && bestM.from !== m.from) return 'Mauvaise reprise';

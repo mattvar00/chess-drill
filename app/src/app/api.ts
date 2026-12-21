@@ -31,7 +31,10 @@ export async function sync(): Promise<{ games: number; lines: number }> {
     const known = new Map(store.games.map(g => [g.id, g]));
     fresh += r.games.filter(g => !known.has(g.id)).length;
     // les évaluations complètes déjà téléchargées pour une revue sont gardées
-    await addGames(r.games.map(g => ({ ...(known.get(g.id)?.ev ? { ev: known.get(g.id)!.ev } : {}), ...g })));
+    await addGames(r.games.map(g => { const k = known.get(g.id); if (!k) return g;
+      // pas encore passée au moteur côté serveur : l'analyse faite sur l'appareil reste ; analysée plus à fond depuis : elle la remplace
+      if (!g.st && k.st) return { ...g, st: k.st, cls: k.cls, wp: k.wp, ev: k.ev };
+      return k.ev && k.st?.depth === g.st?.depth ? { ev: k.ev, ...g } : g; }));
     // les fautes des parties analysées de cette page (une ancienne partie peut venir d'être analysée)
     const an = r.games.filter(g => g.st);
     if (an.length) await addFaults(await call<Fault[]>(`/faults?user=${encodeURIComponent(user)}&since=${Math.min(...an.map(g => g.t))}&until=${Math.max(...an.map(g => g.t))}`));

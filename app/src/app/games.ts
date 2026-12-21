@@ -9,7 +9,8 @@ import { Board } from '../ui/board';
 import { advantageChart, bindChart, eloChart, setAdvantageCursor } from '../ui/charts';
 import { $, esc, icon, plural } from '../ui/dom';
 import { BR, store } from './store';
-import { pullChessCom, fullGame } from './api';
+import { fullGame } from './api';
+import { refreshGames } from './quick';
 import { devOk, refBranch } from '../core/drill';
 import { insightsHtml } from './insights';
 import { skillGames, skillProfile, type SkillRow } from '../core/skill';
@@ -111,9 +112,9 @@ const progHead = () => `<header class="pagehead proghead"><h1>Progrès</h1><butt
 function bindPull(root: HTMLElement) {
   const b = root.querySelector<HTMLButtonElement>('#bPull'); if (!b) return;
   b.onclick = async () => { const st = $('#pullSt', root); b.disabled = true; b.classList.add('busy'); st.hidden = false; st.textContent = 'Je regarde sur Chess.com…';
-    const n = await pullChessCom(); b.disabled = false; b.classList.remove('busy');
+    const n = await refreshGames(true); b.disabled = false; b.classList.remove('busy');
     if (n < 0) { st.textContent = 'Chess.com ne répond pas. Réessaie dans un instant.'; return; }
-    if (n > 0) { viewGames(root); const s2 = $('#pullSt', root); s2.hidden = false; s2.textContent = `${plural(n, 'nouvelle partie', 'nouvelles parties')}. Le moteur les analysera cette nuit ; les finales se lisent déjà.`; }
+    if (n > 0) { viewGames(root); const s2 = $('#pullSt', root); s2.hidden = false; s2.textContent = `${plural(n, 'nouvelle partie', 'nouvelles parties')}. Le moteur les analyse maintenant.`; }
     else st.textContent = 'Tu es à jour : aucune nouvelle partie.'; };
 }
 /** Le nom de l'ouverture d'une partie : celui de ton cours quand elle en suit un (le même partout dans l'app), sinon celui de chess.com. */
@@ -245,7 +246,7 @@ export function mountReview(root: HTMLElement, id: string, start: number | null,
   fullGame(id).then(g => {
     if (disposed) return;
     if (!g) { root.innerHTML = `<section class="empty"><p>Cette partie n'est plus sur cet appareil.</p><a class="btn" href="${back}">Retour</a></section>`; return; }
-    if (!g.ev?.length) { root.innerHTML = `<section class="empty"><p>${g.st ? "L'analyse de cette partie n'a pas pu être chargée. Vérifie ta connexion." : "Cette partie n'est pas encore analysée : elle le sera cette nuit."}</p><a class="btn" href="${back}">Retour</a></section>`; return; }
+    if (!g.ev?.length) { root.innerHTML = `<section class="empty"><p>${g.st ? "L'analyse de cette partie n'a pas pu être chargée. Vérifie ta connexion." : "Cette partie n'est pas encore analysée : elle le sera cette nuit. Celles de ta dernière journée le sont tout de suite, dans le débrief."}</p><a class="btn" href="${back}">Retour</a></section>`; return; }
     const ev = g.ev, A = reviewGame({ ...g, ev }), me = g.color, n = A.R.length;
     let i = start ?? (A.key.length ? A.key[0].i + 1 : 0); i = Math.max(0, Math.min(n, i));
     const ref = g.a?.status === 'dev' && !devOk(g) && !store.state.fixed[g.id] ? refBranch(g, BR) : null, st = gameStructure(g.sans);

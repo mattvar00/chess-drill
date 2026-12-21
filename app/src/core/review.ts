@@ -164,8 +164,8 @@ export function commentMove(g: Pick<Game, 'color'> & { ev: EvalEntry[] }, A: Rev
     const after = ev[i + 1], pv = pvOf(after), rep = pvSan(A.F[i + 1], pv, 4);
     if (after.m != null && ((r.me === 'w' && after.m < 0) || (r.me === 'b' && after.m > 0))) out.push(`Après ce coup, ${rep[0]} mène au mat en ${Math.abs(after.m)}${par(rep.join(' '))}.`);
     else if (rep.length) {
-      const t = new Chess(A.F[i + 1]); const rm = tryMove(t, rep[0]); const lost = -lineMat(A.F[i + 1], pv, r.me, 4);
-      if (W.hang && rm && rm.to === r.m.to) out.push(`${Le(r.m.piece)} que ${mine ? 'tu viens' : "l'adversaire vient"} de jouer n'est pas assez défendu${e(r.m.piece)} : ${rep[0]} ${fem(r.m.piece) ? 'la' : 'le'} prend${lost >= 2 ? ', ' + loses(lost) : ''}.`);
+      const t = new Chess(A.F[i + 1]); const rm = tryMove(t, rep[0]); const took = r.m.captured ? V[r.m.captured] : 0, lost = -lineMat(A.F[i + 1], pv, r.me, 4) - took;   // ce que ton coup vient de prendre compte : un échange n'est pas une perte
+      if (W.hang && rm && rm.to === r.m.to && (!took || lost >= 2)) out.push(`${Le(r.m.piece)} que ${mine ? 'tu viens' : "l'adversaire vient"} de jouer n'est pas assez défendu${e(r.m.piece)} : ${rep[0]} ${fem(r.m.piece) ? 'la' : 'le'} prend${lost >= 2 ? ', ' + loses(lost) : ''}.`);
       else if (rm?.captured) out.push(`Réponse : ${rep[0]}, qui prend ${le(rm.captured)} en ${rm.to}${lost >= 2 ? ' : ' + loses(lost) : ''}.`);
       else if (rm?.san.includes('+')) out.push(`Réponse : l'échec ${rep[0]}${lost >= 2 ? ', et ' + loses(lost) : ''}${par(rep.join(' '))}.`);
       else if (lost >= 2) out.push(`Après ${rep.join(' ')}, ${loses(lost)}.`);
