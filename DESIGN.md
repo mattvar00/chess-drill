@@ -39,6 +39,7 @@ Sur la page d'une ouverture, « Jouer » lance une partie d'Arena dans cette ouv
 - L'app s'ouvre sur ma dernière journée de parties, analysée tout de suite sur le téléphone, sans attendre la nuit.
 - Une partie = un seul moment : ma plus grosse erreur si je n'ai pas gagné, la sienne si j'ai gagné. On me l'explique, on ne me fait pas rejouer.
 - C'est l'accueil. Les autres journées sont à une flèche.
+- Une partie se reconnaît à sa courbe de chances, un moment à sa scène rejouée (mon coup, sa réponse, le bon coup), une ouverture à son échiquier. On montre avant d'écrire.
 
 La page Ouvertures liste les ouvertures qu'on me joue, triées par fréquence, avec mon score et où j'en suis au coup 10.
 Une ouverture douteuse s'apprend par sa réfutation, pour la punir plus fort.

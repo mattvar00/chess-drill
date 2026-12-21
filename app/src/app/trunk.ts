@@ -79,7 +79,7 @@ export function slipPlan(): { name: string; played: string; course: string; opp:
 export function trunkTiles(): string {
   let done = 0, total = 0; for (const f of families()) { const p = progress(f.ids); done += p.done; total += p.total; }
   if (!total) return '';
-  return `<div class="tiles ttiles"><div class="surf tile padded"><h2>Lignes apprises</h2><span class="tn">${done} sur ${total}</span><span class="obar" aria-hidden="true"><i style="--w:${Math.round(100 * done / total)}%"></i></span></div></div>`;
+  return `<div class="lapp"><span><b>${done}</b> lignes apprises sur ${total}</span><span class="obar" aria-hidden="true"><i style="--w:${Math.round(100 * done / total)}%"></i></span></div>`;
 }
 /** Le socle : « Réviser » s'il y a des lignes à revoir, et « Apprendre », qui dit dans quelle ouverture et quelle ligne. */
 function dock(learn: { sys: string; where: string; rank: number; total: number } | null, review: number, reviewHref: string, play?: string): string {

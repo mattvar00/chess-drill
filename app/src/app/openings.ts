@@ -80,18 +80,18 @@ export function viewOpeningList(root: HTMLElement) {
   const draw = () => {
     const mine = rows.filter(r => r.b.side === side).sort((a, c) => c.gs.length - a.gs.length), total = mine.reduce((a, r) => a + r.gs.length, 0);
     const few = Math.max(5, Math.ceil(total / 30)), main = mine.filter(r => r.gs.length >= few), rare = mine.filter(r => r.gs.length < few);
+    const thumb = (r: Row) => courseBoard(unitFor(r.b, r.s));
     // une ouverture de la liste : à gauche combien de fois tu la rencontres, puis son nom, son rang, tes lignes, et ton score au bout de la barre
     // la même règle que « À travailler d'abord », lisible sans légende : rouge à 45 % ou moins, vert à 55 % ou plus
     const row = (r: Row) => { const n = r.gs.length, p = scoreOf(r.gs), v = p == null || n < MIN_N ? 'few' : p <= 45 ? 'bad' : p >= 55 ? 'good' : 'mid', t = trunkRow(fam(r.s));
-      return `<div class="rp-row"><a class="rp-link" href="#/o/${r.s.id}">
+      return `<div class="rp-row"><a class="rp-link" href="#/o/${r.s.id}">${thumb(r)}
         <span class="rp-body"><b>${esc(famName(r.s))}</b><small>${plural(n, 'partie')}</small></span><span class="rp-sc ${v}">${p == null ? '–' : `${p} %`}</span></a>${t ? lines(r.s, t) : ''}</div>`; };
     // fréquentes et sous 45 % : ce sont elles qui te coûtent des points
     const todo = main.filter(r => r.gs.length >= MIN_N && (scoreOf(r.gs) ?? 100) <= 45).sort((a, c) => c.gs.length * (50 - scoreOf(c.gs)!) - a.gs.length * (50 - scoreOf(a.gs)!)).slice(0, 3);
     const groups = REP.blocs.filter(b => b.side === side).map(b => ({ b, rs: main.filter(r => r.b === b) })).filter(g => g.rs.length).sort((a, c) => c.rs.reduce((x, r) => x + r.gs.length, 0) - a.rs.reduce((x, r) => x + r.gs.length, 0));
     const part = (n: number) => { const k = Math.round(10 * n / Math.max(1, total)); return k >= 1 ? `${k} ${k > 1 ? 'parties' : 'partie'} sur 10` : 'moins d\'une partie sur 10'; };
     $('#rpBody', root).innerHTML = `
-      ${todo.length ? `<section class="rp-todo"><h2>À travailler d'abord</h2><p>Tu les rencontres souvent et tu y marques moins de 45 %.</p>
-        <div class="rp-chips">${todo.map(r => `<a href="#/o/${r.s.id}"><b>${esc(famName(r.s))}</b><small>${plural(r.gs.length, 'partie')} · ${scoreOf(r.gs)} %</small></a>`).join('')}</div></section>` : ''}
+      ${todo.length ? `<section class="rp-todo"><h2>À travailler d'abord</h2><div class="rp-big">${todo.map(r => `<a class="surf" href="#/o/${r.s.id}">${thumb(r)}<b>${esc(famName(r.s))}</b><small><span class="rp-sc bad">${scoreOf(r.gs)} %</span> sur ${plural(r.gs.length, 'partie')}</small></a>`).join('')}</div></section>` : ''}
       ${groups.map(g => { const all = g.rs.flatMap(r => r.gs);
         return `<section><h2 class="rp-h"><span>${esc(g.b.titre)}</span><small>${part(all.length)} · ${scoreOf(all)} %</small></h2><div class="surf rp-card">${g.rs.map(row).join('')}</div></section>`; }).join('')}
       ${rare.length ? `<details class="rp-rare"><summary><span>Plus rares</span><small>${plural(rare.length, 'ouverture')}, moins de ${few} parties chacune</small>${icon('chev', 'chev')}</summary>

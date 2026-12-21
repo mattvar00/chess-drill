@@ -44,7 +44,7 @@ const only = process.argv[2] ? +process.argv[2] : null;
       // la ligne qu'une de tes parties a jouée autrement que le cours (carte de l'accueil « vu dans tes parties »)
       await L.go(page, '#/seance?rv=slips&r=%23%2F', 1500); await note(page, 'révision, erreurs vues en partie');
       // l'accueil sur une journée plus ancienne, puis le débrief : une carte par partie
-      { await L.go(page, '#/?j=1', 1200); if (!await page.$('.dy .dbg')) flag('accueil → la journée manque'); await note(page, 'accueil, journée précédente'); await L.go(page, '#/debrief', 1500); await note(page, 'débrief, première partie');
+      { await L.go(page, '#/?j=1', 1200); if (!await page.$('.dy .cvt')) flag('accueil → la journée manque'); await note(page, 'accueil, journée précédente'); await L.go(page, '#/debrief', 1500); await note(page, 'débrief, première partie');
         const n = await page.$$eval('.dbf .fcard', l => l.length); for (let i = 1; i < Math.min(n, 9); i++) { await page.evaluate(i => document.querySelector('#feed').children[i].scrollIntoView({ block: 'start', behavior: 'instant' }), i); await page.waitForTimeout(150); await note(page, 'débrief, une partie');
           const over = await page.evaluate(i => { const c = document.querySelector('#feed').children[i]; return c.scrollHeight - c.clientHeight; }, i); if (over > 1) flag('débrief, une partie → la carte déborde de ' + over + ' px'); } }
       // les finales : la première position proposée
