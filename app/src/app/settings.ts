@@ -29,7 +29,8 @@ export function viewSettings(root: HTMLElement) {
       </form>
     </div></section>
     <section class="grp"><h2>Son</h2><div class="surf card padded">
-      <label class="check"><input type="checkbox" id="cSound" ${s.sound === false ? '' : 'checked'}> Bruit des pièces et signal de fin de ligne</label>
+      <label class="check"><input type="checkbox" id="cSound" ${s.son === true ? 'checked' : ''}> Bruit des pièces et signal de fin de ligne</label>
+      <p class="hint">Coupé par défaut : sur Android, une page web ne voit pas que le téléphone est en silencieux.</p>
       <p class="flabel" id="lSnd">Son des pièces</p>
       <div class="sndlist" role="radiogroup" aria-labelledby="lSnd">${SOUND_SETS.map(([v, l]) => `<label class="check"><input type="radio" name="sndset" value="${v}" ${(s.soundSet ?? 'classique') === v ? 'checked' : ''}> ${l}</label>`).join('')}</div>
       <div class="row"><button type="button" class="btn" id="bHearMove">Écouter un coup</button><button type="button" class="btn" id="bHearCap">Écouter une prise</button></div>
@@ -57,7 +58,7 @@ export function viewSettings(root: HTMLElement) {
     s[key] = r.value; applyLook({ palette: s.palette ?? L.palette, mode: s.mode ?? L.mode, board: s.board ?? L.board }); save();
     root.querySelectorAll<HTMLElement>('.sw').forEach(sw => { sw.dataset.mode = shownMode(); });
   }));
-  $('#cSound', root).addEventListener('change', e => { s.sound = (e.target as HTMLInputElement).checked; setSound(s.sound !== false); save(); });
+  $('#cSound', root).addEventListener('change', e => { s.son = (e.target as HTMLInputElement).checked; setSound(s.son === true); if (s.son) { unlockAudio(); setTimeout(() => SFX.move(), 300); } save(); });
   root.querySelectorAll<HTMLInputElement>('input[name=sndset]').forEach(r => r.addEventListener('change', () => {
     s.soundSet = r.value; unlockAudio(); setSoundSet(r.value); save(); $('#perso', root).hidden = r.value !== 'perso'; setTimeout(() => SFX.move(), 250); }));
   $('#bHearMove', root).addEventListener('click', () => { unlockAudio(); SFX.move(); });

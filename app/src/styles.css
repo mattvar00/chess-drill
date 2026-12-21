@@ -1719,3 +1719,15 @@ main>.csegs,main>.frow1{margin:0}
 @media(min-width:900px){.cvgrid{grid-template-columns:repeat(10,1fr)}.dy{padding:0}.dy-w{font-size:34px}.dbf .fboard{height:280px;flex:none}}
 .lapp{display:flex;align-items:center;gap:14px;font-size:14px;color:var(--mute)}.lapp b{font-size:17px;color:var(--ink)}.lapp .obar{flex:1;height:6px;border-radius:3px}
 .dy-b>span{padding-right:4px}.rp-body>b{font-size:15.5px}.rp-link{gap:12px;padding:12px 10px 12px 12px}.rp-row+.rp-row::before{left:76px}
+
+/* ---------- revue : la bulle, la courbe et les boutons, sans rien à faire défiler ---------- */
+.review .rvside{flex:1;min-height:0;gap:10px}.review .chart.adv{flex:none;height:50px;overflow:visible;touch-action:manipulation}
+.rvlinks{display:flex;flex-wrap:wrap;gap:4px 18px;margin:2px 0 0}.rvlinks a{display:inline-flex;align-items:center;min-height:36px;font-weight:600;color:var(--accent-text);text-decoration:none}
+@media(max-width:899px) and (orientation:portrait){
+  body.fit .review .tboard .board{width:min(calc(100% - 8px),calc(100dvh - var(--top) - 334px))}
+  body.fit .review .tside{padding-top:8px;overflow:hidden}
+  .review .coachb{flex:1;min-height:0;overflow-y:auto;padding:12px 14px;gap:4px;border-radius:16px}.review .coachb .rvtext{font-size:15px;line-height:1.38}
+}
+@media(max-width:899px) and (orientation:portrait){ body.fit .review .bwrap{gap:0}body.fit .review .bwrap>.board{margin:0}
+  .review .chart.adv{height:46px} }
+@media(max-width:899px) and (orientation:portrait) and (max-height:680px){ body.fit .trainer:not(.review):has(>.coach.ctop) .tboard .board{width:min(100%,calc(100dvh - var(--top) - 300px))} }

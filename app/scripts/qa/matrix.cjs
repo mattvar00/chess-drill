@@ -47,6 +47,11 @@ const only = process.argv[2] ? +process.argv[2] : null;
       { await L.go(page, '#/?j=1', 1200); if (!await page.$('.dy .cvt')) flag('accueil → la journée manque'); await note(page, 'accueil, journée précédente'); await L.go(page, '#/debrief', 1500); await note(page, 'débrief, première partie');
         const n = await page.$$eval('.dbf .fcard', l => l.length); for (let i = 1; i < Math.min(n, 9); i++) { await page.evaluate(i => document.querySelector('#feed').children[i].scrollIntoView({ block: 'start', behavior: 'instant' }), i); await page.waitForTimeout(150); await note(page, 'débrief, une partie');
           const over = await page.evaluate(i => { const c = document.querySelector('#feed').children[i]; return c.scrollHeight - c.clientHeight; }, i); if (over > 1) flag('débrief, une partie → la carte déborde de ' + over + ' px'); } }
+      // la revue d'une partie, coup par coup, puis « Le bon coup » : bon ou mauvais essai, solution
+      { await L.go(page, '#/partie/9000017?i=0', 1300); await note(page, 'revue, le bilan'); const n = await page.$$eval('.mc', l => l.length); if (n < 10) flag('revue → la partie ne s\'affiche pas');
+        for (let i = 1; i < n; i++) { await page.evaluate(i => document.querySelector(`.mc[data-i="${i}"]`).click(), i); await page.waitForTimeout(40); await note(page, 'revue, un coup'); }
+        await L.go(page, '#/partie/9000017/refaire/38', 1300); await note(page, 'le bon coup, question'); await play(page, 'g1', 'f1'); await page.waitForTimeout(900); await note(page, 'le bon coup, mauvais essai');
+        const sol = await page.$$('main button'); for (const b of sol) if (/Solution/.test(await b.innerText())) { await b.click(); break; } await page.waitForTimeout(1200); await note(page, 'le bon coup, solution'); }
       // les finales : la première position proposée
       await L.go(page, '#/finales', 1200); const fl = await page.$('main a[href^="#/finale"], main a[href^="#/fin/"], main a.btn.pri'); if (fl) { await fl.click(); await page.waitForTimeout(1500); await note(page, 'finales, exercice'); }
       // ---- les exercices joués jusqu'au bout : rien ne bouge pendant qu'on joue, et à la fin le bilan et ses boutons sont à l'écran

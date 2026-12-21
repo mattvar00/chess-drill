@@ -10,6 +10,8 @@ exports.open = async (w = 390, h = 844) => { const browser = await chromium.laun
 exports.go = async (page, hash, ms = 1200) => { await page.goto(BASE + hash); await page.waitForTimeout(ms); };
 /** Écrit les données dans le navigateur. `fresh` : rien d'appris, la leçon montre chaque coup. */
 exports.inject = async (page, o = {}) => { const d = D.load(); if (o.fresh) { d.state.trunk = {}; d.state.br = {}; }
+  // une journée de six parties avec leurs évaluations complètes, posée après la dernière partie exportée : l'accueil, le débrief et la revue ont de quoi s'afficher sans serveur
+  { const J = JSON.parse(fs.readFileSync(__dirname + '/journee.json', 'utf8')), t0 = (Math.floor(Math.max(...d.games.map(g => g.t)) / 86400) + 1) * 86400 + 36000; d.games = [...d.games.filter(g => !J.some(j => j.id === g.id)), ...J.sort((a, b) => a.t - b.t).map((g, i) => ({ ...g, t: t0 + i * 1200 }))]; }
   await page.goto(BASE + '#/'); await page.waitForTimeout(1500);
   await page.evaluate(async d => { const db = await new Promise((res, rej) => { const r = indexedDB.open('chess-drill'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
     const t = db.transaction(['games', 'gfaults', 'kv'], 'readwrite'); for (const g of d.games) t.objectStore('games').put(g); for (const k in d.gfaults) t.objectStore('gfaults').put(d.gfaults[k], k); t.objectStore('kv').put(d.state, 'state');

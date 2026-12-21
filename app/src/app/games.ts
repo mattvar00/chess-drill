@@ -249,10 +249,13 @@ export function mountReview(root: HTMLElement, id: string, start: number | null,
     if (!g.ev?.length) { root.innerHTML = `<section class="empty"><p>${g.st ? "L'analyse de cette partie n'a pas pu être chargée. Vérifie ta connexion." : "Cette partie n'est pas encore analysée : elle le sera cette nuit. Celles de ta dernière journée le sont tout de suite, dans le débrief."}</p><a class="btn" href="${back}">Retour</a></section>`; return; }
     const ev = g.ev, A = reviewGame({ ...g, ev }), me = g.color, n = A.R.length;
     let i = start ?? (A.key.length ? A.key[0].i + 1 : 0); i = Math.max(0, Math.min(n, i));
-    const ref = g.a?.status === 'dev' && !devOk(g) && !store.state.fixed[g.id] ? refBranch(g, BR) : null, st = gameStructure(g.sans);
+    const ref = g.a?.status === 'dev' && !devOk(g) && !store.state.fixed[g.id] ? refBranch(g, BR) : null;
     const mineWp = A.wpW.map(w => (me === 'w' ? w : 100 - w));
     const marks = A.R.filter(r => ['mistake', 'blunder', 'miss', 'brilliant'].includes(r.k)).map(r => ({ i: r.i + 1, cls: r.k, label: `${num(r.i)}${r.m.san} : ${CLASS[r.k][0].toLowerCase()}${r.me === me ? '' : " de l'adversaire"}` }));
-    const counts = (['brilliant', 'great', 'best', 'excellent', 'good', 'book', 'inacc', 'mistake', 'miss', 'blunder'] as ReviewClass[]).filter(k => A.counts[k]);
+    const other = me === 'w' ? 'b' : 'w', sub = document.querySelector('#subtitle'); if (sub && A.acc[me] != null) sub.textContent = `Ta précision ${A.acc[me]} %, la sienne ${A.acc[other] ?? '–'} %`;
+    /** Le bilan se lit au départ de la partie : la précision par phase, et les liens. */
+    const summary = () => `<p class="rvlab"><b>Le bilan</b></p><p class="rvtext">Ta précision : ${([['o', 'ouverture'], ['m', 'milieu'], ['e', 'finale']] as const).filter(([p]) => A.phAcc[p] != null).map(([p, l]) => `${l} ${A.phAcc[p]} %`).join(', ')}.</p>
+      <p class="rvlinks">${ref ? `<a href="#/seance?l=${ref}&r=${encodeURIComponent(location.hash)}">Rejouer la ligne</a>` : ''}${g.url?.startsWith('http') ? `<a href="${esc(g.url)}" target="_blank" rel="noopener">Ouvrir Chess.com</a>` : ''}</p>`;
     root.innerHTML = `<div class="trainer review">
       <div class="tboard">
         <div class="mstrip" id="strip" role="list" aria-label="Coups de la partie"><button class="mc" data-i="0" role="listitem">Départ</button>${A.R.map(r => `<button class="mc${NOTABLE.includes(r.k) ? ' c-' + r.k : ''}" data-i="${r.i + 1}" role="listitem">${r.i % 2 === 0 ? `<span class="n">${r.i / 2 + 1}.</span>` : ''}${esc(r.m.san)}${NOTABLE.includes(r.k) ? `<i>${CLASS[r.k][1]}</i>` : ''}</button>`).join('')}</div>
@@ -260,17 +263,7 @@ export function mountReview(root: HTMLElement, id: string, start: number | null,
       </div>
       <div class="tside"><div id="xp" hidden></div><div id="rv" class="rvside">
         <div class="coachb" id="coach" aria-live="polite"></div>
-        ${A.key.length ? `<section class="grp"><h2>Moments clés</h2><div class="keys">${A.key.map(r => `<button class="key c-${r.k}" data-k="${r.i + 1}"><i>${CLASS[r.k][1]}</i>${num(r.i)}${esc(r.m.san)}<span class="sr">, ${CLASS[r.k][0].toLowerCase()}${r.me === me ? '' : " de l'adversaire"}</span></button>`).join('')}</div></section>` : ''}
-        <div class="advcard">${advantageChart(mineWp, marks, j => j ? `${num(j - 1)}${A.M[j - 1].san} : ${Math.round(mineWp[j])} % pour toi` : `Départ : ${Math.round(mineWp[0])} %`)}</div>
-        <section class="grp"><h2>Bilan</h2><div class="surf card">
-          <div class="stats"><div><b>${A.acc[me] ?? '–'}</b><span>ta précision</span></div><div><b>${A.acc[me === 'w' ? 'b' : 'w'] ?? '–'}</b><span>${esc(g.opp)} (${g.oppElo})</span></div>
-            <div><b>${(['o', 'm', 'e'] as const).map(p => A.phAcc[p] ?? '–').join(' / ')}</b><span>ouverture, milieu, finale</span></div></div>
-          <div class="counts">${counts.map(k => `<span class="cnt c-${k}"><i>${CLASS[k][1]}</i>${A.counts[k]} ${CLASS[k][0].toLowerCase()}</span>`).join('')}</div>
-        </div></section>
-        <div class="surf card list">
-          ${ref ? `<a class="rowi" href="#/seance?l=${ref}&r=${encodeURIComponent(location.hash)}"><span class="ico">${icon('book')}</span><span class="body"><b>Rejouer cette ligne</b><small>Tu as joué ${esc(g.a.played ?? '')} dans « ${esc(lineTitle(BR[ref].br.titre))} »</small></span>${chev}</a>` : ''}
-          ${g.url?.startsWith('http') ? `<a class="rowi" href="${esc(g.url)}" target="_blank" rel="noopener"><span class="ico">${icon('link')}</span><span class="body"><b>Voir sur chess.com</b></span>${chev}</a>` : ''}
-        </div>
+        ${advantageChart(mineWp, marks, j => j ? `${num(j - 1)}${A.M[j - 1].san} : ${Math.round(mineWp[j])} % pour toi` : `Départ : ${Math.round(mineWp[0])} %`)}
         <div class="actions rvbar" id="rvbar"><button class="btn" data-to="prev" aria-label="Coup précédent">${icon('back')}</button><span id="mid"></span><button class="btn" data-to="next" aria-label="Coup suivant">${icon('chev')}</button></div>
       </div></div></div>`;
     const coach = $('#coach', root), movesEl = $('#strip', root), mid = $('#mid', root), evb = $('#evb', root), chart = root.querySelector<HTMLElement>('.chart.adv')!;
@@ -298,7 +291,7 @@ export function mountReview(root: HTMLElement, id: string, start: number | null,
       mid.innerHTML = retry ? `<a class="btn pri" href="#/partie/${encodeURIComponent(g.id)}/refaire/${r!.i}">Retrouver le bon coup</a>`
         : nextKey ? `<button class="btn" data-k="${nextKey.i + 1}">Moment clé suivant</button>` : '';
       mid.querySelector<HTMLButtonElement>('[data-k]')?.addEventListener('click', e => to(+(e.currentTarget as HTMLElement).dataset.k!));
-      if (!r) { coach.innerHTML = `<p class="rvlab"><b>Position de départ</b></p><p class="why">Avance coup par coup ou touche un moment clé. La flèche verte montre le coup qu'il fallait jouer.</p>`; return; }
+      if (!r) { coach.innerHTML = summary(); return; }
       const mine = r.me === me, my = (w: number) => Math.round(me === 'w' ? w : 100 - w);
       // les chances (de ton point de vue) quand le coup change quelque chose, l'évaluation sinon
       const side = r.loss >= 5 ? `<span class="chg">${my(A.wpW[r.i])} %${icon('arrow')}<b class="${my(A.wpW[r.i + 1]) < my(A.wpW[r.i]) ? 'down' : 'up'}">${my(A.wpW[r.i + 1])} %</b></span>` : `<span class="ev">${evalText(ev[r.i + 1], me)}</span>`;
@@ -308,8 +301,8 @@ export function mountReview(root: HTMLElement, id: string, start: number | null,
     const to = (j: number) => { i = Math.max(0, Math.min(n, j)); draw(); };
     $('#rvbar', root).addEventListener('click', e => { const t = (e.target as HTMLElement).closest<HTMLElement>('[data-to]')?.dataset.to; if (t) go(t === 'next' ? 1 : -1); });
     movesEl.addEventListener('click', e => { const j = (e.target as HTMLElement).closest<HTMLElement>('.mc')?.dataset.i; if (j) to(+j); });
-    root.querySelectorAll<HTMLButtonElement>('.keys [data-k]').forEach(b => b.onclick = () => to(+b.dataset.k!));
-    bindChart(chart, to);
+    // sur la courbe, un appui près d'un point tombe sur ce moment
+    bindChart(chart, j => { const near = marks.map(m => m.i).sort((a, b) => Math.abs(a - j) - Math.abs(b - j))[0]; to(near != null && Math.abs(near - j) <= Math.max(1, n * .05) ? near : j); });
     XS = explorerSlot(board, () => $('#rv', root), () => $('#xp', root), exploreOpts, () => draw());
     XS.available(true);
     draw();

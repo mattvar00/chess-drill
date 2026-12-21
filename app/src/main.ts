@@ -82,7 +82,7 @@ function routeTo() {
   } else if (p[0] === 'partie' && p[1] && p[2] === 'refaire') {
     const id = decodeURIComponent(p[1]), ply = +p[3], f = retryFault(id, ply), backTo = gameUrl(id, ply + 1);
     if (!f) { location.replace(backTo); return; }
-    endSession(); shell('Retrouver le bon coup', '', backTo, null, '', 'session');
+    endSession(); shell('Le bon coup', '', backTo, null, '', 'session');
     cleanup = mountExercise(view, (title, sub, clock) => {
       $('#title').textContent = title; $('#subtitle').textContent = sub;
       $('#hright').innerHTML = clock ? `<span class="pill clock surf">${icon('clock')}${esc(clock)}</span>` : '';
@@ -103,7 +103,7 @@ function routeTo() {
   } else if (p[0] === 'afaute' && p[1]) {
     const f = store.faults.find(x => x.id === decodeURIComponent(p[1])), sysId = f?.game.split(':')[1], backTo = sysId ? `#/o/${sysId}` : WOOD;
     if (!f) { location.replace(WOOD); return; }
-    endSession(); shell('Retrouver le bon coup', '', backTo, null, '', 'session');
+    endSession(); shell('Le bon coup', '', backTo, null, '', 'session');
     cleanup = mountExercise(view, (title, sub, clock) => {
       $('#title').textContent = title; $('#subtitle').textContent = sub;
       $('#hright').innerHTML = clock ? `<span class="pill clock surf">${icon('clock')}${esc(clock)}</span>` : '';
@@ -175,7 +175,7 @@ function warm() {
 }
 
 async function boot() {
-  await loadStore(); const s = store.state.settings; setSound(s.sound !== false); setSoundSet(String(s.soundSet ?? 'classique'));
+  await loadStore(); const s = store.state.settings; setSound(s.son === true); setSoundSet(String(s.soundSet ?? 'classique'));
   if (s.palette || s.mode || s.board) applyLook({ palette: s.palette, mode: s.mode, board: s.board });
   window.addEventListener('hashchange', route); route(); warm();
   // Nouvelles parties et progression des autres appareils : on rafraîchit l'écran d'accueil si quelque chose est arrivé.

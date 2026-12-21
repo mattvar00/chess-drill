@@ -1,6 +1,6 @@
 /** Sons synthétisés (aucun fichier audio). */
 import type { Move } from '../core/chess';
-let ac: AudioContext | null = null; let enabled = true;
+let ac: AudioContext | null = null; let enabled = false;
 /**
  * Sur iPhone, une page web joue ses sons même quand le téléphone est en silencieux et coupe la musique en cours.
  * La session audio « ambient » (Safari 16.4 et plus) fait respecter le bouton silencieux et laisse la musique jouer.
@@ -31,10 +31,10 @@ function preload() {
     fetch(url).then(r => r.arrayBuffer()).then(b => a.decodeAudioData(b)).then(d => { bufs.set(id, d); }).catch(() => { bufs.delete(id); });
   }
 }
-/** Joue un son du jeu choisi ; renvoie false s'il n'est pas (encore) chargé, pour se rabattre sur la synthèse. */
+/** Joue un son du jeu choisi ; renvoie false seulement pour le jeu « synthèse », qui n'a pas de fichier. */
 function sample(k: 'Move' | 'Capture' | 'Check', vol = 1): boolean {
   if (set === 'bois') return false; const a = enabled ? unlockAudio() : null; if (!a) return true;
-  const b = bufs.get(set + k) ?? (k === 'Check' ? bufs.get(set + 'Move') : null); if (!b) { preload(); return false; }
+  const b = bufs.get(set + k) ?? (k === 'Check' ? bufs.get(set + 'Move') : null); if (!b) { preload(); return true; }   // pas encore chargé : on se tait. Le son de secours, plus fort, surprenait au premier coup
   live(a, () => { const src = a.createBufferSource(), g = a.createGain(); src.buffer = b; g.gain.value = vol; src.connect(g); g.connect(a.destination); src.start(); }); return true;
 }
 /**

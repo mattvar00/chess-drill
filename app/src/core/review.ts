@@ -178,7 +178,7 @@ export function commentMove(g: Pick<Game, 'color'> & { ev: EvalEntry[] }, A: Rev
     if (bm) { const Wb = whatMove(A.F[i], bm, mine), pv = pvOf(ev[i]), gain = lineMat(A.F[i], pv, r.me, 4), pvs = pvSan(A.F[i], pv, 4);
       const mate = ev[i].m != null && ((r.me === 'w' && ev[i].m! > 0) || (r.me === 'b' && ev[i].m! < 0));
       const why: string[] = []; if (bm.captured) why.push(`prend ${le(bm.captured)} en ${bm.to}`);
-      Wb.bits.filter(x => !x.startsWith('développe') || !why.length).slice(0, 2).forEach(x => why.push(x));
+      Wb.bits.filter(x => !x.startsWith('développe') || !why.length).slice(0, brief ? (why.length ? 0 : 1) : 2).forEach(x => why.push(x));
       if (mate) why.push(`mat en ${Math.abs(ev[i].m!)}`); else if (gain >= 2) why.push(`gagne ${matPhrase(gain)}`);
       out.push(`Il fallait ${bm.san}${why.length ? ' : ' + why.join(', ') : ''}${pvs.length > 1 && !brief ? ` (${pvs.join(' ')})` : ''}.`); }
   } else if (r.k === 'best' && !W.bits.length && mine) out.push("C'est le coup du moteur.");
