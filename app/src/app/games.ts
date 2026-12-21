@@ -19,6 +19,7 @@ import { punishRate } from './exits';
 import { lineTitle } from '../core/names';
 import { shortName } from './path';
 import { explorerSlot } from './explorer';
+import { tight } from '../ui/coach';
 import { endRecord } from './endgame';
 import { viewOpenings } from './course';
 
@@ -268,12 +269,8 @@ export function mountReview(root: HTMLElement, id: string, start: number | null,
       </div></div></div>`;
     const coach = $('#coach', root), movesEl = $('#strip', root), mid = $('#mid', root), evb = $('#evb', root), chart = root.querySelector<HTMLElement>('.chart.adv')!;
     board = new Board($('#board', root), { movable: () => XS?.active()?.movable() ?? null, onMove: m => XS?.active()?.onMove(m) });
-    /** Explorateur depuis la position affichée : la suite du moteur, celle de la partie, ou tes propres coups. */
-    const exploreOpts = () => {
-      const pv = ev[i]?.p?.length ? ev[i].p : [ev[i]?.b].filter((u): u is string => !!u), t = new Chess(A.F[i]), sans: string[] = [];
-      for (const u of pv) { const m = tryMove(t, uciToObj(u)); if (!m) break; sans.push(m.san); }
-      return { fen: A.F[i], orient: me, lines: [{ label: 'Suite du moteur', sans }, { label: 'Suite de la partie', sans: A.M.slice(i, i + 10).map(m => m.san) }] };
-    };
+    /** Explorateur depuis la position affichée : la suite de la partie, ou tes propres coups (le moteur donne la sienne). */
+    const exploreOpts = () => ({ fen: A.F[i], orient: me, lines: [{ label: 'Suite de la partie', sans: A.M.slice(i, i + 10).map(m => m.san) }] });
     const draw = (animate = false) => {
       const r = i > 0 ? A.R[i - 1] : null, game = new Chess(A.F[i]);
       board!.set(game, me, r?.m ?? null, animate);
@@ -291,11 +288,11 @@ export function mountReview(root: HTMLElement, id: string, start: number | null,
       mid.innerHTML = retry ? `<a class="btn pri" href="#/partie/${encodeURIComponent(g.id)}/refaire/${r!.i}">Retrouver le bon coup</a>`
         : nextKey ? `<button class="btn" data-k="${nextKey.i + 1}">Moment clé suivant</button>` : '';
       mid.querySelector<HTMLButtonElement>('[data-k]')?.addEventListener('click', e => to(+(e.currentTarget as HTMLElement).dataset.k!));
-      if (!r) { coach.innerHTML = summary(); return; }
+      if (!r) { coach.innerHTML = tight(summary()); return; }
       const mine = r.me === me, my = (w: number) => Math.round(me === 'w' ? w : 100 - w);
       // les chances (de ton point de vue) quand le coup change quelque chose, l'évaluation sinon
       const side = r.loss >= 5 ? `<span class="chg">${my(A.wpW[r.i])} %${icon('arrow')}<b class="${my(A.wpW[r.i + 1]) < my(A.wpW[r.i]) ? 'down' : 'up'}">${my(A.wpW[r.i + 1])} %</b></span>` : `<span class="ev">${evalText(ev[r.i + 1], me)}</span>`;
-      coach.innerHTML = `<p class="rvlab">${label(r.k)}<b>${num(r.i)}${esc(r.m.san)}</b>${mine ? '' : '<span class="who">adversaire</span>'}${side}</p><p class="rvtext">${esc(commentMove({ color: me, ev }, A, r, true))}</p>`;
+      coach.innerHTML = `<p class="rvlab">${label(r.k)}<b>${num(r.i)}${esc(r.m.san)}</b>${mine ? '' : '<span class="who">adversaire</span>'}${side}</p><p class="rvtext">${tight(esc(commentMove({ color: me, ev }, A, r, true)))}</p>`;
     };
     go = d => { const j = Math.max(0, Math.min(n, i + d)); if (j !== i) { i = j; draw(d === 1); } };
     const to = (j: number) => { i = Math.max(0, Math.min(n, j)); draw(); };

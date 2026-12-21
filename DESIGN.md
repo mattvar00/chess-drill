@@ -54,6 +54,9 @@ Une ouverture douteuse s'apprend par sa réfutation, pour la punir plus fort.
 
 - **Peu de notions, peu de texte.** Une bulle, jamais « 1/2 ». Noms officiels des variantes. Pas de codification, pas de pastilles, pas de notion de « sortie du cours ».
 - **Liberté.** Enchaîner sans « reviens demain », revenir en arrière, explorer partout, retourner l'échiquier.
+- **L'échiquier ne bouge pas.** Partout où l'on joue sur téléphone : l'échiquier en haut, ce qu'on me dit juste dessous, les boutons sous le pouce. Rien à faire défiler pour lire ou agir.
+- **Un coach, un explorateur.** Les mêmes sur tous les écrans, au même endroit. L'explorateur s'ouvre par le bouton de la barre du haut et prend la place du coach.
+- **Silencieux par défaut.** Le son s'allume dans Réglages.
 - **Style.** Structure pro et sobre, la vie dans les détails. Les données à un geste. Mobile d'abord.
 
 ## Règles de travail

@@ -150,9 +150,13 @@ export function reviewGame(g: Pick<Game, 'sans' | 'color' | 'clocks' | 'tcs' | '
 /** Commentaire d'un coup, en français, du point de vue du joueur (« tu ») ou de son adversaire. */
 /** `brief` : sans les variantes entre parenthèses ni les chances (affichées à part), pour la revue sur téléphone. */
 export function commentMove(g: Pick<Game, 'color'> & { ev: EvalEntry[] }, A: Review, r: MoveReview, brief = false): string {
+  const t = fullComment(g, A, r, brief);
+  return brief ? t.replace(/, qui n'est pas défendue?/g, '').replace(/ que l'adversaire vient de jouer| que tu viens de jouer/g, '').replace(/ : (il perd|tu perds) \d+ points de matériel/, '').replace(" L'adversaire venait de faire une erreur : il fallait la punir.", '') : t;
+}
+function fullComment(g: Pick<Game, 'color'> & { ev: EvalEntry[] }, A: Review, r: MoveReview, brief = false): string {
   const ev = g.ev, i = r.i, mine = r.me === g.color, your = mine ? 'Tes' : 'Ses';
   const W = whatMove(A.F[i], r.m, mine); const out: string[] = [];
-  if (!brief || r.loss < 10) out.push(W.d + (W.bits.length ? ', ' + W.bits.slice(0, 2).join(', ') : '') + '.');
+  if (!brief || r.loss < 10) out.push(W.d + (W.bits.length ? ', ' + W.bits.slice(0, brief && r.loss >= 5 ? 1 : 2).join(', ') : '') + '.');
   if (r.k === 'book') return out.concat('Coup de théorie.').join(' ');
   if (r.k === 'forced') return out.concat('Le seul coup légal.').join(' ');
   if (r.k === 'brilliant') out.push('Un sacrifice juste : le matériel donné revient avec intérêt.');

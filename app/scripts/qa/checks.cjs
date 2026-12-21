@@ -32,7 +32,7 @@ exports.check = page => page.evaluate(() => {
   for (const a of document.querySelectorAll('#actions button, #actions a')) { if (!vis(a)) continue; const r = a.getBoundingClientRect(); if (r.bottom > vh + 1 && document.body.classList.contains('fit')) out.push('bouton hors écran : ' + label(a)); if (r.height < 40) out.push('bouton trop petit (' + Math.round(r.height) + 'px) : ' + label(a)); }
   // la bulle du coach, quand elle a une hauteur fixe : son texte doit y tenir sans défiler
   // (sous 700 px de haut l'échiquier garde la priorité : une note très longue défile dans la bulle)
-  if (innerHeight >= 700) for (const b of document.querySelectorAll('.trainer>.coach.ctop .cbub, .review .coachb')) { const o = b.scrollHeight - b.clientHeight; if (b.offsetParent && o > 2) out.push('bulle du coach : le texte dépasse de ' + o + ' px'); }
+  if (innerHeight >= 700) for (const b of document.querySelectorAll('.trainer>.coach.under .cbub, .review .coachb')) { const o = b.scrollHeight - b.clientHeight; if (b.offsetParent && o > 2) out.push('bulle du coach : le texte dépasse de ' + o + ' px'); }
   // exercice ou revue sur téléphone : rien ne se cache sous une zone à faire défiler (un bilan de fin, lui, peut être long)
   if (innerHeight >= 700 && document.body.classList.contains('fit')) for (const z of document.querySelectorAll('.trainer:not(.fin) .tside')) { const o = z.scrollHeight - z.clientHeight; if (/auto|scroll|hidden/.test(getComputedStyle(z).overflowY) && o > 3) out.push('contenu caché, à faire défiler : ' + o + ' px'); }
   return [...new Set(out)]; });
@@ -45,4 +45,5 @@ exports.follow = async page => { const pts = await page.evaluate(() => { const s
 
 /** Où sont les repères de l'écran d'exercice (bulle, échiquier, zone des boutons) : pour vérifier que rien ne bouge d'un coup à l'autre. */
 exports.frame = page => page.evaluate(() => { const r = s => { const e = document.querySelector(s); if (!e) return '-'; const b = e.getBoundingClientRect(); return Math.round(b.top) + '+' + Math.round(b.height); };
-  return [r('.trainer>.coach.ctop .cbub'), r('.tboard .board'), r('.tside'), Math.round(scrollY)].join(' '); });
+  // la bulle prend la hauteur de son texte : seul son haut compte
+  return [r('.trainer>.coach.under .cbub').split('+')[0], r('.tboard .board'), r('.tside'), Math.round(scrollY)].join(' '); });

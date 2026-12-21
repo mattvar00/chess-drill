@@ -27,7 +27,7 @@ restoreLook();
 const TABS = [['#/', 'Parties', 'home'], ['#/rep', 'Ouvertures', 'book'], ['#/wood', 'Exercices', 'target'], ['#/progres', 'Progrès', 'chart']] as const;
 const TRAIN = '#/rep', WOOD = '#/wood', FIN = WOOD, PROG = '#/progres';
 document.getElementById('app')!.innerHTML = `
-  <header class="top" id="top" hidden><a class="back" id="back" aria-label="Retour">${icon('back')}</a><div class="htitle"><b id="title"></b><small id="subtitle"></small></div><span class="hright" id="hright"></span><button class="xtool" id="xtool" type="button" hidden>${icon('search')}<span>Explorer</span></button></header>
+  <header class="top" id="top" hidden><a class="back" id="back" aria-label="Retour">${icon('back')}</a><div class="htitle"><b id="title"></b><small id="subtitle"></small></div><span class="hright" id="hright"></span><button class="xtool" id="xtool" type="button" hidden>${icon('branch')}<span>Explorer</span></button></header>
   <main id="view" tabindex="-1"></main>
   <nav class="tabs surf" id="tabs" aria-label="Sections">${TABS.map(([h, l, i]) => `<a href="${h}">${icon(i)}<span>${l}</span></a>`).join('')}</nav>`;
 const view = $('#view'), back = $<HTMLAnchorElement>('#back');

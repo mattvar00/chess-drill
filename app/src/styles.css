@@ -305,6 +305,9 @@ body.focus main{display:block;padding:0 var(--pad)}
 .actions .btn{flex:1 1 calc(50% - 5px);min-width:0;padding:8px 10px}
 .actions .btn.pri{flex-basis:100%}
 .actions .btn:only-child{flex-basis:100%}
+/* un bouton secondaire puis l'action : côte à côte, l'action plus large */
+.actions .btn:first-child:has(+.btn.pri:last-child){flex:1 1 30%}.actions .btn:first-child+.btn.pri:last-child{flex:2 1 50%}
+.trainer.fin .actions .btn.pri:first-child:has(+.btn:last-child),.trainer.fin .actions .btn.pri:first-child+.btn:last-child{flex:1 1 40%}
 .actions.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 .actions.duo{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.3fr)}
 
@@ -406,11 +409,6 @@ body.focus main{display:block;padding:0 var(--pad)}
 .today>p{font-size:14px;color:var(--mute)}
 
 /* ---------- explorateur ---------- */
-.explorer{display:flex;flex-direction:column;gap:12px}
-.xlines{display:flex;flex-direction:column;gap:10px}
-.xline .flabel{margin:0 0 2px}
-.xline .moves{max-height:none}
-.xline .m{cursor:pointer}
 .explorer .actions{position:static;margin-top:0;padding-top:4px}
 
 /* bouton de l'explorateur, dans la barre du haut de chaque écran avec une position */
@@ -419,16 +417,8 @@ body.focus main{display:block;padding:0 var(--pad)}
 .xtool[aria-pressed="true"]{background:var(--c-pri);color:var(--c-on-pri)}
 .xtool[aria-disabled="true"]{opacity:.45}
 .toast{position:fixed;left:50%;top:calc(var(--top) + env(safe-area-inset-top) + 6px);z-index:50;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);margin:0;padding:10px 14px;border-radius:12px;background:var(--ink);color:var(--surface);font-size:14px;font-weight:500;box-shadow:0 6px 20px rgba(0,0,0,.25)}
-.xhead{display:flex;align-items:center;gap:10px}
-.xhead b{font:700 20px/1.2 var(--f-title);letter-spacing:-.01em}
-.xhead .ev{margin-left:auto;font-size:14px;font-weight:600;color:var(--c-mute)}
-.xclose{margin:-6px -10px -6px 0}
-.xeng{display:flex;flex-direction:column;gap:2px;min-height:44px;color:var(--c-mute)}
-.xeng b{color:var(--c-ink)}
-.xodds b{font-size:16px}
-.xbar{height:8px;border-radius:4px;background:#1B1B1F;overflow:hidden;box-shadow:inset 0 0 0 1px var(--c-pend)}
-.xbar b{display:block;height:100%;background:#F4F4F1;transition:width .25s ease-out}
-.xbar.b{background:#F4F4F1}.xbar.b b{background:#1B1B1F}
+.xbar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.xbar b{display:block;height:100%;border-radius:3px;background:var(--ink);transition:width .25s ease-out}
 .insight{padding:12px 14px;border-radius:14px;background:var(--c-soft);color:var(--c-soft-ink);font-size:14px;font-weight:500;max-width:68ch}
 /* ---------- carte joueur et tuiles (onglet Parties) ---------- */
 .pcard{display:flex;flex-direction:column;gap:14px;padding:20px;border-radius:24px;background:var(--c-pri);color:var(--c-on-pri)}
@@ -909,10 +899,12 @@ button.quiet{border:0;background:none;width:100%}
 .vhead small{font-size:12px;color:var(--c-mute)}
 /* le coach : un pion qui parle, sa bulle à droite */
 .crow{display:flex;align-items:flex-start;gap:10px}
-.pawnc{flex:none;width:56px;height:66px;margin-top:0}
+.pawnc{flex:none;width:44px;height:44px;border-radius:50%;background:var(--surface-2,var(--surface));box-shadow:0 0 0 2px var(--mood,transparent)}
 .pawnc .body{fill:var(--accent)}.pawnc .face{fill:var(--on-accent)}
-.pawnc .ln{fill:none;stroke:var(--on-accent);stroke-width:1.8;stroke-linecap:round}
-.pawnc .crown{fill:var(--gold);stroke:var(--gold-d);stroke-width:.8;stroke-linejoin:round}
+.pawnc .ln{fill:none;stroke:var(--on-accent);stroke-width:2.2;stroke-linecap:round}
+.pawnc .eye{fill:#fff}
+.pawnc .crown{fill:#fff;stroke:var(--on-accent);stroke-width:1.2;stroke-linejoin:round}
+.pawnc.m-happy,.pawnc.m-party{--mood:var(--ok)}.pawnc.m-oops{--mood:var(--bad)}
 .cbub{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:4px 16px 16px 16px;background:var(--surface)}
 .cbub p{margin:0}
 .cbub .lead{font-size:19px}
@@ -921,15 +913,7 @@ button.quiet{border:0;background:none;width:100%}
 .cnext{border:0;background:none;color:var(--accent-text);font:600 12px var(--f-text);padding:0 0 0 4px;white-space:nowrap}
 .cbub:has(.cnext){cursor:pointer}
 /* cours : pas de liste de coups pendant l'entraînement ; sur téléphone le coach est au-dessus de l'échiquier, dans une hauteur fixe pour que l'échiquier ne bouge pas */
-.trainer.cours .moves{display:none}
 .trainer.cours .tside{padding-top:6px}
-.coach.ctop{flex:none;min-height:0;height:118px;justify-content:flex-end;padding:0 0 10px}
-body.fit .coach.ctop{padding:0 var(--pad) 10px}
-.coach.ctop .crow{align-items:flex-end}
-.coach.ctop .pawnc{width:50px;height:59px}
-.coach.ctop .cbub{border-radius:16px 16px 16px 4px;padding:10px 12px;gap:4px;font-size:14px;line-height:1.35}
-.coach.ctop .cbub .lead{font-size:17px}
-body.fit .trainer.cours .tboard .board{width:min(100%,calc(100dvh - var(--top) - 310px))}
 @media (prefers-reduced-motion:no-preference){
   .pawnc.m-happy,.pawnc.m-party{animation:pawnhop .45s ease-out}
   .pawnc.m-oops{animation:pawnshake .35s ease-out}
@@ -1047,16 +1031,10 @@ details.allv{margin-top:12px}
 .cbar{display:block;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.cbar b{display:block;height:100%;border-radius:3px;background:var(--fam,var(--accent-text));transition:width .6s ease-out}
 .lend-act{display:flex;flex-direction:column;gap:10px}
 
-/* fin de variante : la bulle du coach prend la place qu'il lui faut, l'échiquier rétrécit pour laisser les boutons à l'écran */
-.trainer.fin .coach.ctop{height:auto;min-height:118px}
-body.fit .trainer.cours.fin .tboard .board{width:min(100%,calc(100dvh - var(--top) - 430px))}
 .iconbtn{appearance:none;border:0;background:none;padding:0}
 
 /* titre de la barre du haut : deux lignes plutôt que des points de suspension */
 .htitle b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.coach.ctop{height:132px}
-body.fit .trainer.cours .tboard .board{width:min(100%,calc(100dvh - var(--top) - 324px))}
-.trainer.fin .coach.ctop{height:auto;min-height:132px}
 
 .cbub .suite{margin-top:2px;font-size:14px;color:var(--mute)}.cbub .suite b{color:var(--ink);font-weight:600}
 
@@ -1144,13 +1122,6 @@ h1,h2,.pbn,.ftext h2,.cpick b{letter-spacing:-.015em}
 .sq.mk-zone::after{content:"";position:absolute;inset:0;background:rgba(224,112,60,.2);z-index:1}
 .arr-bad line{stroke:#D0453A}.arr-bad polygon{fill:#D0453A}
 .egdots{display:flex;gap:6px;margin-top:8px}.egdots i{width:7px;height:7px;border-radius:50%;background:var(--c-track)}.egdots i.ok{background:var(--c-mute)}.egdots i.on{background:var(--c-pri);width:18px;border-radius:4px}
-.egx{padding:12px 14px;margin-bottom:10px;max-height:34vh;overflow:auto;border-radius:14px;background:var(--surface);color:var(--ink);display:grid;gap:10px}
-.egxh{margin:0;font-size:13px}.egxv{margin:0;font-size:15px;font-weight:600}.egxv.dim{font-weight:400;color:var(--mute)}.icon.flip,svg.flip{transform:scaleX(-1)}.egxh .dim{color:var(--mute)}.egxg{display:grid;grid-template-columns:76px 1fr;gap:8px;align-items:start}
-.egxk{font-size:12px;font-weight:600;padding-top:8px}.egxk.o-w{color:#2E9E5B}.egxk.o-d{color:#C7811F}.egxk.o-l{color:#D0453A}
-.egxm{display:flex;flex-wrap:wrap;gap:6px}
-.egxc{font:600 13px/1 var(--f-text);padding:7px 10px;border-radius:9px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;min-height:34px}
-.egxc.o-w{border-color:#2E9E5B}.egxc.o-d{border-color:#C7811F}.egxc.o-l{color:var(--mute)}
-.egxc.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
 
 .btn.on{outline:2px solid var(--c-pri);outline-offset:-2px}
 
@@ -1531,35 +1502,30 @@ main .surf.card.list:has(>.egrow){--inset:76px}
 .explnav.five{grid-template-columns:repeat(5,minmax(0,1fr))}
 .xextra:empty{display:none}.xextra.xrep{margin-bottom:0}
 
-/* ---------- le coach au-dessus de l'échiquier (séance, ligne, finales, Arena) ----------
-   Sa bulle n'est jamais coupée. Ailleurs que sur téléphone elle prend la hauteur de son texte.
-   Sur téléphone rien ne bouge d'un coup à l'autre : l'écran ne défile pas, la zone du coach a une hauteur fixe sous la barre du haut,
-   la bulle la remplit et le texte s'y écrit toujours à partir du haut. La place en trop va sous les boutons, pas au-dessus de la bulle.
-   La zone des boutons prend la hauteur de ce qu'elle contient, un rang au moins : s'il lui en faut deux, la bulle lui cède la place
-   (son facteur de rétrécissement, énorme, dit seulement « la bulle d'abord »). Quand même cela ne suffit pas, la zone défile et ses
-   boutons restent en bas de l'écran : rien n'est jamais hors d'atteinte. */
-.coach.ctop{height:auto;min-height:132px}
+/* ---------- le coach sous l'échiquier, sur tous les écrans où l'on joue ----------
+   Sur téléphone, l'échiquier est toujours à la même place : collé sous la barre du haut, en leçon, en exercice, en revue, explorateur ouvert ou non.
+   Dessous, le coach a toute la hauteur libre (sa bulle prend celle de son texte), et les boutons restent en bas, sous le pouce. */
 @media(max-width:899px) and (orientation:portrait){
   html:has(body.fit){overflow:hidden}
   body.fit,body.fit #app{height:100dvh;min-height:0;overflow:hidden}
   body.fit main,body.fit .top:not([hidden])+main{flex:1 1 0;height:auto;min-height:0}
-  body.fit .trainer>.coach.ctop{flex:0 1000000 196px;min-height:96px;overflow:visible;justify-content:flex-start;padding-top:4px}
-  body.fit .trainer>.coach.ctop>.crow{flex:1 1 0;min-height:0}
-  body.fit .trainer>.coach.ctop>.crow>.cbub{align-self:stretch;min-height:0;overflow-y:auto;overscroll-behavior:contain;justify-content:flex-start}
-  body.fit .trainer:has(>.coach.ctop) .tside{flex:1 1 auto;min-height:84px;overflow-y:auto;overscroll-behavior:contain}
-  body.fit .trainer.cours:has(>.coach.ctop) .tboard .board{width:min(100%,calc(100dvh - var(--top) - 250px))}
+  body.fit .trainer>.coach.under{flex:1 1 0;min-height:72px;overflow:hidden;padding:12px var(--pad) 0}
+  body.fit .trainer>.coach.under>.crow{max-height:100%}
+  body.fit .trainer>.coach.under .cbub{max-height:100%;overflow-y:auto;overscroll-behavior:contain}
+  body.fit .trainer:has(>.coach.under) .tside{flex:0 0 auto;padding-top:0}
+  body.fit .trainer:has(>.coach.under) .tboard .board{width:min(100%,calc(100dvh - var(--top) - 270px))}
   /* fin d'un exercice ou d'une partie : la bulle prend la hauteur de son texte, l'échiquier rétrécit, le bilan a le reste de l'écran */
-  body.fit .trainer.fin>.coach.ctop{flex:0 0 auto;overflow:visible}
-  body.fit .trainer.fin>.coach.ctop>.crow{flex:none}
-  body.fit .trainer.fin>.coach.ctop>.crow>.cbub{overflow:visible}
-  body.fit .trainer.cours.fin:has(>.coach.ctop) .tboard .board{width:min(100%,calc(100dvh - var(--top) - 430px))}
+  body.fit .trainer.fin>.coach.under{flex:0 0 auto;overflow:visible}
+  body.fit .trainer.fin>.coach.under .cbub{max-height:none;overflow:visible}
+  body.fit .trainer.fin:has(>.coach.under) .tside{flex:1 1 0;min-height:84px;overflow-y:auto}
+  body.fit .trainer.fin:has(>.coach.under):not(:has(#xp:not([hidden]))) .tboard .board{width:min(100%,calc(100dvh - var(--top) - 430px))}
 }
 /* barre du haut sur téléphone : l'outil « Explorateur » se réduit à son icône, le titre garde la place de s'écrire en entier */
 @media(max-width:480px){.top .xtool span{display:none}.top .xtool .ic{display:block;width:22px;height:22px}.top .xtool{width:44px;padding:0;justify-content:center}}
-/* l'explorateur ouvert pendant une ligne : le coach se tait, l'échiquier remonte, les flèches sont juste dessous et le reste défile */
+/* l'explorateur prend la place du coach ; l'échiquier ne bouge pas */
 @media(max-width:899px) and (orientation:portrait){
-  body.fit .trainer:has(#xp:not([hidden]))>.coach.ctop{display:none}
-  body.fit .trainer:has(#xp:not([hidden])) .tside{flex:1 1 0;min-height:0;overflow-y:auto;padding-top:8px}
+  body.fit .trainer:has(#xp:not([hidden]))>.coach.under{display:none}
+  body.fit .trainer:has(#xp:not([hidden])) .tside{flex:1 1 0;min-height:0;padding-top:0;overflow:hidden}
 }
 /* … et un titre long passe sur deux lignes au lieu d'être tronqué */
 @media(max-width:480px){.htitle b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.15;text-overflow:clip}
@@ -1724,10 +1690,42 @@ main>.csegs,main>.frow1{margin:0}
 .review .rvside{flex:1;min-height:0;gap:10px}.review .chart.adv{flex:none;height:50px;overflow:visible;touch-action:manipulation}
 .rvlinks{display:flex;flex-wrap:wrap;gap:4px 18px;margin:2px 0 0}.rvlinks a{display:inline-flex;align-items:center;min-height:36px;font-weight:600;color:var(--accent-text);text-decoration:none}
 @media(max-width:899px) and (orientation:portrait){
-  body.fit .review .tboard .board{width:min(calc(100% - 8px),calc(100dvh - var(--top) - 334px))}
+  body.fit .review .tboard .board{width:min(calc(100% - 8px),calc(100dvh - var(--top) - 342px))}
   body.fit .review .tside{padding-top:8px;overflow:hidden}
   .review .coachb{flex:1;min-height:0;overflow-y:auto;padding:12px 14px;gap:4px;border-radius:16px}.review .coachb .rvtext{font-size:15px;line-height:1.38}
 }
 @media(max-width:899px) and (orientation:portrait){ body.fit .review .bwrap{gap:0}body.fit .review .bwrap>.board{margin:0}
   .review .chart.adv{height:46px} }
-@media(max-width:899px) and (orientation:portrait) and (max-height:680px){ body.fit .trainer:not(.review):has(>.coach.ctop) .tboard .board{width:min(100%,calc(100dvh - var(--top) - 300px))} }
+/* ---------- l'explorateur : ce que vaut la position, les suites à toucher, les flèches sous le pouce ---------- */
+.explorer{display:flex;flex-direction:column;gap:10px}
+.xhead{display:flex;align-items:baseline;gap:6px;min-height:36px}
+.xhead .xodds{font:700 24px/1.2 var(--f-title);letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.xhead .xfor{color:var(--mute);font-size:14px}
+.xhead .ev{margin-left:auto;font-size:14px;font-weight:600;color:var(--mute);font-variant-numeric:tabular-nums}
+.xhead .xclose{align-self:center;margin-right:-10px;width:44px;height:36px;display:grid;place-items:center;color:var(--mute)}
+.xlines{display:flex;flex-direction:column}
+.xline{display:grid;grid-template-columns:minmax(0,1fr);gap:0;padding:8px 0 4px}
+.xline+.xline:not([hidden]){border-top:1px solid var(--line)}
+.xline .flabel{margin:0;font-size:12px;font-weight:500;color:var(--mute)}
+.xline .moves{max-height:none;margin:0 calc(-1*var(--pad));padding:0 calc(var(--pad) - 6px);display:flex;align-items:center;white-space:nowrap;overflow-x:auto;scrollbar-width:none;min-height:36px;color:var(--mute);font-size:15px}
+.xline .moves::-webkit-scrollbar{display:none}
+.xline .n{font-weight:500;color:var(--mute);margin-left:6px}
+.xline .m{cursor:pointer;padding:7px 6px;border-radius:8px;font-weight:600;color:var(--ink)}
+.xline .m.cur{background:var(--ink);color:var(--ground)}
+.xline.eng .m:first-of-type{color:var(--ok)}
+.explorer .explnav{gap:6px}
+@media(max-width:899px) and (orientation:portrait){
+  body.fit #xp:not([hidden]){flex:1;min-height:0;display:flex}
+  body.fit .explorer{flex:1;min-height:0;min-width:0;padding-top:8px}
+  body.fit .xlines{flex:1;min-height:0;margin:0 calc(-1*var(--pad));padding:0 var(--pad);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
+  body.fit .explorer .explnav{flex:none;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+}
+.xtool[aria-pressed="true"]{background:color-mix(in srgb,var(--accent-text) 16%,transparent);border-radius:12px}
+/* dans une page avec les onglets (chercher une ligne) : les flèches restent au-dessus des onglets, la page défile dessous */
+@media(max-width:899px){body.withtabs:not(.fit) .explorer .explnav{position:sticky;bottom:calc(var(--tabs) + env(safe-area-inset-bottom));z-index:4;margin:0 calc(-1*var(--pad));padding:10px var(--pad) 12px;background:var(--ground)}}
+.xrep:has(>.xstart)~.xlines{display:none}   /* aucun coup joué : d'abord la consigne */
+.cbub .stm{margin-right:-2px}
+@media(max-width:899px) and (orientation:portrait) and (max-height:680px){body.fit .trainer:not(.fin):has(>.coach.under) .tboard .board{width:min(100%,calc(100dvh - var(--top) - 300px))}}
+.icon.flip,svg.flip{transform:scaleX(-1)}
+[hidden].xfor{display:none}
+.cbub .ingame{padding:10px 0 0;background:none}

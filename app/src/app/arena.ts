@@ -11,7 +11,7 @@ import { winPct } from '../core/winpct';
 import type { Color } from '../core/types';
 import { mainEngine, type EngineResult } from '../engine/stockfish';
 import { Board } from '../ui/board';
-import { coachOnTop, coachSay, type Mood } from '../ui/coach';
+import { coachUnderBoard, coachSay, type Mood } from '../ui/coach';
 import { $, esc, icon } from '../ui/dom';
 import { SFX } from '../ui/sound';
 import { BOOK, BR, REP, addFaults, logEvents, save, store } from './store';
@@ -68,7 +68,7 @@ export function mountArena(root: HTMLElement, sysId: string, mode: ArenaMode | n
 
   root.innerHTML = `<div class="trainer cours"><div class="tboard"><div id="board"></div></div>
     <div class="tside"><div class="tmain"><div class="coach" id="coach" aria-live="polite"></div><div id="arenaEnd"></div><div class="actions" id="actions"></div></div></div></div>`;
-  coachOnTop($('.trainer', root), $('#coach', root));
+  coachUnderBoard($('.trainer', root), $('#coach', root));
   const coach = $('#coach', root), actions = $('#actions', root), endBox = $('#arenaEnd', root);
   const say = (mood: Mood, head: string, text = '') => { coach.innerHTML = coachSay(mood, `<p class="lead">${head}</p>${text ? `<p class="why">${text}</p>` : ''}`); };
 
