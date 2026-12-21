@@ -1,13 +1,15 @@
 // Les données du contrôle d'écran : tes vraies parties, fautes et progression, lues sur la branche `donnees` du dépôt (copie locale, rien n'est écrit en ligne).
 const { execSync } = require('child_process'); const fs = require('fs'); const path = require('path');
 const OUT = path.join(__dirname, '.donnees.json');
+/** La copie locale est refaite quand elle a plus de 12 heures : l'export change chaque nuit. */
 exports.load = () => {
-  if (!fs.existsSync(OUT)) exports.build();
+  if (!fs.existsSync(OUT) || Date.now() - fs.statSync(OUT).mtimeMs > 12 * 3600e3) exports.build();
   return JSON.parse(fs.readFileSync(OUT, 'utf8'));
 };
 exports.build = () => {
   const show = f => JSON.parse(execSync(`git show origin/donnees:${f}`, { maxBuffer: 256 * 1024 * 1024 }).toString());
-  try { execSync('git fetch --depth 3 origin donnees:refs/remotes/origin/donnees', { stdio: 'ignore' }); } catch { /* hors ligne : la copie déjà là suffit */ }
+  // le « + » est nécessaire : la branche est réécrite chaque nuit (un seul commit), sans lui la référence locale ne bouge plus
+  try { execSync('git fetch --depth 3 origin +donnees:refs/remotes/origin/donnees', { stdio: 'ignore' }); } catch { /* hors ligne : la copie déjà là suffit */ }
   const R = { gagnée: 'W', perdue: 'L', nulle: 'D' };
   const games = show('parties.json').map(x => { const a = x.analyse, ph = x.phases || {}, sans = x.coups.split(' ');
     const g = { id: x.id, url: x.url, t: Math.floor(Date.parse(x.date + ':00Z') / 1000), tc: x.cadence, tcs: String(x.cadenceExacte || '600'), rr: x.fin || '', color: x.couleur === 'blancs' ? 'w' : 'b', opp: x.adversaire, oppElo: x.eloAdv, myElo: x.elo,
