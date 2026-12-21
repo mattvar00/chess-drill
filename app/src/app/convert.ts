@@ -9,7 +9,7 @@ import { winPct } from '../core/winpct';
 import type { Color, Game } from '../core/types';
 import { mainEngine, type EngineResult } from '../engine/stockfish';
 import { Board } from '../ui/board';
-import { coachSay, type Mood } from '../ui/coach';
+import { coachOnTop, coachSay, type Mood } from '../ui/coach';
 import { $, esc, icon } from '../ui/dom';
 import { confetti } from '../ui/fx';
 import { SFX } from '../ui/sound';
@@ -43,8 +43,8 @@ export function mountConvert(root: HTMLElement, k: number, setSub: (t: string) =
   const side = pos.g.color, startFen = pos.fen, inSeries = k % SERIES, next = inSeries + 1 < SERIES && all[k + 1] ? `#/conclure?k=${k + 1}` : null;
   setSub(`Position ${inSeries + 1} sur ${Math.min(SERIES, all.length - (k - inSeries))}`);
   root.innerHTML = `<div class="trainer cours"><div class="tboard"><div id="board"></div></div>
-    <div class="tside"><div class="tmain"><div class="coach ctop" id="coach" aria-live="polite"></div><div class="actions" id="actions"></div></div></div></div>`;
-  $('.trainer', root).insertBefore($('#coach', root), $('.tboard', root));
+    <div class="tside"><div class="tmain"><div class="coach" id="coach" aria-live="polite"></div><div class="actions" id="actions"></div></div></div></div>`;
+  coachOnTop($('.trainer', root), $('#coach', root));
   const coach = $('#coach', root), actions = $('#actions', root);
   const say = (mood: Mood, head: string, text = '') => { coach.innerHTML = coachSay(mood, `<p class="lead${mood === 'oops' ? ' bad' : ''}">${head}</p>${text ? `<p class="why">${text}</p>` : ''}`); };
   let game = new Chess(startFen), last: Move | null = null, busy = true, over = false, dead = false, n = 0, errs = 0, miss = 0, wantHint = false;
@@ -52,6 +52,7 @@ export function mountConvert(root: HTMLElement, k: number, setSub: (t: string) =
   const board = new Board($('#board', root), { movable: () => (busy || over ? null : side), onMove: m => { void play(m); } });
   const paint = (anim = false) => board.set(game, side, last, anim);
   const btns = (won = false) => {
+    actions.className = over ? 'actions tduo' : 'actions';   // la fin tient sur un rang, comme à la fin d'une ligne : l'échiquier ne bouge pas
     actions.innerHTML = over
       ? `<button class="btn" id="cAgain">${icon('restart')}Rejouer</button>${next ? `<a class="btn pri" href="${next}">Position suivante</a>` : `<a class="btn pri" href="#/progres">Terminer</a>`}`
       : `<button class="btn" id="cHint">${icon('bulb')}Indice</button><a class="btn" href="#/partie/${encodeURIComponent(pos.g.id)}?i=${pos.ply}&r=${encodeURIComponent(location.hash)}">Voir la partie</a>`;

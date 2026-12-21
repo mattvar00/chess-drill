@@ -9,7 +9,7 @@ import { cardById, courseLines, linesToReview, openingLines, pathTo, playable, r
 import type { PosState, System } from '../core/types';
 import { Board, miniFen } from '../ui/board';
 import { $, esc, icon, plural } from '../ui/dom';
-import { coachSay, type Mood } from '../ui/coach';
+import { coachOnTop, coachSay, type Mood } from '../ui/coach';
 import { lineTitle } from '../core/names';
 import { SFX } from '../ui/sound';
 import { BR, REP, markActive, save, store } from './store';
@@ -177,8 +177,7 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
   const back = scope.back ?? (fam ? `#/o/${fam.ids[0]}` : '#/rep');
   root.innerHTML = `<div class="trainer cours tsess"><div class="tboard"><div id="board"></div><div class="stepper" id="stepper"></div></div>
     <div class="tside"><div class="tmain"><div class="coach" id="coach" aria-live="polite"></div><div id="tx"></div><div class="actions" id="actions"></div></div><div id="xp" hidden></div></div></div>`;
-  // sur téléphone, le coach parle au-dessus du plateau, comme dans les cours
-  { const t = $('.tsess', root), c = $('#coach', root); if (matchMedia('(max-width:899px)').matches) { c.classList.add('ctop'); t.insertBefore(c, t.firstChild); } }
+  coachOnTop($('.tsess', root), $('#coach', root));
   const coach = $('#coach', root), actions = $('#actions', root), tx = $('#tx', root), stepper = $('#stepper', root), sess = $('.tsess', root);
   const res = new Map<string, boolean>();   // sur toute la séance : le premier essai de chaque position, pour le bilan
   let si = 0, R: Run, ki = 0, C: TrunkCard, game = new Chess(), last: Move | null = null, marks: boolean[] = [], faults = 0;
@@ -342,7 +341,7 @@ export function viewLine(root: HTMLElement, lineId: string, back: string, start 
     <div class="tside"><div class="tmain"><div class="coach" id="coach" aria-live="polite"></div><div class="actions tduo" id="actions">
       <span class="vnav"><button class="btn" id="bPrev" aria-label="Coup précédent">${icon('back')}</button><button class="btn" id="bFwd" aria-label="Coup suivant">${icon('chev')}</button></span>
       <a class="btn pri" href="#/seance?l=${lineId}&r=${encodeURIComponent(back)}">Jouer la ligne</a></div></div><div id="xp" hidden></div></div></div>`;
-  { const t = $('.tsess', root), c = $('#coach', root); if (matchMedia('(max-width:899px)').matches) { c.classList.add('ctop'); t.insertBefore(c, t.firstChild); } }
+  coachOnTop($('.tsess', root), $('#coach', root));
   const coach = $('#coach', root), stepper = $('#stepper', root), board = new Board($('#board', root), { movable: () => XS.active()?.movable() ?? null, onMove: m => XS.active()?.onMove(m) });   // on regarde ; on ne joue que dans l'explorateur
   let k = Math.max(0, Math.min(n, start));   // nombre de demi-coups joués sur le plateau
   lineNav(lineId, famOf(sys.id).ids, id => `#/l/${id}?r=${encodeURIComponent(back)}`);

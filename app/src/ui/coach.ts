@@ -27,3 +27,12 @@ export function pawn(mood: Mood = 'idle'): string {
 }
 /** Le coach parle : le pion à gauche, ce qu'il dit dans une bulle. */
 export const coachSay = (mood: Mood, html: string) => `<div class="crow">${pawn(mood)}<div class="cbub">${html}</div></div>`;
+/**
+ * Où parle le coach. Sur téléphone tenu droit, au-dessus de l'échiquier : on lit la bulle puis on joue, sans que la main la cache.
+ * Ailleurs (ordinateur, écran couché) il reste dans la colonne à côté du plateau. Même condition que la mise en page (styles.css),
+ * et une seule règle pour tous les écrans d'exercice. Renvoie vrai quand le coach est passé en haut.
+ */
+export function coachOnTop(trainer: HTMLElement, coach: HTMLElement): boolean {
+  if (!matchMedia('(max-width:899px) and (orientation:portrait)').matches) return false;
+  coach.classList.add('ctop'); trainer.insertBefore(coach, trainer.firstChild); return true;
+}

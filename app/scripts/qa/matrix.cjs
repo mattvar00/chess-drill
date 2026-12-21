@@ -1,20 +1,28 @@
 // Contrôle complet : tous les écrans et leurs états, sur 6 tailles d'écran. N'affiche que les défauts ; sort en erreur s'il en reste.
 // Usage : `npm run qa` (toutes les tailles) ou `npm run qa -- 1` (une seule, par son rang).
-const L = require('./lib.cjs'), Q = require('./checks.cjs');
+const L = require('./lib.cjs'), Q = require('./checks.cjs'), { Chess } = require('chess.js');
 const only = process.argv[2] ? +process.argv[2] : null;
-(async () => { let total = 0, states = 0; const seen = new Map();
+(async () => { let total = 0, states = 0; const seen = new Map(), T0 = Date.now();   // QA_TRACE=1 : chaque état est annoncé avec l'heure, pour voir où un contrôle s'attarde
   for (const [w, h, name] of Q.SIZES.filter((s, i) => only == null || i === only)) {
-    const note = async (page, where) => { states++; const d = await Q.check(page); for (const x of d) { total++; const k = where + ' → ' + x; if (!seen.has(k)) seen.set(k, []); seen.get(k).push(w + '×' + h); } return d; };
-    const tap = async (page, sel) => { const e = await page.$(sel); if (!e) return false; await e.click(); await page.waitForTimeout(700); return true; };
-    const wrong = async (page, side) => { for (const [a, b] of side === 'w' ? [['a2', 'a3'], ['h2', 'h3']] : [['a7', 'a6'], ['h7', 'h6']]) { const bb = await (await page.$(`[data-sq="${a}"]`)).boundingBox(), cc = await (await page.$(`[data-sq="${b}"]`)).boundingBox(); const t = w < 800;
-        for (const q of [bb, cc]) { if (t) await page.touchscreen.tap(q.x + q.width / 2, q.y + q.height / 2); else await page.mouse.click(q.x + q.width / 2, q.y + q.height / 2); await page.waitForTimeout(220); } await page.waitForTimeout(500);
+    const flag = k => { total++; if (!seen.has(k)) seen.set(k, []); seen.get(k).push(w + '×' + h); };
+    const note = async (page, where) => { states++; if (process.env.QA_TRACE) console.error('    ' + Math.round((Date.now() - T0) / 1000) + ' s  ' + where); const d = await Q.check(page); for (const x of d) flag(where + ' → ' + x); return d; };
+    const tap = async (page, sel, ms = 700) => { const e = await page.$(sel); if (!e) return false; await e.click(); await page.waitForTimeout(ms); return true; };
+    /** Joue un coup en touchant ses deux cases. */
+    const play = async (page, a, b) => { for (const s of [a, b]) { const q = await (await page.$(`[data-sq="${s}"]`)).boundingBox(); if (w < 800) await page.touchscreen.tap(q.x + q.width / 2, q.y + q.height / 2); else await page.mouse.click(q.x + q.width / 2, q.y + q.height / 2); await page.waitForTimeout(220); } };
+    const wrong = async (page, side) => { for (const [a, b] of side === 'w' ? [['a2', 'a3'], ['h2', 'h3']] : [['a7', 'a6'], ['h7', 'h6']]) { await play(page, a, b); await page.waitForTimeout(500);
         if (await page.evaluate(() => /Pas ce coup|Erreur classique|Joue /.test(document.querySelector('#coach').innerText))) return true; } return false; };
+    /** Attend qu'une condition soit vraie dans la page ; faux si elle n'arrive pas à temps. */
+    const until = (page, fn, ms = 20000, arg) => page.waitForFunction(fn, arg, { timeout: ms, polling: 100 }).then(() => true, () => false);
+    /** Pendant un exercice, la bulle, l'échiquier et la zone des boutons ne bougent pas d'un état à l'autre. */
+    const still = (where, f0, f) => { states++; if (f !== f0) flag(where + ' → l\'écran bouge : ' + f0 + ' → ' + f); };
+    const ARROW = '#board svg.arrows line, #board svg.arrows path, #board svg.arrows polygon';
+    const coachText = page => page.evaluate(() => document.querySelector('#coach')?.innerText || '');
     // ---- rien d'appris : les leçons, coup par coup, sur les lignes aux textes les plus longs
     { const { browser, page, errs } = await L.open(w, h); await L.inject(page, { fresh: true });
       // une leçon, coup après coup : la bulle, l'échiquier et la zone des boutons ne bougent pas
-      { await L.go(page, '#/seance?a=B12&v=0', 1200); const f0 = await Q.frame(page); let moved = '';
-        for (let i = 0; i < 7 && !moved; i++) { if (!await Q.follow(page).catch(() => false)) break; await page.waitForTimeout(900); const f = await Q.frame(page); if (f !== f0) moved = f0 + ' → ' + f; }
-        states++; if (moved) { total++; const k = 'leçon, coup après coup → l\'écran bouge : ' + moved; if (!seen.has(k)) seen.set(k, []); seen.get(k).push(w + '×' + h); } }
+      { await L.go(page, '#/seance?a=B12&v=0', 1200); const f0 = await Q.frame(page); let f = f0;
+        for (let i = 0; i < 7 && f === f0; i++) { if (!await Q.follow(page).catch(() => false)) break; await page.waitForTimeout(900); f = await Q.frame(page); }
+        still('leçon, coup après coup', f0, f); }
       for (const [id, side] of [['D3b', 'w'], ['B1j', 'b'], ['B1i', 'b']]) { await L.go(page, '#/seance?l=' + id, 1300); let n = 0; while (n < 30) { await note(page, 'leçon ' + id); if (n === 3 && await tap(page, '#xtool')) { await note(page, 'leçon ' + id + ', explorateur ouvert'); await tap(page, '#xtool'); await note(page, 'leçon ' + id + ', explorateur refermé'); } if (!await Q.follow(page)) break; n++; }
         await note(page, 'leçon ' + id + ' fin'); if (await tap(page, '#bMem')) { await note(page, 'mémoire ' + id + ' départ'); if (await wrong(page, side)) await note(page, 'mémoire ' + id + ' 1 faute'); if (await tap(page, '#bHint')) await note(page, 'mémoire ' + id + ' indice');
           if (await tap(page, '#bShow')) await note(page, 'mémoire ' + id + ' réponse'); let k = 0; while (k < 30) { if (!await Q.follow(page)) { if (!await tap(page, '#bShow')) break; } await note(page, 'mémoire ' + id + ' suite'); k++; } await note(page, 'mémoire ' + id + ' bilan'); } }
@@ -35,6 +43,32 @@ const only = process.argv[2] ? +process.argv[2] : null;
       await L.go(page, '#/wood', 1200); if (await tap(page, '#bPrio')) { await page.waitForTimeout(900); await note(page, 'fautes, question'); if (await tap(page, '#bHint')) await note(page, 'fautes, indice'); if (await tap(page, '#bSol')) await note(page, 'fautes, solution'); for (let i = 0; i < 6 && await Q.follow(page); i++); await note(page, 'fautes, explication'); }
       // les finales : la première position proposée
       await L.go(page, '#/finales', 1200); const fl = await page.$('main a[href^="#/finale"], main a[href^="#/fin/"], main a.btn.pri'); if (fl) { await fl.click(); await page.waitForTimeout(1500); await note(page, 'finales, exercice'); }
+      // ---- les exercices joués jusqu'au bout : rien ne bouge pendant qu'on joue, et à la fin le bilan et ses boutons sont à l'écran
+      // une partie d'Arena arrêtée après un coup, puis son bilan
+      { await L.go(page, '#/arena/C3?m=p', 1300); await note(page, 'Arena, départ'); const f0 = await Q.frame(page); await play(page, 'd2', 'd4');
+        if (!await until(page, () => /Il joue/.test(document.querySelector('#coach')?.innerText || ''), 30000)) flag('Arena → l\'adversaire ne répond pas');
+        await note(page, 'Arena, en partie'); still('Arena, coup après coup', f0, await Q.frame(page));
+        await tap(page, '#aStop', 200); if (!await until(page, () => !!document.querySelector('#aAgain'), 60000)) flag('Arena → le bilan n\'arrive pas'); await page.waitForTimeout(400); await note(page, 'Arena, bilan'); }
+      // une position à convertir, jouée jusqu'au bout en suivant l'indice
+      { await L.go(page, '#/conclure', 1500); await note(page, 'convertir, départ'); const f0 = await Q.frame(page);
+        for (let k = 0; k < 40 && !(await page.$('#cAgain')); k++) { if (!(await page.$(ARROW))) await tap(page, '#cHint', 150);
+          if (!await until(page, sel => !!document.querySelector(sel + ', #cAgain'), 30000, ARROW) || await page.$('#cAgain')) break;
+          const c0 = await coachText(page); if (!await Q.follow(page)) break; await until(page, c0 => (document.querySelector('#coach')?.innerText || '') !== c0 || !!document.querySelector('#cAgain'), 30000, c0); await page.waitForTimeout(300);
+          if (k === 1) { await note(page, 'convertir, en cours'); still('convertir, coup après coup', f0, await Q.frame(page)); } }
+        if (await page.$('#cAgain')) { await page.waitForTimeout(500); await note(page, 'convertir, fin'); still('convertir, à la fin', f0, await Q.frame(page)); } else flag('convertir → la fin n\'arrive pas'); }
+      // le cours d'une finale, écran après écran
+      { await L.go(page, '#/finales/lucena', 1300); const f0 = await Q.frame(page); for (let i = 0; i < 12; i++) { await note(page, 'cours de finale'); still('cours de finale, écran après écran', f0, await Q.frame(page)); if (!await tap(page, '#cNext', 400)) break; } }
+      // un exercice de finale jusqu'à la dame. La table de finales n'est pas joignable ici : une table d'essai la remplace, pour qui tout coup du joueur gagne.
+      { let me = null, dtz = 300; const TB = /tablebase\.lichess\.ovh/;
+        await page.route(TB, r => { const g = new Chess(new URL(r.request().url()).searchParams.get('fen')); me ??= g.turn(); const mine = g.turn() === me; dtz--;
+          r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ category: mine ? 'win' : 'loss', dtz, checkmate: g.isCheckmate(), stalemate: g.isStalemate(), insufficient_material: g.isInsufficientMaterial(),
+            moves: g.moves({ verbose: true }).map(m => ({ uci: m.from + m.to + (m.promotion || ''), san: m.san, category: mine ? 'loss' : 'win', dtz: dtz - 1 })) }) }); });
+        await L.go(page, '#/finales/carre/1', 1500); await note(page, 'finale, exercice (règle du carré)'); const f0 = await Q.frame(page);
+        for (let k = 0; k < 12 && !(await page.$('#bAgain')); k++) { await tap(page, '#bHint', 250); await tap(page, '#bHint', 150); if (!await until(page, sel => !!document.querySelector(sel), 15000, ARROW)) break;
+          const c0 = await coachText(page); if (!await Q.follow(page)) break; await until(page, c0 => (document.querySelector('#coach')?.innerText || '') !== c0 || !!document.querySelector('#bAgain'), 15000, c0); await page.waitForTimeout(400);
+          if (k === 0 && !(await page.$('#bAgain'))) still('finale, coup après coup', f0, await Q.frame(page)); }
+        if (await page.$('#bAgain')) { await page.waitForTimeout(500); await note(page, 'finale, exercice réussi'); } else flag('finale → la fin de l\'exercice n\'arrive pas');
+        await page.unroute(TB); }
       if (errs.length) { total += errs.length; seen.set('erreurs JS ' + errs[0], [w + '×' + h]); } await browser.close(); }
     console.error('  ' + w + '×' + h + ' fait'); }
   console.log(states + ' états contrôlés ; ' + seen.size + ' défauts distincts'); for (const [k, v] of seen) console.log('- ' + k + '   [' + [...new Set(v)].join(', ') + ']');

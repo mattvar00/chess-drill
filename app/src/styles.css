@@ -1351,8 +1351,7 @@ body.fit .explnav.dock{bottom:0;padding-bottom:calc(12px + env(safe-area-inset-b
 .arena-choice b{font:600 var(--t-row)/1.3 var(--f-title)}.arena-choice small{font-size:var(--t-sub);color:var(--c-mute);line-height:1.4}
 .arena-choice.pri{border-color:var(--accent)}
 .adots{display:inline-flex;gap:4px}.adots i{width:9px;height:9px;border-radius:50%;background:var(--c-mute)}.adots i.W{background:var(--ok)}.adots i.L{background:var(--bad)}.adots i.D{background:var(--c-mute)}
-#arenaEnd .oh{margin:16px 0 8px}#arenaEnd .list{display:flex;flex-direction:column}
-.arena-again{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}.arena-again .btn{flex:1 1 140px;justify-content:center}
+#arenaEnd:empty{display:none}#arenaEnd .oh{margin:16px 0 8px}#arenaEnd .list{display:flex;flex-direction:column}
 
 /* ---------- profil : face à tes adversaires ---------- */
 .skill .skt{font-size:13px;font-weight:600;color:var(--c-mute);margin:10px 2px 0}
@@ -1534,18 +1533,21 @@ main .surf.card.list:has(>.egrow){--inset:76px}
 /* ---------- le coach au-dessus de l'échiquier (séance, ligne, finales, Arena) ----------
    Sa bulle n'est jamais coupée. Ailleurs que sur téléphone elle prend la hauteur de son texte.
    Sur téléphone rien ne bouge d'un coup à l'autre : l'écran ne défile pas, la zone du coach a une hauteur fixe sous la barre du haut,
-   la bulle la remplit et le texte s'y écrit toujours à partir du haut. La place en trop va sous les boutons, pas au-dessus de la bulle. */
+   la bulle la remplit et le texte s'y écrit toujours à partir du haut. La place en trop va sous les boutons, pas au-dessus de la bulle.
+   La zone des boutons prend la hauteur de ce qu'elle contient, un rang au moins : s'il lui en faut deux, la bulle lui cède la place
+   (son facteur de rétrécissement, énorme, dit seulement « la bulle d'abord »). Quand même cela ne suffit pas, la zone défile et ses
+   boutons restent en bas de l'écran : rien n'est jamais hors d'atteinte. */
 .coach.ctop{height:auto;min-height:132px}
 @media(max-width:899px) and (orientation:portrait){
   html:has(body.fit){overflow:hidden}
   body.fit,body.fit #app{height:100dvh;min-height:0;overflow:hidden}
   body.fit main,body.fit .top:not([hidden])+main{flex:1 1 0;height:auto;min-height:0}
-  body.fit .trainer>.coach.ctop{flex:0 1 196px;min-height:96px;overflow:visible;justify-content:flex-start;padding-top:4px}
+  body.fit .trainer>.coach.ctop{flex:0 1000000 196px;min-height:96px;overflow:visible;justify-content:flex-start;padding-top:4px}
   body.fit .trainer>.coach.ctop>.crow{flex:1 1 0;min-height:0}
   body.fit .trainer>.coach.ctop>.crow>.cbub{align-self:stretch;min-height:0;overflow-y:auto;overscroll-behavior:contain;justify-content:flex-start}
-  body.fit .trainer:has(>.coach.ctop) .tside{flex:1 1 84px;overflow:visible;min-height:84px}
+  body.fit .trainer:has(>.coach.ctop) .tside{flex:1 1 auto;min-height:84px;overflow-y:auto;overscroll-behavior:contain}
   body.fit .trainer.cours:has(>.coach.ctop) .tboard .board{width:min(100%,calc(100dvh - var(--top) - 250px))}
-  /* fin de ligne : le bilan prend sa hauteur, l'échiquier rétrécit pour laisser les boutons à l'écran */
+  /* fin d'un exercice ou d'une partie : la bulle prend la hauteur de son texte, l'échiquier rétrécit, le bilan a le reste de l'écran */
   body.fit .trainer.fin>.coach.ctop{flex:0 0 auto;overflow:visible}
   body.fit .trainer.fin>.coach.ctop>.crow{flex:none}
   body.fit .trainer.fin>.coach.ctop>.crow>.cbub{overflow:visible}

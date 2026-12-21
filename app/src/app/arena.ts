@@ -11,7 +11,7 @@ import { winPct } from '../core/winpct';
 import type { Color } from '../core/types';
 import { mainEngine, type EngineResult } from '../engine/stockfish';
 import { Board } from '../ui/board';
-import { coachSay, type Mood } from '../ui/coach';
+import { coachOnTop, coachSay, type Mood } from '../ui/coach';
 import { $, esc, icon } from '../ui/dom';
 import { SFX } from '../ui/sound';
 import { BOOK, BR, REP, addFaults, logEvents, save, store } from './store';
@@ -67,8 +67,8 @@ export function mountArena(root: HTMLElement, sysId: string, mode: ArenaMode | n
   }
 
   root.innerHTML = `<div class="trainer cours"><div class="tboard"><div id="board"></div></div>
-    <div class="tside"><div class="tmain"><div class="coach ctop" id="coach" aria-live="polite"></div><div class="actions" id="actions"></div><div id="arenaEnd"></div></div></div></div>`;
-  $('.trainer', root).insertBefore($('#coach', root), $('.tboard', root));
+    <div class="tside"><div class="tmain"><div class="coach" id="coach" aria-live="polite"></div><div id="arenaEnd"></div><div class="actions" id="actions"></div></div></div></div>`;
+  coachOnTop($('.trainer', root), $('#coach', root));
   const coach = $('#coach', root), actions = $('#actions', root), endBox = $('#arenaEnd', root);
   const say = (mood: Mood, head: string, text = '') => { coach.innerHTML = coachSay(mood, `<p class="lead">${head}</p>${text ? `<p class="why">${text}</p>` : ''}`); };
 
@@ -80,8 +80,14 @@ export function mountArena(root: HTMLElement, sysId: string, mode: ArenaMode | n
   const done = () => game.isGameOver() || game.history().length >= ARENA_MOVES * 2;
   const sub = () => setSub(`${mode === 'r' ? 'Réaliste' : 'Prévisible'} · coup ${Math.min(moveNo(), ARENA_MOVES)} sur ${ARENA_MOVES}`);
   const btns = () => {
-    actions.innerHTML = over ? '' : `<button class="btn" id="aStop">${icon('close')}Arrêter la partie</button>`;
+    actions.className = 'actions'; actions.innerHTML = over ? '' : `<button class="btn" id="aStop">${icon('close')}Arrêter la partie</button>`;
     actions.querySelector('#aStop')?.addEventListener('click', () => { if (!over && !busy) void finish(); });
+  };
+  /** La partie est finie : les deux sorties, sur un rang, comme à la fin d'une ligne. Elles restent en bas de l'écran si le bilan défile. */
+  const endBtns = () => {
+    $('.trainer', root).classList.add('fin');
+    actions.className = 'actions tduo'; actions.innerHTML = `<a class="btn" href="${back}">Terminer</a><a class="btn pri" href="${arenaUrl(sysId, mode!)}" id="aAgain">${icon('restart')}Rejouer une partie</a>`;
+    $('#aAgain', actions).addEventListener('click', e => { e.preventDefault(); restart(); });
   };
 
   /** D'où venaient ses coups : la base Lichess, Maia (qui imite un humain), ou le moteur en dernier recours. */
@@ -130,7 +136,7 @@ export function mountArena(root: HTMLElement, sysId: string, mode: ArenaMode | n
     over = true; busy = true; btns(); paint();
     const sans = game.history(), n = sans.length, t = Date.now();
     let eng; try { eng = await mainEngine(); } catch { eng = null; }
-    if (!eng) { say('oops', 'Partie terminée', 'Le moteur ne démarre pas : pas de verdict cette fois.'); busy = false; return; }
+    if (!eng) { say('oops', 'Partie terminée', 'Le moteur ne démarre pas : pas de verdict cette fois.'); busy = false; endBtns(); return; }
     const c = new Chess(), evs: EngineResult[] = [];
     for (let i = 0; i <= n; i++) {
       say('talk', 'Partie terminée.', `Le moteur relit la partie… ${Math.round(100 * i / (n + 1))} %`);
@@ -177,12 +183,11 @@ export function mountArena(root: HTMLElement, sysId: string, mode: ArenaMode | n
     if (V.cls === 'W') SFX.done();
     say(V.cls === 'W' ? 'happy' : V.cls === 'D' ? 'talk' : 'oops', `${V.label} : ${Math.round(final)} % de chances pour toi.`,
       `${game.isCheckmate() ? 'Mat sur l\'échiquier. ' : ''}${srcLine()}${faults.length ? ` ${faults.length > 1 ? 'Tes erreurs sont' : 'Ton erreur est'} dans Fautes.` : ''}`);
-    endBox.innerHTML = `<h2 class="oh">Les moments clés</h2><div class="list">${rows.join('')}</div>
-      <div class="row arena-again"><a class="btn pri" href="${arenaUrl(sysId, mode!)}" id="aAgain">${icon('restart')}Rejouer une partie</a><a class="btn" href="${back}">Retour à l'ouverture</a></div>`;
-    $('#aAgain', endBox).addEventListener('click', e => { e.preventDefault(); restart(); });
+    endBox.innerHTML = `<h2 class="oh">Les moments clés</h2><div class="list">${rows.join('')}</div>`;
+    endBtns();
   }
   function restart() {
-    game = new Chess(); last = null; over = false; ucis.length = 0; fromBook = fromMaia = fromEngine = 0; endBox.innerHTML = ''; btns(); paint(); start();
+    game = new Chess(); last = null; over = false; ucis.length = 0; fromBook = fromMaia = fromEngine = 0; endBox.innerHTML = ''; $('.trainer', root).classList.remove('fin'); btns(); paint(); start();
   }
   function start() {
     sub();

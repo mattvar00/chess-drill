@@ -8,7 +8,7 @@
 import { Chess, tryMove, uciOf, uciToObj, type Move } from '../core/chess';
 import type { Color, Game } from '../core/types';
 import { Board, miniFen } from '../ui/board';
-import { coachSay, type Mood } from '../ui/coach';
+import { coachOnTop, coachSay, type Mood } from '../ui/coach';
 import { $, esc, icon, plural } from '../ui/dom';
 import { confetti } from '../ui/fx';
 import { SFX } from '../ui/sound';
@@ -307,10 +307,10 @@ export function viewCourse(root: HTMLElement, l: Lesson): () => void {
   const S = COURS[l.id]?.cours ?? [], N = S.length;
   if (!N) { location.replace(`#/finales/${l.id}/1`); return () => {}; }
   root.innerHTML = `<div class="trainer cours egc"><div class="tboard"><div id="board"></div></div>
-    <div class="tside"><div class="tmain"><div class="coach ctop" id="coach" aria-live="polite"></div><div class="actions" id="actions"></div></div></div></div>`;
-  $('.trainer', root).insertBefore($('#coach', root), $('.tboard', root));
+    <div class="tside"><div class="tmain"><div class="coach" id="coach" aria-live="polite"></div><div class="actions" id="actions"></div></div></div></div>`;
+  coachOnTop($('.trainer', root), $('#coach', root));
   const coach = $('#coach', root), actions = $('#actions', root), egx = document.createElement('div');
-  egx.className = 'egx ctop'; egx.hidden = true; $('.trainer', root).insertBefore(egx, $('.tboard', root));
+  egx.className = 'egx'; egx.hidden = true; coach.before(egx);   // à la place du coach, là où il parle
   let dead = false, fenNow = l.fen;
   const board: Board = new Board($('#board', root), { movable: () => (X.active() ? X.turn() : null), onMove: m => { if (X.active()) X.move(m); } });
   // explorer depuis l'écran affiché : on essaie ses idées sur la position du cours, puis on y revient
@@ -397,10 +397,10 @@ function pickReply(game: Chess, tb: Tb, me: Color): TbReply | undefined {
  */
 export function mountDrill(root: HTMLElement, d: Drill): () => void {
   root.innerHTML = `<div class="trainer cours"><div class="tboard"><div id="board"></div></div>
-    <div class="tside"><div class="tmain"><div class="coach ctop" id="coach" aria-live="polite"></div><div class="actions" id="actions"></div></div></div></div>`;
-  $('.trainer', root).insertBefore($('#coach', root), $('.tboard', root));
+    <div class="tside"><div class="tmain"><div class="coach" id="coach" aria-live="polite"></div><div class="actions" id="actions"></div></div></div></div>`;
+  coachOnTop($('.trainer', root), $('#coach', root));
   const coach = $('#coach', root), actions = $('#actions', root), egx = document.createElement('div');
-  egx.className = 'egx ctop'; egx.id = 'egx'; egx.hidden = true; $('.trainer', root).insertBefore(egx, $('.tboard', root));   // en haut, à la place du coach : visible avec l'échiquier
+  egx.className = 'egx'; egx.id = 'egx'; egx.hidden = true; coach.before(egx);   // à la place du coach, là où il parle : sur téléphone, visible avec l'échiquier
   let helped = false, hintLv = 0;
   let game = new Chess(d.fen), busy = false, over = false, won = false, errs = 0, ok = 0, miss = 0, dead = false, last: Move | null = null, near = Infinity, idle = 0;
   // tout ce qui a été joué dans l'exercice (positions et coups) : l'explorateur s'ouvre dessus, on peut donc revenir au début même une fois l'exercice réussi
