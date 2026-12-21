@@ -132,6 +132,7 @@ export function courseLines(sysId: string): CourseLine[] {
 }
 
 
+
 /* ---------- une ouverture = une liste de lignes ---------- */
 
 /** L'index des lignes du cours, calculé à la construction : pour chacune, ses positions (identifiants) depuis le coup 1. */
@@ -140,6 +141,16 @@ interface IndexedLine { s: string; id: string; ids: string[]; d: number; x?: 1 }
 const INDEX = ((data as unknown as { lines?: IndexedLine[] }).lines ?? []), INDEX_BY_ID = new Map(INDEX.map(l => [l.id, l]));
 /** Pour une position hors de l'arbre : la première ligne du cours qui y passe (c'est elle qui prête sa progression d'avant). */
 const OWNER = new Map<string, string>(); for (const l of INDEX) for (let i = l.d; i < l.ids.length; i++) if (!OWNER.has(l.ids[i])) OWNER.set(l.ids[i], l.id);
+/**
+ * Le cours tel qu'une partie le parcourt : pour chaque ligne, ses coups depuis le coup 1 et l'identifiant de chacune de ses
+ * positions. Sert à suivre une partie coup par coup sans la rejouer (voir played.ts).
+ */
+export function indexedCourse(): { sys: string; side: Color; sans: string[]; ids: string[] }[] {
+  const by = new Map<string, { side: Color; sans: string[] }>();
+  for (const b of REPERTOIRE.blocs) for (const sy of b.systemes) for (const br of sy.branches) by.set(br.id, { side: b.side, sans: br.moves.map(m => m.san) });
+  // les lignes listées d'abord : une position partagée est rangée dans l'ouverture où on peut la rejouer
+  return [...INDEX].sort((a, b) => (a.x ?? 0) - (b.x ?? 0)).flatMap(l => { const r = by.get(l.id); return r ? [{ sys: l.s, side: r.side, sans: r.sans, ids: l.ids }] : []; });
+}
 /** L'état d'une position par son identifiant : le sien, sinon celui hérité de sa ligne de cours déjà apprise. */
 export function stateById(id: string, own: Record<string, PosState> | undefined, lines: Record<string, BranchState | undefined>): PosState | undefined {
   return cardState({ id, line: BY_ID.get(id)?.line ?? OWNER.get(id) ?? '' } as TrunkCard, own, lines);
@@ -189,19 +200,24 @@ export function variantsOf(sys: string[]): Variant[] {
 /** Toutes les lignes d'une ouverture, variante après variante. */
 export const openingLines = (sys: string[]): OpeningLine[] => variantsOf(sys).flatMap(v => v.lines);
 export type LineStatus = 'new' | 'due' | 'done';
-/** Où en est une ligne : `new` tant qu'une de ses positions n'a jamais été jouée, `due` si l'une est à revoir, sinon `done` (apprise). */
+/**
+ * Une révision ne se déclenche que sur les positions que tu rencontres vraiment : celles de l'arbre. Les positions plus
+ * profondes d'une ligne se rejouent avec elle, mais ne la rendent jamais « à revoir » à elles seules.
+ */
+const asksReview = (id: string) => BY_ID.has(id);
+/** Où en est une ligne : `new` tant qu'une de ses positions n'a jamais été jouée, `due` si une position de l'arbre est à revoir, sinon `done` (apprise). */
 export function statusOfLine(ids: string[], st: (id: string) => PosState | undefined, now = Date.now()): LineStatus {
-  let due = false; for (const id of ids) { const s = st(id); if (!seen(s)) return 'new'; if (posDue(s, now)) due = true; }
+  let due = false; for (const id of ids) { const s = st(id); if (!seen(s)) return 'new'; if (asksReview(id) && posDue(s, now)) due = true; }
   return due ? 'due' : 'done';
 }
 /**
  * Les lignes à réviser, sans doublon : on avance dans la liste et on ne garde une ligne que si elle a une position due
- * qu'aucune ligne déjà gardée ne revoit. Le compte affiché est donc celui des lignes qu'on te fera vraiment jouer.
+ * (dans l'arbre) qu'aucune ligne déjà gardée ne revoit. Le compte affiché est donc celui des lignes qu'on te fera vraiment jouer.
  */
 export function linesToReview(lines: OpeningLine[], st: (id: string) => PosState | undefined, now = Date.now()): OpeningLine[] {
   const out: OpeningLine[] = [], covered = new Set<string>();
   for (const l of lines) { if (l.ids.some(id => !seen(st(id)))) continue;   // pas encore apprise : ce n'est pas de la révision
-    if (!l.ids.some(id => !covered.has(id) && posDue(st(id), now))) continue; out.push(l); for (const id of l.ids) covered.add(id); }
+    if (!l.ids.some(id => asksReview(id) && !covered.has(id) && posDue(st(id), now))) continue; out.push(l); for (const id of l.ids) covered.add(id); }
   return out;
 }
 /** Le chemin jouable d'une ligne : ses fiches et les coups adverses. (Rejoue le cours concerné.) */

@@ -41,6 +41,8 @@ const only = process.argv[2] ? +process.argv[2] : null;
       await L.go(page, '#/', 1200); const cards = await page.$$eval('.fcard', e => e.length); for (let i = 0; i < cards; i++) { await page.evaluate(i => document.querySelectorAll('.fcard')[i].scrollIntoView(), i); await page.waitForTimeout(350); await note(page, 'accueil, carte ' + (i + 1)); }
       // les fautes : la question, l'indice, la solution, l'explication
       await L.go(page, '#/wood', 1200); if (await tap(page, '#bPrio')) { await page.waitForTimeout(900); await note(page, 'fautes, question'); if (await tap(page, '#bHint')) await note(page, 'fautes, indice'); if (await tap(page, '#bSol')) await note(page, 'fautes, solution'); for (let i = 0; i < 6 && await Q.follow(page); i++); await note(page, 'fautes, explication'); }
+      // la ligne qu'une de tes parties a jouée autrement que le cours (carte de l'accueil « vu dans tes parties »)
+      await L.go(page, '#/seance?rv=slips&r=%23%2F', 1500); await note(page, 'révision, erreurs vues en partie');
       // les finales : la première position proposée
       await L.go(page, '#/finales', 1200); const fl = await page.$('main a[href^="#/finale"], main a[href^="#/fin/"], main a.btn.pri'); if (fl) { await fl.click(); await page.waitForTimeout(1500); await note(page, 'finales, exercice'); }
       // ---- les exercices joués jusqu'au bout : rien ne bouge pendant qu'on joue, et à la fin le bilan et ses boutons sont à l'écran

@@ -23,6 +23,15 @@ Chaque ouverture a trois parties, dans cet ordre :
 
 « Pour toi » propose simplement la suite dans l'ouverture du moment.
 
+Sur la page d'une ouverture, « Jouer » lance une partie d'Arena dans cette ouverture : apprendre, puis jouer.
+
+## Mes parties révisent pour moi
+
+- Quand une de mes parties passe par une position du cours et que j'y joue le coup du cours, la position est révisée ce jour-là.
+- Un autre coup, jugé moins bon par l'analyse, fait revenir la position. Aussi bon, il ne compte ni pour ni contre.
+- Une ligne n'est « à revoir » que pour une position que je rencontre vraiment (l'arbre des positions fréquentes), jamais pour sa fin rarement jouée.
+- L'accueil n'affiche pas de pile de lignes à revoir : seulement ma dernière erreur d'ouverture en partie, tant que je ne l'ai pas rejouée.
+
 La page Ouvertures liste les ouvertures qu'on me joue, triées par fréquence, avec mon score et où j'en suis au coup 10.
 Une ouverture douteuse s'apprend par sa réfutation, pour la punir plus fort.
 
@@ -49,5 +58,5 @@ Une ouverture douteuse s'apprend par sa réfutation, pour la punir plus fort.
 
 - Woodpecker et « rejouer une faute » vivent ensemble dans l'onglet Fautes.
 - Le secondaire passe dans Réglages, section « Fonctions optionnelles » : 4 à 5 interrupteurs au plus, éteints par défaut (carte joueur / radar, bilan détaillé de Progrès, Finales si je le décide).
-- Arena est remplacée par la conversion contre Maia ; la brique Maia reste.
+- Arena reste, et devient plus courte : la partie s'arrête à la sortie de l'ouverture, avec un verdict. (Décidé le 21 décembre ; le 14, elle devait être remplacée par la conversion contre Maia.)
 - Le code mort se supprime (chemin pion → dame).

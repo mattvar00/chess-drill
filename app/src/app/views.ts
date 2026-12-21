@@ -5,7 +5,7 @@ import type { Bloc, Branch, System } from '../core/types';
 import { esc, plural, $, icon } from '../ui/dom';
 import { miniBoard } from '../ui/board';
 import { endDue, endFen, endgameGames, material } from './endgame';
-import { openingPlan } from './trunk';
+import { openingPlan, slipPlan } from './trunk';
 import { bindPath, courseBoard, courseDock, devRow, familyColor, nextUp, pathBlock, runUp, setCourseView, shortName, unitFor } from './path';
 import { chaptersOf, knownLines, ownLines } from '../core/path';
 import { nomTitle, variantTitle } from '../core/names';
@@ -57,7 +57,9 @@ export function viewHome(root: HTMLElement) {
   const cards: Card[] = [], stepOf = (k: string) => todo.find(x => x.key === k);
   // 1. les ouvertures, comme sur les vraies apps de révision : d'abord ce qui est à revoir, ensuite la ligne suivante
   { const op = openingPlan(), l = op.learn;
-    if (op.review) cards.push({ kick: 'Ouvertures · à revoir', title: `${op.review} ${op.review > 1 ? 'lignes' : 'ligne'} à revoir`, why: 'Avant d\'apprendre du nouveau : les lignes que tu risques d\'oublier.', board: op.reviewThumb, cta: 'Réviser', go: () => { location.hash = '#/seance?rv=all&r=%23%2F'; } });
+    // tes parties révisent tes lignes : l'accueil ne montre plus de pile à revoir, seulement le coup du cours que ta dernière partie a joué autrement
+    const sl = slipPlan();
+    if (sl) cards.push({ kick: 'Ouvertures · vu dans tes parties', title: sl.name, why: `${sl.opp ? `Contre ${esc(sl.opp)} ${ago(sl.t)}` : ago(sl.t)[0].toUpperCase() + ago(sl.t).slice(1)}, tu as joué ${esc(sl.played)}. Ton cours joue ${esc(sl.course)}.`, board: sl.thumb, cta: 'Rejouer la ligne', go: () => { location.hash = '#/seance?rv=slips&r=%23%2F'; } });
     if (l) cards.push({ kick: 'Ouvertures · à apprendre', title: l.name, why: esc(l.sub), extra: `<span class="fprog"><span class="obar" aria-hidden="true"><i style="--w:${Math.round(100 * l.done / Math.max(1, l.total))}%"></i></span>${l.done} sur ${l.total} lignes apprises</span>`, board: l.thumb, cta: 'Apprendre', go: () => { location.hash = `#/seance?a=${l.sys}&r=%23%2F`; } }); }
   // 2. ta dernière partie, une seule carte : la finale perdue, sinon la ligne que tu as quittée, sinon un coup à retrouver
   { const eg = endgameGames(1)[0], rev = stepOf('review');

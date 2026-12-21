@@ -12,11 +12,14 @@ import { $, esc, icon, plural } from '../ui/dom';
 import { coachOnTop, coachSay, type Mood } from '../ui/coach';
 import { lineTitle } from '../core/names';
 import { SFX } from '../ui/sound';
-import { BR, REP, markActive, save, store } from './store';
+import { BR, REP, markActive, played, save, store } from './store';
+import { slipOf, withGames, type Meet } from '../core/played';
 import { syncSoon } from './api';
 import { explorerSlot } from './explorer';
 
-const st = (id: string): PosState | undefined => stateById(id, store.state.trunk, store.state.br);
+/** Ce que tu as fait dans l'app sur une position, puis son état une fois tes parties comptées : c'est celui-ci que tout l'onglet lit. */
+const own = (id: string): PosState | undefined => stateById(id, store.state.trunk, store.state.br);
+const st = (id: string): PosState | undefined => withGames(own(id), played().get(id));
 /** « 3.Bc4 » ou « 3…e6 » : le coup joué au demi-coup `ply` (compté depuis zéro). */
 const numbered = (ply: number, san: string) => `${Math.floor(ply / 2) + 1}${ply % 2 === 0 ? '.' : '…'}${san}`;
 const getLS = (k: string) => { try { return localStorage.getItem(k) || ''; } catch { return ''; } };
@@ -55,6 +58,20 @@ function currentOpening(): Family | null {
 }
 /** Toutes les lignes à revoir, toutes ouvertures confondues. */
 const allReview = () => families().flatMap(f => linesToReview(openingLines(f.ids), st));
+/** Les positions apprises où ta dernière partie a joué un coup moins bon que le cours, de la plus récente à la plus ancienne. */
+function slips(): Meet[] {
+  const out: Meet[] = [];
+  for (const [id, evs] of played()) { const m = slipOf(own(id), evs); if (m && lineThrough(m)) out.push(m); }
+  return out.sort((a, b) => b.t - a.t);
+}
+/** La ligne qui fait rejouer une position, dans son ouverture. */
+const lineThrough = (m: Meet) => { const f = famOf(m.sys), l = openingLines(f.ids).find(x => x.ids.includes(m.id)); return l ? { f, l } : null; };
+/** Pour l'accueil : ta dernière erreur d'ouverture en partie, tant que tu ne l'as pas rejouée et qu'elle a moins d'un mois. */
+export function slipPlan(): { name: string; played: string; course: string; opp: string; t: number; thumb: string } | null {
+  const m = slips()[0]; if (!m || Date.now() - m.t > 30 * 864e5) return null;
+  const g = store.games.find(x => x.id === m.game), c = new Chess(); if (g) for (const san of g.sans.slice(0, m.ply)) { try { c.move(san); } catch { break; } }
+  return { name: famOf(m.sys).name, played: numbered(m.ply, m.san), course: numbered(m.ply, m.want), opp: m.opp, t: m.t, thumb: g ? miniFen(c.fen(), g.color) : '' };
+}
 
 /* ---------- ce que l'onglet Ouvertures et l'accueil en montrent ---------- */
 
@@ -80,11 +97,10 @@ export function trunkRow(sysIds: string[]): { text: string; w: number; next: boo
   const p = progress(sysIds); if (!p.total) return null;
   return { text: `${p.done} sur ${plural(p.total, 'ligne')}`, w: Math.round(100 * p.done / p.total), next: !!p.next, done: p.done, total: p.total };
 }
-/** Pour l'accueil : la ligne à apprendre (la même que le bouton de l'onglet) avec l'avancement de son ouverture, et les lignes à revoir. */
-export function openingPlan(): { learn: { sys: string; name: string; sub: string; thumb: string; done: number; total: number } | null; review: number; reviewThumb: string } {
-  const f = currentOpening(), n = f ? nextIn(f.ids) : null, c = n?.l.end, p = f ? progress(f.ids) : null, rv = allReview(), r = rv[0]?.end;
-  return { learn: n && f && p ? { sys: f.ids[0], name: f.name, sub: `${n.v.name} · ligne ${n.v.lines.indexOf(n.l) + 1} sur ${n.v.lines.length}`, thumb: c ? miniFen(c.fen, c.side) : '', done: p.done, total: p.total } : null,
-    review: rv.length, reviewThumb: r ? miniFen(r.fen, r.side) : '' };
+/** Pour l'accueil : la ligne à apprendre (la même que le bouton de l'onglet) avec l'avancement de son ouverture. */
+export function openingPlan(): { learn: { sys: string; name: string; sub: string; thumb: string; done: number; total: number } | null } {
+  const f = currentOpening(), n = f ? nextIn(f.ids) : null, c = n?.l.end, p = f ? progress(f.ids) : null;
+  return { learn: n && f && p ? { sys: f.ids[0], name: f.name, sub: `${n.v.name} · ligne ${n.v.lines.indexOf(n.l) + 1} sur ${n.v.lines.length}`, thumb: c ? miniFen(c.fen, c.side) : '', done: p.done, total: p.total } : null };
 }
 
 /* ---------- la page d'une ouverture : ses variantes, et dans chacune ses lignes ---------- */
@@ -158,8 +174,10 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
   /** L'ouverture où l'on est (pour enchaîner sur « Ligne suivante »), et les lignes à jouer maintenant. */
   let fam: Family | null = null, runs: Run[] = [];
   if (mode === 'review') {
-    const fams = scope.review === 'all' ? families() : [famOf(scope.review!)];
-    runs = fams.flatMap(f => linesToReview(openingLines(f.ids), st).map(l => runOf(l, f))).filter((r): r is Run => !!r).slice(0, 12);
+    if (scope.review === 'slips') { const seenLine = new Set<string>();   // les lignes où une de tes parties s'est trompée, une fois chacune
+      runs = slips().map(lineThrough).filter((x): x is NonNullable<typeof x> => !!x && !seenLine.has(x.l.key) && !!seenLine.add(x.l.key)).map(x => runOf(x.l, x.f)).filter((r): r is Run => !!r).slice(0, 12); }
+    else { const fams = scope.review === 'all' ? families() : [famOf(scope.review!)];
+      runs = fams.flatMap(f => linesToReview(openingLines(f.ids), st).map(l => runOf(l, f))).filter((r): r is Run => !!r).slice(0, 12); }
   } else if (mode === 'play') {
     const card = scope.only ? cardById(scope.only) : undefined, sys = card?.sys ?? (scope.line ? BR[scope.line]?.sys.id : undefined);
     if (sys) { fam = famOf(sys); const lines = openingLines(fam.ids), l = lines.find(x => x.key === (card ? `c:${card.id}` : `l:${scope.line}`));
@@ -307,7 +325,7 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
   }
   /** L'écran de fin : pour une révision terminée, ou quand il n'y avait rien à faire. */
   function finish() {
-    phase = 'done'; const total = res.size, good = [...res.values()].filter(Boolean).length, left = mode !== 'review' ? 0 : scope.review === 'all' ? allReview().length : linesToReview(openingLines(famOf(scope.review!).ids), st).length;
+    phase = 'done'; const total = res.size, good = [...res.values()].filter(Boolean).length, left = mode !== 'review' ? 0 : scope.review === 'slips' ? slips().length : scope.review === 'all' ? allReview().length : linesToReview(openingLines(famOf(scope.review!).ids), st).length;
     let done = 0, all = 0; for (const f of families()) { const p = progress(f.ids); done += p.done; all += p.total; }
     header(total ? 'Révision terminée' : mode === 'review' ? 'Rien à réviser' : 'Tout est appris', total ? plural(runs.length, 'ligne') : '');
     root.innerHTML = `<div class="tend"><div class="tiles">

@@ -7,6 +7,7 @@ import { addDay } from '../core/streak';
 import type { Fault } from '../core/analysis';
 import { emptyState, getAllGames, getAllGFaults, getFlag, getJournal, getState, migrateLegacy, putGFaults, putGames, putJournal, putState, setFlag, type AppState } from '../storage/db';
 import { foldCards, seedFromBranch, seedFromFault, type Card, type Ev } from '../core/journal';
+import { meetings, type Meet } from '../core/played';
 
 export const REP = rep as unknown as Repertoire;
 export const BR = indexBranches(REP);
@@ -53,7 +54,10 @@ async function seedJournal() {
   await setFlag('state:avant-journal', JSON.parse(JSON.stringify(store.state)));
   await logEvents(evs); await setFlag('journal:seeded', { at: Date.now(), n: evs.length });
 }
-export function refreshDevs() { store.devs = devCounts(store.games, store.state.fixed, BR); }
+let playedMemo: Map<string, Meet[]> | null = null;
+/** Les positions du cours rencontrées dans tes parties (voir core/played.ts), recalculées quand la liste des parties change. */
+export const played = () => (playedMemo ??= meetings(store.games));
+export function refreshDevs() { store.devs = devCounts(store.games, store.state.fixed, BR); playedMemo = null; }
 /** État d'une ligne pour le tirage : la progression, plus les déviations vues en partie. */
 export function weightStates(): Record<string, BranchState | undefined> {
   const out: Record<string, BranchState | undefined> = { ...store.state.br };
