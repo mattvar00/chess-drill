@@ -1655,11 +1655,7 @@ main>.csegs,main>.frow1{margin:0}
 .dy-w2{margin:0;font-size:16px;line-height:1.4;color:var(--ink)}.dy .btn{margin:0}
 /* un moment : la scène */
 .dbf .fcard{gap:12px;padding:14px;background:var(--surface)}.dbf .fboard{container-type:size;min-height:180px}.dbf .mwrap{width:min(100cqw,100cqh);background:none}
-.stps{display:flex;gap:6px}.stp{flex:1;min-width:0;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px;border:0;border-radius:12px;background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--mute);font-family:var(--f-text);cursor:pointer;transition:background .2s,color .2s}
-.stp small{font-size:12px}.stp b{font-size:15px;color:var(--ink)}.stp[aria-pressed=true]{background:color-mix(in srgb,var(--bad) 26%,transparent);color:var(--ink)}.stp.best[aria-pressed=true],.stp.ok[aria-pressed=true]{background:color-mix(in srgb,var(--ok) 28%,transparent)}
 .dbf .ftext.dbt h2{font-size:21px}.dbf .ftext.dbt .dbs{margin-top:4px}
-.cvr{display:flex;align-items:center;gap:14px;min-height:48px;color:var(--ink);text-decoration:none}.cvr .cv{flex:1;height:36px}
-.cvr-t{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-variant-numeric:tabular-nums}.cvr-t b,.cvr-t small{display:flex;align-items:center;gap:4px}.cvr-t small{font-size:13px;color:var(--mute)}.cvr-t .ic{width:14px;height:14px}
 @media(prefers-reduced-motion:reduce){.cvt,.cv.off{animation:none}}
 /* les ouvertures à leur échiquier */
 .rp-link .mini.cthumb{width:52px;height:52px;border-radius:10px}.rp-row+.rp-row::before{left:80px}
@@ -1780,4 +1776,11 @@ body.focus main>.empty{padding:16px var(--pad)}
 @media(min-width:900px){.poster{max-width:560px}}
 .anl .an-h:has(.an-f){align-items:center;margin-bottom:8px}.anl .an-h h2{margin:0}
 .an-f{display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:600;color:var(--ink);text-decoration:none;padding:8px 0;margin:-8px 0}.an-f .ic{width:18px;height:18px}
-
+/* le débrief : un film par carte, qui se joue quand la carte arrive à l'écran */
+.dbf .fl-stage{flex:1;min-height:0;display:flex;flex-direction:column;cursor:pointer}
+.dbf .fl-view{width:min(100%,calc(100dvh - var(--tabs) - 368px));border-radius:12px}
+.dbf .fl-say{padding:12px 0 0;min-height:80px}.dbf .fl-n{font-size:48px;min-width:92px}.dbf .fl-n small{font-size:21px}.dbf .fl-t b{font-size:17px}
+.dbf .fl-cv{margin:6px -14px 0;min-height:36px;max-height:84px}.dbf .fl-cv i{box-shadow:0 0 0 3px var(--surface)}
+.dbf .actions{padding:0;margin-top:auto}.dbs .ic{width:14px;height:14px;vertical-align:-2px}
+@media(min-width:900px){.dbf .fl-view{width:100%}.dbf .fl-cv{height:72px;flex:none}}
+.dbf .actions{background:none}

@@ -35,6 +35,12 @@ function momentIn(g: Game): Moment | null {
   return { ply: p, mine: true, before: Math.round(w[p]), after: Math.round(w[p + 1]), secs: plyTimes(g.clocks, g.tcs, g.sans.length)[p] };
 }
 
+/** Un coup raté joué en 10 s ou moins alors qu'il restait plus de 3 minutes : on dit combien. */
+function hurried(g: Game, m: Moment): string {
+  const c = /^(\d+):(\d+):([\d.]+)/.exec(g.clocks[m.ply] ?? ''), left = c ? +c[1] * 60 + +c[2] : 0;
+  return m.secs != null && m.secs <= 10.5 && left >= 3 ? `. Il te restait ${left} min` : '';
+}
+
 function scenario(g: Game): Film | null {
   const w = myWp(g); if (!w) return null;
   const { fens, moves } = replay(g.sans), m = momentIn(g), all = Math.min(moves.length, w.length - 1), n = m ? Math.min(all, Math.ceil(m.ply * 1.35) + 4) : all, stop = m ? m.ply : all, S = m ? sceneOf(g, m, fens[m.ply]) : null;
@@ -67,7 +73,7 @@ function scenario(g: Game): Film | null {
   const p1 = move(S.played, t, 850); F.hot.push({ t0: t, t1: Infinity, sq: [S.played.from, S.played.to], cls: 'last' }); t += 850;
   F.hit = t; F.badge.push({ t0: t, t1: Infinity, sq: S.played.to, text: '??', cls: 'blunder' });
   F.wp.push({ t0: t, t1: t + 900, a: w[m.ply], b: w[m.ply + 1] }); F.x.push({ t0: t, t1: t + 900, a: m.ply / n, b: (m.ply + 1) / n });
-  F.cues.push({ t: t + 80, head: bad ? why(g, m, fens, moves) : 'Il se trompe', text: num(m.ply, S.played.san) + (m.mine && m.secs != null ? `, joué en ${Math.round(m.secs)} s` : '') }); t += 1500;
+  F.cues.push({ t: t + 80, head: bad ? why(g, m, fens, moves) : 'Il se trompe', text: num(m.ply, S.played.san) + (m.mine && m.secs != null ? `, joué en ${Math.round(m.secs)} s${hurried(g, m)}` : '') }); t += 1500;
   // 3. la réponse qui le punit
   let p2: ReturnType<typeof move> | null = null;
   if (S.reply) { F.hot[F.hot.length - 1].t1 = t; F.badge[0].t1 = t; p2 = move(S.reply, t, 700); F.focus.push({ t0: t - 200, t1: t + 600, a: S.played.to, b: S.reply.to }); F.hot.push({ t0: t, t1: Infinity, sq: [S.reply.from, S.reply.to], cls: 'last' });
@@ -83,12 +89,13 @@ function scenario(g: Game): Film | null {
 }
 
 /** Monte la scène d'un film dans `root` et renvoie de quoi peindre un instant. Sert au plein écran comme à la carte de l'accueil. */
+let uid = 0;   // plusieurs films peuvent être à l'écran : chacun découpe sa propre courbe
 function stage(root: HTMLElement, g: Game, F: Film, w: number[]): (t: number) => void {
-    const me = g.color, m = momentIn(g), n = F.last, y = (v: number) => 6 + (100 - v) * .88, line = w.slice(0, n + 1).map((v, i) => `${(100 * i / n).toFixed(2)},${y(v).toFixed(2)}`).join(' L');
+    const me = g.color, m = momentIn(g), n = F.last, y = (v: number) => 6 + (100 - v) * .88, cid = `flc${++uid}`, line = w.slice(0, n + 1).map((v, i) => `${(100 * i / n).toFixed(2)},${y(v).toFixed(2)}`).join(' L');
   root.innerHTML = `<div class="fl-view"><div class="fl-cam" id="cam"><div class="fl-hot" id="hot"></div><div class="fl-ps" id="ps"></div><div class="fl-dim" id="dim"></div></div></div>
       <div class="fl-say"><b class="fl-n" id="pct"></b><div class="fl-t" id="cue" aria-live="polite"></div></div>
-      <div class="fl-cv" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><defs><linearGradient id="flg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="100"><stop offset=".5" stop-color="var(--ok)"/><stop offset=".5" stop-color="var(--bad)"/></linearGradient><clipPath id="flc"><rect id="clip" x="0" y="-10" width="0" height="120"/></clipPath></defs>
-        <line x1="0" y1="50" x2="100" y2="50" class="fl-mid" vector-effect="non-scaling-stroke"/><path class="fl-ghost" d="M${line}" vector-effect="non-scaling-stroke"/><g clip-path="url(#flc)"><path d="M0,50 L${line} L100,50 Z" fill="url(#flg)" opacity=".22"/><path class="fl-line" d="M${line}" vector-effect="non-scaling-stroke"/></g></svg><i id="dot"></i></div>`;
+      <div class="fl-cv" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><defs><linearGradient id="flg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="100"><stop offset=".5" stop-color="var(--ok)"/><stop offset=".5" stop-color="var(--bad)"/></linearGradient><clipPath id="${cid}"><rect id="clip" x="0" y="-10" width="0" height="120"/></clipPath></defs>
+        <line x1="0" y1="50" x2="100" y2="50" class="fl-mid" vector-effect="non-scaling-stroke"/><path class="fl-ghost" d="M${line}" vector-effect="non-scaling-stroke"/><g clip-path="url(#${cid})"><path d="M0,50 L${line} L100,50 Z" fill="url(#flg)" opacity=".22"/><path class="fl-line" d="M${line}" vector-effect="non-scaling-stroke"/></g></svg><i id="dot"></i></div>`;
     const cam = $('#cam', root), ps = $('#ps', root), hot = $('#hot', root), dim = $('#dim', root), pct = $('#pct', root), cue = $('#cue', root), clip = root.querySelector<SVGRectElement>('#clip')!, dot = $('#dot', root);
     for (const p of F.pieces) { const e = document.createElement('img'); e.src = pieceImg(p.kind); e.alt = ''; ps.appendChild(e); p.el = e; }
     let hotKey = '', cueKey = -1;
@@ -138,18 +145,37 @@ export function playInline(el: HTMLElement, id: string): void {
   }).catch(drop);
 }
 
+/** Les boutons de fin. Un seul jaune, au plus : finir la partie que tu gagnais, sinon rejouer le coup raté ; une partie propre n'en a pas. */
+function endLinks(g: Game, back: string): string {
+  const m = momentIn(g), id = encodeURIComponent(g.id), r = encodeURIComponent(back), win = m?.mine && winLost(g) != null;
+  const go = win ? `#/conclure?g=${id}&r=${r}` : m?.mine && retryFault(g.id, m.ply) ? `#/partie/${id}/refaire/${m.ply}?r=${r}` : '';
+  return `<a class="btn" href="${gameUrl(g.id, undefined, back)}">L'analyse</a>${go ? `<a class="btn pri" href="${go}">${win ? 'Finis-la' : 'Rejouer ce coup'}</a>` : ''}`;
+}
+/**
+ * Le film d'une partie dans une carte du débrief. Renvoie de quoi le lancer quand la carte arrive à l'écran, ou null si la partie n'a
+ * pas encore ses évaluations. Déjà vu, il reste sur le bon coup ; toucher l'échiquier le rejoue (ou va à la fin s'il est en cours).
+ */
+export function filmCard(card: HTMLElement, g: Game, head: string, back: string): ((on: boolean) => void) | null {
+  const F = g.ev?.length ? scenario(g) : null, w = myWp(g); if (!F || !w) return null;
+  card.innerHTML = `${head}<div class="fl-stage"></div><div class="actions">${endLinks(g, back)}</div>`;
+  const el = card.querySelector<HTMLElement>('.fl-stage')!, draw = stage(el, g, F, w), quiet = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  let t = quiet || seen().includes(g.id) ? F.end : 0, prev = 0, on = false, busy = false;
+  const paint = () => { draw(t); el.classList.toggle('over', t >= F.end); };
+  const loop = (now: number) => { if (!on || !el.isConnected) { busy = false; return; } t = Math.min(F.end, t + Math.min(60, prev ? now - prev : 0)); prev = now; paint();
+    if (t >= F.end) { busy = false; markSeen(g.id); played.set(g.id, F.end); return; } requestAnimationFrame(loop); };
+  const run = () => { if (busy || t >= F.end) return; busy = true; prev = 0; requestAnimationFrame(loop); };
+  el.addEventListener('click', () => { t = t >= F.end ? 0 : F.end; paint(); if (t) { markSeen(g.id); played.set(g.id, F.end); } else run(); });
+  paint(); return v => { on = v; if (v) run(); };
+}
+
 export function mountFilm(root: HTMLElement, id: string, back: string): () => void {
   let dead = false, raf = 0;
   root.innerHTML = '<p class="status">Chargement de la partie…</p>';
   void fullGame(id).then(g => {
     if (dead) return; const F = g && scenario(g), w = g && myWp(g);
     if (!g || !F || !w) { location.replace(gameUrl(id, undefined, back)); return; }
-    const m = momentIn(g);
-    // un seul bouton jaune, au plus : finir la partie que tu gagnais, sinon rejouer le coup raté ; une partie propre n'en a pas
-    const win = m?.mine && winLost(g) != null ? `#/conclure?g=${encodeURIComponent(id)}&r=${encodeURIComponent(back)}` : '';
-    const retry = win || (m?.mine && retryFault(id, m.ply) ? `#/partie/${encodeURIComponent(id)}/refaire/${m.ply}?r=${encodeURIComponent(back)}` : '');
     root.innerHTML = `<div class="film" id="film"><div class="fl-stage" id="stage"></div>
-      <div class="fl-end"><p class="fl-skip" id="skip">Toucher pour passer</p><div class="actions" id="acts" hidden>${retry ? `<a class="btn" href="${gameUrl(id, undefined, back)}">L'analyse</a><a class="btn pri" href="${retry}">${win ? 'Finis-la' : 'Rejouer ce coup'}</a>` : `<a class="btn" href="${gameUrl(id, undefined, back)}">L'analyse</a>`}</div></div></div>`;
+      <div class="fl-end"><p class="fl-skip" id="skip">Toucher pour passer</p><div class="actions" id="acts" hidden>${endLinks(g, back)}</div></div></div>`;
     markSeen(id); played.set(id, F.end);
     const film = $('#film', root), acts = $('#acts', root), skip = $('#skip', root), ps = film, paint = stage($('#stage', root), g, F, w);
     const draw = (t: number) => { paint(t); const over = t >= F.end; if (acts.hidden === over) { acts.hidden = !over; skip.hidden = over; film.classList.toggle('over', over); } };

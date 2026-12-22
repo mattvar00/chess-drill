@@ -39,6 +39,7 @@ Sur la page d'une ouverture, « Jouer » lance une partie courte dans cette ouve
 - L'app s'ouvre sur ma dernière journée de parties, analysée tout de suite sur le téléphone, sans attendre la nuit.
 - Une partie = un seul moment : ma plus grosse erreur si je n'ai pas gagné, la sienne si j'ai gagné. On me l'explique, on ne me fait pas rejouer.
 - C'est l'accueil. Les autres journées sont à une flèche.
+- Toucher une courbe ouvre les films de la journée : je fais défiler, chaque partie se joue quand elle arrive à l'écran.
 - Il s'ouvre sur le film de ma dernière partie, joué tout seul dans sa carte, sans bouton, une seule fois par partie ; ensuite la carte reste sur le bon coup (la toucher l'ouvre en grand) : la partie défile, tout ralentit sur le coup qui a compté, puis on rembobine sur le bon coup. À la fin, un seul bouton jaune au plus : « Finis-la » si je gagnais, sinon « Rejouer ce coup », rien si c'était propre. Les moments clés des autres parties s'ouvrent en touchant leur courbe.
 - Une partie se reconnaît à sa courbe de chances, un moment à sa scène rejouée (mon coup, sa réponse, le bon coup), une ouverture à son échiquier. On montre avant d'écrire.
 
