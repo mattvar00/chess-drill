@@ -191,3 +191,4 @@ export function miniFen(fen: string, orient: Color, only?: string): string {
 
 /** Image d'une pièce blanche (« p », « n », « b », « r », « q », « k »). */
 export const pieceSrc = (k: string) => PIECES['w' + k];
+export const pieceImg = (k: string) => PIECES[k];   // k : couleur puis pièce, comme « wn »

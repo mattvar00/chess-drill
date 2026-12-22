@@ -4,6 +4,7 @@ import { famTitle, familySystems, viewOpeningList, viewOpeningPage, openingScore
 import { getLastOpening, mountTrunkSession, viewLine, viewOpening } from './app/trunk';
 import { mountConvert } from './app/convert';
 import { mountArena } from './app/arena';
+import { mountFilm } from './app/film';
 import './styles.css';
 import { $, esc, icon } from './ui/dom';
 import { setSound, setSoundSet } from './ui/sound';
@@ -93,6 +94,8 @@ function routeTo() {
   } else if (p[0] === 'partie' && p[1]) {
     endSession(); const id = decodeURIComponent(p[1]), r = q.get('r'), backTo = r && r.startsWith('#/') ? r : PROG, [t, sub] = reviewTitle(id);
     shell(t, sub, backTo, PROG, '', 'review'); cleanup = mountReview(view, id, q.has('i') ? +q.get('i')! : null, backTo);
+  } else if (p[0] === 'film' && p[1]) {
+    const id = decodeURIComponent(p[1]), backTo = backOf(q, '#/'), [t] = reviewTitle(id); endSession(); shell(t, '', backTo, null, '', 'session'); cleanup = mountFilm(view, id, backTo);
   } else if (p[0] === 'debrief') {
     const j = Math.max(0, Math.floor(+(q.get('j') ?? 0)) || 0); endSession(); shell('Débrief', '', j ? `#/?j=${j}` : '#/', '#/');
     cleanup = viewDebrief(view, j, q.get('g'), (i, n) => { $('#hright').innerHTML = `<span class="dbn">${i} sur ${n}</span>`; });

@@ -33,8 +33,8 @@ function curve(g: Game, m: Moment | null, cls = ''): string {
 const CURVE_INK = `<svg class="cv-ink" aria-hidden="true"><defs>${[['cvl', 1], ['cva', .3]].map(([id, o]) => `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="100"><stop offset=".5" stop-color="var(--ok)" stop-opacity="${o}"/><stop offset=".5" stop-color="var(--bad)" stop-opacity="${o}"/></linearGradient>`).join('')}</defs></svg>`;
 
 /** La scène d'un moment : la position, le coup joué, la réponse qui le punit, et le bon coup. */
-interface Scene { fens: [string, string, string]; played: Move; reply: Move | null; best: Move | null }
-function sceneOf(g: Game, m: Moment, fen: string): Scene {
+export interface Scene { fens: [string, string, string]; played: Move; reply: Move | null; best: Move | null }
+export function sceneOf(g: Game, m: Moment, fen: string): Scene {
   const uci = (f: string, u?: string | null): [Move | null, string] => { if (!u) return [null, f]; const c = new Chess(f), x = tryMove(c, uciToObj(u)); return [x, c.fen()]; };
   const c = new Chess(fen), played = c.move(g.sans[m.ply]), [reply, f2] = uci(c.fen(), g.ev?.[m.ply + 1]?.b ?? undefined), [best] = uci(fen, g.ev?.[m.ply]?.b ?? faultAt(g, m.ply)?.best.uci);
   return { fens: [fen, c.fen(), f2], played, reply, best: best && best.san !== played.san ? best : null };
@@ -59,7 +59,7 @@ async function show(card: HTMLElement, g: Game, S: Scene, step: Step, slide: boo
 }
 
 /** Le titre : la cause de la bascule pour une partie non gagnée, la façon de gagner sinon. */
-function why(g: Game, m: Moment | null, fens: string[], moves: ReturnType<typeof replay>['moves']): string {
+export function why(g: Game, m: Moment | null, fens: string[], moves: ReturnType<typeof replay>['moves']): string {
   const r = range(g)!;
   if (g.res === 'W') return r[1] <= 100 - WON ? 'Revenu de loin' : (g.st?.acc ?? 0) >= 90 && r[1] >= 40 ? 'Partie maîtrisée' : 'Son erreur, bien exploitée';
   if (!m) return g.rr === 'timeout' ? 'Perdue au temps' : 'Aucune grosse erreur';
