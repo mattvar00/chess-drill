@@ -1,5 +1,5 @@
 /** Apparence : palette, mode clair ou sombre, couleurs du plateau. Gardée aussi hors de la base pour être appliquée avant le premier affichage. */
-export const PALETTES = [['cobalt', 'Cobalt'], ['marine', 'Marine et citron'], ['bordeaux', 'Bordeaux']] as const;
+export const PALETTES = [['marine', 'Marine'], ['graphite', 'Graphite'], ['sapin', 'Sapin']] as const;
 export const MODES = [['auto', 'Auto'], ['clair', 'Clair'], ['sombre', 'Sombre']] as const;
 export const BOARDS = [['theme', 'Assorti'], ['wood', 'Bois'], ['green', 'Vert']] as const;
 export interface Look { palette: string; mode: string; board: string }

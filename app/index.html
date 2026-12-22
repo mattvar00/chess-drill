@@ -13,7 +13,7 @@
 <script>
 /* Apparence choisie, appliquée avant le premier affichage pour éviter un éclair de la palette par défaut. */
 try { var l = JSON.parse(localStorage.getItem('cd_look') || '{}') || {}, r = document.documentElement;
-  if (/^(cobalt|marine|bordeaux)$/.test(l.palette)) r.dataset.palette = l.palette;
+  if (/^(marine|graphite|sapin)$/.test(l.palette)) r.dataset.palette = l.palette;
   if (/^(clair|sombre|auto)$/.test(l.mode)) r.dataset.mode = l.mode === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'sombre' : 'clair') : l.mode;
 } catch (e) {}
 </script>

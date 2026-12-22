@@ -1,29 +1,12 @@
 /*
  * Système visuel de Chess Drill.
- * Trois palettes (cobalt, marine et citron, bordeaux), chacune en clair et en sombre.
+ * Trois fonds (marine, graphite, sapin), chacune en clair et en sombre.
  * Deux contextes de couleur : le fond de l'app, et les cartes posées dessus (.surf).
  * Les composants ne lisent que les variables --c-*, redéfinies dans chaque contexte :
- * un même bouton est donc lisible sur le fond bleu vif du cobalt comme sur une carte blanche.
+ * un même bouton est donc lisible sur le fond comme sur une carte.
  */
 
 /* ---------- palettes ---------- */
-[data-palette="cobalt"][data-mode="clair"]{
-  --ground:#1257E6; --surface:#FFFFFF; --ink:#0B1B3F; --mute:#4B5B7C; --line:#E1E7F3; --chev:#8A97B5;
-  --accent:#1257E6; --on-accent:#FFFFFF; --accent-text:#1257E6; --soft:#E3ECFF; --soft-ink:#1257E6;
-  --sq-l:#E6EEFF; --sq-d:#6C98EE; --hl-l:#FFE27A; --hl-d:#D9B84A;
-  /* sur le fond bleu : texte blanc, action principale blanche, actions secondaires en voile */
-  --g-ink:#FFFFFF; --g-mute:#DCE7FF; --g-ok:#BDF5D2; --g-bad:#FFD3CC; --g-link:#FFFFFF;
-  --g-accent:#FFFFFF; --g-on-accent:#1257E6; --g-pend:rgba(255,255,255,.3); --g-cur:#FFFFFF;
-  --g-btn:rgba(255,255,255,.18); --g-btn-ink:#FFFFFF; --g-btn-line:transparent;
-  --g-track:rgba(255,255,255,.18); --g-seg-on:#FFFFFF; --g-seg-on-ink:#1257E6;
-  --chip-bg:rgba(255,255,255,.18); --chip-ink:#FFFFFF; --due-ink:#0F47BF;
-  --cur-move-bg:#FFFFFF; --cur-move-ink:#1257E6;
-}
-[data-palette="cobalt"][data-mode="sombre"]{
-  --ground:#0A1330; --surface:#131F47; --ink:#F2F5FF; --mute:#9FB0D6; --line:#22305E; --chev:#5F719E;
-  --accent:#4C8DFF; --on-accent:#061029; --accent-text:#7FB0FF; --soft:#1B2C63; --soft-ink:#7FB0FF;
-  --sq-l:#BFD0F2; --sq-d:#4A72C2; --hl-l:#E3CC6E; --hl-d:#AE963C;
-}
 [data-palette="marine"][data-mode="clair"]{
   --ground:#F3F4EF; --surface:#FFFFFF; --ink:#0F1E36; --mute:#53607A; --line:#E2E4DE; --chev:#8A93A3;
   --accent:#0F1E36; --on-accent:#F7E11A; --accent-text:#0F1E36; --soft:#F7E11A; --soft-ink:#0F1E36;
@@ -34,15 +17,25 @@
   --accent:#F7E11A; --on-accent:#0B1626; --accent-text:#F3F5F8; --soft:#263650; --soft-ink:#F3F5F8; --mark:#F7E11A;
   --sq-l:#C8D3E6; --sq-d:#5E7FB0; --hl-l:#F7E11A; --hl-d:#C9B70F;
 }
-[data-palette="bordeaux"][data-mode="clair"]{
-  --ground:#FAF1F1; --surface:#FFFFFF; --ink:#3B0F1E; --mute:#7A5560; --line:#F0DEE0; --chev:#B79AA2;
-  --accent:#8E1838; --on-accent:#FFFFFF; --accent-text:#8E1838; --soft:#F8E1E5; --soft-ink:#8E1838;
-  --sq-l:#F6E4E6; --sq-d:#C98A98; --hl-l:#F9E3A0; --hl-d:#D6B36A;
+[data-palette="graphite"][data-mode="clair"]{
+  --ground:#F4F4F2; --surface:#FFFFFF; --ink:#1C1C1B; --mute:#5F5F5A; --line:#E3E3DF; --chev:#8F8F89;
+  --accent:#1C1C1B; --on-accent:#F7E11A; --accent-text:#1C1C1B; --soft:#F7E11A; --soft-ink:#1C1C1B;
+  --sq-l:#EFEEE8; --sq-d:#A09F97; --hl-l:#F7E11A; --hl-d:#C9B70F;
 }
-[data-palette="bordeaux"][data-mode="sombre"]{
-  --ground:#1A0C12; --surface:#27131B; --ink:#FBEFF1; --mute:#C2A3AB; --line:#3A1F29; --chev:#7D5B65;
-  --accent:#F06A8E; --on-accent:#2A0A14; --accent-text:#F58CA8; --soft:#3D1A27; --soft-ink:#F58CA8;
-  --sq-l:#E3C4CB; --sq-d:#A8667A; --hl-l:#EFD58A; --hl-d:#BF9B4E;
+[data-palette="graphite"][data-mode="sombre"]{
+  --ground:#161616; --surface:#212121; --ink:#F4F4F2; --mute:#A6A6A1; --line:#333331; --chev:#73736E;
+  --accent:#F7E11A; --on-accent:#161616; --accent-text:#F4F4F2; --soft:#373735; --soft-ink:#F4F4F2; --mark:#F7E11A;
+  --sq-l:#DAD9D2; --sq-d:#8C8B84; --hl-l:#F7E11A; --hl-d:#C9B70F;
+}
+[data-palette="sapin"][data-mode="clair"]{
+  --ground:#EFF3EE; --surface:#FFFFFF; --ink:#12281F; --mute:#50645A; --line:#DDE5DE; --chev:#84958C;
+  --accent:#12281F; --on-accent:#F7E11A; --accent-text:#12281F; --soft:#F7E11A; --soft-ink:#12281F;
+  --sq-l:#EAF0E4; --sq-d:#7FA58A; --hl-l:#F7E11A; --hl-d:#C9B70F;
+}
+[data-palette="sapin"][data-mode="sombre"]{
+  --ground:#0E1A16; --surface:#182822; --ink:#F2F6F1; --mute:#9DB0A6; --line:#273B33; --chev:#657B70;
+  --accent:#F7E11A; --on-accent:#0E1A16; --accent-text:#F2F6F1; --soft:#2B4238; --soft-ink:#F2F6F1; --mark:#F7E11A;
+  --sq-l:#D5E0D2; --sq-d:#6B9279; --hl-l:#F7E11A; --hl-d:#C9B70F;
 }
 /* valeurs communes : ce qu'une palette ne précise pas se déduit de ses couleurs de base */
 [data-palette]{
@@ -55,12 +48,12 @@
   --cur-move-bg:var(--soft); --cur-move-ink:var(--soft-ink);
 }
 [data-mode="clair"]{
-  --ok:#1A7F45; --bad:#B3261E; --inacc:#8A6A00; --mist:#C2410C; --great:#1F5FBF; --brill:#0E7C86; --on-k:#FFFFFF; --g-track:var(--line); --s-track:var(--line); --field:var(--surface);
+  --evb:#3A3F47; --ok:#1A7F45; --bad:#B3261E; --inacc:#8A6A00; --mist:#C2410C; --great:#1F5FBF; --brill:#0E7C86; --on-k:#FFFFFF; --g-track:var(--line); --s-track:var(--line); --field:var(--surface);
   --seg-on:var(--surface); --seg-on-ink:var(--ink); --seg-shadow:0 1px 2px rgba(10,15,30,.1);
   --s-btn:var(--surface); --s-btn-line:var(--line);
 }
 [data-mode="sombre"]{
-  --ok:#5FC58A; --bad:#F2877B; --inacc:#E3C55A; --mist:#F29A5B; --great:#7FB0FF; --brill:#4FD1C5; --on-k:#10131C; --g-track:var(--surface); --s-track:var(--ground); --field:var(--ground);
+  --evb:var(--soft); --ok:#5FC58A; --bad:#F2877B; --inacc:#E3C55A; --mist:#F29A5B; --great:#7FB0FF; --brill:#4FD1C5; --on-k:#10131C; --g-track:var(--surface); --s-track:var(--ground); --field:var(--ground);
   --seg-on:var(--soft); --seg-on-ink:var(--soft-ink); --seg-shadow:none;
   --s-btn:var(--soft); --s-btn-line:transparent;
 }
@@ -612,10 +605,10 @@ body.focus.withtabs main{padding-bottom:calc(var(--tabs) + 28px + env(safe-area-
 .bwrap{display:flex}
 .bwrap>.board{flex:1;min-width:0}
 @media(max-width:899px) and (orientation:portrait){body.fit .bwrap>.board{flex:none}}
-.evbar{flex:none;width:8px;display:flex;flex-direction:column;justify-content:flex-end;background:#2A3550}
+.evbar{flex:none;width:8px;display:flex;flex-direction:column;justify-content:flex-end;background:var(--evb)}
 .evbar b{display:block;height:50%;background:#F3F5F8;transition:height .25s ease-out}
 /* la partie remplie est la tienne, en bas comme tes pièces : sombre quand tu as les Noirs */
-.evbar.b{background:#F3F5F8}.evbar.b b{background:#2A3550}
+.evbar.b{background:#F3F5F8}.evbar.b b{background:var(--evb)}
 .coachb{display:flex;flex-direction:column;gap:6px;padding:14px 16px;border-radius:16px;background:var(--surface)}
 .rvside{display:flex;flex-direction:column;gap:14px}
 .rvbar{z-index:6;display:grid;grid-template-columns:56px minmax(0,1fr) 56px;gap:8px;background:var(--ground)}
@@ -699,7 +692,7 @@ body.focus.withtabs main{padding-bottom:calc(var(--tabs) + 28px + env(safe-area-
 .xpday b{font-size:14px}.xpday small{font-size:11px;color:var(--mute)}
 .ring{position:relative;display:inline-grid;place-items:center;width:40px;height:40px;flex:none}
 .ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
-.ring circle{fill:none;stroke-width:4.5}.ring .rt{stroke:#2A3550}.ring .rv{stroke:var(--accent-text);stroke-linecap:round}
+.ring circle{fill:none;stroke-width:4.5}.ring .rt{stroke:var(--line)}.ring .rv{stroke:var(--accent-text);stroke-linecap:round}
 .ring b{font-size:11px;font-weight:800}
 .punits{display:flex;gap:6px;overflow-x:auto;margin:0 calc(-1*var(--pad));padding:0 var(--pad);scrollbar-width:none}
 .punits::-webkit-scrollbar{display:none}
@@ -900,10 +893,10 @@ button.quiet{border:0;background:none;width:100%}
 /* le coach : un pion qui parle, sa bulle à droite */
 .crow{display:flex;align-items:flex-start;gap:10px}
 .pawnc{flex:none;width:44px;height:44px;border-radius:50%;background:var(--surface-2,var(--surface));box-shadow:0 0 0 2px var(--mood,transparent)}
-.pawnc .body{fill:var(--accent)}.pawnc .face{fill:var(--on-accent)}
-.pawnc .ln{fill:none;stroke:var(--on-accent);stroke-width:2.2;stroke-linecap:round}
+.pawnc .body{fill:#F7E11A}.pawnc .face{fill:#161616}
+.pawnc .ln{fill:none;stroke:#161616;stroke-width:2.2;stroke-linecap:round}
 .pawnc .eye{fill:#fff}
-.pawnc .crown{fill:#fff;stroke:var(--on-accent);stroke-width:1.2;stroke-linejoin:round}
+.pawnc .crown{fill:#fff;stroke:#161616;stroke-width:1.2;stroke-linejoin:round}
 .pawnc.m-happy,.pawnc.m-party{--mood:var(--ok)}.pawnc.m-oops{--mood:var(--bad)}
 .cbub{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:4px 16px 16px 16px;background:var(--surface)}
 .cbub p{margin:0}

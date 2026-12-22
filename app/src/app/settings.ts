@@ -11,13 +11,13 @@ export function viewSettings(root: HTMLElement) {
   const s = store.state.settings, L = look();
   root.innerHTML = `
     <section class="grp"><h2>Apparence</h2><div class="surf card padded stackc">
-      <p class="flabel" id="lPal">Couleurs</p>
+      <p class="flabel" id="lPal">Fond</p>
       <div class="swatches" role="radiogroup" aria-labelledby="lPal">${PALETTES.map(([v, l]) => `<label><input type="radio" name="palette" value="${v}" ${L.palette === v ? 'checked' : ''}><span class="sw" data-palette="${v}" data-mode="${shownMode()}"></span><span>${l}</span></label>`).join('')}</div>
       <p class="flabel" id="lMode">Mode</p>
       <div class="seg" role="radiogroup" aria-labelledby="lMode">${radios('mode', MODES, L.mode)}</div>
       <p class="flabel" id="lBoard">Échiquier</p>
       <div class="seg" role="radiogroup" aria-labelledby="lBoard">${radios('board', BOARDS, L.board)}</div>
-      <p class="hint">Assorti suit les couleurs choisies. Vert reprend le plateau par défaut de chess.com, pour t'entraîner sur ce que tu vois en partie.</p>
+      <p class="hint">Assorti suit le fond choisi. Vert reprend le plateau par défaut de chess.com, pour t'entraîner sur ce que tu vois en partie.</p>
     </div></section>
     <section class="grp"><h2>Tes parties et ta progression</h2><div class="surf card padded">
       <form id="fSync" class="form">
