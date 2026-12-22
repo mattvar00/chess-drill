@@ -1770,3 +1770,18 @@ body.focus main>.empty{padding:16px var(--pad)}
 .fl-cv i{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 3px var(--ground)}
 .fl-end{flex:none;display:grid;align-items:center;min-height:76px;padding:12px var(--pad) calc(12px + env(safe-area-inset-bottom));margin-top:auto}.fl-end .actions{padding:0}
 .fl-skip{text-align:center;font-size:13px;color:var(--mute)}
+
+.film>.fl-stage{display:flex;flex-direction:column;flex:1;min-height:0}
+/* le film joué dans la carte de l'accueil : l'échiquier à gauche, tes chances à droite, la courbe dessous */
+.poster{display:block;overflow:hidden;border-radius:16px;background:var(--surface);color:var(--ink);text-decoration:none}
+.po-h{display:block;padding:12px 14px 10px;font:650 15px/1.25 var(--f-text)}
+.poster .fl-stage{display:grid;grid-template-columns:168px minmax(0,1fr);height:228px;grid-template-rows:168px 60px;padding-left:14px}
+.poster .fl-view{width:168px;border-radius:10px;margin:0}
+.poster .fl-say{flex-direction:column;align-items:flex-start;gap:10px;min-height:0;padding:14px 12px 0 14px}
+.poster .fl-n{min-width:0;font-size:44px}.poster .fl-n small{font-size:20px}.poster .fl-t b{font-size:16px}.poster .fl-t span{font-size:13px}.poster .fl-t{min-height:58px}
+.poster .fl-cv{grid-column:1/-1;margin:8px 0 8px -14px;min-height:0;max-height:none}.poster .fl-cv i{width:10px;height:10px;margin:-5px 0 0 -5px;box-shadow:0 0 0 3px var(--surface)}
+.poster .mvb{font-size:9px}
+@media(min-width:900px){.poster{max-width:560px}}
+.anl .an-h:has(.an-f){align-items:center;margin-bottom:8px}.anl .an-h h2{margin:0}
+.an-f{display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:600;color:var(--ink);text-decoration:none;padding:8px 0;margin:-8px 0}.an-f .ic{width:18px;height:18px}
+

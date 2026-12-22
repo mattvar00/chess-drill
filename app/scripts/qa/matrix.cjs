@@ -64,6 +64,9 @@ const only = process.argv[2] ? +process.argv[2] : null;
         if (!await until(page, () => /Il joue/.test(document.querySelector('#coach')?.innerText || ''), 30000)) flag('Arena → l\'adversaire ne répond pas');
         await note(page, 'Arena, en partie'); still('Arena, coup après coup', f0, await Q.frame(page));
         await tap(page, '#aStop', 200); if (!await until(page, () => !!document.querySelector('#aAgain'), 60000)) flag('Arena → le bilan n\'arrive pas'); await page.waitForTimeout(400); await note(page, 'Arena, bilan'); }
+      // le film d'une partie : au départ, sur le moment, à la fin (les boutons sont là)
+      for (const id of ['9000017', '9000006']) { await L.go(page, '#/film/' + id, 1000); const T = await page.evaluate(() => { const f = document.querySelector('#film')?.film; return f ? [300, f.hit + 400, f.end] : null; }); if (!T) { flag('film → il ne démarre pas'); continue; }
+        for (const [k, t] of T.entries()) { await page.evaluate(t => document.querySelector('#film').film.draw(t), t); await page.waitForTimeout(400); await note(page, 'film, ' + ['départ', 'moment', 'fin'][k]); } if (await page.$eval('#acts', e => e.hidden)) flag('film → la fin n\'a pas de bouton'); }
       // la même ouverture que dans une vraie partie : l'adversaire en rejoue les coups, et la partie s'arrête d'elle-même au 12e coup avec un verdict
       { const sans = 'e4 c5 h3 Nc6 Nf3 e5 Bc4 Nf6 Ng5 d5 exd5 Nxd5'.split(' '), c = new Chess(); await L.go(page, '#/arena/B2?g=9000009', 1500); await note(page, 'refaire son ouverture, départ');
         for (let i = 0; i < 12; i++) { const m = c.move(sans[i]); if (i % 2) await play(page, m.from, m.to); else if (!await until(page, s => (document.querySelector('#coach')?.innerText || '').includes('Il joue ' + s + '.'), 15000, sans[i])) { flag('refaire son ouverture → il ne rejoue pas ' + sans[i]); break; } }

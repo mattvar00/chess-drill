@@ -74,20 +74,14 @@ function scenario(g: Game): Film | null {
   F.end = t; return F;
 }
 
-export function mountFilm(root: HTMLElement, id: string, back: string): () => void {
-  let dead = false, raf = 0;
-  root.innerHTML = '<p class="status">Chargement de la partie…</p>';
-  void fullGame(id).then(g => {
-    if (dead) return; const F = g && scenario(g), w = g && myWp(g);
-    if (!g || !F || !w) { location.replace(gameUrl(id, undefined, back)); return; }
+/** Monte la scène d'un film dans `root` et renvoie de quoi peindre un instant. Sert au plein écran comme à la carte de l'accueil. */
+function stage(root: HTMLElement, g: Game, F: Film, w: number[]): (t: number) => void {
     const me = g.color, m = momentOf(g), n = F.last, y = (v: number) => 6 + (100 - v) * .88, line = w.slice(0, n + 1).map((v, i) => `${(100 * i / n).toFixed(2)},${y(v).toFixed(2)}`).join(' L');
-    const retry = m?.mine && retryFault(id, m.ply) ? `#/partie/${encodeURIComponent(id)}/refaire/${m.ply}?r=${encodeURIComponent(back)}` : '';
-    root.innerHTML = `<div class="film" id="film"><div class="fl-view"><div class="fl-cam" id="cam"><div class="fl-hot" id="hot"></div><div class="fl-ps" id="ps"></div><div class="fl-dim" id="dim"></div></div></div>
+  root.innerHTML = `<div class="fl-view"><div class="fl-cam" id="cam"><div class="fl-hot" id="hot"></div><div class="fl-ps" id="ps"></div><div class="fl-dim" id="dim"></div></div></div>
       <div class="fl-say"><b class="fl-n" id="pct"></b><div class="fl-t" id="cue" aria-live="polite"></div></div>
       <div class="fl-cv" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><defs><linearGradient id="flg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="100"><stop offset=".5" stop-color="var(--ok)"/><stop offset=".5" stop-color="var(--bad)"/></linearGradient><clipPath id="flc"><rect id="clip" x="0" y="-10" width="0" height="120"/></clipPath></defs>
-        <line x1="0" y1="50" x2="100" y2="50" class="fl-mid" vector-effect="non-scaling-stroke"/><path class="fl-ghost" d="M${line}" vector-effect="non-scaling-stroke"/><g clip-path="url(#flc)"><path d="M0,50 L${line} L100,50 Z" fill="url(#flg)" opacity=".22"/><path class="fl-line" d="M${line}" vector-effect="non-scaling-stroke"/></g></svg><i id="dot"></i></div>
-      <div class="fl-end"><p class="fl-skip" id="skip">Toucher pour passer</p><div class="actions" id="acts" hidden>${retry ? `<a class="btn" href="${gameUrl(id, undefined, back)}">L'analyse</a><a class="btn pri" href="${retry}">Rejouer ce coup</a>` : `<a class="btn pri" href="${gameUrl(id, undefined, back)}">Voir l'analyse</a>`}</div></div></div>`;
-    const film = $('#film', root), cam = $('#cam', root), ps = $('#ps', root), hot = $('#hot', root), dim = $('#dim', root), pct = $('#pct', root), cue = $('#cue', root), clip = root.querySelector<SVGRectElement>('#clip')!, dot = $('#dot', root), acts = $('#acts', root), skip = $('#skip', root);
+        <line x1="0" y1="50" x2="100" y2="50" class="fl-mid" vector-effect="non-scaling-stroke"/><path class="fl-ghost" d="M${line}" vector-effect="non-scaling-stroke"/><g clip-path="url(#flc)"><path d="M0,50 L${line} L100,50 Z" fill="url(#flg)" opacity=".22"/><path class="fl-line" d="M${line}" vector-effect="non-scaling-stroke"/></g></svg><i id="dot"></i></div>`;
+    const cam = $('#cam', root), ps = $('#ps', root), hot = $('#hot', root), dim = $('#dim', root), pct = $('#pct', root), cue = $('#cue', root), clip = root.querySelector<SVGRectElement>('#clip')!, dot = $('#dot', root);
     for (const p of F.pieces) { const e = document.createElement('img'); e.src = pieceImg(p.kind); e.alt = ''; ps.appendChild(e); p.el = e; }
     let hotKey = '', cueKey = -1;
     const draw = (t: number) => {
@@ -106,8 +100,34 @@ export function mountFilm(root: HTMLElement, id: string, back: string): () => vo
       const H = F.hot.filter(h => t >= h.t0 && t < h.t1), B = F.badge.filter(b => t >= b.t0 && t < b.t1), key = H.map(h => h.t0).join() + '|' + B.map(b => b.t0).join();
       if (key !== hotKey) { hotKey = key; const place = (q: string) => { const [a, b] = xy(q, me); return `left:${a * 12.5}%;top:${b * 12.5}%`; }; hot.innerHTML = H.flatMap(h => h.sq.map(q => `<i class="${h.cls}" style="${place(q)}"></i>`)).join(''); cam.querySelectorAll('.fl-b').forEach(e => e.remove()); for (const b of B) cam.insertAdjacentHTML('beforeend', `<span class="fl-b" style="${place(b.sq)}"><span class="mvb mvb-${b.cls}">${b.text}</span></span>`); }
       let k = 0; while (k + 1 < F.cues.length && F.cues[k + 1].t <= t) k++; if (k !== cueKey) { cueKey = k; const c = F.cues[k]; cue.innerHTML = `<b>${c.head}</b><span>${c.text}</span>`; if (t > F.hit - 1000) { cue.classList.remove('in'); void cue.offsetWidth; cue.classList.add('in'); } }
-      const over = t >= F.end; if (acts.hidden === over) { acts.hidden = !over; skip.hidden = over; film.classList.toggle('over', over); }
     };
+    return draw;
+}
+/** Le film joué dans la carte de l'accueil, une fois par ouverture de l'app ; si l'accueil se redessine, il reprend où il en était. */
+const begun = new Map<string, number>();
+export function playInline(el: HTMLElement, id: string): void {
+  void fullGame(id).then(async g => {
+    const F = g && scenario(g), w = g && myWp(g); if (!g || !F || !w || !el.isConnected) return;
+    const draw = stage(el, g, F, w); draw(0); await Promise.all([...el.querySelectorAll('img')].map(i => i.decode().catch(() => 0)));
+    if (!begun.has(id)) begun.set(id, performance.now() + 500);
+    const over = matchMedia('(prefers-reduced-motion:reduce)').matches;
+    const loop = () => { if (!el.isConnected) return; const t = over ? F.end : Math.max(0, Math.min(F.end, performance.now() - begun.get(id)!)); draw(t); el.classList.toggle('over', t >= F.end); if (t < F.end) requestAnimationFrame(loop); };
+    loop();
+  }).catch(() => { /* la carte garde son titre et mène à l'analyse */ });
+}
+
+export function mountFilm(root: HTMLElement, id: string, back: string): () => void {
+  let dead = false, raf = 0;
+  root.innerHTML = '<p class="status">Chargement de la partie…</p>';
+  void fullGame(id).then(g => {
+    if (dead) return; const F = g && scenario(g), w = g && myWp(g);
+    if (!g || !F || !w) { location.replace(gameUrl(id, undefined, back)); return; }
+    const m = momentOf(g);
+    const retry = m?.mine && retryFault(id, m.ply) ? `#/partie/${encodeURIComponent(id)}/refaire/${m.ply}?r=${encodeURIComponent(back)}` : '';
+    root.innerHTML = `<div class="film" id="film"><div class="fl-stage" id="stage"></div>
+      <div class="fl-end"><p class="fl-skip" id="skip">Toucher pour passer</p><div class="actions" id="acts" hidden>${retry ? `<a class="btn" href="${gameUrl(id, undefined, back)}">L'analyse</a><a class="btn pri" href="${retry}">Rejouer ce coup</a>` : `<a class="btn pri" href="${gameUrl(id, undefined, back)}">Voir l'analyse</a>`}</div></div></div>`;
+    const film = $('#film', root), acts = $('#acts', root), skip = $('#skip', root), ps = film, paint = stage($('#stage', root), g, F, w);
+    const draw = (t: number) => { paint(t); const over = t >= F.end; if (acts.hidden === over) { acts.hidden = !over; skip.hidden = over; film.classList.toggle('over', over); } };
     let t0 = 0; const loop = (now: number) => { if (dead) return; t0 ||= now; const t = Math.min(F.end, now - t0); draw(t); if (t < F.end) raf = requestAnimationFrame(loop); };
     const play = () => { cancelAnimationFrame(raf); t0 = 0; if (matchMedia('(prefers-reduced-motion:reduce)').matches) draw(F.end); else raf = requestAnimationFrame(loop); };
     film.addEventListener('click', e => { if ((e.target as HTMLElement).closest('a')) return; if (film.classList.contains('over')) play(); else { cancelAnimationFrame(raf); draw(F.end); } });

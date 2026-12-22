@@ -9,6 +9,7 @@ import { arrowsSvg, miniFen } from '../ui/board';
 import { esc, icon } from '../ui/dom';
 import { fullGame } from './api';
 import { gameUrl } from './games';
+import { playInline } from './film';
 import { DEBRIEF, failed, waiting } from './quick';
 import { store } from './store';
 
@@ -83,7 +84,12 @@ function gameCard(g: Game, back: string): string {
     <div class="ftext dbt"><h2>${why(g, m, fens, moves)}</h2>${was || say ? `<p class="dbs">${was}${esc(say)}</p>` : ''}</div>
     <a class="cvr" href="${url}" aria-label="Revoir la partie">${curve(g, m, 'long')}<span class="cvr-t">${m ? `<b>${m.before} % ${icon('arrow')} ${m.after} %</b>` : ''}<small>${m?.mine && m.secs != null ? `en ${Math.round(m.secs)} s. ` : ''}Revoir ${icon('chev')}</small></span></a>`;
 }
-/** La page d'accueil : une journée de parties. Les chiffres, ce qu'ils disent, chaque partie à toucher, puis quoi faire ensuite (`next`). */
+/** La dernière partie analysée de la journée, en film dans la carte (app/film.ts) ; la toucher l'ouvre en grand. */
+function poster(day: Game[], j: number): string {
+  const g = day.find(x => x.st && momentOf(x)); if (!g) return '';
+  return `<a class="poster" href="#/film/${encodeURIComponent(g.id)}${j ? `?r=${encodeURIComponent('#/?j=' + j)}` : ''}" aria-label="Le film en grand : ${RES[g.res].toLowerCase()} contre ${esc(g.opp)}"><b class="po-h">${RES[g.res]} contre ${esc(g.opp)}</b><span class="fl-stage" data-film="${esc(g.id)}"></span></a>`;
+}
+/** La page d'accueil : une journée de parties. Le film de la dernière, les chiffres, ce qu'ils disent, chaque partie à toucher, puis quoi faire ensuite (`next`). */
 export function dayPage(root: HTMLElement, j: number, next: string, tools: string): void {
   const days = playedDays(); j = Math.max(0, Math.min(days.length - 1, j)); const day = days[j];
   const f = dayFacts(day, store.games), left = j ? 0 : waiting().length, words = f.ready ? dayWords(f) : [], q = j ? `j=${j}&` : '';
@@ -91,15 +97,16 @@ export function dayPage(root: HTMLElement, j: number, next: string, tools: strin
   const part = (n: number, one: string, many: string, c: string) => n ? `<span class="wdl-${c}" style="flex:${n}"><i></i><b>${n}</b> ${n > 1 ? many : one}</span>` : '', de = f.elo ? f.elo[1] - f.elo[0] : 0;
   root.innerHTML = `${CURVE_INK}<header class="pagehead dy-h"><h1>${when(day[0].t)}</h1><span class="dy-t">${nav(j + 1, 'back', 'Journée précédente', j + 1 < days.length)}${nav(j - 1, 'chev', 'Journée suivante', j > 0)}${tools}</span></header>
     <section class="dy">
+      ${poster(day, j)}
       <p class="dy-w">${words[0] ?? `${day.length} partie${day.length > 1 ? 's' : ''}, le moteur les lit.`}</p>
       <div class="dy-b">${part(f.w, 'gagnée', 'gagnées', 'w')}${part(f.d, 'nulle', 'nulles', 'd')}${part(f.l, 'perdue', 'perdues', 'l')}</div>
       <div class="cvgrid">${day.map((g, i) => `<a class="cvt r-${g.res}" style="--i:${i}" href="#/debrief?${q}g=${encodeURIComponent(g.id)}" aria-label="${RES[g.res]} contre ${esc(g.opp)}${g.st?.acc != null ? `, ${g.st.acc} % de précision` : ', pas encore analysée'}">${curve(g, g.st ? momentOf(g) : null)}<span>${g.st?.acc ?? ''}</span></a>`).join('')}</div>
       <p class="dy-k">${left && !failed.engine ? `Analyse en cours : ${day.length - left} sur ${day.length}.` : 'Tes chances du début à la fin, et ta précision.'}${f.elo ? `<b>${de > 0 ? '+' : de < 0 ? '−' : ''}${Math.abs(de)} Elo, ${f.elo[1]}</b>` : ''}</p>
       ${words[1] ? `<p class="dy-w2">${words[1]}</p>` : ''}
-      <a class="btn pri block" href="#/debrief${j ? `?j=${j}` : ''}">Voir les moments clés</a>
     </section>
     ${next}
     <a class="quiet dy-all" href="#/progres?v=parties">Toutes tes parties</a>`;
+  const fl = root.querySelector<HTMLElement>('[data-film]'); if (fl) playInline(fl, fl.dataset.film!);
 }
 
 /** Les cartes d'une journée, une par partie : on glisse de l'une à l'autre. */
