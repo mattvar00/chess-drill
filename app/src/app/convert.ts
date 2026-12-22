@@ -28,6 +28,8 @@ function startPly(g: Game): number | null {
   let s: number | null = null; for (let i = 0; i < Math.min(w.length, g.sans.length); i++) if (mine(i) && w[i] >= 75) s = i;
   return s;
 }
+/** Où reprendre une partie que tu gagnais sans l'avoir gagnée ; null pour les autres. */
+export const winLost = (g: Game): number | null => (thrown([g]).length ? startPly(g) : null);
 /** Les positions à conclure, des plus récentes aux plus anciennes. */
 export function convertList(): { g: Game; ply: number; fen: string; w: number }[] {
   return thrown(store.games.filter(g => !store.state.ignored[g.id])).sort((a, b) => b.t - a.t).flatMap(g => {
@@ -37,11 +39,12 @@ export function convertList(): { g: Game; ply: number; fen: string; w: number }[
   });
 }
 
-export function mountConvert(root: HTMLElement, k: number, setSub: (t: string) => void): () => void {
-  const all = convertList(), pos = all[k];
-  if (!pos) { root.innerHTML = `<section class="empty"><p>${all.length ? 'Série terminée.' : 'Pas encore de position gagnante laissée filer : bonne nouvelle.'}</p><a class="btn pri block" href="#/progres">Retour aux progrès</a></section>`; return () => {}; }
-  const side = pos.g.color, startFen = pos.fen, inSeries = k % SERIES, next = inSeries + 1 < SERIES && all[k + 1] ? `#/conclure?k=${k + 1}` : null;
-  setSub(`Position ${inSeries + 1} sur ${Math.min(SERIES, all.length - (k - inSeries))}`);
+/** `one` : une seule partie (« Finis-la », à la fin de son film), puis retour d'où l'on vient. Sinon, la k-ième position de la liste. */
+export function mountConvert(root: HTMLElement, k: number, setSub: (t: string) => void, one?: { id: string; back: string }): () => void {
+  const all = convertList().filter(x => !one || x.g.id === one.id), pos = all[one ? 0 : k], leave = one?.back ?? '#/progres';
+  if (!pos) { root.innerHTML = `<section class="empty"><p>${all.length ? 'Série terminée.' : 'Pas encore de position gagnante laissée filer : bonne nouvelle.'}</p><a class="btn pri block" href="${leave}">Retour</a></section>`; return () => {}; }
+  const side = pos.g.color, startFen = pos.fen, inSeries = k % SERIES, next = !one && inSeries + 1 < SERIES && all[k + 1] ? `#/conclure?k=${k + 1}` : null;
+  setSub(one ? `Contre ${pos.g.opp}` : `Position ${inSeries + 1} sur ${Math.min(SERIES, all.length - (k - inSeries))}`);
   root.innerHTML = `<div class="trainer cours"><div class="tboard"><div id="board"></div></div>
     <div class="tside"><div class="tmain"><div class="coach" id="coach" aria-live="polite"></div><div class="actions" id="actions"></div></div></div></div>`;
   coachUnderBoard($('.trainer', root), $('#coach', root));
@@ -54,7 +57,7 @@ export function mountConvert(root: HTMLElement, k: number, setSub: (t: string) =
   const btns = (won = false) => {
     actions.className = over ? 'actions tduo' : 'actions';   // la fin tient sur un rang, comme à la fin d'une ligne : l'échiquier ne bouge pas
     actions.innerHTML = over
-      ? `<button class="btn" id="cAgain">${icon('restart')}Rejouer</button>${next ? `<a class="btn pri" href="${next}">Position suivante</a>` : `<a class="btn pri" href="#/progres">Terminer</a>`}`
+      ? `<button class="btn" id="cAgain">${icon('restart')}Rejouer</button>${next ? `<a class="btn pri" href="${next}">Position suivante</a>` : `<a class="btn pri" href="${leave}">Terminer</a>`}`
       : `<button class="btn" id="cHint">${icon('bulb')}Indice</button><a class="btn" href="#/partie/${encodeURIComponent(pos.g.id)}?i=${pos.ply}&r=${encodeURIComponent(location.hash)}">Voir la partie</a>`;
     actions.querySelector('#cAgain')?.addEventListener('click', restart); actions.querySelector('#cHint')?.addEventListener('click', hint); void won;
   };
