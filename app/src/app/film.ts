@@ -103,17 +103,30 @@ function stage(root: HTMLElement, g: Game, F: Film, w: number[]): (t: number) =>
     };
     return draw;
 }
-/** Le film joué dans la carte de l'accueil, une fois par ouverture de l'app ; si l'accueil se redessine, il reprend où il en était. */
-const begun = new Map<string, number>();
+/**
+ * Le film dans la carte de l'accueil. Il se joue tout seul pour une partie jamais vue, une seule fois ; ensuite la carte reste sur
+ * l'image de fin (le bon coup). Il attend d'être à l'écran, se met en pause quand on fait défiler ou qu'on quitte l'app,
+ * et reprend où il en était si l'accueil se redessine.
+ */
+const SEEN = 'cd_film', played = new Map<string, number>();
+const seen = (): string[] => { try { return JSON.parse(localStorage.getItem(SEEN) ?? '[]') as string[]; } catch { return []; } };
+export const markSeen = (id: string) => { try { localStorage.setItem(SEEN, JSON.stringify([id, ...seen().filter(x => x !== id)].slice(0, 50))); } catch { /* stockage indisponible : le film se rejouera */ } };
 export function playInline(el: HTMLElement, id: string): void {
   void fullGame(id).then(async g => {
     const F = g && scenario(g), w = g && myWp(g); if (!g || !F || !w || !el.isConnected) return;
-    const draw = stage(el, g, F, w); draw(0); await Promise.all([...el.querySelectorAll('img')].map(i => i.decode().catch(() => 0)));
-    if (!begun.has(id)) begun.set(id, performance.now() + 500);
-    const over = matchMedia('(prefers-reduced-motion:reduce)').matches;
-    const loop = () => { if (!el.isConnected) return; const t = over ? F.end : Math.max(0, Math.min(F.end, performance.now() - begun.get(id)!)); draw(t); el.classList.toggle('over', t >= F.end); if (t < F.end) requestAnimationFrame(loop); };
-    loop();
-  }).catch(() => { /* la carte garde son titre et mène à l'analyse */ });
+    const draw = stage(el, g, F, w), end = () => { draw(F.end); el.classList.add('over'); };
+    if (matchMedia('(prefers-reduced-motion:reduce)').matches || (seen().includes(id) && !played.has(id))) { end(); return; }
+    let t = played.get(id) ?? -500, prev = 0, visible = false; draw(Math.max(0, t));
+    await Promise.all([...el.querySelectorAll('img')].map(i => i.decode().catch(() => 0)));
+    const eye = new IntersectionObserver(e => { visible = e[e.length - 1].intersectionRatio >= .6; }, { threshold: [0, .6, 1] }); eye.observe(el);
+    const loop = (now: number) => {
+      if (!el.isConnected) { eye.disconnect(); return; }
+      if (visible) t += Math.min(60, prev ? now - prev : 0); prev = now; played.set(id, t);   // un onglet caché ne reçoit plus d'images : le film s'arrête de lui-même
+      if (t >= F.end) { eye.disconnect(); markSeen(id); end(); return; }
+      draw(Math.max(0, t)); requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+  }).catch(() => { /* la carte garde son titre et mène au film en grand */ });
 }
 
 export function mountFilm(root: HTMLElement, id: string, back: string): () => void {
@@ -126,6 +139,7 @@ export function mountFilm(root: HTMLElement, id: string, back: string): () => vo
     const retry = m?.mine && retryFault(id, m.ply) ? `#/partie/${encodeURIComponent(id)}/refaire/${m.ply}?r=${encodeURIComponent(back)}` : '';
     root.innerHTML = `<div class="film" id="film"><div class="fl-stage" id="stage"></div>
       <div class="fl-end"><p class="fl-skip" id="skip">Toucher pour passer</p><div class="actions" id="acts" hidden>${retry ? `<a class="btn" href="${gameUrl(id, undefined, back)}">L'analyse</a><a class="btn pri" href="${retry}">Rejouer ce coup</a>` : `<a class="btn pri" href="${gameUrl(id, undefined, back)}">Voir l'analyse</a>`}</div></div></div>`;
+    markSeen(id); played.set(id, F.end);
     const film = $('#film', root), acts = $('#acts', root), skip = $('#skip', root), ps = film, paint = stage($('#stage', root), g, F, w);
     const draw = (t: number) => { paint(t); const over = t >= F.end; if (acts.hidden === over) { acts.hidden = !over; skip.hidden = over; film.classList.toggle('over', over); } };
     let t0 = 0; const loop = (now: number) => { if (dead) return; t0 ||= now; const t = Math.min(F.end, now - t0); draw(t); if (t < F.end) raf = requestAnimationFrame(loop); };
