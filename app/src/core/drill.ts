@@ -40,6 +40,15 @@ export function refBranch(g: Game, branches: Record<string, BranchRef>): string 
   const ids = (g.a.branches || []).filter(id => branches[id]);
   return ids.find(id => branches[id].sys.statut === 'joué') ?? ids[0] ?? null;
 }
+/**
+ * La partie est-elle vraiment arrivée dans l'ouverture de sa ligne de référence ? Non quand l'adversaire est sorti avant les coups
+ * qui la définissent : après 1.e4 c5 2.h3, la ligne la plus proche est une Sveshnikov, mais la partie n'en est pas une.
+ */
+export function inOpening(g: Game, branches: Record<string, BranchRef>): boolean {
+  const id = refBranch(g, branches); if (!id) return false; if (g.a.status !== 'gap' || g.a.ply == null) return true;
+  const L = branches[id].sys.branches.map(b => b.moves.map(m => m.san)), ply = g.a.ply;
+  return !L.every(l => l.length > ply && l.slice(0, ply + 1).every((m, i) => m === L[0][i]));
+}
 /** Classes de coup aussi bons que le cours (à moins de 5 points de chances du meilleur coup, environ 0,3 pion en position égale). */
 const AS_GOOD = new Set(['best', 'good']);
 /** Tu as quitté le cours, mais avec un coup que le moteur juge aussi bon : ce n'est pas une faute à corriger. */

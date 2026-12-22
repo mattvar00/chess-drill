@@ -1,14 +1,18 @@
 /**
- * Arena : une partie d'ouverture jouée jusqu'au 25e coup contre les coups réels des joueurs 1800-2200 de Lichess
- * (blitz et rapide). Hors de la base, Stockfish prend le relais. Aucune aide pendant la partie.
- * À la fin, le moteur relit la partie : verdict sur la position finale, le moment où tu as quitté ton cours,
- * et tes plus grosses erreurs, qui partent dans Fautes comme celles de tes vraies parties.
+ * Arena : une ouverture jouée contre les coups réels des joueurs 1800-2200 de Lichess (blitz et rapide), environ deux minutes.
+ * La partie s'arrête au 12e coup, ou un peu plus loin tant qu'on est tous les deux dans le cours : on joue l'ouverture, pas la suite.
+ * L'adversaire entre toujours dans l'ouverture choisie. Lancée depuis une vraie partie (`g`), il rejoue d'abord les coups de cet adversaire-là.
+ * Hors de la base, Maia puis Stockfish prennent le relais. Aucune aide pendant la partie ; le moteur la lit au fur et à mesure,
+ * et le verdict (tes chances, en pourcentage) tombe tout de suite à la fin. Les erreurs partent dans Fautes comme celles des vraies parties.
  */
 import { Chess, fenKey, tryMove, uciOf, uciToObj, type Move } from '../core/chess';
 import { analyseGame } from '../core/book';
 import { buildFault, FAULT_LOSS, type Fault, type RawEval } from '../core/analysis';
 import { winPct } from '../core/winpct';
-import type { Color } from '../core/types';
+import type { Color, Game } from '../core/types';
+import { inOpening, refBranch } from '../core/drill';
+import { ecoName } from '../core/review';
+import { myWp } from '../core/stats';
 import { mainEngine, type EngineResult } from '../engine/stockfish';
 import { Board } from '../ui/board';
 import { coachUnderBoard, coachSay, type Mood } from '../ui/coach';
@@ -18,14 +22,36 @@ import { BOOK, BR, REP, addFaults, logEvents, save, store } from './store';
 import { evId, type Ev } from '../core/journal';
 import { maiaLoad, maiaMoves, pickMaia } from '../engine/maia';
 import { lineUrl } from './session';
+import { famOf } from './trunk';
 
 export type ArenaMode = 'r' | 'p';
-export interface ArenaRec { t: number; sys: string; mode: ArenaMode; w: number; verdict: string; dev: number | null; errs: number; moves: string[] }
+export interface ArenaRec { t: number; sys: string; mode: ArenaMode; w: number; verdict: string; dev: number | null; errs: number; moves: string[]; /** La vraie partie rejouée, s'il y en a une. */ g?: string }
 
-export const ARENA_MOVES = 25;
-const MIN_GAMES = 10, OPP_DEPTH = 12, OPP_TIME = 700, REVIEW_DEPTH = 11, REVIEW_TIME = 300, KEEP = 60, SHOWN = 3;
+/** Fin de l'ouverture : 12 coups chacun, 16 au plus tant que la position est encore dans le cours. */
+export const ARENA_MOVES = 12;
+const ARENA_MAX = 16;
+/** Demi-coups pendant lesquels l'adversaire reste dans l'ouverture choisie. */
+const ENTRY = 8;
+const MIN_GAMES = 10, OPP_DEPTH = 12, OPP_TIME = 700, REVIEW_DEPTH = 13, REVIEW_TIME = 400, KEEP = 60, SHOWN = 3;
 
-export const arenaUrl = (sys: string, mode?: ArenaMode) => `#/arena/${sys}${mode ? `?m=${mode}` : ''}`;
+export const arenaUrl = (sys: string, g?: string, back?: string) => { const q = new URLSearchParams({ ...(g ? { g } : {}), ...(back ? { r: back } : {}) }).toString(); return `#/arena/${sys}${q ? '?' + q : ''}`; };
+
+/** Tes chances (0-100) à la fin de l'ouverture d'une partie analysée. */
+export const openingWp = (g: Game, ply = ARENA_MOVES * 2) => { const w = myWp(g); return w && w.length > 10 ? Math.round(w[Math.min(ply, w.length - 1)]) : null; };
+export const TROUBLE = 35;
+/** Le nom de l'ouverture d'une partie : celui du cours si elle y est vraiment arrivée, sinon celui de Chess.com. */
+const nameOf = (g: Game, sys: string) => (inOpening(g, BR) ? '' : ecoName(g.eco)) || famOf(sys).name;
+export interface Trouble { g: Game; sys: string; name: string; w: number }
+/** Une ouverture qui a mal tourné : tu en sors à 35 % ou moins. */
+export function troubleIn(g: Game): Trouble | null {
+  const w = openingWp(g), id = refBranch(g, BR); if (w == null || w > TROUBLE || !id) return null;
+  const sys = BR[id].sys.id; return { g, sys, name: nameOf(g, sys), w };
+}
+/** Celle de la journée qui a le plus mal tourné, tant que tu ne l'as pas rejouée ici. */
+export function troubleOf(day: Game[]): Trouble | null {
+  const done = (t: Trouble) => (store.state.arena ?? []).some(r => r.g === t.g.id || (r.sys === t.sys && r.t > t.g.t * 1000));
+  return day.map(troubleIn).filter((t): t is Trouble => !!t && !done(t)).sort((a, b) => a.w - b.w)[0] ?? null;
+}
 
 /** Le verdict sur la position finale, d'après tes chances de gain (0-100). */
 export function verdictOf(w: number): { label: string; cls: string } {
@@ -49,22 +75,27 @@ async function humanMoves(ucis: string[]): Promise<{ tot: number; moves: { uci: 
   try { const r = await fetch('/api/explorer?play=' + ucis.join(','), { signal: ctl.signal }); if (!r.ok) return null; return await r.json(); }
   catch { return null; } finally { clearTimeout(t); }
 }
+/** Un coup au hasard selon sa fréquence, ou le plus joué. */
+function draw<T extends { n: number }>(pool: T[], mode: ArenaMode): T {
+  if (mode === 'p') return pool[0]; let x = Math.random() * pool.reduce((s, m) => s + m.n, 0);
+  for (const m of pool) { x -= m.n; if (x <= 0) return m; } return pool[0];
+}
 const raw = (e: EngineResult): RawEval => ({ cp: e.cp, mate: e.mate, best: e.best, pv: e.pv.length ? e.pv : [e.best].filter((u): u is string => !!u) });
 
-export function mountArena(root: HTMLElement, sysId: string, mode: ArenaMode | null, setSub: (t: string) => void): () => void {
+/** Les coups de l'adversaire qui mènent dans l'ouverture : position → coups du cours. */
+function entryBook(ids: string[], side: Color): Map<string, Set<string>> {
+  const out = new Map<string, Set<string>>();
+  for (const id of ids) for (const br of sysOf(id)?.sys.branches ?? []) { const c = new Chess();
+    for (const m of br.moves.slice(0, ENTRY)) { const k = fenKey(c.fen()), his = c.turn() !== side, x = tryMove(c, m.san); if (!x) break; if (his) { if (!out.has(k)) out.set(k, new Set()); out.get(k)!.add(uciOf(x)); } } }
+  return out;
+}
+
+export function mountArena(root: HTMLElement, sysId: string, from: Game | null, back: string, setHead: (title: string, sub: string) => void): () => void {
   const S = sysOf(sysId);
   if (!S) { location.replace('#/rep'); return () => { /* rien */ }; }
-  const side: Color = S.side, back = `#/o/${sysId}`;
-
-  if (!mode) {   // le choix de l'adversaire, une seule fois avant la partie
-    setSub('Une partie contre ton niveau');
-    root.innerHTML = `<section class="arena-start">
-      ${coachSay('talk', `<p class="lead">Une partie jusqu'au ${ARENA_MOVES}ᵉ coup, contre les coups des joueurs 1800-2200 de Lichess.</p><p class="why">Pas d'aide pendant la partie : joue ce que tu as appris. À la fin, le moteur donne son verdict et te montre où ça s'est joué.</p>`)}
-      <a class="arena-choice pri" href="${arenaUrl(sysId, 'r')}"><b>Réaliste</b><small>Ses coups sont tirés au sort selon leur fréquence : chaque partie est différente.</small></a>
-      <a class="arena-choice" href="${arenaUrl(sysId, 'p')}"><b>Prévisible</b><small>Il joue toujours le coup le plus fréquent à ton niveau.</small></a>
-    </section>`;
-    return () => { /* rien à nettoyer */ };
-  }
+  const side: Color = S.side, fam = famOf(sysId), entry = entryBook([...new Set([sysId, ...fam.ids])], side);
+  const title = from ? nameOf(from, sysId) : fam.name;
+  let mode: ArenaMode = store.state.arena?.[0]?.mode ?? 'r';
 
   root.innerHTML = `<div class="trainer cours"><div class="tboard"><div id="board"></div></div>
     <div class="tside"><div class="tmain"><div class="coach" id="coach" aria-live="polite"></div><div id="arenaEnd"></div><div class="actions" id="actions"></div></div></div></div>`;
@@ -72,26 +103,32 @@ export function mountArena(root: HTMLElement, sysId: string, mode: ArenaMode | n
   const coach = $('#coach', root), actions = $('#actions', root), endBox = $('#arenaEnd', root);
   const say = (mood: Mood, head: string, text = '') => { coach.innerHTML = coachSay(mood, `<p class="lead">${head}</p>${text ? `<p class="why">${text}</p>` : ''}`); };
 
-  let game = new Chess(), last: Move | null = null, busy = true, over = false, dead = false, fromBook = 0, fromMaia = 0, fromEngine = 0;
+  let game = new Chess(), last: Move | null = null, busy = true, over = false, dead = false, round = 0;
+  let looks: Promise<EngineResult | null>[] = [];   // le moteur lit chaque position pendant que tu joues : le verdict n'attend pas
+  const look = () => { const fen = game.fen(); looks.push(mainEngine().then(e => e.eval(fen, REVIEW_DEPTH, REVIEW_TIME, 1)).catch(() => null)); };
   const ucis: string[] = [];
   const board = new Board($('#board', root), { movable: () => (busy || over ? null : side), onMove: m => { void mine(m); } });
   const paint = (anim = false) => board.set(game, side, last, anim);
   const moveNo = () => Math.floor(game.history().length / 2) + 1;
-  const done = () => game.isGameOver() || game.history().length >= ARENA_MOVES * 2;
-  const sub = () => setSub(`${mode === 'r' ? 'Réaliste' : 'Prévisible'} · coup ${Math.min(moveNo(), ARENA_MOVES)} sur ${ARENA_MOVES}`);
+  const done = () => { const n = game.history().length; return game.isGameOver() || n >= ARENA_MAX * 2 || (n >= ARENA_MOVES * 2 && !BOOK[side][fenKey(game.fen())]); };
+  const sub = () => setHead(title, moveNo() <= ARENA_MOVES ? `Coup ${moveNo()} sur ${ARENA_MOVES}` : `Coup ${moveNo()}, toujours dans ton cours`);
+  /** Il joue comme dans ta vraie partie tant que tu y joues les mêmes coups. */
+  const asBefore = () => { const h = game.history(), sans = from?.sans; return sans && h.length < sans.length && h.every((m, i) => m === sans[i]) ? sans[h.length] : null; };
+  const started = () => game.history().length > (side === 'w' ? 0 : 1);
   const btns = () => {
-    actions.className = 'actions'; actions.innerHTML = over ? '' : `<button class="btn" id="aStop">${icon('close')}Arrêter la partie</button>`;
+    actions.className = 'actions';
+    // avant ton premier coup, on peut changer d'adversaire ; ensuite, seulement arrêter
+    actions.innerHTML = over ? '' : started() || from ? `<button class="btn" id="aStop">${icon('close')}Arrêter là</button>` : `<button class="btn" id="aMode" aria-label="Changer d'adversaire">${icon('flip')}${mode === 'r' ? 'Il varie ses coups' : 'Il joue le coup le plus fréquent'}</button>`;
     actions.querySelector('#aStop')?.addEventListener('click', () => { if (!over && !busy) void finish(); });
+    actions.querySelector('#aMode')?.addEventListener('click', () => { if (!busy) { mode = mode === 'r' ? 'p' : 'r'; restart(); } });
   };
   /** La partie est finie : les deux sorties, sur un rang, comme à la fin d'une ligne. Elles restent en bas de l'écran si le bilan défile. */
   const endBtns = () => {
     $('.trainer', root).classList.add('fin');
-    actions.className = 'actions tduo'; actions.innerHTML = `<a class="btn" href="${back}">Terminer</a><a class="btn pri" href="${arenaUrl(sysId, mode!)}" id="aAgain">${icon('restart')}Rejouer une partie</a>`;
+    actions.className = 'actions tduo'; actions.innerHTML = `<a class="btn" href="${back}">Terminer</a><a class="btn pri" href="${location.hash}" id="aAgain">${icon('restart')}Rejouer</a>`;
     $('#aAgain', actions).addEventListener('click', e => { e.preventDefault(); restart(); });
   };
 
-  /** D'où venaient ses coups : la base Lichess, Maia (qui imite un humain), ou le moteur en dernier recours. */
-  const srcLine = () => [fromBook ? `${fromBook} de la base Lichess` : '', fromMaia ? `${fromMaia} de Maia` : '', fromEngine ? `${fromEngine} du moteur` : ''].filter(Boolean).join(', ').replace(/^/, 'Ses coups : ') + '.';
   // le niveau de l'adversaire : ton classement dans ta dernière partie
   const level = [...store.games].sort((a, b) => b.t - a.t)[0]?.myElo || 1850;
   void maiaLoad().catch(() => { /* le moteur prendra le relais */ });
@@ -100,32 +137,36 @@ export function mountArena(root: HTMLElement, sysId: string, mode: ArenaMode | n
   }
   /** Son coup : celui d'un joueur de ton niveau si la base en a assez, sinon celui du moteur. */
   async function opponent() {
-    busy = true; sub();
-    const h = await humanMoves(ucis); if (dead) return;
+    busy = true; sub(); const my = round;
+    const same = asBefore(), h = same ? null : await humanMoves(ucis); if (dead || my !== round) return;
+    const inside = ucis.length < ENTRY ? entry.get(fenKey(game.fen())) : undefined;
     let u: string | null = null, note = '';
-    if (h && h.tot >= MIN_GAMES && h.moves.length) {
+    if (same) { u = uciOf(tryMove(new Chess(game.fen()), same)!); note = `Comme ${esc(from!.opp)}.`; }
+    else if (inside) {   // il entre dans l'ouverture : parmi les coups du cours, selon leur fréquence
+      const pool = (h?.moves ?? []).map(m => ({ ...m, uci: castleFix(game, m.uci) })).filter(m => inside.has(m.uci));
+      const all = pool.length ? pool : [...inside].map(uci => ({ uci, san: '', n: 1 })); u = draw(all, mode).uci;
+    } else if (h && h.tot >= MIN_GAMES && h.moves.length) {
       const pool = mode === 'p' ? [h.moves[0]] : h.moves.filter(m => m.n >= h.tot * 0.02);
-      let x = Math.random() * pool.reduce((s, m) => s + m.n, 0), pick = pool[0];
-      for (const m of pool) { x -= m.n; if (x <= 0) { pick = m; break; } }
-      u = castleFix(game, pick.uci); note = `${Math.round(100 * pick.n / h.tot)} % des joueurs de ton niveau jouent ce coup.`; fromBook++;
+      const pick = draw(pool, mode);
+      u = castleFix(game, pick.uci); note = `${Math.round(100 * pick.n / h.tot)} % des joueurs de ton niveau jouent ce coup.`;
     } else {
       // plus assez de parties dans la base : Maia joue comme un humain de ton niveau ; le moteur ne sert que si Maia ne répond pas
-      const mm = await maiaMoves(game.fen(), ucis, level), pick = mm ? pickMaia(mm, mode === 'p') : null; if (dead) return;
-      if (pick) { u = pick.uci; note = `${h ? 'Plus assez de parties ici' : 'Base Lichess injoignable'} : Maia joue comme un joueur de ton niveau (${Math.max(1, Math.round(100 * pick.p))} % joueraient ce coup).`; fromMaia++; }
-      else { u = await engineMove(); note = 'Maia ne répond pas encore : le moteur joue pour lui.'; fromEngine++; }
+      const mm = await maiaMoves(game.fen(), ucis, level), pick = mm ? pickMaia(mm, mode === 'p') : null; if (dead || my !== round) return;
+      if (pick) { u = pick.uci; note = `${Math.max(1, Math.round(100 * pick.p))} % des joueurs de ton niveau joueraient ce coup.`; }
+      else { u = await engineMove(); note = ''; }
     }
-    if (dead) return;
+    if (dead || my !== round) return;
     const m = u ? tryMove(game, uciToObj(u)) : null;
     if (!m) { say('oops', 'Le moteur ne répond pas', 'Réessaie dans un instant : il se charge dans le téléphone la première fois.'); busy = false; return; }
-    ucis.push(uciOf(m)); last = m; paint(true);
-    say('idle', `Il joue ${esc(m.san)}.`, note);
+    ucis.push(uciOf(m)); last = m; look(); paint(true);
+    say('idle', `Il joue ${esc(m.san)}.`, started() ? note : intro());
     if (done()) return finish();
     busy = false; sub();
   }
   async function mine(m: Move) {
     if (busy || over) return;
     const made = tryMove(game, { from: m.from, to: m.to, promotion: m.promotion ?? 'q' }); if (!made) return;
-    ucis.push(uciOf(made)); last = made; paint(true);
+    ucis.push(uciOf(made)); last = made; look(); paint(true); btns();
     if (done()) return finish();
     await new Promise(r => setTimeout(r, 250)); if (dead) return;
     await opponent();
@@ -135,15 +176,10 @@ export function mountArena(root: HTMLElement, sysId: string, mode: ArenaMode | n
   async function finish() {
     over = true; busy = true; btns(); paint();
     const sans = game.history(), n = sans.length, t = Date.now();
-    let eng; try { eng = await mainEngine(); } catch { eng = null; }
-    if (!eng) { say('oops', 'Partie terminée', 'Le moteur ne démarre pas : pas de verdict cette fois.'); busy = false; endBtns(); return; }
-    const c = new Chess(), evs: EngineResult[] = [];
-    for (let i = 0; i <= n; i++) {
-      say('talk', 'Partie terminée.', `Le moteur relit la partie… ${Math.round(100 * i / (n + 1))} %`);
-      try { evs.push(await eng.eval(c.fen(), REVIEW_DEPTH, REVIEW_TIME, 1)); } catch { evs.push({ cp: 0, mate: null, best: null, pv: [], alt: null }); }
-      if (dead) return;
-      if (i < n) tryMove(c, sans[i]);
-    }
+    say('talk', 'Fin de l\'ouverture.', 'Le moteur termine sa lecture…');
+    const got = await Promise.all(looks); if (dead) return;
+    if (n < 2 || got.every(e => !e)) { say('oops', 'Fin de l\'ouverture', n < 2 ? 'Pas encore de coup à juger.' : 'Le moteur ne démarre pas : pas de verdict cette fois.'); busy = false; endBtns(); return; }
+    const evs: EngineResult[] = []; got.forEach((e, i) => evs.push(e ?? evs[i - 1] ?? { cp: 0, mate: null, best: null, pv: [], alt: null }));
     const wp = (i: number) => { const w = winPct(evs[i].cp, evs[i].mate); return side === 'w' ? w : 100 - w; };
     const final = game.isCheckmate() ? (game.turn() === side ? 0 : 100) : wp(n), V = verdictOf(final);
     const isMine = (i: number) => (i % 2 === 0) === (side === 'w');
@@ -163,35 +199,36 @@ export function mountArena(root: HTMLElement, sysId: string, mode: ArenaMode | n
         if (isMine(i) && e.user.size) { const ok = e.user.has(ucis[i]); evs.push({ id: evId(t), t, k: fenKey(g.fen()), uci: ok ? ucis[i] : [...e.user][0], r: ok ? 2 : 0, src: 'arena', ref: gid }); if (!ok) break; }
         if (!tryMove(g, sans[i])) break; }
       void logEvents(evs); }
-    const rec: ArenaRec = { t, sys: sysId, mode: mode!, w: Math.round(final), verdict: V.label, dev, errs: faults.length, moves: ucis.slice() };
+    const rec: ArenaRec = { t, sys: sysId, mode, w: Math.round(final), verdict: V.label, dev, errs: faults.length, moves: ucis.slice(), ...(from ? { g: from.id } : {}) };
     store.state.arena = [rec, ...(store.state.arena ?? [])].slice(0, KEEP); save();
     if (dead) return;
     busy = false;
     const num = (i: number) => `${Math.floor(i / 2) + 1}${i % 2 ? '…' : '.'}`;
-    const rows: string[] = [];
-    if (A.status === 'dev') {
-      const exp = (A.expected ?? []).map(e => esc(e.san)).join(' ou '), br = A.branches?.[0];
-      rows.push(`<a class="rowi" href="${br ? lineUrl(br, 'explore') : back}"><span class="ico">${icon('book')}</span><span class="body"><b>${num(A.ply ?? 0)}${esc(A.played)} : tu as quitté ton cours</b><small>Le cours joue ${exp}.</small></span>${icon('chev', 'chev')}</a>`);
-    } else if (A.status === 'gap') rows.push(`<div class="rowi"><span class="ico">${icon('book')}</span><span class="body"><b>${num(A.ply ?? 0)}${esc(A.played)} : il a quitté ton cours</b><small>Ton cours ne prévoit pas ce coup : bon à savoir pour la suite.</small></span></div>`);
-    else if (A.depth) rows.push(`<div class="rowi"><span class="ico">${icon('book')}</span><span class="body"><b>Tu as suivi ton cours jusqu'au bout</b><small>${A.depth} demi-coups sans écart.</small></span></div>`);
-    for (const ft of faults) rows.push(`<a class="rowi" href="#/afaute/${encodeURIComponent(ft.id)}"><span class="ico">${icon('target')}</span><span class="body"><b>${num(ft.ply)}${esc(ft.played.san)} : ${Math.round(ft.played.wp_before - ft.played.wp_after)} points de chances perdus</b><small>Le meilleur : ${esc(ft.best.san)}. Rejoue la position.</small></span>${icon('chev', 'chev')}</a>`);
-    // pas de grosse erreur mais une partie perdue : les coups où ça a glissé, petit à petit
-    const slips = !faults.length && final <= 40 ? sans.map((_, i) => i).filter(i => isMine(i) && wp(i) - wp(i + 1) >= 5).sort((a, b) => (wp(b) - wp(b + 1)) - (wp(a) - wp(a + 1))).slice(0, 2).sort((a, b) => a - b) : [];
-    for (const i of slips) { const bm = evs[i].best ? tryMove(new Chess(fens[i]), uciToObj(evs[i].best!)) : null;
-      rows.push(`<div class="rowi"><span class="ico">${icon('target')}</span><span class="body"><b>${num(i)}${esc(sans[i])} : ${Math.round(wp(i) - wp(i + 1))} points de chances perdus</b><small>${bm ? `Le meilleur : ${esc(bm.san)}. ` : ''}Pas d'erreur énorme : la position a glissé petit à petit.</small></span></div>`); }
-    if (!faults.length && !slips.length) rows.push(`<div class="rowi"><span class="ico">${icon('check')}</span><span class="body"><b>Aucune grosse erreur</b><small>Aucun de tes coups n'a perdu plus de ${FAULT_LOSS} points de chances.</small></span></div>`);
+    // ce qui a compté, trois lignes au plus : la sortie du cours, puis tes coups les plus chers (une faute se rejoue en la touchant)
+    const rows: string[] = [], bad = (s: string) => `<span class="cls c-${s}"><i>${s === 'blunder' ? '??' : s === 'mistake' ? '?' : '?!'}</i></span>`, pc = (w: number) => Math.round(w);
+    const line = (href: string, badge: string, head: string, small: string, right = '') => `<${href ? `a href="${href}"` : 'div'}>${badge}<span><b>${head}</b><small>${small}</small></span>${right}${href ? icon('chev', 'chev') : '<span></span>'}</${href ? 'a' : 'div'}>`, book = `<span class="cls c-book"><i>${icon('book')}</i></span>`;
+    if (A.status === 'dev') { const br = A.branches?.[0];
+      rows.push(line(br ? lineUrl(br, 'explore') : back, book, `${num(A.ply ?? 0)}${esc(A.played)}`, `Ton cours joue ${(A.expected ?? []).map(e => esc(e.san)).join(' ou ')}`)); }
+    else if (A.status === 'gap') rows.push(line('', book, `${num(A.ply ?? 0)}${esc(A.played)}`, 'Il sort de ton cours'));
+    const cost = (i: number) => wp(i) - wp(i + 1), top = sans.map((_, i) => i).filter(i => isMine(i) && cost(i) >= 5).sort((a, b) => cost(b) - cost(a)).slice(0, 3 - rows.length).sort((a, b) => a - b);
+    for (const i of top) { const ft = faults.find(f => f.ply === i), bm = evs[i].best ? tryMove(new Chess(fens[i]), uciToObj(evs[i].best!)) : null;
+      rows.push(line(ft ? `#/afaute/${encodeURIComponent(ft.id)}` : '', bad(cost(i) >= 20 ? 'blunder' : cost(i) >= 10 ? 'mistake' : 'inacc'), `${num(i)}${esc(sans[i])}`, bm ? `Il fallait ${esc(bm.san)}` : '', `<span class="chg">${pc(wp(i))} %${icon('arrow')}<b class="down">${pc(wp(i + 1))} %</b></span>`)); }
     if (V.cls === 'W') SFX.done();
-    say(V.cls === 'W' ? 'happy' : V.cls === 'D' ? 'talk' : 'oops', `${V.label} : ${Math.round(final)} % de chances pour toi.`,
-      `${game.isCheckmate() ? 'Mat sur l\'échiquier. ' : ''}${srcLine()}${faults.length ? ` ${faults.length > 1 ? 'Tes erreurs sont' : 'Ton erreur est'} dans Fautes.` : ''}`);
-    endBox.innerHTML = `<h2 class="oh">Les moments clés</h2><div class="list">${rows.join('')}</div>`;
+    // de quoi se comparer : la vraie partie qu'on vient de rejouer, sinon ta moyenne en partie dans cette ouverture, au même moment
+    const past = store.games.filter(g => { const id = refBranch(g, BR); return !!id && fam.ids.includes(BR[id].sys.id) && inOpening(g, BR); }).map(g => openingWp(g, n)).filter((w): w is number => w != null);
+    const then = from ? openingWp(from, n) : null, cmp = then != null ? sans.every((m, i) => m === from!.sans[i]) ? `Les mêmes coups que contre ${esc(from!.opp)} : essaie autre chose.` : `Contre ${esc(from!.opp)}, tu étais à ${then} %.` : past.length >= 3 ? `En partie, tu sors de cette ouverture à ${Math.round(past.reduce((a, b) => a + b, 0) / past.length)} % en moyenne.` : '';
+    setHead(title, 'Fin de l\'ouverture');
+    say(V.cls === 'W' ? 'happy' : V.cls === 'D' ? 'talk' : 'oops', `${Math.round(final)} % pour toi : ${V.label.toLowerCase()}.`, `${game.isCheckmate() ? 'Mat sur l\'échiquier. ' : ''}${cmp}`);
+    endBox.innerHTML = rows.length ? `<div class="an-k">${rows.join('')}</div>` : '';
     endBtns();
   }
   function restart() {
-    game = new Chess(); last = null; over = false; ucis.length = 0; fromBook = fromMaia = fromEngine = 0; endBox.innerHTML = ''; $('.trainer', root).classList.remove('fin'); btns(); paint(); start();
+    game = new Chess(); last = null; over = false; ucis.length = 0; round++; endBox.innerHTML = ''; $('.trainer', root).classList.remove('fin'); btns(); paint(); start();
   }
+  const intro = () => (from ? `Il joue comme ${esc(from.opp)}, tant que tu joues comme ce jour-là. Trouve mieux.` : `${ARENA_MOVES} coups contre ton niveau, sans aide. Le verdict tombe à la fin.`);
   function start() {
-    sub();
-    say('idle', side === 'w' ? 'À toi de jouer.' : 'Il commence.', 'Joue ton ouverture comme en partie : pas d\'aide jusqu\'au verdict.');
+    sub(); looks = []; look();
+    say('idle', side === 'w' ? 'À toi de jouer.' : 'Il commence.', intro());
     if (side === 'w') { busy = false; return; }
     void opponent();
   }

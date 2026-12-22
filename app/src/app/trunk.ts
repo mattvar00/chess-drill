@@ -44,7 +44,7 @@ interface Family { name: string; ids: string[] }
 let families: () => Family[] = () => [];
 export const registerFamilies = (f: typeof families) => { families = f; };
 const SYS_NAME = new Map(REP.blocs.flatMap(b => b.systemes.map(s => [s.id, s.titre] as const)));
-const famOf = (sysId: string): Family => families().find(f => f.ids.includes(sysId)) ?? { name: SYS_NAME.get(sysId) ?? '', ids: [sysId] };
+export const famOf = (sysId: string): Family => families().find(f => f.ids.includes(sysId)) ?? { name: SYS_NAME.get(sysId) ?? '', ids: [sysId] };
 /** Où tu en es dans une ouverture : ses lignes, combien sont apprises, lesquelles sont à revoir, laquelle vient ensuite. */
 function progress(ids: string[]) {
   const lines = openingLines(ids), done = lines.filter(l => statusL(l) !== 'new').length;

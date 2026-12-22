@@ -31,7 +31,7 @@ const only = process.argv[2] ? +process.argv[2] : null;
     // ---- avec ta progression : tous les écrans
     { const { browser, page, errs } = await L.open(w, h); await L.inject(page);
       const gid = await page.evaluate(async () => { const db = await new Promise(r => { const q = indexedDB.open('chess-drill'); q.onsuccess = () => r(q.result); }); const all = await new Promise(r => { const q = db.transaction('games').objectStore('games').getAll(); q.onsuccess = () => r(q.result); }); all.sort((a, b) => b.t - a.t); return all[2].id; });
-      for (const r of ['#/', '#/rep', '#/o/B11', '#/o/B2', '#/o/C5', '#/o/C5?v=parties', '#/seance?rv=all', '#/seance?a=B12', '#/l/B12s2', '#/rep/chercher', '#/rep/chercher?m=e4,c5,Nf3,Nc6,d4,cxd4', '#/explorer', '#/wood', '#/progres', '#/parties', '#/partie/' + gid, '#/finales', '#/arena/B2', '#/reglages']) { await L.go(page, r, 1300); await note(page, r.replace(gid, '<partie>')); }
+      for (const r of ['#/', '#/rep', '#/o/B11', '#/o/B2', '#/o/C5', '#/o/C5?v=parties', '#/seance?rv=all', '#/seance?a=B12', '#/l/B12s2', '#/rep/chercher', '#/rep/chercher?m=e4,c5,Nf3,Nc6,d4,cxd4', '#/explorer', '#/wood', '#/progres', '#/parties', '#/partie/' + gid, '#/finales', '#/reglages']) { await L.go(page, r, 1300); await note(page, r.replace(gid, '<partie>')); }
       // la liste des ouvertures : les deux camps, « Plus rares » replié puis ouvert, et chaque page d'ouverture qu'elle liste
       await L.go(page, '#/rep', 1200); for (const side of ['w', 'b']) { if (!await tap(page, '#rpSide [data-side="' + side + '"]')) continue; await note(page, 'ouvertures, ' + (side === 'w' ? 'Blancs' : 'Noirs'));
         if (await tap(page, '.rp-rare summary')) await note(page, 'ouvertures, ' + (side === 'w' ? 'Blancs' : 'Noirs') + ', plus rares'); }
@@ -60,10 +60,14 @@ const only = process.argv[2] ? +process.argv[2] : null;
       await L.go(page, '#/finales', 1200); const fl = await page.$('main a[href^="#/finale"], main a[href^="#/fin/"], main a.btn.pri'); if (fl) { await fl.click(); await page.waitForTimeout(1500); await note(page, 'finales, exercice'); }
       // ---- les exercices joués jusqu'au bout : rien ne bouge pendant qu'on joue, et à la fin le bilan et ses boutons sont à l'écran
       // une partie d'Arena arrêtée après un coup, puis son bilan
-      { await L.go(page, '#/arena/C3?m=p', 1300); await note(page, 'Arena, départ'); const f0 = await Q.frame(page); await play(page, 'd2', 'd4');
+      { await L.go(page, '#/arena/C3', 1300); await note(page, 'Arena, départ'); const f0 = await Q.frame(page); await play(page, 'd2', 'd4');
         if (!await until(page, () => /Il joue/.test(document.querySelector('#coach')?.innerText || ''), 30000)) flag('Arena → l\'adversaire ne répond pas');
         await note(page, 'Arena, en partie'); still('Arena, coup après coup', f0, await Q.frame(page));
         await tap(page, '#aStop', 200); if (!await until(page, () => !!document.querySelector('#aAgain'), 60000)) flag('Arena → le bilan n\'arrive pas'); await page.waitForTimeout(400); await note(page, 'Arena, bilan'); }
+      // la même ouverture que dans une vraie partie : l'adversaire en rejoue les coups, et la partie s'arrête d'elle-même au 12e coup avec un verdict
+      { const sans = 'e4 c5 h3 Nc6 Nf3 e5 Bc4 Nf6 Ng5 d5 exd5 Nxd5'.split(' '), c = new Chess(); await L.go(page, '#/arena/B2?g=9000009', 1500); await note(page, 'refaire son ouverture, départ');
+        for (let i = 0; i < 12; i++) { const m = c.move(sans[i]); if (i % 2) await play(page, m.from, m.to); else if (!await until(page, s => (document.querySelector('#coach')?.innerText || '').includes('Il joue ' + s + '.'), 15000, sans[i])) { flag('refaire son ouverture → il ne rejoue pas ' + sans[i]); break; } }
+        await note(page, 'refaire son ouverture, en partie'); }
       // une position à convertir, jouée jusqu'au bout en suivant l'indice
       { await L.go(page, '#/conclure', 1500); await note(page, 'convertir, départ'); const f0 = await Q.frame(page);
         for (let k = 0; k < 40 && !(await page.$('#cAgain')); k++) { if (!(await page.$(ARROW))) await tap(page, '#cHint', 150);

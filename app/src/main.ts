@@ -100,9 +100,10 @@ function routeTo() {
     endSession(); shell('Conclure', 'Tes positions gagnantes', '#/progres', PROG, '', 'session');
     cleanup = mountConvert(view, Math.max(0, +(q.get('k') ?? 0) || 0), t => { $('#subtitle').textContent = t; });
   } else if (p[0] === 'arena' && p[1]) {
-    endSession(); const m = q.get('m'), mode = m === 'r' || m === 'p' ? m : null;
-    shell('Arena', '', `#/o/${p[1]}`, TRAIN, '', mode ? 'session' : 'page');
-    cleanup = mountArena(view, p[1], mode, t => { $('#subtitle').textContent = t; });
+    // l'adresse peut nommer une vraie partie (`g`) : l'adversaire en rejoue les coups
+    endSession(); const backTo = backOf(q, `#/o/${p[1]}`);
+    shell('Jouer', '', backTo, TRAIN, '', 'session');
+    cleanup = mountArena(view, p[1], store.games.find(x => x.id === q.get('g')) ?? null, backTo, (t, sub) => { $('#title').textContent = t; $('#subtitle').textContent = sub; });
   } else if (p[0] === 'afaute' && p[1]) {
     const f = store.faults.find(x => x.id === decodeURIComponent(p[1])), sysId = f?.game.split(':')[1], backTo = sysId ? `#/o/${sysId}` : WOOD;
     if (!f) { location.replace(WOOD); return; }

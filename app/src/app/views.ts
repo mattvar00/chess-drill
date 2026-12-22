@@ -14,6 +14,7 @@ import { lineUrl, startSession } from './session';
 import { priorityFaults } from '../core/wood';
 import { gameRow } from './games';
 import { dayPage, playedDays } from './debrief';
+import { arenaUrl, troubleOf } from './arena';
 import { myWp } from '../core/stats';
 import { courseHead, gamesOfSystem, mountTree, type CourseTab } from './course';
 
@@ -32,7 +33,11 @@ export function viewHome(root: HTMLElement, j = 0) {
   const row = (href: string, board: string, title: string, sub: string) => `<a class="rowi" href="${href}">${board}<span class="body"><b>${esc(title)}</b><small>${sub}</small></span>${chev}</a>`;
   const sl = slipPlan(), l = openingPlan().learn, fa = priorityFaults(store.faults, store.state.fault, 10);
   if (sl) rows.push(row('#/seance?rv=slips&r=%23%2F', sl.thumb, 'Rejouer ta ligne', `${esc(sl.name)} : ${esc(sl.played)} ${ago(sl.t)}, ton cours joue ${esc(sl.course)}`));
-  if (l) rows.push(row(`#/seance?a=${l.sys}&r=%23%2F`, l.thumb, 'Apprendre une ligne', `${esc(l.name)}, ${l.done} sur ${l.total} apprises`));
+  // l'ouverture qui a le plus mal tourné ce jour-là, à rejouer contre les mêmes coups ; elle prend la place de la ligne à apprendre quand il y a déjà trois choses
+  const tr = troubleOf(playedDays()[j] ?? []);
+  if (tr) { const c = new Chess(); for (const m of tr.g.sans.slice(0, 16)) { try { c.move(m); } catch { break; } }
+    rows.push(row(arenaUrl(tr.sys, tr.g.id, '#/'), miniBoard(c, tr.g.color), 'Refaire ton ouverture', `${esc(tr.name)}, sorti à ${tr.w} % contre ${esc(tr.g.opp)}`)); }
+  if (l && !(sl && tr && fa.length)) rows.push(row(`#/seance?a=${l.sys}&r=%23%2F`, l.thumb, 'Apprendre une ligne', `${esc(l.name)}, ${l.done} sur ${l.total} apprises`));
   if (fa.length) rows.push(row('#/wood', miniBoard(new Chess(fa[0].fen), fa[0].side), `Reprendre ${plural(fa.length, 'faute')}`, 'Tirées de tes parties'));
   const next = rows.length ? `<section class="grp dy-next"><h2>Ensuite</h2><div class="surf card list">${rows.join('')}</div></section>` : '';
   if (!playedDays().length) { root.innerHTML = `<header class="pagehead dy-h"><h1>Tes parties</h1><span class="dy-t">${tools}</span></header><section class="empty"><p>Tes parties apparaîtront ici juste après les avoir jouées sur Chess.com.</p></section>${next}`; return; }

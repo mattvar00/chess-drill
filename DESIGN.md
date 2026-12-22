@@ -25,7 +25,7 @@ Quatre onglets, un rôle chacun : **Parties** (ma journée, l'accueil), **Ouvert
 Un seul choix en haut d'un écran avant le contenu. Ce qui est secondaire est une ligne, pas une barre de plus.
 L'accueil finit par trois lignes au plus : la ligne à rejouer, la suivante à apprendre, mes fautes.
 
-Sur la page d'une ouverture, « Jouer » lance une partie d'Arena dans cette ouverture : apprendre, puis jouer.
+Sur la page d'une ouverture, « Jouer » lance une partie courte dans cette ouverture (Arena) : apprendre, puis jouer.
 
 ## Mes parties révisent pour moi
 
@@ -73,5 +73,5 @@ Une ouverture douteuse s'apprend par sa réfutation, pour la punir plus fort.
 
 - Woodpecker et « rejouer une faute » vivent ensemble dans l'onglet Fautes.
 - Le secondaire passe dans Réglages, section « Fonctions optionnelles » : 4 à 5 interrupteurs au plus, éteints par défaut (carte joueur / radar, bilan détaillé de Progrès, Finales si je le décide).
-- Arena reste, et devient plus courte : la partie s'arrête à la sortie de l'ouverture, avec un verdict. (Décidé le 21 décembre ; le 14, elle devait être remplacée par la conversion contre Maia.)
+- Arena est courte : 12 coups, puis un verdict en pourcentage. L'adversaire entre toujours dans l'ouverture choisie. Elle se lance aussi depuis une partie dont l'ouverture a mal tourné (35 % ou moins au 12e coup) : l'adversaire en rejoue alors les coups. Sur l'accueil, cette ligne prend la place d'« Apprendre une ligne » s'il y en a déjà trois.
 - Le code mort se supprime (chemin pion → dame).

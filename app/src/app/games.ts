@@ -11,7 +11,7 @@ import { $, esc, icon, plural } from '../ui/dom';
 import { BR, store } from './store';
 import { fullGame } from './api';
 import { refreshGames } from './quick';
-import { devOk, refBranch } from '../core/drill';
+import { devOk, refBranch, inOpening } from '../core/drill';
 import { insightsHtml } from './insights';
 import { skillGames, skillProfile, type SkillRow } from '../core/skill';
 import { themeLabel } from '../core/wood';
@@ -20,6 +20,7 @@ import { lineTitle } from '../core/names';
 import { shortName } from './path';
 import { explorerSlot } from './explorer';
 import { tight } from '../ui/coach';
+import { arenaUrl, troubleIn } from './arena';
 import { endRecord } from './endgame';
 import { viewOpenings } from './course';
 
@@ -119,7 +120,7 @@ function bindPull(root: HTMLElement) {
     else st.textContent = 'Tu es à jour : aucune nouvelle partie.'; };
 }
 /** Le nom de l'ouverture d'une partie : celui de ton cours quand elle en suit un (le même partout dans l'app), sinon celui de chess.com. */
-const opName = (g: Game) => { const id = g.a?.branches?.[0], t = id && BR[id] ? BR[id].sys.titre : ''; if (!t) return ecoName(g.eco); const [a, ...r] = t.split(' : '); return shortName(r.length && /^les autres$/i.test(a.trim()) ? r.join(' : ') : a); };
+const opName = (g: Game) => { const id = g.a?.branches?.[0], t = id && BR[id] && (g.a.status !== 'gap' || inOpening(g, BR)) ? BR[id].sys.titre : ''; if (!t) return ecoName(g.eco); const [a, ...r] = t.split(' : '); return shortName(r.length && /^les autres$/i.test(a.trim()) ? r.join(' : ') : a); };
 
 export function viewGames(root: HTMLElement, tab?: PTab) {
   if (tab) ptab = tab;
@@ -261,14 +262,14 @@ export function mountReview(root: HTMLElement, id: string, start: number | null,
     const snap = (j: number) => { const near = marks.map(m => m.i).sort((a, b) => Math.abs(a - j) - Math.abs(b - j))[0]; return near != null && Math.abs(near - j) <= Math.max(1, n * .05) ? near : j; };
     /** « Analyse » : la partie d'un coup d'oeil. Précision de chacun par phase, courbe, moments clés à toucher, et rejouer ses erreurs à la suite. */
     const analysis = () => { const [title, sub] = reviewTitle(g.id), cols = ([['o', 'Ouverture'], ['m', 'Milieu'], ['e', 'Finale']] as const).filter(([p]) => A.phAcc[p] != null || A.phOpp[p] != null), row = (who: string, cls: string, t: number | null, P: typeof A.phAcc) => `<tr class="${cls}"><th scope="row">${who}</th><td>${pc(t)} %</td>${cols.map(([p]) => `<td>${pc(P[p])}</td>`).join('')}</tr>`;
-      const links = `${ref ? `<a href="#/seance?l=${ref}&r=${encodeURIComponent(hash)}">Rejouer la ligne</a>` : ''}`;
+      const tr = troubleIn(g), links = `${ref ? `<a href="#/seance?l=${ref}&r=${encodeURIComponent(hash)}">Rejouer la ligne</a>` : ''}`;
       return `<div class="anl">
         <header><div class="an-h"><h1>${esc(title)}</h1>${g.url?.startsWith('http') ? `<span class="rvlinks"><a href="${esc(g.url)}" target="_blank" rel="noopener">Chess.com</a></span>` : ''}</div><p class="an-s">${esc(sub)}</p>${links ? `<p class="rvlinks">${links}</p>` : ''}</header>
         <table class="an-t"><thead><tr><th>Précision</th><th scope="col">Partie</th>${cols.map(([, l]) => `<th scope="col">${l}</th>`).join('')}</tr></thead><tbody>${row('Toi', 'me', A.acc[me], A.phAcc)}${row('Lui', '', A.acc[me === 'w' ? 'b' : 'w'], A.phOpp)}</tbody></table>
         <section><h2>Tes chances de gain</h2>${advantageChart(mineWp, marks, lbl)}</section>
         ${mom.length ? `<section><h2>Moments clés</h2><div class="an-k">${mom.map(r => { const a = Math.round(mineWp[r.i]), b = Math.round(mineWp[r.i + 1]);
           return `<button data-k="${r.i + 1}">${`<span class="cls c-${r.k}"><i>${CLASS[r.k][1]}</i></span>`}<span><b>${num(r.i)}${esc(r.m.san)}</b><small>${CLASS[r.k][0]}${r.me === me ? (r.t != null && r.loss >= 10 ? `, en ${Math.round(r.t)} s` : '') : ' adverse'}</small></span><span class="chg">${Math.abs(a - b) < 3 ? `${b} %` : `${a} %${icon('arrow')}<b class="${b < a ? 'down' : 'up'}">${b} %</b>`}</span>${icon('chev', 'chev')}</button>`; }).join('')}</div></section>` : ''}
-        <div class="an-go">${errs.length ? `<a class="btn pri" href="#/partie/${encodeURIComponent(g.id)}/refaire/${errs[0]}?s=1&r=${encodeURIComponent(back)}">${errs.length > 1 ? `Rejouer tes ${errs.length} erreurs` : 'Rejouer ton erreur'}</a>` : `<button class="btn pri" data-k="0">Revoir coup par coup</button>`}</div></div>`; };
+        <div class="an-go${tr ? ' two' : ''}">${tr ? `<a class="btn" href="${arenaUrl(tr.sys, g.id, hash)}">Refaire l'ouverture</a>` : ''}${errs.length ? `<a class="btn pri" href="#/partie/${encodeURIComponent(g.id)}/refaire/${errs[0]}?s=1&r=${encodeURIComponent(back)}">${tr ? `Rejouer ${plural(errs.length, 'erreur')}` : errs.length > 1 ? `Rejouer tes ${errs.length} erreurs` : 'Rejouer ton erreur'}</a>` : `<button class="btn pri" data-k="0">${tr ? 'Coup par coup' : 'Revoir coup par coup'}</button>`}</div></div>`; };
     root.innerHTML = `<div id="anl" hidden></div><div class="trainer review" id="cbc">
       <div class="tboard">
         <div class="mstrip" id="strip" role="list" aria-label="Coups de la partie"><button class="mc" data-i="0" role="listitem">Départ</button>${A.R.map(r => `<button class="mc${NOTABLE.includes(r.k) ? ' c-' + r.k : ''}" data-i="${r.i + 1}" role="listitem">${r.i % 2 === 0 ? `<span class="n">${r.i / 2 + 1}.</span>` : ''}${esc(r.m.san)}${NOTABLE.includes(r.k) ? `<i>${CLASS[r.k][1]}</i>` : ''}</button>`).join('')}</div>
