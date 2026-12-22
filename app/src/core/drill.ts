@@ -36,19 +36,25 @@ export function todayPool(rep: Repertoire, st: States, now = Date.now(), maxNew 
  * Une partie qui quitte le répertoire dès les deux premiers demi-coups (1.e3, 1.d3, 1…b6) n'est rattachée à aucun cours.
  */
 export function refBranch(g: Game, branches: Record<string, BranchRef>): string | null {
+  const id = nearBranch(g, branches); return id && reached(g, id, branches) ? id : null;
+}
+/** La ligne la plus proche d'une partie, même si elle n'est pas arrivée jusqu'à son ouverture (de quoi la rejouer, pas de quoi la compter). */
+export function nearBranch(g: Game, branches: Record<string, BranchRef>): string | null {
   if ((g.a.status === 'dev' || g.a.status === 'gap') && g.a.ply != null && g.a.ply < 2) return null;
   const ids = (g.a.branches || []).filter(id => branches[id]);
   return ids.find(id => branches[id].sys.statut === 'joué') ?? ids[0] ?? null;
 }
 /**
- * La partie est-elle vraiment arrivée dans l'ouverture de sa ligne de référence ? Non quand l'adversaire est sorti avant les coups
- * qui la définissent : après 1.e4 c5 2.h3, la ligne la plus proche est une Sveshnikov, mais la partie n'en est pas une.
+ * La partie est-elle vraiment arrivée dans l'ouverture de cette ligne ? Non quand l'adversaire est sorti avant les coups qui la
+ * définissent : après 1.e4 c5 2.h3, la ligne la plus proche est une Sveshnikov, mais la partie n'en est pas une.
  */
-export function inOpening(g: Game, branches: Record<string, BranchRef>): boolean {
-  const id = refBranch(g, branches); if (!id) return false; if (g.a.status !== 'gap' || g.a.ply == null) return true;
-  const L = branches[id].sys.branches.map(b => b.moves.map(m => m.san)), ply = g.a.ply;
+function reached(g: Game, id: string, branches: Record<string, BranchRef>): boolean {
+  if (g.a.status !== 'gap' || g.a.ply == null || g.a.ply >= 6) return true;   // trois coups chacun : l'ouverture est lancée
+  const lines = branches[id].sys?.branches ?? [], ply = g.a.ply; if (lines.length < 2) return true;
+  const L = lines.map(b => b.moves.map(m => m.san));
   return !L.every(l => l.length > ply && l.slice(0, ply + 1).every((m, i) => m === L[0][i]));
 }
+export const inOpening = (g: Game, branches: Record<string, BranchRef>) => refBranch(g, branches) !== null;
 /** Classes de coup aussi bons que le cours (à moins de 5 points de chances du meilleur coup, environ 0,3 pion en position égale). */
 const AS_GOOD = new Set(['best', 'good']);
 /** Tu as quitté le cours, mais avec un coup que le moteur juge aussi bon : ce n'est pas une faute à corriger. */

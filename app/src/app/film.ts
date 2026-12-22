@@ -120,8 +120,9 @@ const SEEN = 'cd_film', played = new Map<string, number>();
 const seen = (): string[] => { try { return JSON.parse(localStorage.getItem(SEEN) ?? '[]') as string[]; } catch { return []; } };
 export const markSeen = (id: string) => { try { localStorage.setItem(SEEN, JSON.stringify([id, ...seen().filter(x => x !== id)].slice(0, 50))); } catch { /* stockage indisponible : le film se rejouera */ } };
 export function playInline(el: HTMLElement, id: string): void {
+  const drop = () => el.closest('.poster')?.remove();   // hors ligne, sans évaluations : pas de carte vide
   void fullGame(id).then(async g => {
-    const F = g && scenario(g), w = g && myWp(g); if (!g || !F || !w || !el.isConnected) return;
+    const F = g && scenario(g), w = g && myWp(g); if (!g || !F || !w) { drop(); return; } if (!el.isConnected) return;
     const draw = stage(el, g, F, w), end = () => { draw(F.end); el.classList.add('over'); };
     if (matchMedia('(prefers-reduced-motion:reduce)').matches || (seen().includes(id) && !played.has(id))) { end(); return; }
     let t = played.get(id) ?? -500, prev = 0, visible = false; draw(Math.max(0, t));
@@ -134,7 +135,7 @@ export function playInline(el: HTMLElement, id: string): void {
       draw(Math.max(0, t)); requestAnimationFrame(loop);
     };
     requestAnimationFrame(loop);
-  }).catch(() => { /* la carte garde son titre et mène au film en grand */ });
+  }).catch(drop);
 }
 
 export function mountFilm(root: HTMLElement, id: string, back: string): () => void {

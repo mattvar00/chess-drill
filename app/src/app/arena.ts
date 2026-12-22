@@ -10,7 +10,7 @@ import { analyseGame } from '../core/book';
 import { buildFault, FAULT_LOSS, type Fault, type RawEval } from '../core/analysis';
 import { winPct } from '../core/winpct';
 import type { Color, Game } from '../core/types';
-import { inOpening, refBranch } from '../core/drill';
+import { inOpening, nearBranch, refBranch } from '../core/drill';
 import { ecoName } from '../core/review';
 import { myWp } from '../core/stats';
 import { mainEngine, type EngineResult } from '../engine/stockfish';
@@ -44,7 +44,7 @@ const nameOf = (g: Game, sys: string) => (inOpening(g, BR) ? '' : ecoName(g.eco)
 export interface Trouble { g: Game; sys: string; name: string; w: number }
 /** Une ouverture qui a mal tourné : tu en sors à 35 % ou moins. */
 export function troubleIn(g: Game): Trouble | null {
-  const w = openingWp(g), id = refBranch(g, BR); if (w == null || w > TROUBLE || !id) return null;
+  const w = openingWp(g), id = nearBranch(g, BR); if (w == null || w > TROUBLE || !id) return null;
   const sys = BR[id].sys.id; return { g, sys, name: nameOf(g, sys), w };
 }
 /** Celle de la journée qui a le plus mal tourné, tant que tu ne l'as pas rejouée ici. */
