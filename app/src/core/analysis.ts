@@ -16,6 +16,8 @@ export interface Fault {
   opp: string; date: string; result: string; move_no: number; opening: string;
   best: { san: string; uci: string; score: string; desc: string; suite: string; reply: string | null };
   played: { san: string; uci: string; score: string; wp_before: number; wp_after: number; refut: string };
+  /** Points de chances entre la réponse qui punit la faute et la suivante : grand, il n'y a qu'un coup à voir (core/calm.ts). */
+  gap?: number;
 }
 /** `ph` : demi-coups où commencent le milieu de partie et la finale (d'après le matériel, voir core/phase.ts). */
 export interface GameStats { acc: number | null; loss: number; blunder: number; mistake: number; inacc: number; depth: number; ph?: [number | null, number | null] }
@@ -153,13 +155,18 @@ const score = (e: RawEval, side: Color) => {
   return mate != null ? (mate > 0 ? `mat en ${mate}` : `mat en ${-mate} contre toi`) : `${cp >= 0 ? '+' : ''}${(cp / 100).toFixed(1)}`;
 };
 
+/** L'écart entre la meilleure réponse et la suivante, du point de vue de l'adversaire (`after` : l'évaluation après la faute). */
+export function replyGap(after: RawEval, side: Color): number | null {
+  if (!after.alt) return null; const wp = (cp: number | null, mate: number | null) => { const w = winPct(cp, mate); return side === 'w' ? 100 - w : w; };
+  return Math.round(wp(after.cp, after.mate) - wp(after.alt.cp, after.alt.mate));
+}
 export function buildFault(g: Pick<Game, 'id' | 'sans' | 'opp' | 't' | 'res'>, i: number, fen: string, m: Move, before: RawEval, after: RawEval, wpB: number, wpA: number, prev?: Move | null): Fault | null {
   const best = sanLine(fen, before.pv.length ? before.pv : [before.best!]); const bestM = best.moves[0];
   if (!bestM) return null;
   const afterPlayed = new Chess(fen); tryMove(afterPlayed, m.san);
   const refut = after.pv.length ? sanLine(afterPlayed.fen(), after.pv) : { text: '', moves: [] as Move[] };
   const theme = faultTheme(fen, m, before, after, prev);
-  const suiteMoves = best.text.split(' ').slice(1).join(' ');
+  const suiteMoves = best.text.split(' ').slice(1).join(' '), gap = replyGap(after, m.color);
   return {
     id: `${g.id}:${i}`, game: g.id, fen, side: m.color, ply: i, theme,
     phase: PHASE_LABEL[phaseOf(fen)], mat: material(fen, m.color),
@@ -167,5 +174,6 @@ export function buildFault(g: Pick<Game, 'id' | 'sans' | 'opp' | 't' | 'res'>, i
     opening: g.sans.slice(0, 8).join(' '),
     best: { san: bestM.san, uci: uciOf(bestM), score: score(before, m.color), desc: describe(bestM), suite: suiteMoves, reply: best.moves[1]?.san ?? null },
     played: { san: m.san, uci: uciOf(m), score: score(after, m.color), wp_before: +wpB.toFixed(1), wp_after: +wpA.toFixed(1), refut: refut.text },
+    ...(gap == null ? {} : { gap }),
   };
 }

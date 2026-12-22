@@ -1,8 +1,9 @@
-/** Woodpecker : tes fautes de partie rejouées en cycles chronométrés. */
+/** L'onglet Exercices : « À lui de jouer » en tête (app/calm.ts), puis tes autres fautes, rejouées en cycles chronométrés (Woodpecker). */
 import { Chess, fenKey, tryMove, uciOf, type Move } from '../core/chess';
 import type { Fault } from '../core/analysis';
 import { schedulePos } from '../core/schedule';
-import { HANG, duePositions, fmtTime, hangFaults, matPhrase, priorityFaults, themeCounts, themeHint, themeLabel } from '../core/wood';
+import { fmtTime, hangFaults, matPhrase, priorityFaults, themeCounts, themeHint, themeLabel } from '../core/wood';
+import { SET, afterFault, calmFaults, calmLeft, calmSet } from '../core/calm';
 import { refBranch } from '../core/drill';
 import { STRUCT } from '../core/structures';
 import { structureStats } from '../core/stats';
@@ -19,7 +20,6 @@ import { syncSoon } from './api';
 import { explorerSlot, sanTokens } from './explorer';
 import { coachSay, coachUnderBoard, type Mood } from '../ui/coach';
 import { gameUrl } from './games';
-import { dueMoments } from './endgame';
 
 export const GO = '#/wood/go';
 /** Début d'une variante, pour l'affichage (les lignes du moteur sont longues). */
@@ -30,7 +30,6 @@ export function startCycle(label: string, faults: Fault[], back = '#/wood', plan
   if (!faults.length) return; store.state.woodCur = { ids: faults.map(f => f.id), i: 0, solved: 0, elapsed: 0, label, back, plan } satisfies WoodCur; save();
   if (location.hash === GO) window.dispatchEvent(new HashChangeEvent('hashchange')); else location.hash = GO;
 }
-export const startPriority = () => startCycle('Positions prioritaires', priorityFaults(store.faults, store.state.fault, 10));
 
 const row = (id: string, ic: string, title: string, sub: string) => `<button class="rowi" id="${id}"><span class="ico">${icon(ic)}</span><span class="body"><b>${title}</b><small>${sub}</small></span>${icon('chev', 'chev')}</button>`;
 /** L'ouverture de la partie d'où vient une faute (d'après la ligne du répertoire suivie le plus longtemps). */
@@ -54,48 +53,35 @@ function filtered(q: URLSearchParams): { label: string; faults: Fault[] } | null
 const cycleOf = (faults: Fault[]) => priorityFaults(faults, store.state.fault, Math.min(10, faults.length));
 
 /** Le seul choix en haut de l'onglet Exercices. */
-export const exoSeg = (on: 'wood' | 'finales') => `<nav class="csegs" aria-label="Exercices">${([['wood', 'Fautes'], ['finales', 'Finales']] as const).map(([k, l]) => `<a class="cseg${k === on ? ' on' : ''}" href="#/${k}"${k === on ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</nav>`;
+export const exoSeg = (on: 'wood' | 'finales') => `<nav class="csegs" aria-label="Exercices">${([['wood', 'À lui de jouer'], ['finales', 'Finales']] as const).map(([k, l]) => `<a class="cseg${k === on ? ' on' : ''}" href="#/${k}"${k === on ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</nav>`;
 export function viewWood(root: HTMLElement, q = new URLSearchParams()) {
   const all = store.faults, cur = woodCur();
   if (!all.length) {
     root.innerHTML = `<section class="empty"><p>Tes fautes apparaissent ici dès que tes parties sont analysées, chaque nuit.</p></section>`; return;
   }
-  const here = location.hash, F = filtered(q), egs = dueMoments();
-  const n = Math.min(10, all.length), prio = priorityFaults(all, store.state.fault, n);
-  const of = sysOfFault(), bySys: Record<string, number> = {}; for (const f of all) { const s = of(f); if (s) bySys[s] = (bySys[s] || 0) + 1; }
-  const hang = hangFaults(all), other = themeCounts(all.filter(f => !HANG.has(f.theme)))[0]?.[1] ?? 0;
-  const themes = themeCounts(all), opens = Object.entries(bySys).sort((a, b) => b[1] - a[1]).slice(0, 12);
-  const pick = F ? cycleOf(F.faults) : [], shown = (F && pick[0]) || (cur && byId().get(cur.ids[cur.i])) || prio[0];
-  const hero = F
-    ? `<p class="label">Cycle choisi</p><h2>${esc(F.label)}</h2><p>${F.faults.length ? `${plural(pick.length, 'position')}${F.faults.length > pick.length ? ` sur ${F.faults.length}` : ''}, les plus utiles d'abord.` : 'Aucune position pour l\'instant.'}</p>`
-    : cur ? `<p class="label">Cycle en cours</p><h2>${esc(cur.label)}</h2><p>Position ${Math.min(cur.i + 1, cur.ids.length)} sur ${cur.ids.length}, ${fmtTime(cur.elapsed)} au compteur</p>`
-    : `<p class="label">Cycle conseillé</p><h2>${plural(n, 'position prioritaire', 'positions prioritaires')}</h2><p>Celles à revoir, puis les plus coûteuses et les plus récentes.</p>`;
+  const here = location.hash, F = filtered(q), of = sysOfFault(), bySys: Record<string, number> = {}; for (const f of all) { const s = of(f); if (s) bySys[s] = (bySys[s] || 0) + 1; }
+  const themes = themeCounts(all), opens = Object.entries(bySys).sort((a, b) => b[1] - a[1]).slice(0, 12), pick = F ? cycleOf(F.faults) : [];
   const maxOf = (xs: [string, number][]) => Math.max(1, ...xs.map(x => x[1]));
-  // ce qu'il y a à faire ; le stock rangé par type de faute ou par ouverture a sa propre page (un cycle choisi aussi)
-  const v = q.get('v'), tab = F ? 'faire' : v === 'type' && themes.length ? 'type' : v === 'ouv' && opens.length ? 'ouv' : 'faire';
+  // en tête, la faute à travailler ; le stock rangé par type de faute ou par ouverture a sa propre page (un cycle choisi aussi)
+  const v = q.get('v'), tab = F ? 'choisi' : v === 'type' && themes.length ? 'type' : v === 'ouv' && opens.length ? 'ouv' : 'faire';
   const pickNote = '<p class="foot">Touche une ligne pour lancer un cycle de ses positions, les plus utiles d\'abord.</p>';
   const link = (href: string, ic: string, t: string, sub: string) => `<a class="rowi" href="${href}"><span class="ico">${icon(ic)}</span><span class="body"><b>${t}</b><small>${sub}</small></span>${icon('chev', 'chev')}</a>`;
   const chip = (key: string, label: string, k: number, max: number) => `<button type="button" class="fchip frow" data-c="${esc(key)}"><span class="ft"><b>${esc(label)}</b><span class="obar" aria-hidden="true"><i style="--w:${Math.round(100 * k / max)}%"></i></span></span><span class="fn">${k}</span></button>`;
-  root.innerHTML = `
-    ${F || tab !== 'faire' ? '' : `<header class="pagehead"><h1>Exercices</h1></header>${exoSeg('wood')}`}
-    ${tab === 'type' ? `<div class="fchips surf">${themes.map(([t, k]) => chip('t:' + t, themeLabel(t), k, maxOf(themes))).join('')}</div>${pickNote}`
+  const card = (text: string, f: Fault | undefined, fen: string | undefined, act: string) => `<section class="surf today"><div class="today-top"><div class="today-text">${text}</div>${f ? miniBoard(new Chess(fen ?? f.fen), f.side) : ''}</div>${act}</section>`;
+  const calm = tab === 'faire' ? calmSet(all, store.state.fault) : [], left = calmLeft(all, store.state.fault), total = calmFaults(all).length;
+  root.innerHTML = tab === 'type' ? `<div class="fchips surf">${themes.map(([t, k]) => chip('t:' + t, themeLabel(t), k, maxOf(themes))).join('')}</div>${pickNote}`
     : tab === 'ouv' ? `<div class="fchips surf">${opens.map(([o, k]) => chip('o:' + o, sysName(o), k, maxOf(opens))).join('')}</div>${pickNote}`
-    : `<section class="surf today">
-      <div class="today-top"><div class="today-text">${hero}</div>${shown ? miniBoard(new Chess(shown.fen), shown.side) : ''}</div>
-      ${F ? (pick.length ? '<button class="btn pri block" id="bPick">Commencer le cycle</button>' : '') : `<button class="btn pri block" id="${cur ? 'bResume' : 'bPrio'}">${cur ? 'Reprendre le cycle' : 'Commencer le cycle'}</button>`}
-    </section>
-    ${F ? '<a class="quiet" href="#/wood">Voir tous les cycles</a>' : ''}
-    ${!F && hang.length >= 5 && hang.length >= other ? `<section class="grp"><h2>Ta faute la plus fréquente</h2><div class="surf card list">${row('bHang', 'target', 'Pièces en prise', `${plural(hang.length, 'position')} de tes parties : une pièce attaquée oubliée, ou posée sur une case attaquée. 10 par cycle.`)}</div></section>` : ''}
-    <section class="grp"><h2>Choisir</h2><div class="surf card list">
+    : F ? `${card(`<h2>${esc(F.label)}</h2><p>${F.faults.length ? `${plural(pick.length, 'position')}${F.faults.length > pick.length ? ` sur ${F.faults.length}` : ''}, les plus utiles d'abord.` : 'Aucune position pour l\'instant.'}</p>`, pick[0], undefined, pick.length ? '<button class="btn pri block" id="bPick">Commencer le cycle</button>' : '')}
+      <p class="foot">Chaque position vient d'un coup qui t'a coûté au moins 15 points de chances de gain.</p>`
+    : `<header class="pagehead"><h1>Exercices</h1></header>${exoSeg('wood')}
+    ${calm.length ? `${card(`<h2>Vois son coup avant lui</h2><p>Tu viens de gaffer. Trouve le coup calme qui te punit : ni échec, ni prise.</p><p class="nextline">${left < total ? `${total - left} vues sur ${total}` : `${plural(total, 'position')} de tes parties`}</p>`, calm[0], afterFault(calm[0])?.fen, `<a class="btn pri block" href="#/calme">Commencer</a>`)}
+      <p class="foot">${plural(Math.min(SET, calm.length), 'position')}, deux minutes. C'est la faute que tu fais plus souvent que tes adversaires.</p>` : ''}
+    <section class="grp"><h2>Tes autres fautes</h2><div class="surf card list">
+      ${cur ? row('bResume', 'target', 'Reprendre ton cycle', `${esc(cur.label)}, position ${Math.min(cur.i + 1, cur.ids.length)} sur ${cur.ids.length}`) : ''}
       ${themes.length ? link('#/wood?v=type', 'target', 'Par type de faute', 'Pièce en prise, échec oublié, menace…') : ''}${opens.length ? link('#/wood?v=ouv', 'book', 'Par ouverture', 'Tes fautes, rangées par ouverture') : ''}
-      ${cur || F ? row('bPrio', 'target', plural(n, 'position prioritaire', 'positions prioritaires'), 'Celles à revoir, puis les plus coûteuses et les plus récentes') : ''}
-      ${egs.length ? `<a class="rowi" href="${egs[0].href}"><span class="ico">${icon('rook')}</span><span class="body"><b>Fautes de finale</b><small>${plural(egs.length, 'position')} à rejouer, jugées par la table de finales</small></span>${icon('chev', 'chev')}</a>` : ''}
-    </div></section>
-    <p class="foot">Chaque position vient d'un coup qui t'a coûté au moins 15 points de chances de gain. Refais le même cycle jusqu'à le résoudre vite et sans faute.</p>`}`;
+    </div></section>`;
   $('#bResume', root)?.addEventListener('click', () => { location.hash = GO; });
   $('#bPick', root)?.addEventListener('click', () => startCycle(F!.label, pick, here));
-  $('#bPrio', root)?.addEventListener('click', startPriority);
-  $('#bHang', root)?.addEventListener('click', () => startCycle('Pièces en prise', cycleOf(hang), here));
   root.querySelectorAll<HTMLButtonElement>('[data-c]').forEach(b => b.addEventListener('click', () => {
     const [k, v] = b.dataset.c!.split(/:(.*)/s), f = filtered(new URLSearchParams({ [k]: v }))!;
     startCycle(f.label, cycleOf(f.faults), here);

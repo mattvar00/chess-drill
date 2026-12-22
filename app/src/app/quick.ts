@@ -16,7 +16,7 @@ const DEPTH = 13, TIME = 200, DEEP = 17, DEEP_TIME = 500;
 /** Une baisse vue à la première passe mérite une vérification à partir de ce nombre de points ; au plus tant de coups par partie. */
 const DOUBT = 6, CHECKS = 5;
 /** Où le moteur sert déjà à jouer : l'analyse attend son tour. */
-const BUSY = /^#\/(arena|film|conclure|finales?\/|explorer|wood\/go|partie\/[^/]+\/refaire)/;
+const BUSY = /^#\/(arena|calme|film|conclure|finales?\/|explorer|wood\/go|partie\/[^/]+\/refaire)/;
 export const DEBRIEF = 'cd:debrief';
 const tell = () => window.dispatchEvent(new Event(DEBRIEF));
 const wait = (ms: number) => new Promise(r => setTimeout(r, ms));

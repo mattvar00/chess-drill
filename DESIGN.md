@@ -21,9 +21,9 @@ Chaque ouverture a trois parties, dans cet ordre :
 2. **Ses menaces typiques** — les positions de milieu de partie tirées de mes parties dans cette ouverture où j'ai raté une menace, à rejouer en cycles (méthode Woodpecker).
 3. **Une position gagnante à convertir** — une de mes positions gagnantes dans cette ouverture, contre Maia à mon niveau. Le but n'est pas de trouver un plan : c'est de ne rien laisser en prise jusqu'au gain.
 
-Quatre onglets, un rôle chacun : **Parties** (ma journée, l'accueil), **Ouvertures** (apprendre), **Exercices** (fautes et finales), **Progrès** (où j'en suis).
+Quatre onglets, un rôle chacun : **Parties** (ma journée, l'accueil), **Ouvertures** (apprendre), **Exercices** (« À lui de jouer » et finales), **Progrès** (où j'en suis).
 Un seul choix en haut d'un écran avant le contenu. Ce qui est secondaire est une ligne, pas une barre de plus.
-L'accueil finit par trois lignes au plus : la ligne à rejouer, la suivante à apprendre, mes fautes.
+L'accueil finit par trois lignes au plus : la ligne à rejouer, la suivante à apprendre, « À lui de jouer ».
 
 Sur la page d'une ouverture, « Jouer » lance une partie courte dans cette ouverture (Arena) : apprendre, puis jouer.
 
@@ -45,6 +45,13 @@ Sur la page d'une ouverture, « Jouer » lance une partie courte dans cette ouve
 
 La page Ouvertures liste les ouvertures qu'on me joue, triées par fréquence, avec mon score et où j'en suis au coup 10.
 Une ouverture douteuse s'apprend par sa réfutation, pour la punir plus fort.
+
+## À lui de jouer
+
+- On s'entraîne sur ce que mes parties montrent, pas sur toutes mes fautes en vrac. Mesuré en décembre 2026 contre mes adversaires, à danger égal, puis retrouvé en novembre : je me fais punir plus souvent qu'eux par un coup calme (ni échec, ni prise), et c'est mon seul écart net.
+- La position part juste après ma gaffe, vue de mon côté comme en partie. Je joue le coup de l'adversaire. Cinq positions, puis le bilan.
+- Une position n'y entre que si la réponse est calme, nettement la meilleure, et si le coach peut dire ce qu'elle menace.
+- La mesure se refait chaque mois. Si l'écart ne baisse pas, l'exercice laisse la place.
 
 ## Méthode pour les lignes (Chessreps)
 
@@ -73,7 +80,7 @@ Une ouverture douteuse s'apprend par sa réfutation, pour la punir plus fort.
 
 ## Soustraction réversible
 
-- Woodpecker et « rejouer une faute » vivent ensemble dans l'onglet Fautes.
+- Woodpecker et « rejouer une faute » vivent sous « Tes autres fautes », dans l'onglet Exercices.
 - Le secondaire passe dans Réglages, section « Fonctions optionnelles » : 4 à 5 interrupteurs au plus, éteints par défaut (carte joueur / radar, bilan détaillé de Progrès, Finales si je le décide).
 - Arena est courte : 12 coups, puis un verdict en pourcentage. L'adversaire entre toujours dans l'ouverture choisie. Elle se lance aussi depuis une partie dont l'ouverture a mal tourné (35 % ou moins au 12e coup) : l'adversaire en rejoue alors les coups. Sur l'accueil, cette ligne prend la place d'« Apprendre une ligne » s'il y en a déjà trois.
 - Le code mort se supprime (chemin pion → dame).

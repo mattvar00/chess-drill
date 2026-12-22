@@ -12,6 +12,7 @@ import { BR, REP, loadStore, store, woodCur } from './app/store';
 import { viewHome } from './app/views';
 import { viewSettings } from './app/settings';
 import { mountExercise, viewWood } from './app/wood';
+import { mountCalm } from './app/calm';
 import { endSession } from './app/session';
 import { sync } from './app/api';
 import { DEBRIEF, refreshGames } from './app/quick';
@@ -20,6 +21,7 @@ import { applyLook, restoreLook } from './app/theme';
 import { errorsOf, gameUrl, mountReview, retryFault, reviewTitle, viewGames, viewProfile } from './app/games';
 import { LESSONS, endDue, endgameStart, lessonDrill, mountDrill, turnDrill, viewCourse, viewEndgame, viewEndgames } from './app/endgame';
 import { gameStructure } from './core/structures';
+import { isCalm } from './core/calm';
 import { mountFreeExplorer, mountTool, setTool } from './app/explorer';
 import { courseNow, viewLessonEnd } from './app/path';
 
@@ -117,6 +119,9 @@ function routeTo() {
     }, { fault: f, back: backTo });
   } else if (p[0] === 'plan' || p[0] === 'plans' || p[0] === 'structure' || p[0] === 'structures') {
     location.replace('#/rep'); return;   // les anciens plans vivent maintenant dans les cours, au chapitre « Le milieu de jeu »
+  } else if (p[0] === 'calme') {
+    const backTo = backOf(q, WOOD); endSession(); shell('À lui de jouer', '', backTo, null, '', 'session');
+    cleanup = mountCalm(view, backTo, (sub, count) => { $('#subtitle').textContent = sub; $('#hright').innerHTML = count ? `<span class="dbn">${count}</span>` : ''; });
   } else if (p[0] === 'wood' && p[1] === 'go') {
     endSession(); shell('Fautes à rejouer', '', woodCur()?.back ?? '#/wood', null, '', 'session');
     cleanup = mountExercise(view, (title, sub, clock) => {
@@ -161,7 +166,7 @@ function routeTo() {
         turnDrill(g, +p[2]).then(d => { if (gone) return; if (!d) { location.replace(back); return; } off = mountDrill(view, d); }); }
       else { shell('Ta finale', `contre ${g.opp}`, '#/finales', FIN); cleanup = viewEndgame(view, g); } }
     else if (p[0] === 'lecon') { shell('Bilan', '', null, null); viewLessonEnd(view); }
-    else if (p[0] === 'wood') { const v = q.get('v'), by = v === 'type' ? 'Par type de faute' : v === 'ouv' ? 'Par ouverture' : ''; shell(by || 'Fautes', '', by ? WOOD : q.get('r') ? backOf(q, WOOD) : null, WOOD); viewWood(view, q); }
+    else if (p[0] === 'wood') { const v = q.get('v'), by = v === 'type' ? 'Par type de faute' : v === 'ouv' ? 'Par ouverture' : ''; shell(by || 'Exercices', '', by ? WOOD : q.get('r') ? backOf(q, WOOD) : null, WOOD); viewWood(view, q); }
     else if (p[0] === 'explorer') { const back = backOf(q, TRAIN); shell('Explorer une position', q.get('fen') ? 'Le moteur montre le meilleur coup' : '', back, TRAIN, '', 'board');
       cleanup = mountFreeExplorer(view, back, false, q.get('fen') ?? undefined, q.get('o') === 'b' ? 'b' : 'w'); }
     else if (p[0] === 'progres' || p[0] === 'parties') { const v = q.get('v'), tab = p[0] === 'parties' || v === 'parties' ? 'parties' : v === 'ouvertures' ? 'ouvertures' : 'bilan';
@@ -173,11 +178,11 @@ function routeTo() {
   window.scrollTo(0, 0);
 }
 
-/** Prépare en tâche de fond ce que Progrès et Finales calculent sur chaque partie, pour qu'ouvrir ces pages soit immédiat. */
+/** Prépare en tâche de fond ce que Progrès, Finales et Exercices calculent sur chaque partie ou chaque faute, pour qu'ouvrir ces pages soit immédiat. */
 function warm() {
-  const list = [...store.games].sort((a, b) => b.t - a.t); let i = 0;
+  const list = [...store.games].sort((a, b) => b.t - a.t), quiet = [...store.faults]; let i = 0;
   // par tranches courtes, pour ne jamais bloquer un appui
-  const step = () => { const t = performance.now(); while (i < list.length && performance.now() - t < 14) { const g = list[i++]; gameStructure(g.sans); if (i <= 80) endgameStart(g); } if (i < list.length) setTimeout(step, 10); };
+  const step = () => { const t = performance.now(); while (i < list.length && performance.now() - t < 14) { const g = list[i++]; gameStructure(g.sans); if (i <= 80) endgameStart(g); } while (quiet.length && performance.now() - t < 14) isCalm(quiet.pop()!); if (i < list.length || quiet.length) setTimeout(step, 10); };
   setTimeout(step, 250);
 }
 

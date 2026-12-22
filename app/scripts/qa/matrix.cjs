@@ -39,8 +39,13 @@ const only = process.argv[2] ? +process.argv[2] : null;
       for (const r of pages) { await L.go(page, r, 700); await note(page, 'page ' + r); }
       // la page d'accueil, carte par carte
       await L.go(page, '#/', 1200); const cards = await page.$$eval('.fcard', e => e.length); for (let i = 0; i < cards; i++) { await page.evaluate(i => document.querySelectorAll('.fcard')[i].scrollIntoView(), i); await page.waitForTimeout(350); await note(page, 'accueil, carte ' + (i + 1)); }
-      // les fautes : la question, l'indice, la solution, l'explication
-      await L.go(page, '#/wood', 1200); if (await tap(page, '#bPrio')) { await page.waitForTimeout(900); await note(page, 'fautes, question'); if (await tap(page, '#bHint')) await note(page, 'fautes, indice'); if (await tap(page, '#bSol')) await note(page, 'fautes, solution'); for (let i = 0; i < 6 && await Q.follow(page); i++); await note(page, 'fautes, explication'); }
+      // « À lui de jouer » : cinq positions, l'une avec un mauvais essai et l'indice, les autres par la solution ; l'écran ne bouge pas, puis le bilan
+      { await L.go(page, '#/calme', 1500); await note(page, 'à lui de jouer, question'); const f0 = await Q.frame(page), hs = await page.$$eval('.stm', e => e.map(x => x.className).join()), side = /stm w/.test(hs) ? 'w' : 'b';
+        for (const [a, b] of side === 'w' ? [['a2', 'a3'], ['h2', 'h3'], ['g2', 'g3']] : [['a7', 'a6'], ['h7', 'h6'], ['g7', 'g6']]) { await play(page, a, b); if (await page.$('#coach .bad')) break; } await page.waitForTimeout(400); await note(page, 'à lui de jouer, mauvais essai'); if (await tap(page, '#bHint')) await note(page, 'à lui de jouer, indice'); still('à lui de jouer, en cherchant', f0, await Q.frame(page));
+        for (let i = 0; i < 5; i++) { if (!await tap(page, '#bSol', 700)) { flag('à lui de jouer → pas de solution'); break; } await note(page, 'à lui de jouer, explication'); await tap(page, '#bNext', 900); if (i < 4) await note(page, 'à lui de jouer, question suivante'); }
+        if (await page.$('#bAgain')) await note(page, 'à lui de jouer, bilan'); else flag('à lui de jouer → le bilan n\'arrive pas'); }
+      // les autres fautes, par type : la question, l'indice, la solution, l'explication
+      await L.go(page, '#/wood?v=type', 1200); await note(page, 'fautes, par type'); if (await tap(page, '[data-c]')) { await page.waitForTimeout(900); await note(page, 'fautes, question'); if (await tap(page, '#bHint')) await note(page, 'fautes, indice'); if (await tap(page, '#bSol')) await note(page, 'fautes, solution'); for (let i = 0; i < 6 && await Q.follow(page); i++); await note(page, 'fautes, explication'); await L.go(page, '#/wood', 900); await note(page, 'exercices, un cycle en cours'); }
       // la ligne qu'une de tes parties a jouée autrement que le cours (carte de l'accueil « vu dans tes parties »)
       await L.go(page, '#/seance?rv=slips&r=%23%2F', 1500); await note(page, 'révision, erreurs vues en partie');
       // l'accueil sur une journée plus ancienne, puis le débrief : une carte par partie

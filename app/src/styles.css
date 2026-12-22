@@ -1738,6 +1738,7 @@ main>.csegs,main>.frow1{margin:0}
 .pagehead>h1{display:flex;align-items:center;min-height:44px}
 .an-go.two{grid-template-columns:1fr 1fr;gap:8px}.an-go.two .btn{padding:8px 6px;font-size:15px}
 body.focus main>.empty{padding:16px var(--pad)}
+@media(max-width:899px){body.fit .endwrap{padding:0 var(--pad)}}
 .cls.c-book i{background:var(--soft);color:var(--soft-ink)}.cls.c-book .ic{width:14px;height:14px}
 @media(max-width:899px) and (orientation:portrait) and (min-height:700px){body.fit .trainer.fin:has(>.coach.under):has(#arenaEnd):not(:has(#xp:not([hidden]))) .tboard .board{width:min(100%,calc(100dvh - var(--top) - 372px))}}
 
