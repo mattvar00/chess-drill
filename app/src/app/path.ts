@@ -239,11 +239,7 @@ export function nextUp(): { u: Unit; why: string; side: string; label: string; l
   const L = top.f.u.lessons.find(l => l.state === 'cur' || l.state === 'crack');
   return { u: top.f.u, why: WHY[top.kind](top.f), side: sideWord(top.f.u), line: L ? lessonIds(L)[0] ?? L.ids[0] : undefined, ...actionOf(top) };
 }
-export const runUp = (up: NonNullable<ReturnType<typeof nextUp>>) => { if (up.run) up.run(); else location.hash = up.href!; };
 
-/** Une couleur par famille d'ouvertures (le premier coup de l'adversaire) : on repère d'un coup d'œil où l'on est. */
-const FAMILY: Record<string, string> = { A: '#7FB0FF', B: '#F58CA8', F: '#4FD1C5', C: '#5FC58A', D: '#F0A35E', E: '#B79CFF' };
-export const familyColor = (blocId: string) => FAMILY[blocId] ?? 'var(--accent-text)';
 /** Ouvertures : la liste des cours, rangés par couleur puis par premier coup adverse, avec l'avancement de chacun. Rien d'autre. */
 /** La vignette d'un cours : la position où ses variantes se séparent, vue de ton côté. */
 export function courseBoard(u: Unit): string {

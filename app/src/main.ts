@@ -100,8 +100,8 @@ function routeTo() {
     const j = Math.max(0, Math.floor(+(q.get('j') ?? 0)) || 0); endSession(); shell('Débrief', '', j ? `#/?j=${j}` : '#/', '#/');
     cleanup = viewDebrief(view, j, q.get('g'), (i, n) => { $('#hright').innerHTML = `<span class="dbn">${i} sur ${n}</span>`; });
   } else if (p[0] === 'conclure') {
-    const id = q.get('g'), backTo = id ? backOf(q, '#/') : '#/progres'; endSession(); shell(id ? 'Finis-la' : 'Conclure', id ? '' : 'Tes positions gagnantes', backTo, PROG, '', 'session');
-    cleanup = mountConvert(view, Math.max(0, +(q.get('k') ?? 0) || 0), t => { $('#subtitle').textContent = t; }, id ? { id, back: backTo } : undefined);
+    const id = q.get('g'), backTo = backOf(q, '#/'); if (!id) { location.replace('#/progres'); return; }
+    endSession(); shell('Finis-la', `Contre ${store.games.find(g => g.id === id)?.opp ?? ''}`, backTo, PROG, '', 'session'); cleanup = mountConvert(view, id, backTo);
   } else if (p[0] === 'arena' && p[1]) {
     // l'adresse peut nommer une vraie partie (`g`) : l'adversaire en rejoue les coups
     endSession(); const backTo = backOf(q, `#/o/${p[1]}`);

@@ -305,10 +305,6 @@ body.focus main{display:block;padding:0 var(--pad)}
 .actions.duo{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.3fr)}
 
 /* ---------- Woodpecker ---------- */
-.cycles{width:100%;border-collapse:collapse;font-size:14px}
-.cycles th{text-align:left;color:var(--mute);font-weight:600;font-size:12px;padding:12px 8px 6px 0}
-.cycles td{padding:10px 8px 10px 0;border-top:1px solid var(--line)}
-.cycles th:first-child,.cycles td:first-child{padding-left:14px}
 .endwrap{display:flex;flex-direction:column;min-height:calc(100dvh - var(--top) - env(safe-area-inset-top) - 40px)}
 .endcard{display:flex;flex-direction:column;align-items:center;gap:8px;margin:auto 0;padding:32px 0;text-align:center}
 .endcard h1{font:700 30px/1.15 var(--f-title);letter-spacing:-.02em}

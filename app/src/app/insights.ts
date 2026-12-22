@@ -5,6 +5,7 @@
 import { refBranch } from '../core/drill';
 import { myWp } from '../core/stats';
 import { themeLabel } from '../core/wood';
+import { winLost } from './convert';
 import type { Game } from '../core/types';
 import { plural } from '../ui/dom';
 import { BR, store } from './store';
@@ -32,8 +33,8 @@ export function insights(list: Game[]): { cost: Insight[]; good: Insight[] } {
   if (worst) { const f = [...worst.fams.values()].filter(x => x.gs.length >= 5).sort((a, c) => score(a.gs) - score(c.gs))[0];
     cost.push({ tone: 'bad', title: `${worst.side === 'w' ? 'Les Blancs' : 'Les Noirs'} ${worst.title.toLowerCase()} : ${worst.p} %`, sub: `Sur ${plural(worst.gs.length, 'partie')}, nettement en dessous de 50 %.`, cta: 'Voir l\'ouverture', href: f ? `#/o/${f.id}` : '#/rep' }); }
   // 2. les parties gagnées laissées filer
-  const lost = list.filter(g => g.res === 'L' && g.wp?.length), th = thrown(list);
-  if (th.length >= 5 && lost.length >= 10) cost.push({ tone: 'warn', title: `${th.filter(g => g.res === 'L').length} défaites sur ${lost.length} depuis une position gagnante`, sub: `Tu avais au moins 75 % de chances de gagner${th.some(g => g.res === 'D') ? ` (et ${plural(th.filter(g => g.res === 'D').length, 'nulle')})` : ''}.`, cta: 'S\'entraîner à conclure', href: '#/conclure' });
+  const lost = list.filter(g => g.res === 'L' && g.wp?.length), th = thrown(list), last = th.filter(g => winLost(g) != null).sort((a, b) => b.t - a.t)[0];
+  if (last && th.length >= 5 && lost.length >= 10) cost.push({ tone: 'warn', title: `${th.filter(g => g.res === 'L').length} défaites sur ${lost.length} depuis une position gagnante`, sub: `Tu avais au moins 75 % de chances de gagner${th.some(g => g.res === 'D') ? ` (et ${plural(th.filter(g => g.res === 'D').length, 'nulle')})` : ''}.`, cta: 'Finir la dernière', href: `#/conclure?g=${encodeURIComponent(last.id)}&r=%23%2Fprogres` });
   // 3. la faute qui revient le plus (les pièces en prise comptent ensemble ; le « coup calme » n'apprend rien de précis)
   const ids = new Set(list.map(g => g.id)), fs = store.faults.filter(f => ids.has(f.game) && f.theme !== 'Coup calme'), c: Record<string, number> = {};
   for (const f of fs) { const k = HANG.has(f.theme) ? 'prise' : f.theme; c[k] = (c[k] || 0) + 1; }

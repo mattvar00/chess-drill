@@ -12,9 +12,9 @@ import { myWp } from '../core/stats';
 import { plyTimes } from '../core/clock';
 import type { Color, Game } from '../core/types';
 import { pieceImg } from '../ui/board';
-import { $, esc, icon } from '../ui/dom';
+import { $, esc } from '../ui/dom';
 import { fullGame } from './api';
-import { convertList, winLost } from './convert';
+import { winLost } from './convert';
 import { sceneOf, why } from './debrief';
 import { gameUrl, reviewTitle, retryFault } from './games';
 
@@ -146,7 +146,7 @@ export function mountFilm(root: HTMLElement, id: string, back: string): () => vo
     if (!g || !F || !w) { location.replace(gameUrl(id, undefined, back)); return; }
     const m = momentIn(g);
     // un seul bouton jaune, au plus : finir la partie que tu gagnais, sinon rejouer le coup raté ; une partie propre n'en a pas
-    const win = m?.mine && convertList().some(x => x.g.id === id) ? `#/conclure?g=${encodeURIComponent(id)}&r=${encodeURIComponent(back)}` : '';
+    const win = m?.mine && winLost(g) != null ? `#/conclure?g=${encodeURIComponent(id)}&r=${encodeURIComponent(back)}` : '';
     const retry = win || (m?.mine && retryFault(id, m.ply) ? `#/partie/${encodeURIComponent(id)}/refaire/${m.ply}?r=${encodeURIComponent(back)}` : '');
     root.innerHTML = `<div class="film" id="film"><div class="fl-stage" id="stage"></div>
       <div class="fl-end"><p class="fl-skip" id="skip">Toucher pour passer</p><div class="actions" id="acts" hidden>${retry ? `<a class="btn" href="${gameUrl(id, undefined, back)}">L'analyse</a><a class="btn pri" href="${retry}">${win ? 'Finis-la' : 'Rejouer ce coup'}</a>` : `<a class="btn" href="${gameUrl(id, undefined, back)}">L'analyse</a>`}</div></div></div>`;

@@ -25,8 +25,6 @@ function verdict(p: number | null, n: number): 'good' | 'bad' | 'mid' | 'few' {
   const half = 164.5 * Math.sqrt(.25 / n);
   return p - 50 > half ? 'good' : 50 - p > half ? 'bad' : 'mid';
 }
-const bar = (p: number | null, v: string) => `<span class="obar ${v}" aria-hidden="true"><i style="--w:${p ?? 0}%"></i></span>`;
-const pct = (p: number | null, v: string) => `<span class="opct ${v}">${p == null ? '–' : p + ' %'}</span>`;
 
 /** Les parties de chaque cours (une partie appartient au cours de la ligne qu'elle a suivie le plus longtemps). */
 function gamesBySys(): Map<string, Game[]> {
@@ -51,7 +49,6 @@ function familyOf(sysId: string): { b: Bloc; list: System[] } | null {
   for (const b of REP.blocs) { const s = b.systemes.find(x => x.id === sysId); if (s) return { b, list: b.systemes.filter(x => famName(x) === famName(s) && (x.statut !== 'alternatif' || x.id === s.id)) }; }
   return null;
 }
-const groupName = (b: Bloc) => `${b.side === 'w' ? 'Avec les Blancs' : 'Avec les Noirs'}, ${b.titre.charAt(0).toLowerCase()}${b.titre.slice(1)}`;
 export const openingUrl = (sysId: string) => `#/o/${sysId}`;
 
 /* ---------- la liste ---------- */

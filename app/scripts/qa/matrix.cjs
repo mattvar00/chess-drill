@@ -72,7 +72,7 @@ const only = process.argv[2] ? +process.argv[2] : null;
         for (let i = 0; i < 12; i++) { const m = c.move(sans[i]); if (i % 2) await play(page, m.from, m.to); else if (!await until(page, s => (document.querySelector('#coach')?.innerText || '').includes('Il joue ' + s + '.'), 15000, sans[i])) { flag('refaire son ouverture → il ne rejoue pas ' + sans[i]); break; } }
         await note(page, 'refaire son ouverture, en partie'); }
       // une position à convertir, jouée jusqu'au bout en suivant l'indice
-      { await L.go(page, '#/conclure', 1500); await note(page, 'convertir, départ'); const f0 = await Q.frame(page);
+      { await L.go(page, '#/conclure?g=9000013', 1500); await note(page, 'convertir, départ'); const f0 = await Q.frame(page);
         for (let k = 0; k < 40 && !(await page.$('#cAgain')); k++) { if (!(await page.$(ARROW))) await tap(page, '#cHint', 150);
           if (!await until(page, sel => !!document.querySelector(sel + ', #cAgain'), 30000, ARROW) || await page.$('#cAgain')) break;
           const c0 = await coachText(page); if (!await Q.follow(page)) break; await until(page, c0 => (document.querySelector('#coach')?.innerText || '') !== c0 || !!document.querySelector('#cAgain'), 30000, c0); await page.waitForTimeout(300);
