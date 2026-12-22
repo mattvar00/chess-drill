@@ -16,7 +16,7 @@ import { sync } from './app/api';
 import { DEBRIEF, refreshGames } from './app/quick';
 import { viewDebrief } from './app/debrief';
 import { applyLook, restoreLook } from './app/theme';
-import { gameUrl, mountReview, retryFault, reviewTitle, viewGames, viewProfile } from './app/games';
+import { errorsOf, gameUrl, mountReview, retryFault, reviewTitle, viewGames, viewProfile } from './app/games';
 import { LESSONS, endDue, endgameStart, lessonDrill, mountDrill, turnDrill, viewCourse, viewEndgame, viewEndgames } from './app/endgame';
 import { gameStructure } from './core/structures';
 import { mountFreeExplorer, mountTool, setTool } from './app/explorer';
@@ -80,13 +80,16 @@ function routeTo() {
     shell(famTitle(sys.titre), 'Voir la ligne', back, null, '', 'session');   // le nom de la ligne, c'est le coach qui le dit
     cleanup = viewLine(view, br.id, back, +(q.get('k') ?? 0) || 0);
   } else if (p[0] === 'partie' && p[1] && p[2] === 'refaire') {
-    const id = decodeURIComponent(p[1]), ply = +p[3], f = retryFault(id, ply), backTo = gameUrl(id, ply + 1);
+    const id = decodeURIComponent(p[1]), ply = +p[3], f = retryFault(id, ply), r = q.get('r') ?? undefined;
+    // `s` : tes erreurs de la partie à la suite, puis retour à son analyse
+    const L = q.has('s') ? errorsOf(id) : [], k = L.indexOf(ply), backTo = gameUrl(id, k >= 0 ? undefined : ply + 1, r);
+    const next = k >= 0 && k + 1 < L.length ? `#/partie/${encodeURIComponent(id)}/refaire/${L[k + 1]}?${q}` : undefined;
     if (!f) { location.replace(backTo); return; }
     endSession(); shell('Le bon coup', '', backTo, null, '', 'session');
     cleanup = mountExercise(view, (title, sub, clock) => {
       $('#title').textContent = title; $('#subtitle').textContent = sub;
       $('#hright').innerHTML = clock ? `<span class="pill clock surf">${icon('clock')}${esc(clock)}</span>` : '';
-    }, { fault: f, back: backTo });
+    }, { fault: f, back: backTo, next, label: k >= 0 && L.length > 1 ? `Erreur ${k + 1} sur ${L.length}` : undefined });
   } else if (p[0] === 'partie' && p[1]) {
     endSession(); const id = decodeURIComponent(p[1]), r = q.get('r'), backTo = r && r.startsWith('#/') ? r : PROG, [t, sub] = reviewTitle(id);
     shell(t, sub, backTo, PROG, '', 'review'); cleanup = mountReview(view, id, q.has('i') ? +q.get('i')! : null, backTo);

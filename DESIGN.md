@@ -57,6 +57,9 @@ Une ouverture douteuse s'apprend par sa réfutation, pour la punir plus fort.
 - **L'échiquier ne bouge pas.** Partout où l'on joue sur téléphone : l'échiquier en haut, ce qu'on me dit juste dessous, les boutons sous le pouce. Rien à faire défiler pour lire ou agir.
 - **Un coach, un explorateur.** Les mêmes sur tous les écrans, au même endroit. L'explorateur s'ouvre par le bouton de la barre du haut et prend la place du coach.
 - **Silencieux par défaut.** Le son s'allume dans Réglages.
+- **Le jaune, c'est pour agir.** Bouton principal, onglet où je suis, coach. Les données, les icônes et les liens sont neutres ; vert et rouge disent seulement bien ou mal. (Seule exception : la carte joueur.)
+- **Un seul bord.** Titres, cartes et boutons partent de la même ligne, à 20 px, sur tous les écrans.
+- **Une partie se lit en deux onglets.** « Analyse » : la partie d'un coup d'œil, sans défiler. « Coup par coup » : l'échiquier.
 - **Style.** Structure pro et sobre, la vie dans les détails. Les données à un geste. Mobile d'abord.
 
 ## Règles de travail

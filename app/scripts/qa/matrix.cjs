@@ -48,6 +48,10 @@ const only = process.argv[2] ? +process.argv[2] : null;
         const n = await page.$$eval('.dbf .fcard', l => l.length); for (let i = 1; i < Math.min(n, 9); i++) { await page.evaluate(i => document.querySelector('#feed').children[i].scrollIntoView({ block: 'start', behavior: 'instant' }), i); await page.waitForTimeout(150); await note(page, 'débrief, une partie');
           const over = await page.evaluate(i => { const c = document.querySelector('#feed').children[i]; return c.scrollHeight - c.clientHeight; }, i); if (over > 1) flag('débrief, une partie → la carte déborde de ' + over + ' px'); } }
       // la revue d'une partie, coup par coup, puis « Le bon coup » : bon ou mauvais essai, solution
+      // l'analyse d'une partie : elle tient dans l'écran, un moment mène au coup, l'onglet ramène, les erreurs s'enchaînent
+      { await L.go(page, '#/partie/9000017', 1300); await note(page, 'analyse d\'une partie'); await page.click('.an-k button:nth-child(3)'); await page.waitForTimeout(500); if (!/i=\d+/.test(page.url()) || await page.$eval('#cbc', e => e.hidden)) flag('analyse → un moment ne mène pas au coup');
+        await page.click('[data-tab="a"]'); await page.waitForTimeout(200); if (await page.$eval('#anl', e => e.hidden)) flag('analyse → l\'onglet ne revient pas'); await page.click('.an-go .btn'); await page.waitForTimeout(1000); await note(page, 'analyse, rejouer ses erreurs');
+        if (!/Erreur 1 sur/.test(await page.$eval('#title', e => e.textContent))) flag('analyse → les erreurs ne s\'enchaînent pas'); }
       { await L.go(page, '#/partie/9000017?i=0', 1300); await note(page, 'revue, le bilan'); const n = await page.$$eval('.mc', l => l.length); if (n < 10) flag('revue → la partie ne s\'affiche pas');
         for (let i = 1; i < n; i++) { await page.evaluate(i => document.querySelector(`.mc[data-i="${i}"]`).click(), i); await page.waitForTimeout(40); await note(page, 'revue, un coup'); }
         await L.go(page, '#/partie/9000017/refaire/38', 1300); await note(page, 'le bon coup, question'); await play(page, 'g1', 'f1'); await page.waitForTimeout(900); await note(page, 'le bon coup, mauvais essai');

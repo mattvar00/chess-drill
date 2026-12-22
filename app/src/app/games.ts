@@ -249,22 +249,34 @@ export function mountReview(root: HTMLElement, id: string, start: number | null,
     if (!g) { root.innerHTML = `<section class="empty"><p>Cette partie n'est plus sur cet appareil.</p><a class="btn" href="${back}">Retour</a></section>`; return; }
     if (!g.ev?.length) { root.innerHTML = `<section class="empty"><p>${g.st ? "L'analyse de cette partie n'a pas pu être chargée. Vérifie ta connexion." : "Cette partie n'est pas encore analysée : elle le sera cette nuit. Celles de ta dernière journée le sont tout de suite, dans le débrief."}</p><a class="btn" href="${back}">Retour</a></section>`; return; }
     const ev = g.ev, A = reviewGame({ ...g, ev }), me = g.color, n = A.R.length;
-    let i = start ?? (A.key.length ? A.key[0].i + 1 : 0); i = Math.max(0, Math.min(n, i));
+    let i = Math.max(0, Math.min(n, start ?? 0));
     const ref = g.a?.status === 'dev' && !devOk(g) && !store.state.fixed[g.id] ? refBranch(g, BR) : null;
     const mineWp = A.wpW.map(w => (me === 'w' ? w : 100 - w));
     const marks = A.R.filter(r => ['mistake', 'blunder', 'miss', 'brilliant'].includes(r.k)).map(r => ({ i: r.i + 1, cls: r.k, label: `${num(r.i)}${r.m.san} : ${CLASS[r.k][0].toLowerCase()}${r.me === me ? '' : " de l'adversaire"}` }));
-    const other = me === 'w' ? 'b' : 'w', sub = document.querySelector('#subtitle'); if (sub && A.acc[me] != null) sub.textContent = `Ta précision ${A.acc[me]} %, la sienne ${A.acc[other] ?? '–'} %`;
-    /** Le bilan se lit au départ de la partie : la précision par phase, et les liens. */
-    const summary = () => `<p class="rvlab"><b>Le bilan</b></p><p class="rvtext">Ta précision : ${([['o', 'ouverture'], ['m', 'milieu'], ['e', 'finale']] as const).filter(([p]) => A.phAcc[p] != null).map(([p, l]) => `${l} ${A.phAcc[p]} %`).join(', ')}.</p>
-      <p class="rvlinks">${ref ? `<a href="#/seance?l=${ref}&r=${encodeURIComponent(location.hash)}">Rejouer la ligne</a>` : ''}${g.url?.startsWith('http') ? `<a href="${esc(g.url)}" target="_blank" rel="noopener">Ouvrir Chess.com</a>` : ''}</p>`;
-    root.innerHTML = `<div class="trainer review">
+    const errs = myErrors(g), hash = gameUrl(g.id, undefined, back), pc = (v: number | null) => v ?? '–';
+    // les moments à montrer : tes erreurs d'abord, puis ce qui a le plus compté chez lui ou un beau coup ; quatre au plus, dans l'ordre de la partie
+    const mom = [...errs.map(p => A.R[p]).sort((a, b) => b.loss - a.loss), ...A.key.filter(r => !errs.includes(r.i))].slice(0, 4).sort((a, b) => a.i - b.i);
+    const lbl = (j: number) => (j ? `${num(j - 1)}${A.M[j - 1].san} : ${Math.round(mineWp[j])} % pour toi` : `Départ : ${Math.round(mineWp[0])} %`);
+    /** Un appui près d'un point de la courbe tombe sur ce moment. */
+    const snap = (j: number) => { const near = marks.map(m => m.i).sort((a, b) => Math.abs(a - j) - Math.abs(b - j))[0]; return near != null && Math.abs(near - j) <= Math.max(1, n * .05) ? near : j; };
+    /** « Analyse » : la partie d'un coup d'oeil. Précision de chacun par phase, courbe, moments clés à toucher, et rejouer ses erreurs à la suite. */
+    const analysis = () => { const [title, sub] = reviewTitle(g.id), cols = ([['o', 'Ouverture'], ['m', 'Milieu'], ['e', 'Finale']] as const).filter(([p]) => A.phAcc[p] != null || A.phOpp[p] != null), row = (who: string, cls: string, t: number | null, P: typeof A.phAcc) => `<tr class="${cls}"><th scope="row">${who}</th><td>${pc(t)} %</td>${cols.map(([p]) => `<td>${pc(P[p])}</td>`).join('')}</tr>`;
+      const links = `${ref ? `<a href="#/seance?l=${ref}&r=${encodeURIComponent(hash)}">Rejouer la ligne</a>` : ''}`;
+      return `<div class="anl">
+        <header><div class="an-h"><h1>${esc(title)}</h1>${g.url?.startsWith('http') ? `<span class="rvlinks"><a href="${esc(g.url)}" target="_blank" rel="noopener">Chess.com</a></span>` : ''}</div><p class="an-s">${esc(sub)}</p>${links ? `<p class="rvlinks">${links}</p>` : ''}</header>
+        <table class="an-t"><thead><tr><th>Précision</th><th scope="col">Partie</th>${cols.map(([, l]) => `<th scope="col">${l}</th>`).join('')}</tr></thead><tbody>${row('Toi', 'me', A.acc[me], A.phAcc)}${row('Lui', '', A.acc[me === 'w' ? 'b' : 'w'], A.phOpp)}</tbody></table>
+        <section><h2>Tes chances de gain</h2>${advantageChart(mineWp, marks, lbl)}</section>
+        ${mom.length ? `<section><h2>Moments clés</h2><div class="an-k">${mom.map(r => { const a = Math.round(mineWp[r.i]), b = Math.round(mineWp[r.i + 1]);
+          return `<button data-k="${r.i + 1}">${`<span class="cls c-${r.k}"><i>${CLASS[r.k][1]}</i></span>`}<span><b>${num(r.i)}${esc(r.m.san)}</b><small>${CLASS[r.k][0]}${r.me === me ? (r.t != null && r.loss >= 10 ? `, en ${Math.round(r.t)} s` : '') : ' adverse'}</small></span><span class="chg">${Math.abs(a - b) < 3 ? `${b} %` : `${a} %${icon('arrow')}<b class="${b < a ? 'down' : 'up'}">${b} %</b>`}</span>${icon('chev', 'chev')}</button>`; }).join('')}</div></section>` : ''}
+        <div class="an-go">${errs.length ? `<a class="btn pri" href="#/partie/${encodeURIComponent(g.id)}/refaire/${errs[0]}?s=1&r=${encodeURIComponent(back)}">${errs.length > 1 ? `Rejouer tes ${errs.length} erreurs` : 'Rejouer ton erreur'}</a>` : `<button class="btn pri" data-k="0">Revoir coup par coup</button>`}</div></div>`; };
+    root.innerHTML = `<div id="anl" hidden></div><div class="trainer review" id="cbc">
       <div class="tboard">
         <div class="mstrip" id="strip" role="list" aria-label="Coups de la partie"><button class="mc" data-i="0" role="listitem">Départ</button>${A.R.map(r => `<button class="mc${NOTABLE.includes(r.k) ? ' c-' + r.k : ''}" data-i="${r.i + 1}" role="listitem">${r.i % 2 === 0 ? `<span class="n">${r.i / 2 + 1}.</span>` : ''}${esc(r.m.san)}${NOTABLE.includes(r.k) ? `<i>${CLASS[r.k][1]}</i>` : ''}</button>`).join('')}</div>
         <div class="bwrap"><div class="evbar${g.color === 'b' ? ' b' : ''}" aria-hidden="true"><b id="evb"></b></div><div id="board"></div></div>
       </div>
       <div class="tside"><div id="xp" hidden></div><div id="rv" class="rvside">
         <div class="coachb" id="coach" aria-live="polite"></div>
-        ${advantageChart(mineWp, marks, j => j ? `${num(j - 1)}${A.M[j - 1].san} : ${Math.round(mineWp[j])} % pour toi` : `Départ : ${Math.round(mineWp[0])} %`)}
+        ${advantageChart(mineWp, marks, lbl)}
         <div class="actions rvbar" id="rvbar"><button class="btn" data-to="prev" aria-label="Coup précédent">${icon('back')}</button><span id="mid"></span><button class="btn" data-to="next" aria-label="Coup suivant">${icon('chev')}</button></div>
       </div></div></div>`;
     const coach = $('#coach', root), movesEl = $('#strip', root), mid = $('#mid', root), evb = $('#evb', root), chart = root.querySelector<HTMLElement>('.chart.adv')!;
@@ -288,7 +300,7 @@ export function mountReview(root: HTMLElement, id: string, start: number | null,
       mid.innerHTML = retry ? `<a class="btn pri" href="#/partie/${encodeURIComponent(g.id)}/refaire/${r!.i}">Retrouver le bon coup</a>`
         : nextKey ? `<button class="btn" data-k="${nextKey.i + 1}">Moment clé suivant</button>` : '';
       mid.querySelector<HTMLButtonElement>('[data-k]')?.addEventListener('click', e => to(+(e.currentTarget as HTMLElement).dataset.k!));
-      if (!r) { coach.innerHTML = tight(summary()); return; }
+      if (!r) { coach.innerHTML = '<p class="rvlab"><b>Départ</b></p><p class="rvtext">Avance avec les flèches, ou touche un point de la courbe.</p>'; return; }
       const mine = r.me === me, my = (w: number) => Math.round(me === 'w' ? w : 100 - w);
       // les chances (de ton point de vue) quand le coup change quelque chose, l'évaluation sinon
       const side = r.loss >= 5 ? `<span class="chg">${my(A.wpW[r.i])} %${icon('arrow')}<b class="${my(A.wpW[r.i + 1]) < my(A.wpW[r.i]) ? 'down' : 'up'}">${my(A.wpW[r.i + 1])} %</b></span>` : `<span class="ev">${evalText(ev[r.i + 1], me)}</span>`;
@@ -299,14 +311,29 @@ export function mountReview(root: HTMLElement, id: string, start: number | null,
     $('#rvbar', root).addEventListener('click', e => { const t = (e.target as HTMLElement).closest<HTMLElement>('[data-to]')?.dataset.to; if (t) go(t === 'next' ? 1 : -1); });
     movesEl.addEventListener('click', e => { const j = (e.target as HTMLElement).closest<HTMLElement>('.mc')?.dataset.i; if (j) to(+j); });
     // sur la courbe, un appui près d'un point tombe sur ce moment
-    bindChart(chart, j => { const near = marks.map(m => m.i).sort((a, b) => Math.abs(a - j) - Math.abs(b - j))[0]; to(near != null && Math.abs(near - j) <= Math.max(1, n * .05) ? near : j); });
+    bindChart(chart, j => to(snap(j)));
     XS = explorerSlot(board, () => $('#rv', root), () => $('#xp', root), exploreOpts, () => draw());
-    XS.available(true);
-    draw();
+    // les deux onglets, dans la barre du haut : passer de l'un à l'autre garde le coup où l'on en est
+    const anl = $('#anl', root), cbc = $('#cbc', root), seg = document.querySelector<HTMLElement>('#hright')!; anl.innerHTML = analysis();
+    seg.innerHTML = `<span class="hseg" role="tablist">${[['a', 'Analyse'], ['c', 'Coup par coup']].map(([k, l]) => `<button role="tab" data-tab="${k}">${l}</button>`).join('')}</span>`;
+    const tab = (k: string, j?: number) => { const moves = k === 'c'; anl.hidden = moves; cbc.hidden = !moves; XS!.available(moves);
+      seg.querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', String((b as HTMLElement).dataset.tab === k)));
+      history.replaceState(history.state, '', gameUrl(g.id, moves ? j ?? i : undefined, back)); if (moves) to(j ?? i); };
+    seg.onclick = e => { const k = (e.target as HTMLElement).closest<HTMLElement>('[data-tab]')?.dataset.tab; if (k) tab(k); };
+    anl.addEventListener('click', e => { const k = (e.target as HTMLElement).closest<HTMLElement>('[data-k]')?.dataset.k; if (k) tab('c', +k); });
+    bindChart(anl.querySelector<HTMLElement>('.chart.adv')!, j => tab('c', snap(j)));
+    tab(start == null ? 'a' : 'c');
   }).catch(err => { if (!disposed) root.innerHTML = `<section class="empty"><p>${esc((err as Error).message)}</p><a class="btn" href="${back}">Retour</a></section>`; });
   document.addEventListener('keydown', onKey);
   return () => { disposed = true; XS?.destroy(); board?.destroy(); document.removeEventListener('keydown', onKey); };
 }
+
+/** Tes erreurs d'une partie, dans l'ordre où elles sont arrivées : ce que « Rejouer tes erreurs » enchaîne. */
+export function myErrors(g: Game): number[] {
+  if (!g.ev) return []; const A = reviewGame({ ...g, ev: g.ev });
+  return A.R.filter(r => r.me === g.color && r.loss >= 10 && ['mistake', 'blunder', 'miss'].includes(r.k) && retryFault(g.id, r.i)).map(r => r.i);
+}
+export const errorsOf = (id: string) => { const g = store.games.find(x => x.id === id); return g ? myErrors(g) : []; };
 
 /** Exercice « Retrouver le bon coup » sur un coup de la partie. */
 export function retryFault(id: string, ply: number): Fault | null {

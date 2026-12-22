@@ -111,7 +111,7 @@ const pvOf = (x: EvalEntry) => (x.p?.length ? x.p : [x.b].filter((u): u is strin
 export interface MoveReview { i: number; m: Move; me: Color; wb: number; wa: number; loss: number; k: ReviewClass; t: number | null; only: boolean }
 export interface Review {
   F: string[]; M: Move[]; R: MoveReview[]; wpW: number[];
-  acc: Record<Color, number | null>; phAcc: Record<'o' | 'm' | 'e', number | null>; key: MoveReview[]; counts: Partial<Record<ReviewClass, number>>;
+  acc: Record<Color, number | null>; phAcc: Record<'o' | 'm' | 'e', number | null>; phOpp: Record<'o' | 'm' | 'e', number | null>; key: MoveReview[]; counts: Partial<Record<ReviewClass, number>>;
 }
 const accOf = (avg: number) => Math.round(Math.max(0, Math.min(100, 103.1668 * Math.exp(-0.04354 * avg) - 3.1669)));
 
@@ -139,12 +139,12 @@ export function reviewGame(g: Pick<Game, 'sans' | 'color' | 'clocks' | 'tcs' | '
   const acc = (col: Color) => { const L = R.filter(r => r.me === col && r.k !== 'book' && r.k !== 'forced'); return L.length ? accOf(L.reduce((s, r) => s + r.loss, 0) / L.length) : null; };
   const pieces = (f: string) => f.split(' ')[0].replace(/[^nbrqNBRQ]/g, '').length;
   const phase = (i: number) => (i < 20 ? 'o' : pieces(F[i]) <= 6 ? 'e' : 'm');
-  const phAcc = { o: null, m: null, e: null } as Review['phAcc'];
-  for (const p of ['o', 'm', 'e'] as const) { const L = R.filter(r => r.me === g.color && phase(r.i) === p && r.k !== 'book'); phAcc[p] = L.length ? accOf(L.reduce((s, r) => s + r.loss, 0) / L.length) : null; }
+  const byPhase = (mine: boolean) => Object.fromEntries((['o', 'm', 'e'] as const).map(p => { const L = R.filter(r => (r.me === g.color) === mine && phase(r.i) === p && r.k !== 'book');
+    return [p, L.length ? accOf(L.reduce((s, r) => s + r.loss, 0) / L.length) : null]; })) as Review['phAcc'];
   const weight = (r: MoveReview) => (r.k === 'brilliant' ? 30 : r.loss);
   const key = R.filter(r => r.loss >= 10 || r.k === 'brilliant').sort((a, b) => weight(b) - weight(a)).slice(0, 4).sort((a, b) => a.i - b.i);
   const counts: Review['counts'] = {}; for (const r of R) if (r.me === g.color) counts[r.k] = (counts[r.k] || 0) + 1;
-  return { F, M, R, wpW, acc: { w: acc('w'), b: acc('b') }, phAcc, key, counts };
+  return { F, M, R, wpW, acc: { w: acc('w'), b: acc('b') }, phAcc: byPhase(true), phOpp: byPhase(false), key, counts };
 }
 
 /** Commentaire d'un coup, en français, du point de vue du joueur (« tu ») ou de son adversaire. */

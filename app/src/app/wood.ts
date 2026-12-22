@@ -112,8 +112,8 @@ export function viewWood(root: HTMLElement, q = new URLSearchParams()) {
  * Écran d'exercice. `header` met à jour le titre de la page et le chronomètre ; renvoie le nettoyage.
  * `one` : une seule position hors cycle (« Retrouver le bon coup » depuis la revue), puis retour à `back`.
  */
-export function mountExercise(root: HTMLElement, header: (title: string, sub: string, clock?: string) => void, one?: { fault: Fault; back: string }): () => void {
-  const faults = one ? new Map([[one.fault.id, one.fault]]) : byId(); let W = one ? { ids: [one.fault.id], i: 0, solved: 0, elapsed: 0, label: 'Le bon coup' } : woodCur();
+export function mountExercise(root: HTMLElement, header: (title: string, sub: string, clock?: string) => void, one?: { fault: Fault; back: string; next?: string; label?: string }): () => void {
+  const faults = one ? new Map([[one.fault.id, one.fault]]) : byId(); let W = one ? { ids: [one.fault.id], i: 0, solved: 0, elapsed: 0, label: one.label ?? 'Le bon coup' } : woodCur();
   if (!W || !W.ids.some(id => faults.has(id))) { location.replace('#/wood'); return () => { /* rien à nettoyer */ }; }
   const cyc = W;
   root.innerHTML = `<div class="trainer"><div class="tboard"><div id="board"></div></div>
@@ -170,7 +170,7 @@ export function mountExercise(root: HTMLElement, header: (title: string, sub: st
         <p>Tu as joué <b>${esc(numbered(p.san))}</b>${p.refut ? `, puni par <b>${esc(short(p.refut, 3))}</b>` : ''}${mated ? ' : mat.' : lost >= 2 ? ` : tu perdais ${matText(lost)}.` : p.refut && short(p.refut, 3).endsWith('…') ? '' : '.'}</p>
         <p class="odds"><span>Chances de gain</span><b>${Math.round(p.wp_before)} %</b>${icon('arrow')}<b class="down">${Math.round(p.wp_after)} %</b></p></div>`);
     actions.className = 'actions';
-    actions.innerHTML = one ? `<a class="btn pri" href="${one.back}">Revenir à la partie</a><button class="btn" id="bAgain1">Refaire</button>`
+    actions.innerHTML = one ? `<a class="btn pri" href="${one.next ?? one.back}">${one.next ? 'Erreur suivante' : one.label ? "Retour à l'analyse" : 'Revenir à la partie'}</a><button class="btn" id="bAgain1">Refaire</button>`
       : `<button class="btn pri" id="bNext">${cyc.i + 1 < cyc.ids.length ? 'Position suivante' : 'Terminer le cycle'}</button>${store.games.some(g => g.id === F.game) ? `<button class="btn" id="bGame">Voir la partie</button>` : `<a class="btn" href="https://www.chess.com/game/live/${encodeURIComponent(F.game)}" target="_blank" rel="noopener">Voir la partie</a>`}`;
     // la revue s'ouvre au coup de la faute ; en revenant, le cycle reprend à la position suivante
     const bg = actions.querySelector<HTMLButtonElement>('#bGame'); if (bg) bg.onclick = () => { const url = gameUrl(F.game, F.ply + 1, GO); cyc.i++; hold(); location.hash = url; };

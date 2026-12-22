@@ -28,7 +28,7 @@ exports.check = page => page.evaluate(() => {
     const txt = [...a.childNodes].some(n => (n.nodeType === 3 && n.textContent.trim()) || (n.nodeType === 1 && vis(n) && n.getBoundingClientRect().width > 4 && (n.tagName === 'svg' || n.tagName === 'IMG' || n.innerText?.trim() || n.querySelector?.('svg, img'))));
     if (!txt) out.push('bouton vide : ' + label(a)); }
   // l'échiquier entier dans l'écran, et les boutons de l'exercice aussi
-  const b = document.querySelector('#board'); if (b) { const r = b.getBoundingClientRect(); if (r.top < topB - 1 || r.bottom > vh + 1 || r.left < -1 || r.right > vw + 1) out.push('l\'échiquier sort de l\'écran (' + Math.round(r.top) + '→' + Math.round(r.bottom) + ' / ' + vh + ')'); }
+  const b = document.querySelector('#board'); if (b && b.offsetWidth) { const r = b.getBoundingClientRect(); if (r.top < topB - 1 || r.bottom > vh + 1 || r.left < -1 || r.right > vw + 1) out.push('l\'échiquier sort de l\'écran (' + Math.round(r.top) + '→' + Math.round(r.bottom) + ' / ' + vh + ')'); }
   for (const a of document.querySelectorAll('#actions button, #actions a')) { if (!vis(a)) continue; const r = a.getBoundingClientRect(); if (r.bottom > vh + 1 && document.body.classList.contains('fit')) out.push('bouton hors écran : ' + label(a)); if (r.height < 40) out.push('bouton trop petit (' + Math.round(r.height) + 'px) : ' + label(a)); }
   // la bulle du coach, quand elle a une hauteur fixe : son texte doit y tenir sans défiler
   // (sous 700 px de haut l'échiquier garde la priorité : une note très longue défile dans la bulle)
