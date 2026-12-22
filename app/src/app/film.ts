@@ -10,6 +10,7 @@ import { replay } from '../core/analysis';
 import { momentOf, type Moment } from '../core/debrief';
 import { myWp } from '../core/stats';
 import { plyTimes } from '../core/clock';
+import type { Fault } from '../core/analysis';
 import type { Color, Game } from '../core/types';
 import { pieceImg } from '../ui/board';
 import { $, esc } from '../ui/dom';
@@ -41,9 +42,11 @@ function hurried(g: Game, m: Moment): string {
   return m.secs != null && m.secs <= 10.5 && left >= 3 ? `. Il te restait ${left} min` : '';
 }
 
-function scenario(g: Game): Film | null {
+/** Une faute d'ouverture racontée comme le moment de sa partie : le film s'arrête là, même si la partie a basculé ailleurs. */
+export const slipMoment = (g: Game, f: Fault): Moment => ({ ply: f.ply, mine: true, before: Math.round(f.played.wp_before), after: Math.round(f.played.wp_after), secs: plyTimes(g.clocks, g.tcs, g.sans.length)[f.ply] });
+function scenario(g: Game, m0?: Moment): Film | null {
   const w = myWp(g); if (!w) return null;
-  const { fens, moves } = replay(g.sans), m = momentIn(g), all = Math.min(moves.length, w.length - 1), n = m ? Math.min(all, Math.ceil(m.ply * 1.35) + 4) : all, stop = m ? m.ply : all, S = m ? sceneOf(g, m, fens[m.ply]) : null;
+  const { fens, moves } = replay(g.sans), m = m0 ?? momentIn(g), all = Math.min(moves.length, w.length - 1), n = m ? Math.min(all, Math.max(m0 ? 30 : 0, Math.ceil(m.ply * 1.35) + 4)) : all, stop = m ? m.ply : all, S = m ? sceneOf(g, m, fens[m.ply]) : null;
   const F: Film = { end: 0, pieces: [], wp: [], x: [], zoom: [], focus: [], hot: [], badge: [], cues: [], hit: Infinity, last: n };
   const on = new Map<string, Piece>(), c = new Chess();
   for (const row of c.board()) for (const p of row) if (p) { const x: Piece = { kind: p.color + p.type, at: p.square, seg: [], fade: [], kinds: [] }; F.pieces.push(x); on.set(p.square, x); }
@@ -90,8 +93,8 @@ function scenario(g: Game): Film | null {
 
 /** Monte la scène d'un film dans `root` et renvoie de quoi peindre un instant. Sert au plein écran comme à la carte de l'accueil. */
 let uid = 0;   // plusieurs films peuvent être à l'écran : chacun découpe sa propre courbe
-function stage(root: HTMLElement, g: Game, F: Film, w: number[]): (t: number) => void {
-    const me = g.color, m = momentIn(g), n = F.last, y = (v: number) => 6 + (100 - v) * .88, cid = `flc${++uid}`, line = w.slice(0, n + 1).map((v, i) => `${(100 * i / n).toFixed(2)},${y(v).toFixed(2)}`).join(' L');
+function stage(root: HTMLElement, g: Game, F: Film, w: number[], m0?: Moment): (t: number) => void {
+    const me = g.color, m = m0 ?? momentIn(g), n = F.last, y = (v: number) => 6 + (100 - v) * .88, cid = `flc${++uid}`, line = w.slice(0, n + 1).map((v, i) => `${(100 * i / n).toFixed(2)},${y(v).toFixed(2)}`).join(' L');
   root.innerHTML = `<div class="fl-view"><div class="fl-cam" id="cam"><div class="fl-hot" id="hot"></div><div class="fl-ps" id="ps"></div><div class="fl-dim" id="dim"></div></div></div>
       <div class="fl-say"><b class="fl-n" id="pct"></b><div class="fl-t" id="cue" aria-live="polite"></div></div>
       <div class="fl-cv" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><defs><linearGradient id="flg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="100"><stop offset=".5" stop-color="var(--ok)"/><stop offset=".5" stop-color="var(--bad)"/></linearGradient><clipPath id="${cid}"><rect id="clip" x="0" y="-10" width="0" height="120"/></clipPath></defs>
@@ -126,11 +129,11 @@ function stage(root: HTMLElement, g: Game, F: Film, w: number[]): (t: number) =>
 const SEEN = 'cd_film', played = new Map<string, number>();
 const seen = (): string[] => { try { return JSON.parse(localStorage.getItem(SEEN) ?? '[]') as string[]; } catch { return []; } };
 export const markSeen = (id: string) => { try { localStorage.setItem(SEEN, JSON.stringify([id, ...seen().filter(x => x !== id)].slice(0, 50))); } catch { /* stockage indisponible : le film se rejouera */ } };
-export function playInline(el: HTMLElement, id: string): void {
+export function playInline(el: HTMLElement, id: string, slip?: { g: Game; m: Moment }): void {
   const drop = () => el.closest('.poster')?.remove();   // hors ligne, sans évaluations : pas de carte vide
-  void fullGame(id).then(async g => {
-    const F = g && scenario(g), w = g && myWp(g); if (!g || !F || !w) { drop(); return; } if (!el.isConnected) return;
-    const draw = stage(el, g, F, w), end = () => { draw(F.end); el.classList.add('over'); };
+  void (slip ? Promise.resolve(slip.g) : fullGame(id)).then(async g => {
+    const F = g && scenario(g, slip?.m), w = g && myWp(g); if (!g || !F || !w) { drop(); return; } if (!el.isConnected) return;
+    const draw = stage(el, g, F, w, slip?.m), end = () => { draw(F.end); el.classList.add('over'); };
     if (matchMedia('(prefers-reduced-motion:reduce)').matches || (seen().includes(id) && !played.has(id))) { end(); return; }
     let t = played.get(id) ?? -500, prev = 0, visible = false; draw(Math.max(0, t));
     await Promise.all([...el.querySelectorAll('img')].map(i => i.decode().catch(() => 0)));
@@ -146,8 +149,8 @@ export function playInline(el: HTMLElement, id: string): void {
 }
 
 /** Les boutons de fin. Un seul jaune, au plus : finir la partie que tu gagnais, sinon rejouer le coup raté ; une partie propre n'en a pas. */
-function endLinks(g: Game, back: string): string {
-  const m = momentIn(g), id = encodeURIComponent(g.id), r = encodeURIComponent(back), win = m?.mine && winLost(g) != null;
+function endLinks(g: Game, back: string, m0?: Moment): string {
+  const m = m0 ?? momentIn(g), id = encodeURIComponent(g.id), r = encodeURIComponent(back), win = !m0 && m?.mine && winLost(g) != null;
   const go = win ? `#/conclure?g=${id}&r=${r}` : m?.mine && retryFault(g.id, m.ply) ? `#/partie/${id}/refaire/${m.ply}?r=${r}` : '';
   return `<a class="btn" href="${gameUrl(g.id, undefined, back)}">L'analyse</a>${go ? `<a class="btn pri" href="${go}">${win ? 'Finis-la' : 'Rejouer ce coup'}</a>` : ''}`;
 }
@@ -155,16 +158,16 @@ function endLinks(g: Game, back: string): string {
  * Le film d'une partie dans une carte du débrief. Renvoie de quoi le lancer quand la carte arrive à l'écran, ou null si la partie n'a
  * pas encore ses évaluations. Déjà vu, il reste sur le bon coup ; toucher l'échiquier le rejoue (ou va à la fin s'il est en cours).
  */
-export function filmCard(card: HTMLElement, g: Game, head: string, back: string): ((on: boolean) => void) | null {
-  const F = g.ev?.length ? scenario(g) : null, w = myWp(g); if (!F || !w) return null;
-  card.innerHTML = `${head}<div class="fl-stage"></div><div class="actions">${endLinks(g, back)}</div>`;
-  const el = card.querySelector<HTMLElement>('.fl-stage')!, draw = stage(el, g, F, w), quiet = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  let t = quiet || seen().includes(g.id) ? F.end : 0, prev = 0, on = false, busy = false;
+export function filmCard(card: HTMLElement, g: Game, head: string, back: string, m0?: Moment): ((on: boolean) => void) | null {
+  const F = m0 || g.ev?.length ? scenario(g, m0) : null, key = m0 ? `${g.id}:${m0.ply}` : g.id, w = myWp(g); if (!F || !w) return null;
+  card.innerHTML = `${head}<div class="fl-stage"></div><div class="actions">${endLinks(g, back, m0)}</div>`;
+  const el = card.querySelector<HTMLElement>('.fl-stage')!, draw = stage(el, g, F, w, m0), quiet = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  let t = quiet || seen().includes(key) ? F.end : 0, prev = 0, on = false, busy = false;
   const paint = () => { draw(t); el.classList.toggle('over', t >= F.end); };
   const loop = (now: number) => { if (!on || !el.isConnected) { busy = false; return; } t = Math.min(F.end, t + Math.min(60, prev ? now - prev : 0)); prev = now; paint();
-    if (t >= F.end) { busy = false; markSeen(g.id); played.set(g.id, F.end); return; } requestAnimationFrame(loop); };
+    if (t >= F.end) { busy = false; markSeen(key); played.set(key, F.end); return; } requestAnimationFrame(loop); };
   const run = () => { if (busy || t >= F.end) return; busy = true; prev = 0; requestAnimationFrame(loop); };
-  el.addEventListener('click', () => { t = t >= F.end ? 0 : F.end; paint(); if (t) { markSeen(g.id); played.set(g.id, F.end); } else run(); });
+  el.addEventListener('click', () => { t = t >= F.end ? 0 : F.end; paint(); if (t) { markSeen(key); played.set(key, F.end); } else run(); });
   paint(); return v => { on = v; if (v) run(); };
 }
 

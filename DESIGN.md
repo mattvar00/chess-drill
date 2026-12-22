@@ -15,24 +15,25 @@ Je joue un coup moins de 10 secondes après avoir ouvert l'app.
 
 ## Structure
 
-Chaque ouverture a trois parties, dans cet ordre :
+**Voir, jouer, mesurer.** Chaque onglet commence par une chose à voir ou à jouer, tirée de mes parties. Les listes, les lignes et les chiffres viennent après.
 
-1. **Ses lignes** — méthode Chessreps.
-2. **Ses menaces typiques** — les positions de milieu de partie tirées de mes parties dans cette ouverture où j'ai raté une menace, à rejouer en cycles (méthode Woodpecker).
-3. **Une position gagnante à convertir** — une de mes positions gagnantes dans cette ouverture, contre Maia à mon niveau. Le but n'est pas de trouver un plan : c'est de ne rien laisser en prise jusqu'au gain.
+- **Parties** : le film de ma dernière partie.
+- **Ouvertures** : « À toi de jouer », les positions où mes ouvertures dérapent.
+- **Exercices** : « À lui de jouer », puis une finale.
+- **Progrès** : mon Elo, puis une mesure par exercice, qui ouvre cet exercice.
+
+La page d'une ouverture, dans cet ordre : le film de mon dernier dérapage, où j'en suis à la sortie, « À toi de jouer » dans cette ouverture, les autres dérapages en film, puis trois lignes : ses lignes (méthode Chessreps), la jouer (Arena), mes parties.
 
 Quatre onglets, un rôle chacun : **Parties** (ma journée, l'accueil), **Ouvertures** (apprendre), **Exercices** (« À lui de jouer » et finales), **Progrès** (où j'en suis).
 Un seul choix en haut d'un écran avant le contenu. Ce qui est secondaire est une ligne, pas une barre de plus.
-L'accueil finit par trois lignes au plus : la ligne à rejouer, la suivante à apprendre, « À lui de jouer ».
-
-Sur la page d'une ouverture, « Jouer » lance une partie courte dans cette ouverture (Arena) : apprendre, puis jouer.
+L'accueil finit par trois lignes au plus : l'ouverture du jour à refaire s'il y en a une, « À toi de jouer », « À lui de jouer ».
 
 ## Mes parties révisent pour moi
 
 - Quand une de mes parties passe par une position du cours et que j'y joue le coup du cours, la position est révisée ce jour-là.
 - Un autre coup, jugé moins bon par l'analyse, fait revenir la position. Aussi bon, il ne compte ni pour ni contre.
 - Une ligne n'est « à revoir » que pour une position que je rencontre vraiment (l'arbre des positions fréquentes), jamais pour sa fin rarement jouée.
-- L'accueil n'affiche pas de pile de lignes à revoir : seulement ma dernière erreur d'ouverture en partie, tant que je ne l'ai pas rejouée.
+- L'accueil n'affiche pas de lignes à revoir. Ma dernière erreur de ligne en partie se lit sur la page de son ouverture.
 
 ## Le débrief
 
@@ -43,8 +44,19 @@ Sur la page d'une ouverture, « Jouer » lance une partie courte dans cette ouve
 - Il s'ouvre sur le film de ma dernière partie, joué tout seul dans sa carte, sans bouton, une seule fois par partie ; ensuite la carte reste sur le bon coup (la toucher l'ouvre en grand) : la partie défile, tout ralentit sur le coup qui a compté, puis on rembobine sur le bon coup. À la fin, un seul bouton jaune au plus : « Finis-la » si je gagnais, sinon « Rejouer ce coup », rien si c'était propre. Les moments clés des autres parties s'ouvrent en touchant leur courbe.
 - Une partie se reconnaît à sa courbe de chances, un moment à sa scène rejouée (mon coup, sa réponse, le bon coup), une ouverture à son échiquier. On montre avant d'écrire.
 
-La page Ouvertures liste les ouvertures qu'on me joue, triées par fréquence, avec mon score et où j'en suis au coup 10.
+La page Ouvertures liste les ouvertures qu'on me joue, triées par fréquence, avec la courbe moyenne de mes chances et où j'en suis après 12 coups. Pas de score en victoires : sur 20 à 60 parties il change au hasard (mesuré), les chances à la sortie se répètent.
 Une ouverture douteuse s'apprend par sa réfutation, pour la punir plus fort.
+
+## À toi de jouer
+
+- Mesuré en décembre 2026 sur 471 rapides : 338 grosses erreurs avant le 12e coup, dont 23 seulement dans une position de mes lignes. Les autres viennent 3 à 7 coups après. C'est donc là qu'on s'entraîne ; mes lignes restent, à un geste.
+- La même séance qu'« À lui de jouer » (un seul code) : cinq positions, l'échiquier qui ne bouge pas, la réponse expliquée, le bilan. Les ouvertures sont mélangées.
+- Tout coup aussi bon que le meilleur est accepté. S'il y en a cinq ou plus, la position n'est pas une question.
+
+## Progrès
+
+- Une mesure n'est comparée que sur 100 parties : sur 25 ou 50, elle bouge du simple au triple par hasard.
+- Un chiffre qui n'explique rien n'est pas affiché (la vitesse de mes coups, le score par ouverture).
 
 ## À lui de jouer
 

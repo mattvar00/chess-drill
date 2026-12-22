@@ -2,17 +2,20 @@
 import { Chess, tryMove, uciToObj } from '../core/chess';
 import { buildFault, type Fault } from '../core/analysis';
 import { CLASS, NOTABLE, commentMove, ecoName, evalText, reviewGame, type ReviewClass } from '../core/review';
-import { AXES, byColor, byDay, byMoment, coldStart, phaseAccuracy, playerCard, profile, structureStats, type AxisKey, type Profile } from '../core/stats';
+import { myWp, AXES, byColor, byDay, byMoment, coldStart, phaseAccuracy, playerCard, profile, structureStats, type AxisKey, type Profile } from '../core/stats';
 import { STRUCT } from '../core/structures';
 import type { Game } from '../core/types';
 import { Board } from '../ui/board';
+import { quietReply } from '../core/calm';
+import { meanCurve } from '../core/early';
 import { advantageChart, bindChart, eloChart, setAdvantageCursor } from '../ui/charts';
 import { $, esc, icon, plural } from '../ui/dom';
 import { BR, store } from './store';
 import { fullGame } from './api';
 import { refreshGames } from './quick';
 import { devOk, refBranch, inOpening } from '../core/drill';
-import { insightsHtml } from './insights';
+import { insightsHtml, thrown } from './insights';
+import { winLost } from './convert';
 import { skillGames, skillProfile, type SkillRow } from '../core/skill';
 import { themeLabel } from '../core/wood';
 import { punishRate } from './exits';
@@ -21,7 +24,6 @@ import { explorerSlot } from './explorer';
 import { tight } from '../ui/coach';
 import { arenaUrl, troubleIn } from './arena';
 import { endRecord } from './endgame';
-import { viewOpenings } from './course';
 
 const chev = icon('chev', 'chev');
 const RES: Record<string, string> = { W: 'Victoire', D: 'Nulle', L: 'Défaite' };
@@ -39,7 +41,7 @@ function punishTile() {
 /* ---------- onglet Parties ---------- */
 let period = 90, cadence = 'all', shown = 30;
 /** Les trois vues de Progrès : le bilan (carte, constats, chiffres), la liste des parties, le bilan par ouverture. */
-export type PTab = 'bilan' | 'parties' | 'ouvertures';
+export type PTab = 'bilan' | 'parties' | 'chiffres';
 let ptab: PTab = 'bilan';
 const PERIODS = [[7, '7 jours'], [30, '30 jours'], [90, '90 jours']] as const;
 const bar = (v: number | null, max = 100) => `<span class="prog"><b style="width:${v == null ? 0 : Math.max(0, Math.min(100, Math.round((100 * v) / max)))}%"></b></span>`;
@@ -118,6 +120,30 @@ function bindPull(root: HTMLElement) {
     if (n > 0) { viewGames(root); const s2 = $('#pullSt', root); s2.hidden = false; s2.textContent = `${plural(n, 'nouvelle partie', 'nouvelles parties')}. Le moteur les analyse maintenant.`; }
     else st.textContent = 'Tu es à jour : aucune nouvelle partie.'; };
 }
+/**
+ * Progrès : ton Elo, puis les trois choses que l'app te fait travailler, chacune mesurée dans tes parties et ouverte sur son exercice.
+ * On compare tes 100 dernières rapides à celles d'avant : sur 25 ou 50 parties, ces chiffres bougent du simple au triple par hasard.
+ */
+const LAST_N = 100;
+function progressHtml(): string {
+  const G = store.games.filter(g => !store.state.ignored[g.id] && g.tc === 'rapid' && g.wp?.length).sort((a, b) => a.t - b.t), all = store.games.filter(g => g.tc === 'rapid' && g.myElo).sort((a, b) => a.t - b.t);
+  const pts = all.map(g => ({ t: g.t, e: g.myElo! })), d = pts.length ? pts[pts.length - 1].e - pts[0].e : 0;
+  const elo = pts.length >= 3 ? `<section class="surf card padded tile"><div class="elohead"><div><span class="tl">Elo en rapide</span><b>${pts[pts.length - 1].e}</b></div><span class="res ${d >= 0 ? 'res-W' : 'res-L'}">${d >= 0 ? '+' : '−'}${Math.abs(d)}</span></div>${eloChart(pts)}</section>` : '';
+  const quiet = new Map<string, number>(); for (const f of store.faults) if (quietReply(f)) quiet.set(f.game, (quiet.get(f.game) ?? 0) + 1);
+  const won75 = (g: Game) => (myWp(g) ?? []).some(w => w >= 75), avg = (l: number[]) => l.reduce((a, b) => a + b, 0) / Math.max(1, l.length);
+  // chaque mesure : ses parties, sa valeur sur un groupe, et le sens du progrès
+  const M: { t: string; s: string; href: string; up: boolean; of: (l: Game[]) => number | null; fmt: (v: number) => string }[] = [
+    { t: 'Ses coups calmes', s: 'Gaffes punies par une menace, sur 10 parties', href: '#/calme?r=%23%2Fprogres', up: false, of: l => l.length ? 10 * avg(l.map(g => quiet.get(g.id) ?? 0)) : null, fmt: v => v.toFixed(1).replace('.', ',') },
+    { t: 'La sortie d\'ouverture', s: 'Tes chances après 12 coups', href: '#/atoi?r=%23%2Fprogres', up: true, of: l => { const w = meanCurve(l); return w ? w[w.length - 1] : null; }, fmt: v => `${Math.round(v)} %` },
+    { t: 'Les positions gagnantes', s: 'Gagnées à partir de 75 % de chances', href: (() => { const g = thrown(G).filter(x => winLost(x) != null).pop(); return g ? `#/conclure?g=${encodeURIComponent(g.id)}&r=%23%2Fprogres` : '#/finales'; })(), up: true, of: l => { const x = l.filter(won75); return x.length >= 5 ? 100 * x.filter(g => g.res === 'W').length / x.length : null; }, fmt: v => `${Math.round(v)} %` }];
+  const now = G.slice(-LAST_N), old = G.slice(0, -LAST_N), nb = Math.min(8, Math.floor(G.length / LAST_N)), blocks = Array.from({ length: nb }, (_, i) => G.slice(G.length - (nb - i) * LAST_N, G.length - (nb - i - 1) * LAST_N));
+  const row = (m: typeof M[number]) => { const a = m.of(now), b = old.length >= LAST_N ? m.of(old) : null; if (a == null) return ''; const V = blocks.map(m.of).map(v => v ?? 0), lo = Math.min(...V), hi = Math.max(...V), pad = Math.max((hi - lo) * .35, .01);
+    return `<a class="mrow" href="${m.href}"><span class="mr-t"><b>${m.t}</b><small>${m.s}</small></span>${V.length > 1 ? `<span class="mr-b" aria-hidden="true">${V.map(v => `<i style="height:${Math.round(100 * (v - lo + pad) / (hi - lo + pad))}%"></i>`).join('')}</span>` : ''}<span class="mr-n"><b>${m.fmt(a)}</b>${b == null ? '' : `<small>${m.fmt(b)} avant</small>`}</span></a>`; };
+  const link = (href: string, ic: string, t: string, sub: string) => `<a class="rowi" href="${href}"><span class="ico">${icon(ic)}</span><span class="body"><b>${t}</b><small>${sub}</small></span>${icon('chev', 'chev')}</a>`;
+  return `<div class="tiles">${elo}</div>
+    ${G.length >= 10 ? `<section class="grp"><h2>Ce que tu travailles</h2><div class="surf rp-card">${M.map(row).join('')}</div><p class="foot">Tes ${Math.min(LAST_N, G.length)} dernières rapides${old.length >= LAST_N ? `, contre les ${old.length} d'avant` : ''}. Touche une ligne pour t'y entraîner.</p></section>` : ''}
+    <section class="grp"><div class="surf card list">${link('#/progres?v=chiffres', 'chart', 'Tous tes chiffres', 'Ta carte joueur, tes victoires, ta précision')}${link('#/progres?v=parties', 'restart', 'Toutes tes parties', plural(store.games.length, 'partie'))}</div></section>`;
+}
 /** Le nom de l'ouverture d'une partie : celui de ton cours quand elle en suit un (le même partout dans l'app), sinon celui de chess.com. */
 const opName = (g: Game) => { const id = g.a?.branches?.[0], t = id && BR[id] && (g.a.status !== 'gap' || inOpening(g, BR)) ? BR[id].sys.titre : ''; if (!t) return ecoName(g.eco); const [a, ...r] = t.split(' : '); return shortName(r.length && /^les autres$/i.test(a.trim()) ? r.join(' : ') : a); };
 
@@ -134,10 +160,7 @@ export function viewGames(root: HTMLElement, tab?: PTab) {
   if (cadence !== 'all' && !tcs.includes(cadence)) cadence = 'all';
   const list = inScope(), pr = scopeProfile(list), card = playerCard(pr), facts = axisFacts(pr), ph = phaseAccuracy(list);
   const S = structureStats(list), weak = Object.entries(S).filter(([, o]) => o.n >= 3 && o.errMe - o.errOp > 2).sort((a, b) => (b[1].errMe - b[1].errOp) * b[1].n - (a[1].errMe - a[1].errOp) * a[1].n)[0];
-  const seg = (name: string, opts: readonly (readonly [string | number, string])[], cur: string | number) => `<div class="seg" role="group" aria-label="${name === 'period' ? 'Période' : 'Cadence'}">${opts.map(([v, l]) => `<button type="button" data-${name}="${v}" aria-pressed="${v === cur}">${l}</button>`).join('')}</div>`;
-  const pseg = (k: PTab, label: string, n?: number) => `<a class="cseg${k === ptab ? ' on' : ''}" href="#/progres${k === 'bilan' ? '' : '?v=' + k}" ${k === ptab ? 'aria-current="page"' : ''}>${label}${n != null ? ` <span class="cn">${n}</span>` : ''}</a>`;
-  const psegs = `<nav class="csegs" aria-label="Vues de Progrès">${pseg('bilan', 'Bilan')}${pseg('ouvertures', 'Par ouverture')}</nav>`;
-  if (ptab === 'ouvertures') { root.innerHTML = `${progHead()}${psegs}<div id="ptab"></div>`; bindPull(root); viewOpenings(root.querySelector<HTMLElement>('#ptab')!); return; }
+  if (ptab === 'bilan') { root.innerHTML = `${progHead()}${progressHtml()}`; bindPull(root); root.querySelectorAll<HTMLElement>('.chart.elo').forEach(el => bindChart(el)); return; }
   const pickOne = (name: string, label: string, opts: readonly (readonly [string | number, string])[], cur: string | number) => `<label class="pickl"><span class="sr">${label}</span><select data-${name}>${opts.map(([v, l]) => `<option value="${v}"${v === cur ? ' selected' : ''}>${l}</option>`).join('')}</select>${icon('chev')}</label>`;
   const filters = `<div class="frow1">${periods.length > 1 ? pickOne('period', 'Période', periods.map(([v, l]) => [v, v ? l : 'Toute la période'] as const), period) : ''}${tcs.length > 1 ? pickOne('tc', 'Cadence', [['all', 'Toutes cadences'], ...tcs.map(x => [x, TC[x]] as const)], cadence) : ''}</div>`;
   const elo = Object.entries(pr.elo).filter(([, p]) => p.length >= 3).sort((a, b) => b[1].length - a[1].length);
@@ -171,7 +194,7 @@ export function viewGames(root: HTMLElement, tab?: PTab) {
     '',   // les fautes les plus fréquentes sont dans « Ce qui te coûte des points » et dans l'onglet Fautes
   ];
   root.innerHTML = `
-    ${ptab === 'parties' ? '' : `${progHead()}${psegs}`}${filters}
+    ${filters}
     ${ptab === 'parties' ? `${list.length ? `<div class="surf card list" id="glist">${list.slice(0, shown).map(g => gameRow(g, '#/progres?v=parties')).join('')}</div>
       ${list.length > shown ? `<button class="btn block" id="bMore">Afficher ${Math.min(30, list.length - shown)} parties de plus</button>` : ''}` : '<p class="empty">Aucune partie sur cette période.</p>'}`
     : `${list.length ? `${card.overall != null ? `<a class="pcard" href="#/profil" aria-label="Ta carte joueur. Voir le détail">
@@ -189,7 +212,6 @@ export function viewGames(root: HTMLElement, tab?: PTab) {
       ${weak ? `<a class="rowi" href="#/wood?s=${weak[0]}"><span class="ico">${icon('pawn')}</span><span class="body"><b>À travailler : ${esc(STRUCT[weak[0]].name)}</b><small>${plural(weak[1].n, 'partie')}, ${Math.round(weak[1].errMe - weak[1].errOp)} points d'erreurs de plus que tes adversaires</small></span>${chev}</a>` : ''}
     </div>`
     : `<p class="empty">Aucune partie sur cette période.</p>`}`}`;
-  bindPull(root);
   root.querySelector<HTMLSelectElement>('[data-period]')?.addEventListener('change', e => { period = +(e.target as HTMLSelectElement).value; shown = 30; viewGames(root); });
   root.querySelector<HTMLSelectElement>('[data-tc]')?.addEventListener('change', e => { cadence = (e.target as HTMLSelectElement).value; shown = 30; viewGames(root); });
   root.querySelectorAll<HTMLElement>('.chart.elo').forEach(el => bindChart(el));
@@ -337,7 +359,7 @@ export const errorsOf = (id: string) => { const g = store.games.find(x => x.id =
 
 /** Exercice « Retrouver le bon coup » sur un coup de la partie. */
 export function retryFault(id: string, ply: number): Fault | null {
-  const g = store.games.find(x => x.id === id); const ev = g?.ev; if (!g || !ev?.[ply] || !ev[ply + 1]) return null;
+  const g = store.games.find(x => x.id === id); const ev = g?.ev; if (!g || !ev?.[ply] || !ev[ply + 1]) return store.faults.find(f => f.id === `${id}:${ply}`) ?? null;   // sans évaluations sur l'appareil, la faute enregistrée suffit
   const A = reviewGame({ ...g, ev }), r = A.R[ply]; if (!r) return null;
   const raw = (x: typeof ev[number]) => ({ cp: x.c, mate: x.m, best: x.b, pv: x.p?.length ? x.p : [x.b].filter((u): u is string => !!u) });
   const m = tryMove(new Chess(A.F[ply]), uciToObj(r.m.from + r.m.to + (r.m.promotion || ''))); if (!m) return null;

@@ -66,21 +66,15 @@ function slips(): Meet[] {
 }
 /** La ligne qui fait rejouer une position, dans son ouverture. */
 const lineThrough = (m: Meet) => { const f = famOf(m.sys), l = openingLines(f.ids).find(x => x.ids.includes(m.id)); return l ? { f, l } : null; };
-/** Pour l'accueil : ta dernière erreur d'ouverture en partie, tant que tu ne l'as pas rejouée et qu'elle a moins d'un mois. */
-export function slipPlan(): { name: string; played: string; course: string; opp: string; t: number; thumb: string } | null {
-  const m = slips()[0]; if (!m || Date.now() - m.t > 30 * 864e5) return null;
+/** Pour la page d'une ouverture : ta dernière erreur de ligne en partie, tant que tu ne l'as pas rejouée et qu'elle a moins d'un mois. */
+export function slipPlan(ids: string[]): { name: string; played: string; course: string; opp: string; t: number; thumb: string } | null {
+  const m = slips().find(x => ids.includes(x.sys)); if (!m || Date.now() - m.t > 30 * 864e5) return null;
   const g = store.games.find(x => x.id === m.game), c = new Chess(); if (g) for (const san of g.sans.slice(0, m.ply)) { try { c.move(san); } catch { break; } }
   return { name: famOf(m.sys).name, played: numbered(m.ply, m.san), course: numbered(m.ply, m.want), opp: m.opp, t: m.t, thumb: g ? miniFen(c.fen(), g.color) : '' };
 }
 
-/* ---------- ce que l'onglet Ouvertures et l'accueil en montrent ---------- */
+/* ---------- ce que les autres pages en montrent ---------- */
 
-/** La tuile de tête : un seul chiffre. */
-export function trunkTiles(): string {
-  let done = 0, total = 0; for (const f of families()) { const p = progress(f.ids); done += p.done; total += p.total; }
-  if (!total) return '';
-  return `<div class="lapp"><span><b>${done}</b> lignes apprises sur ${total}</span><span class="obar" aria-hidden="true"><i style="--w:${Math.round(100 * done / total)}%"></i></span></div>`;
-}
 /** Le socle : « Réviser » s'il y a des lignes à revoir, et « Apprendre », qui dit dans quelle ouverture et quelle ligne. */
 function dock(learn: { sys: string; where: string; rank: number; total: number } | null, review: number, reviewHref: string, play?: string): string {
   const go = learn ? `<a class="btn pri cgo" href="#/seance?a=${learn.sys}"><b>Apprendre</b><small>${esc(learn.where.length > 14 || /^Ligne \d/.test(learn.where) ? learn.where : `${learn.where} · ligne ${learn.rank} sur ${learn.total}`)}</small></a>`
@@ -91,18 +85,11 @@ function dock(learn: { sys: string; where: string; rank: number; total: number }
 }
 /** Ce que « Apprendre » lancerait dans une ouverture : sa variante, et le rang de la ligne dans cette variante. `named` : on rappelle le nom de l'ouverture. */
 const learnOf = (f: Family | null, named = true) => { const n = f ? nextIn(f.ids) : null; return f && n ? { sys: f.ids[0], where: named ? (f.name.length + n.v.name.length > 30 ? f.name : `${f.name}, ${n.v.name}`) : n.v.name.length > 30 ? `Ligne ${n.v.lines.indexOf(n.l) + 1} sur ${n.v.lines.length}` : n.v.name, rank: n.v.lines.indexOf(n.l) + 1, total: n.v.lines.length } : null; };
-export function trunkDock(): string { return dock(learnOf(currentOpening()), allReview().length, '#/seance?rv=all'); }
 /** Sous le nom d'une ouverture, dans la liste : « 4 sur 21 lignes ». `null` : elle n'a pas de ligne. */
 export function trunkRow(sysIds: string[]): { text: string; w: number; next: boolean; done: number; total: number } | null {
   const p = progress(sysIds); if (!p.total) return null;
   return { text: `${p.done} sur ${plural(p.total, 'ligne')}`, w: Math.round(100 * p.done / p.total), next: !!p.next, done: p.done, total: p.total };
 }
-/** Pour l'accueil : la ligne à apprendre (la même que le bouton de l'onglet) avec l'avancement de son ouverture. */
-export function openingPlan(): { learn: { sys: string; name: string; sub: string; thumb: string; done: number; total: number } | null } {
-  const f = currentOpening(), n = f ? nextIn(f.ids) : null, c = n?.l.end, p = f ? progress(f.ids) : null;
-  return { learn: n && f && p ? { sys: f.ids[0], name: f.name, sub: `${n.v.name} · ligne ${n.v.lines.indexOf(n.l) + 1} sur ${n.v.lines.length}`, thumb: c ? miniFen(c.fen, c.side) : '', done: p.done, total: p.total } : null };
-}
-
 /* ---------- la page d'une ouverture : ses variantes, et dans chacune ses lignes ---------- */
 
 const PILL = { new: ['À apprendre', 'new'], done: ['Apprise', 'ok'], due: ['À revoir', 'due'] } as const;
@@ -110,8 +97,8 @@ const PILL = { new: ['À apprendre', 'new'], done: ['Apprise', 'ok'], due: ['À 
  * La page d'une ouverture : un chiffre, puis ses variantes (de la plus jouée contre toi à la plus rare) avec leurs lignes par leur nom.
  * On touche une ligne pour la jouer, le ▶ d'une variante pour y apprendre la ligne suivante. En bas : Apprendre, Réviser, Jouer.
  */
-export function viewOpening(root: HTMLElement, systems: System[], mine?: { n: number; p: number | null; v: string }) {
-  const ids = systems.map(s => s.id), p = progress(ids), V = variantsOf(ids), here = encodeURIComponent(`#/o/${ids[0]}`), open = nextIn(ids)?.vi ?? -1;
+export function viewOpening(root: HTMLElement, systems: System[]) {
+  const ids = systems.map(s => s.id), p = progress(ids), V = variantsOf(ids), here = encodeURIComponent(`#/o/${ids[0]}?v=lignes`), open = nextIn(ids)?.vi ?? -1;
   const MARK = { new: '', done: icon('check'), due: icon('refresh') } as const;
   const row = (l: OpeningLine) => { const s = statusL(l), [label, cls] = PILL[s];
     return `<a class="ov-line" href="#/seance?l=${l.line}&r=${here}"><span class="ov-m s-${cls}" aria-hidden="true">${MARK[s]}</span>
@@ -124,12 +111,11 @@ export function viewOpening(root: HTMLElement, systems: System[], mine?: { n: nu
       ${more ? `<a class="rp-go" href="#/seance?a=${ids[0]}&v=${vi}&r=${here}" aria-label="Apprendre la ligne suivante : ${esc(v.name)} (${done} sur ${v.lines.length} apprises)">${icon('play')}<small>${done} sur ${v.lines.length}</small></a>`
         : `<span class="rp-go done" aria-label="${done} sur ${v.lines.length} apprises">${icon('check')}<small>${done} sur ${v.lines.length}</small></span>`}</summary>
       <div class="ov-lines">${v.lines.map(row).join('')}</div></details>`; };
-  const sum = `<div class="surf op-sum"><div><small>Lignes apprises</small><b>${p.done} sur ${p.total}</b><span class="obar" aria-hidden="true"><i style="--w:${p.total ? Math.round(100 * p.done / p.total) : 0}%"></i></span></div>
-    ${mine?.n ? `<a href="#/o/${ids[0]}?v=parties"><small>Tes parties</small><b>${mine.n}<span class="rp-sc ${mine.v}">${mine.p == null ? '' : `${mine.p} %`}</span></b><small class="op-more">Voir tes parties</small></a>` : ''}</div>`;
+  const sum = `<div class="surf op-sum"><div><small>Lignes apprises</small><b>${p.done} sur ${p.total}</b><span class="obar" aria-hidden="true"><i style="--w:${p.total ? Math.round(100 * p.done / p.total) : 0}%"></i></span></div></div>`;
   root.innerHTML = `<div class="tlist ol op">
     ${p.total ? `${sum}<h2 class="rp-h">Variantes<small>part des parties · lignes apprises</small></h2><div class="surf rp-card">${V.map(vrow).join('')}</div>
       <p class="onote">Part des parties : d'après les parties Lichess de ton niveau. Un tiret : pas de mesure.</p>` : '<p class="onote">Cette ouverture n\'a pas encore de ligne.</p>'}</div>
-    ${dock(learnOf({ name: '', ids }, false), p.review.length, `#/seance?rv=${ids[0]}`, `#/arena/${ids[0]}`)}`;
+    ${dock(learnOf({ name: '', ids }, false), p.review.length, `#/seance?rv=${ids[0]}`)}`;
 }
 
 /* ---------- jouer des lignes ---------- */
@@ -192,7 +178,7 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
     const r = nx && fam ? runOf(nx, fam) : null; if (r) runs = [r]; }
   if (fam) setLS(LAST, fam.ids[0]);
   if (fam && mode !== 'review' && runs[0]?.v) setLS(LASTV + fam.ids[0], runs[0].v.name);
-  const back = scope.back ?? (fam ? `#/o/${fam.ids[0]}` : '#/rep');
+  const back = scope.back ?? (fam ? `#/o/${fam.ids[0]}?v=lignes` : '#/rep');
   root.innerHTML = `<div class="trainer cours tsess"><div class="tboard"><div id="board"></div><div class="stepper" id="stepper"></div></div>
     <div class="tside"><div class="tmain"><div class="coach" id="coach" aria-live="polite"></div><div id="tx"></div><div class="actions" id="actions"></div></div><div id="xp" hidden></div></div></div>`;
   coachUnderBoard($('.tsess', root), $('#coach', root));

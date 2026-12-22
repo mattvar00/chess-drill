@@ -59,18 +59,17 @@ export function viewWood(root: HTMLElement, q = new URLSearchParams()) {
   if (!all.length) {
     root.innerHTML = `<section class="empty"><p>Tes fautes apparaissent ici dès que tes parties sont analysées, chaque nuit.</p></section>`; return;
   }
-  const here = location.hash, F = filtered(q), of = sysOfFault(), bySys: Record<string, number> = {}; for (const f of all) { const s = of(f); if (s) bySys[s] = (bySys[s] || 0) + 1; }
-  const themes = themeCounts(all), opens = Object.entries(bySys).sort((a, b) => b[1] - a[1]).slice(0, 12), pick = F ? cycleOf(F.faults) : [];
+  const here = location.hash, F = filtered(q);
+  const themes = themeCounts(all), pick = F ? cycleOf(F.faults) : [];
   const maxOf = (xs: [string, number][]) => Math.max(1, ...xs.map(x => x[1]));
-  // en tête, la faute à travailler ; le stock rangé par type de faute ou par ouverture a sa propre page (un cycle choisi aussi)
-  const v = q.get('v'), tab = F ? 'choisi' : v === 'type' && themes.length ? 'type' : v === 'ouv' && opens.length ? 'ouv' : 'faire';
+  // en tête, la faute à travailler ; le stock rangé par type de faute a sa propre page (un cycle choisi aussi)
+  const v = q.get('v'), tab = F ? 'choisi' : v === 'type' && themes.length ? 'type' : 'faire';
   const pickNote = '<p class="foot">Touche une ligne pour lancer un cycle de ses positions, les plus utiles d\'abord.</p>';
   const link = (href: string, ic: string, t: string, sub: string) => `<a class="rowi" href="${href}"><span class="ico">${icon(ic)}</span><span class="body"><b>${t}</b><small>${sub}</small></span>${icon('chev', 'chev')}</a>`;
   const chip = (key: string, label: string, k: number, max: number) => `<button type="button" class="fchip frow" data-c="${esc(key)}"><span class="ft"><b>${esc(label)}</b><span class="obar" aria-hidden="true"><i style="--w:${Math.round(100 * k / max)}%"></i></span></span><span class="fn">${k}</span></button>`;
   const card = (text: string, f: Fault | undefined, fen: string | undefined, act: string) => `<section class="surf today"><div class="today-top"><div class="today-text">${text}</div>${f ? miniBoard(new Chess(fen ?? f.fen), f.side) : ''}</div>${act}</section>`;
   const calm = tab === 'faire' ? calmSet(all, store.state.fault) : [], left = calmLeft(all, store.state.fault), total = calmFaults(all).length;
   root.innerHTML = tab === 'type' ? `<div class="fchips surf">${themes.map(([t, k]) => chip('t:' + t, themeLabel(t), k, maxOf(themes))).join('')}</div>${pickNote}`
-    : tab === 'ouv' ? `<div class="fchips surf">${opens.map(([o, k]) => chip('o:' + o, sysName(o), k, maxOf(opens))).join('')}</div>${pickNote}`
     : F ? `${card(`<h2>${esc(F.label)}</h2><p>${F.faults.length ? `${plural(pick.length, 'position')}${F.faults.length > pick.length ? ` sur ${F.faults.length}` : ''}, les plus utiles d'abord.` : 'Aucune position pour l\'instant.'}</p>`, pick[0], undefined, pick.length ? '<button class="btn pri block" id="bPick">Commencer le cycle</button>' : '')}
       <p class="foot">Chaque position vient d'un coup qui t'a coûté au moins 15 points de chances de gain.</p>`
     : `<header class="pagehead"><h1>Exercices</h1></header>${exoSeg('wood')}
@@ -78,7 +77,7 @@ export function viewWood(root: HTMLElement, q = new URLSearchParams()) {
       <p class="foot">${plural(Math.min(SET, calm.length), 'position')}, deux minutes. C'est la faute que tu fais plus souvent que tes adversaires.</p>` : ''}
     <section class="grp"><h2>Tes autres fautes</h2><div class="surf card list">
       ${cur ? row('bResume', 'target', 'Reprendre ton cycle', `${esc(cur.label)}, position ${Math.min(cur.i + 1, cur.ids.length)} sur ${cur.ids.length}`) : ''}
-      ${themes.length ? link('#/wood?v=type', 'target', 'Par type de faute', 'Pièce en prise, échec oublié, menace…') : ''}${opens.length ? link('#/wood?v=ouv', 'book', 'Par ouverture', 'Tes fautes, rangées par ouverture') : ''}
+      ${themes.length ? link('#/wood?v=type', 'target', 'Par type de faute', 'Pièce en prise, échec oublié, menace…') : ''}
     </div></section>`;
   $('#bResume', root)?.addEventListener('click', () => { location.hash = GO; });
   $('#bPick', root)?.addEventListener('click', () => startCycle(F!.label, pick, here));

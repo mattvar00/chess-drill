@@ -22,11 +22,11 @@ describe('le débrief', () => {
     expect(momentOf(G({ st, wp, color: 'b' }))).toMatchObject({ ply: 1, mine: true, before: 48, after: 30, secs: 10 });
     expect(momentOf(G({ st, wp: [50, 51, 50, 51, 50] }))).toBeNull(); expect(momentOf(G({}))).toBeNull();
   });
-  it('compte les positions gagnantes, les coups qui coûtent et ceux joués trop vite', () => {
+  it('compte les positions gagnantes, et les coups qui coûtent', () => {
     const day = [G({ id: '2', st, wp: [50, 52, 85, 30, 34], myElo: 1892 }), G({ id: '1', t: noon - 60, res: 'W', st, wp: [50, 50, 90, 90, 100], myElo: 1900 }), G({ id: '3', t: noon - 90 })];
     const f = dayFacts(day, [...day, G({ id: '0', t: noon - 86400, myElo: 1893 })]);
-    expect(f).toMatchObject({ n: 3, w: 1, d: 0, l: 2, ready: 2, won: 2, kept: 1, costly: 1, fast: 1, elo: [1893, 1892] });
-    expect(dayWords(f)).toEqual(['Gagnant dans 2 parties, tu en as gagné 1.', 'Ton seul coup qui coûte est parti en 5 secondes ou moins.']);
+    expect(f).toMatchObject({ n: 3, w: 1, d: 0, l: 2, ready: 2, won: 2, kept: 1, costly: 1, elo: [1893, 1892] });
+    expect(dayWords(f)).toEqual(['Gagnant dans 2 parties, tu en as gagné 1.', 'Un seul coup qui coûte.']);
   });
   it('reconnaît une partie compromise dès l\'ouverture, pas une position gagnante rendue', () => {
     const sans = Array(30).fill('e4'), low = Array.from({ length: 31 }, (_, i) => (i < 10 ? 50 : 20)), won = low.map((w, i) => (i === 5 ? 85 : w));

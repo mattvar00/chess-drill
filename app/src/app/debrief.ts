@@ -2,7 +2,7 @@
 import { buildFault, replay } from '../core/analysis';
 import { dayFacts, dayWords, lostEarly, momentOf, playDays, range, WON, type Moment } from '../core/debrief';
 import type { Game } from '../core/types';
-import { Chess, tryMove, uciToObj, type Move } from '../core/chess';
+import { Chess, tryMove, uciOf, uciToObj, type Move } from '../core/chess';
 import { myWp } from '../core/stats';
 import { miniFen } from '../ui/board';
 import { esc, icon } from '../ui/dom';
@@ -14,7 +14,7 @@ import { store } from './store';
 
 const RES: Record<string, string> = { W: 'Victoire', D: 'Nulle', L: 'Défaite' };
 /** Pourquoi la partie a tourné, en quelques mots (d'après core/analysis.ts, faultTheme). */
-const WHY: Record<string, string> = { 'Pièce en prise oubliée': 'Une pièce en prise oubliée', 'Pièce déposée en prise': 'Une pièce posée en prise', 'Pièce mise en prise': 'Une pièce laissée en prise',
+export const WHY: Record<string, string> = { 'Pièce en prise oubliée': 'Une pièce en prise oubliée', 'Pièce déposée en prise': 'Une pièce posée en prise', 'Pièce mise en prise': 'Une pièce laissée en prise',
   'Pièce à prendre': 'Une pièce à prendre, pas vue', 'Capture gagnante ratée': 'Une prise gagnante, pas vue', 'Échec gagnant raté': 'Un échec gagnant, pas vu', 'Échec adverse ignoré': 'Un échec adverse, pas vu',
   'Pion perdu': 'Un pion donné', 'Menace ignorée': 'Une menace, pas vue', 'Mat adverse ignoré': 'Un mat, pas vu', 'Mat raté': 'Un mat à jouer, pas vu', 'Tactique ratée': 'Une tactique, pas vue', 'Mauvaise reprise': 'La mauvaise reprise' };
 export const playedDays = () => playDays(store.games, store.state.ignored);
@@ -24,19 +24,22 @@ const when = (t: number) => { const d = new Date(t * 1000), a = new Date(d), b =
 /** La faute déjà enregistrée pour ce coup : elle suffit à l'expliquer quand les évaluations de la partie ne sont pas sur l'appareil. */
 const faultAt = (g: Game, ply: number) => store.faults.find(f => f.id === `${g.id}:${ply}`);
 /** La partie en une courbe : tes chances du début à la fin, vert au-dessus de l'égalité, rouge en dessous, un point sur le moment clé. */
-function curve(g: Game, m: Moment | null, cls = ''): string {
-  const w = myWp(g); if (!w) return '<span class="cv off"></span>';
-  const n = Math.max(1, w.length - 1), y = (v: number) => (4 + (100 - v) * .92).toFixed(1), pts = w.map((v, i) => `${(100 * i / n).toFixed(1)},${y(v)}`), k = m ? m.ply + 1 : -1;
+function curve(g: Game, m: Moment | null, cls = ''): string { const w = myWp(g); return w ? curveOf(w, m ? m.ply + 1 : -1, cls) : '<span class="cv off"></span>'; }
+/** La même courbe pour n'importe quelle suite de chances ; `k` : où poser le point. */
+export function curveOf(w: number[], k: number, cls = ''): string {
+  const n = Math.max(1, w.length - 1), y = (v: number) => (4 + (100 - v) * .92).toFixed(1), pts = w.map((v, i) => `${(100 * i / n).toFixed(1)},${y(v)}`);
   return `<span class="cv ${cls}"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="cv-a" d="M0,50 L${pts.join(' L')} L100,50 Z"/><path class="cv-l" vector-effect="non-scaling-stroke" d="M${pts.join(' L')}"/></svg>${k > 0 ? `<i style="left:${(100 * k / n).toFixed(1)}%;top:${y(w[k])}%"></i>` : ''}</span>`;
 }
 /** Les deux couleurs de toutes les courbes, posées une fois par écran. */
-const CURVE_INK = `<svg class="cv-ink" aria-hidden="true"><defs>${[['cvl', 1], ['cva', .3]].map(([id, o]) => `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="100"><stop offset=".5" stop-color="var(--ok)" stop-opacity="${o}"/><stop offset=".5" stop-color="var(--bad)" stop-opacity="${o}"/></linearGradient>`).join('')}</defs></svg>`;
+export const CURVE_INK = `<svg class="cv-ink" aria-hidden="true"><defs>${[['cvl', 1], ['cva', .3]].map(([id, o]) => `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="100"><stop offset=".5" stop-color="var(--ok)" stop-opacity="${o}"/><stop offset=".5" stop-color="var(--bad)" stop-opacity="${o}"/></linearGradient>`).join('')}</defs></svg>`;
 
+/** Le premier coup d'une suite écrite, en coordonnées : la réponse qui punit, quand les évaluations ne sont pas sur l'appareil. */
+const replyIn = (fen: string, line?: string): string | undefined => { const s = line?.split(/\s+/)[0]?.replace(/^\d+\.+/, ''), m = s ? tryMove(new Chess(fen), s) : null; return m ? uciOf(m) : undefined; };
 /** La scène d'un moment : la position, le coup joué, la réponse qui le punit, et le bon coup. */
 export interface Scene { fens: [string, string, string]; played: Move; reply: Move | null; best: Move | null }
 export function sceneOf(g: Game, m: Moment, fen: string): Scene {
   const uci = (f: string, u?: string | null): [Move | null, string] => { if (!u) return [null, f]; const c = new Chess(f), x = tryMove(c, uciToObj(u)); return [x, c.fen()]; };
-  const c = new Chess(fen), played = c.move(g.sans[m.ply]), [reply, f2] = uci(c.fen(), g.ev?.[m.ply + 1]?.b ?? undefined), [best] = uci(fen, g.ev?.[m.ply]?.b ?? faultAt(g, m.ply)?.best.uci);
+  const c = new Chess(fen), played = c.move(g.sans[m.ply]), [reply, f2] = uci(c.fen(), g.ev?.[m.ply + 1]?.b ?? replyIn(c.fen(), faultAt(g, m.ply)?.played.refut)), [best] = uci(fen, g.ev?.[m.ply]?.b ?? faultAt(g, m.ply)?.best.uci);
   return { fens: [fen, c.fen(), f2], played, reply, best: best && best.san !== played.san ? best : null };
 }
 /** Le titre : la cause de la bascule pour une partie non gagnée, la façon de gagner sinon. */
@@ -50,7 +53,7 @@ export function why(g: Game, m: Moment | null, fens: string[], moves: ReturnType
   const f = buildFault(g, m.ply, fens[m.ply], moves[m.ply], raw(g.ev[m.ply]), raw(g.ev[m.ply + 1]), m.before, m.after, moves[m.ply - 1]);
   return (f && WHY[f.theme]) || 'Le coup qui a tout changé';
 }
-function gameKick(g: Game): string {
+export function gameKick(g: Game): string {
   return `<p class="fkick"><span class="res res-${g.res}">${RES[g.res]}</span><span class="dbo">${esc(g.opp)} <span class="dim">${g.oppElo || ''}</span></span>${g.st?.acc != null ? `<span class="dba" title="Ta précision">${g.st.acc} %</span>` : ''}</p>`;
 }
 /** Une partie sans film pour l'instant : pas encore analysée, ou ses évaluations ne sont pas sur l'appareil. */
@@ -109,4 +112,15 @@ export function viewDebrief(root: HTMLElement, j = 0, at: string | null = null, 
   // parties analysées la nuit : leurs évaluations se chargent une à une, pour l'explication complète
   void (async () => { for (const g of day) { if (gone) return; if (g.st && !g.ev?.length) { try { if ((await fullGame(g.id))?.ev?.length && !gone) paint(); } catch { return; } } } })();
   return () => { gone = true; clearTimeout(settle); films.forEach(run => run(false)); window.removeEventListener(DEBRIEF, paint); };
+}
+
+/** Des moments choisis, chacun en film, à faire défiler : les dérapages d'une ouverture se regardent comme une journée. */
+export function viewReel(root: HTMLElement, items: { g: Game; m: Moment }[], at: string | null, backOf: (id: string) => string, onCount: (i: number, n: number) => void): () => void {
+  if (!items.length) { root.innerHTML = '<section class="empty"><p>Rien à montrer ici pour l\'instant.</p></section>'; return () => { /* rien à nettoyer */ }; }
+  root.innerHTML = `${CURVE_INK}<div class="feed dbf" id="feed">${items.map(() => '<section class="fcard"></section>').join('')}</div>`;
+  const F = root.querySelector<HTMLElement>('#feed')!, runs = items.map(({ g, m }, i) => filmCard(F.children[i] as HTMLElement, g, gameKick(g), backOf(g.id), m)); let settle: ReturnType<typeof setTimeout> | undefined;
+  const k = () => Math.round(F.scrollTop / Math.max(1, F.clientHeight)), play = () => runs.forEach((run, i) => run?.(i === k())), count = () => onCount(Math.min(items.length, k() + 1), items.length);
+  const i0 = items.findIndex(x => x.g.id === at); if (i0 > 0) F.children[i0].scrollIntoView({ block: 'start' });
+  F.addEventListener('scroll', () => { count(); clearTimeout(settle); settle = setTimeout(play, 160); }, { passive: true }); count(); play();
+  return () => { clearTimeout(settle); runs.forEach(run => run?.(false)); };
 }

@@ -1,11 +1,17 @@
 /**
- * L'onglet Ouvertures, version « diagnostic d'abord » (maquette du prototype, 25 nov. 2026) :
- * - la liste : tes ouvertures par couleur et premier coup adverse, les plus jouées d'abord, un seul chiffre (ton score) ;
- * - la page d'une ouverture : ton score, où se jouent tes défaites, tes variantes, tes parties, puis de quoi travailler.
- * Un score n'est coloré que s'il s'écarte nettement de 50 % ; sous 15 parties, il reste gris (trop peu pour juger).
+ * L'onglet Ouvertures, bâti comme le débrief : on montre ce qui se passe dans tes parties, puis on joue.
+ * - la liste : cinq positions où tes ouvertures dérapent, puis tes ouvertures (position habituelle, courbe moyenne, chances à la sortie) ;
+ * - la page d'une ouverture : le film du dernier dérapage, « À toi de jouer », les autres films, puis ses lignes, une partie, tes parties.
  */
-import { registerFamilies, trunkDock, trunkRow, trunkTiles } from './trunk';
+import { registerFamilies, slipPlan, trunkRow } from './trunk';
 import { refBranch } from '../core/drill';
+import { Chess } from '../core/chess';
+import { earlyLeft, earlySet, isAsk, isEarly, meanCurve, usualFen, usualSlip } from '../core/early';
+import type { Fault } from '../core/analysis';
+import type { Moment } from '../core/debrief';
+import { miniBoard, miniFen } from '../ui/board';
+import { CURVE_INK, curveOf } from './debrief';
+import { playInline, slipMoment } from './film';
 import { keyMoment, myWp } from '../core/stats';
 import { PHASE_LABEL, type Phase } from '../core/phase';
 import type { Bloc, Game, System } from '../core/types';
@@ -16,27 +22,12 @@ import { arenaUrl } from './arena';
 import { bindPath, courseBoard, courseDock, pathBlock, setCurrentCourse, shortName, unitFor } from './path';
 import { gameUrl } from './games';
 
-const MIN_N = 15;
-const pts = (gs: Game[]) => gs.reduce((a, g) => a + (g.res === 'W' ? 1 : g.res === 'D' ? .5 : 0), 0);
-const scoreOf = (gs: Game[]) => (gs.length ? Math.round(100 * pts(gs) / gs.length) : null);
-/** Nettement au-dessus ou en dessous de 50 % : l'intervalle à 90 % ne contient pas 50 %. */
-function verdict(p: number | null, n: number): 'good' | 'bad' | 'mid' | 'few' {
-  if (p == null || n < MIN_N) return 'few';
-  const half = 164.5 * Math.sqrt(.25 / n);
-  return p - 50 > half ? 'good' : 50 - p > half ? 'bad' : 'mid';
-}
-
 /** Les parties de chaque cours (une partie appartient au cours de la ligne qu'elle a suivie le plus longtemps). */
 function gamesBySys(): Map<string, Game[]> {
   const m = new Map<string, Game[]>();
   for (const g of store.games) { const id = refBranch(g, BR); if (!id) continue; const s = BR[id].sys.id; (m.get(s) ?? m.set(s, []).get(s)!).push(g); }
   for (const l of m.values()) l.sort((a, b) => b.t - a.t);
   return m;
-}
-/** Tes parties dans une ouverture (tous ses cours) : leur nombre, ton score, et la couleur du score comme dans la liste. */
-export function openingScore(ids: string[]): { n: number; p: number | null; v: 'few' | 'bad' | 'good' | 'mid' } {
-  const byS = gamesBySys(), gs = ids.flatMap(id => byS.get(id) ?? []), n = gs.length, p = scoreOf(gs);
-  return { n, p, v: p == null || n < MIN_N ? 'few' : p <= 45 ? 'bad' : p >= 55 ? 'good' : 'mid' };
 }
 /** Une ouverture = une famille de cours : « Sveshnikov : ligne principale » et « Sveshnikov : quand il prend en c6 » n'en font qu'une. */
 /** Le nom de l'ouverture : la partie avant « : », sauf quand elle ne dit rien (« Les autres : Fermée, Grand Prix… »). */
@@ -51,57 +42,88 @@ function familyOf(sysId: string): { b: Bloc; list: System[] } | null {
 }
 export const openingUrl = (sysId: string) => `#/o/${sysId}`;
 
+/* ---------- ce que tes parties en disent ---------- */
+let sysMemo: { games: Game[]; faults: Fault[]; by: Map<string, string> } | null = null;
+/** Le cours de chaque partie rattachée à une ouverture, calculé une fois par jeu de données. */
+function sysOf(): Map<string, string> {
+  if (sysMemo?.games !== store.games || sysMemo.faults !== store.faults) { const by = new Map<string, string>(); for (const g of store.games) { const id = refBranch(g, BR); if (id) by.set(g.id, BR[id].sys.id); } sysMemo = { games: store.games, faults: store.faults, by }; }
+  return sysMemo.by;
+}
+export const openingOfGame = (gameId: string): string | null => sysOf().get(gameId) ?? null;
+export const familyNameOf = (sysId: string | null): string => { const f = sysId ? familyOf(sysId) : null; return f ? famName(f.list[0]) : ''; };
+/** Tes fautes d'ouverture, dans une ouverture (tous ses cours) ou dans toutes, de la plus récente à la plus ancienne. */
+export function slipsIn(sysId: string | null): Fault[] {
+  const ids = sysId ? new Set(familySystems(sysId).map(x => x.id)) : null, by = sysOf();
+  return store.faults.filter(f => isEarly(f) && (ids ? ids.has(by.get(f.game) ?? '') : by.has(f.game))).sort((a, b) => b.id.localeCompare(a.id, undefined, { numeric: true }));
+}
+/** Les films de ces fautes : une seule par partie, la première, celle qui fait sortir de la route. */
+export function slipReel(sysId: string): { g: Game; m: Moment; f: Fault }[] {
+  const games = new Map(store.games.map(g => [g.id, g])), first = new Map<string, Fault>(); for (const f of slipsIn(sysId)) { const x = first.get(f.game); if (!x || f.ply < x.ply) first.set(f.game, f); }
+  return [...first.values()].flatMap(f => { const g = games.get(f.game); return g && myWp(g) ? [{ g, m: slipMoment(g, f), f }] : []; }).sort((a, b) => b.g.t - a.g.t);
+}
+/** Une moyenne bouge peu : on la lisse (le trait oscille d'un camp à l'autre) et on l'étire autour de 50 %, pour que sa forme se lise en petit. */
+const wide = (w: number[]) => w.map((_, i) => { const l = w.slice(Math.max(0, i - 2), i + 3), v = l.reduce((a, b) => a + b, 0) / l.length; return Math.max(2, Math.min(98, 50 + (v - 50) * 3)); });
+
 /* ---------- la liste ---------- */
 const SIDE_KEY = 'cd_rep_side';
 /**
- * La liste des ouvertures : un camp à la fois, et dans ce camp une hiérarchie lisible d'un coup d'œil.
- * - l'ordre dit ce que tu rencontres le plus ; chaque ligne donne le nom, le nombre de parties et ton score ;
- * - à droite, tes lignes apprises et le bouton qui lance la suivante ;
- * - « À travailler d'abord » réunit celles qui sont fréquentes et sous 45 %.
- * Les ouvertures vues moins d'une partie sur trente sont repliées à la fin.
+ * L'onglet Ouvertures : d'abord jouer (cinq positions où tes ouvertures dérapent), puis tes ouvertures, les plus rencontrées d'abord.
+ * Une ouverture se reconnaît à sa position habituelle et à la courbe moyenne de tes chances sur ses douze premiers coups.
+ * Le score en victoires n'y est pas : sur vingt ou quarante parties, il change au hasard (voir core/early.ts).
  */
 export function viewOpeningList(root: HTMLElement) {
-  const by = gamesBySys();
-  type Row = { b: Bloc; s: System; gs: Game[] };
-  const rows: Row[] = [];
+  const by = gamesBySys(); type Row = { b: Bloc; s: System; gs: Game[] }; const rows: Row[] = [];
   for (const b of REP.blocs.filter(b => b.id !== 'plans')) { const fams = new Map<string, Row>();
     for (const s of b.systemes) { const gs = by.get(s.id) ?? []; if (!gs.length && s.statut === 'alternatif') continue;
       const f = fams.get(famName(s)); if (f) f.gs.push(...gs); else fams.set(famName(s), { b, s, gs: [...gs] }); }
     rows.push(...fams.values()); }
-  const fam = (s: System) => (familyOf(s.id)?.list ?? [s]).map(x => x.id);
   let side: 'w' | 'b' = 'w'; try { if (localStorage.getItem(SIDE_KEY) === 'b') side = 'b'; } catch { /* pas de stockage */ }
-  // à droite : tes lignes apprises, et le bouton qui lance la suivante
-  const lines = (s: System, t: NonNullable<ReturnType<typeof trunkRow>>) => (t.next
-    ? `<a class="rp-go" href="#/seance?a=${s.id}&r=%23%2Frep" aria-label="Apprendre la ligne suivante : ${esc(famName(s))} (${t.text} apprises)">${icon('play')}<small>${t.done} sur ${t.total}</small></a>`
-    : `<span class="rp-go done" aria-label="${t.text} apprises">${icon('check')}<small>${t.done} sur ${t.total}</small></span>`);
+  const thumb = (r: Row) => { const f = usualFen(r.gs.sort((a, b) => b.t - a.t)); return (f ? miniFen(f, r.b.side) : courseBoard(unitFor(r.b, r.s))).replace(/class="mini( cthumb)?"/, 'class="mini cthumb"'); };
   const draw = () => {
-    const mine = rows.filter(r => r.b.side === side).sort((a, c) => c.gs.length - a.gs.length), total = mine.reduce((a, r) => a + r.gs.length, 0);
-    const few = Math.max(5, Math.ceil(total / 30)), main = mine.filter(r => r.gs.length >= few), rare = mine.filter(r => r.gs.length < few);
-    const thumb = (r: Row) => courseBoard(unitFor(r.b, r.s));
-    // une ouverture de la liste : à gauche combien de fois tu la rencontres, puis son nom, son rang, tes lignes, et ton score au bout de la barre
-    // la même règle que « À travailler d'abord », lisible sans légende : rouge à 45 % ou moins, vert à 55 % ou plus
-    const row = (r: Row) => { const n = r.gs.length, p = scoreOf(r.gs), v = p == null || n < MIN_N ? 'few' : p <= 45 ? 'bad' : p >= 55 ? 'good' : 'mid', t = trunkRow(fam(r.s));
-      return `<div class="rp-row"><a class="rp-link" href="#/o/${r.s.id}">${thumb(r)}
-        <span class="rp-body"><b>${esc(famName(r.s))}</b><small>${plural(n, 'partie')}</small></span><span class="rp-sc ${v}">${p == null ? '–' : `${p} %`}</span></a>${t ? lines(r.s, t) : ''}</div>`; };
-    // fréquentes et sous 45 % : ce sont elles qui te coûtent des points
-    const todo = main.filter(r => r.gs.length >= MIN_N && (scoreOf(r.gs) ?? 100) <= 45).sort((a, c) => c.gs.length * (50 - scoreOf(c.gs)!) - a.gs.length * (50 - scoreOf(a.gs)!)).slice(0, 3);
-    const groups = REP.blocs.filter(b => b.side === side).map(b => ({ b, rs: main.filter(r => r.b === b) })).filter(g => g.rs.length).sort((a, c) => c.rs.reduce((x, r) => x + r.gs.length, 0) - a.rs.reduce((x, r) => x + r.gs.length, 0));
-    const part = (n: number) => { const k = Math.round(10 * n / Math.max(1, total)); return k >= 1 ? `${k} ${k > 1 ? 'parties' : 'partie'} sur 10` : 'moins d\'une partie sur 10'; };
-    $('#rpBody', root).innerHTML = `
-      ${todo.length ? `<section class="rp-todo"><h2>À travailler d'abord</h2><div class="rp-big">${todo.map(r => `<a class="surf" href="#/o/${r.s.id}">${thumb(r)}<b>${esc(famName(r.s))}</b><small><span class="rp-sc bad">${scoreOf(r.gs)} %</span> sur ${plural(r.gs.length, 'partie')}</small></a>`).join('')}</div></section>` : ''}
-      ${groups.map(g => { const all = g.rs.flatMap(r => r.gs);
-        return `<section><h2 class="rp-h"><span>${esc(g.b.titre)}</span><small>${part(all.length)} · ${scoreOf(all)} %</small></h2><div class="surf rp-card">${g.rs.map(row).join('')}</div></section>`; }).join('')}
-      ${rare.length ? `<details class="rp-rare"><summary><span>Plus rares</span><small>${plural(rare.length, 'ouverture')}, moins de ${few} parties chacune</small>${icon('chev', 'chev')}</summary>
-        <div class="surf rp-card">${rare.map(r => { const n = r.gs.length, p = scoreOf(r.gs);
-          return `<a class="rp-mini" href="#/o/${r.s.id}"><b>${esc(famName(r.s))}</b><small>${n ? `${plural(n, 'partie')} · ${p} %` : 'pas encore jouée'}</small>${icon('chev', 'chev')}</a>`; }).join('')}</div></details>` : ''}
-      <p class="onote">Le pourcentage est ton score depuis le ${since()} ; à droite, tes lignes apprises.</p>`;
+    const mine = rows.filter(r => r.b.side === side).sort((a, c) => c.gs.length - a.gs.length), total = mine.reduce((a, r) => a + r.gs.length, 0), few = Math.max(5, Math.ceil(total / 30));
+    const main = mine.filter(r => r.gs.length >= few), rare = mine.filter(r => r.gs.length < few);
+    const row = (r: Row) => { const w = meanCurve(r.gs);
+      return `<a class="op-row" href="#/o/${r.s.id}">${thumb(r)}<span class="op-t"><b>${esc(famName(r.s))}</b><small>${plural(r.gs.length, 'partie')}</small></span>${w ? `${curveOf(wide(w), w.length - 1, 'op-cv')}<b class="op-p">${Math.round(w[w.length - 1])}<small>%</small></b>` : ''}</a>`; };
+    $('#rpBody', root).innerHTML = `<div class="surf rp-card">${main.map(row).join('')}</div>
+      <p class="foot">Tes chances moyennes sur les douze premiers coups, et où tu en es à la sortie.</p>
+      ${rare.length ? `<details class="rp-rare"><summary><span>Plus rares</span><small>${plural(rare.length, 'ouverture')}</small>${icon('chev', 'chev')}</summary>
+        <div class="surf rp-card">${rare.map(r => `<a class="rp-mini" href="#/o/${r.s.id}"><b>${esc(famName(r.s))}</b><small>${r.gs.length ? plural(r.gs.length, 'partie') : 'pas encore jouée'}</small>${icon('chev', 'chev')}</a>`).join('')}</div></details>` : ''}`;
     root.querySelectorAll<HTMLButtonElement>('#rpSide button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.side === side)));
   };
-  const since = () => { const t = store.games.reduce((a, g) => Math.min(a, g.t), Infinity); return Number.isFinite(t) ? new Date(t * 1000).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) : 'le début'; };
-  root.innerHTML = `${trunkTiles()}<div class="rp"><div class="seg rp-side" id="rpSide" role="group" aria-label="Camp"><button type="button" data-side="w">Avec les Blancs</button><button type="button" data-side="b">Avec les Noirs</button></div><div id="rpBody"></div></div>${trunkDock()}`;
+  root.innerHTML = `${CURVE_INK}${atoiCard(null, '#/rep')}<section class="rp"><h2 class="op-h">Tes ouvertures</h2><div class="seg rp-side" id="rpSide" role="group" aria-label="Camp"><button type="button" data-side="w">Avec les Blancs</button><button type="button" data-side="b">Avec les Noirs</button></div><div id="rpBody"></div></section>`;
   $('#rpSide', root).addEventListener('click', e => { const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-side]'); if (!b || b.dataset.side === side) return;
     side = b.dataset.side as 'w' | 'b'; try { localStorage.setItem(SIDE_KEY, side); } catch { /* pas de stockage */ } draw(); });
   draw();
+}
+/** La carte qui lance « À toi de jouer », la même que celle d'« À lui de jouer » dans Exercices. */
+function atoiCard(sysId: string | null, back: string): string {
+  const pool = slipsIn(sysId), set = earlySet(pool, store.state.fault, f => openingOfGame(f.game)); if (!set.length) return '';
+  const total = pool.filter(isAsk).length, seen = total - earlyLeft(pool, store.state.fault);
+  return `<section class="surf today"><div class="today-top"><div class="today-text"><h2>Là où ça dérape</h2><p>Cinq positions sorties de tes ouvertures. Trouve mieux que ce que tu as joué.</p><p class="nextline">${seen ? `${seen} vues sur ${total}` : `${plural(total, 'position')} de tes parties`}</p></div>${miniBoard(new Chess(set[0].fen), set[0].side)}</div><a class="btn pri block" href="#/atoi?r=${encodeURIComponent(back)}">Commencer</a></section>`;
+}
+
+/**
+ * La page d'une ouverture, comme une journée de parties : le film de ton dernier dérapage, une phrase, « À toi de jouer », les autres
+ * dérapages à toucher, puis le reste en trois lignes (tes lignes, jouer, tes parties).
+ */
+export function viewOpeningHome(root: HTMLElement, sysId: string): void {
+  const fam = familyOf(sysId)!, id = fam.list[0].id, by = gamesBySys(), games = fam.list.flatMap(x => by.get(x.id) ?? []).sort((a, b) => b.t - a.t), reel = slipReel(id), w = meanCurve(games), pool = slipsIn(id), set = earlySet(pool, store.state.fault, () => null), late = usualSlip(pool), here = encodeURIComponent(`#/o/${id}`), t = trunkRow(fam.list.map(x => x.id)), slip = slipPlan(fam.list.map(x => x.id));
+  const film = (gid: string) => `#/accrocs?o=${id}&g=${encodeURIComponent(gid)}`, r0 = reel[0], n = (f: Fault) => `${f.move_no}${f.move_no === 1 ? 'er' : 'ᵉ'} coup`;
+  const row = (href: string, ic: string, a: string, b: string) => `<a class="rowi" href="${href}"><span class="ico">${icon(ic)}</span><span class="body"><b>${a}</b><small>${b}</small></span>${icon('chev', 'chev')}</a>`;
+  root.innerHTML = `${CURVE_INK}<section class="dy ohome">
+      ${r0 ? `<a class="poster" href="${film(r0.g.id)}" aria-label="Le film en grand : contre ${esc(r0.g.opp)}, ${n(r0.f)}"><b class="po-h">Contre ${esc(r0.g.opp)}, ${n(r0.f)}</b><span class="fl-stage" id="slip"></span></a>` : ''}
+      <p class="dy-w">${w ? `Tu en sors à ${Math.round(w[w.length - 1])} %.` : 'Pas encore de partie.'}</p>
+      ${w ? `<p class="dy-w2">En moyenne après douze coups, sur ${plural(games.length, 'partie')}.${late != null ? ` Quand ça dérape, c'est plutôt vers le ${Math.floor(late / 2) + 1}ᵉ coup.` : ''}</p>` : ''}
+      ${set.length ? `<a class="btn pri block" href="#/atoi?o=${id}&r=${here}">À toi de jouer</a>` : ''}
+      ${reel.length > 1 ? `<div class="cvgrid">${reel.slice(0, 8).map((x, i) => `<a class="cvt r-${x.g.res}" style="--i:${i}" href="${film(x.g.id)}" aria-label="Contre ${esc(x.g.opp)}, ${n(x.f)}">${curveOf(myWp(x.g)!.slice(0, 31), x.f.ply + 1)}<span>${x.f.move_no}ᵉ</span></a>`).join('')}</div>
+      <p class="dy-k">Tes derniers dérapages, et leur coup. Touche une courbe pour voir le film.</p>` : ''}
+    </section>
+    <section class="grp"><div class="surf card list">
+      ${t ? row(`#/o/${id}?v=lignes`, 'book', 'Tes lignes', slip ? `${esc(slip.played)} contre ${esc(slip.opp)}, ton cours joue ${esc(slip.course)}` : `${t.done} apprises sur ${t.total}`) : ''}
+      ${row(`${arenaUrl(id)}${arenaUrl(id).includes('?') ? '&' : '?'}r=${here}`, 'rook', 'Jouer cette ouverture', 'Douze coups contre un joueur de ton niveau')}
+      ${games.length ? row(`#/o/${id}?v=parties`, 'restart', 'Tes parties', plural(games.length, 'partie')) : ''}
+    </div></section>`;
+  const el = root.querySelector<HTMLElement>('#slip'); if (el && r0) playInline(el, `${r0.g.id}:${r0.m.ply}`, r0);
 }
 
 /* ---------- la page d'une ouverture ---------- */
@@ -126,10 +148,10 @@ export function viewOpeningPage(root: HTMLElement, sysId: string, tab: OTab = 'c
   const fam = familyOf(sysId);
   if (!fam) { location.replace('#/rep'); return; }
   const { b, list } = fam, sys = list.find(x => x.id === sysId) ?? list[0], byS = gamesBySys(), games = list.flatMap(x => byS.get(x.id) ?? []).sort((x, y) => y.t - x.t);
-  const n = games.length, p = scoreOf(games), v = verdict(p, n), here = openingUrl(sys.id);
+  const n = games.length, here = openingUrl(sys.id);
   setCurrentCourse(sys.id);
   // le score en partie ne se lit que dans « Mes parties » ; la page du cours commence par le chemin
-  const head = `<p class="oline">${p == null ? '' : `<b class="${v}">${p} %</b>`}<span>${n ? `des points sur ${plural(n, 'partie')}` : 'Pas encore de partie'} · ${b.side === 'w' ? 'Blancs' : 'Noirs'}</span></p>`;
+  const head = `<p class="oline"><span>${n ? plural(n, 'partie') : 'Pas encore de partie'} avec les ${b.side === 'w' ? 'Blancs' : 'Noirs'}</span></p>`;
   const wrap = (html: string) => { root.innerHTML = `<div class="opage">${head}${html}</div>`; };
 
   if (tab === 'parties') {

@@ -11,8 +11,6 @@ import { myWp } from './stats';
 export const COST = 15;
 /** Au-dessus de ces chances, tu étais gagnant ; en dessous du complément, perdant. */
 export const WON = 80;
-/** Un coup joué en autant de secondes ou moins est un coup rapide. */
-export const FAST = 5;
 
 export interface Moment { ply: number; mine: boolean; before: number; after: number; secs: number | null }
 export interface DayFacts {
@@ -21,8 +19,8 @@ export interface DayFacts {
   acc: number | null;
   /** Parties où tu as eu au moins 80 % de chances, et celles que tu as gagnées. */
   won: number; kept: number;
-  /** Tes coups qui coûtent au moins 15 points, et ceux joués en 5 secondes ou moins. */
-  costly: number; fast: number;
+  /** Tes coups qui coûtent au moins 15 points. */
+  costly: number;
   /** Ton classement avant la première partie du jour et après la dernière (même cadence). */
   elo: [number, number] | null;
 }
@@ -53,13 +51,12 @@ export function range(g: Game): [number, number] | null { const w = myWp(g); ret
 export const lostEarly = (g: Game) => { const w = myWp(g); return !!w && g.res !== 'W' && w.length > 24 && w[24] <= 30 && Math.max(...w.slice(0, 25)) < WON; };
 
 export function dayFacts(day: Game[], all: Game[]): DayFacts {
-  const f: DayFacts = { n: day.length, w: 0, d: 0, l: 0, ready: 0, acc: null, won: 0, kept: 0, costly: 0, fast: 0, elo: null }; let acc = 0, na = 0;
+  const f: DayFacts = { n: day.length, w: 0, d: 0, l: 0, ready: 0, acc: null, won: 0, kept: 0, costly: 0, elo: null }; let acc = 0, na = 0;
   for (const g of day) { if (g.res === 'W') f.w++; else if (g.res === 'D') f.d++; else f.l++;
     const w = myWp(g); if (!w || !g.st) continue; f.ready++;
     if (g.st.acc != null) { acc += g.st.acc; na++; }
     if (Math.max(...w) >= WON) { f.won++; if (g.res === 'W') f.kept++; }
-    const secs = plyTimes(g.clocks, g.tcs, g.sans.length);
-    for (let i = g.color === 'w' ? 0 : 1; i + 1 < w.length && i < g.sans.length; i += 2) if (w[i] - w[i + 1] >= COST) { f.costly++; if (secs[i] != null && secs[i]! <= FAST) f.fast++; } }
+    for (let i = g.color === 'w' ? 0 : 1; i + 1 < w.length && i < g.sans.length; i += 2) if (w[i] - w[i + 1] >= COST) f.costly++; }
   if (na) f.acc = Math.round(acc / na);
   const tc = day[0]?.tc, same = day.filter(g => g.tc === tc), first = same[same.length - 1];
   const prev = first && all.filter(g => g.tc === tc && g.t < first.t).sort((a, b) => b.t - a.t)[0];
@@ -67,12 +64,11 @@ export function dayFacts(day: Game[], all: Game[]): DayFacts {
   return f;
 }
 
-/** Ce que la journée dit en une ou deux phrases : d'abord les positions gagnantes, puis la vitesse des coups qui coûtent. */
+/** Ce que la journée dit en une ou deux phrases : d'abord les positions gagnantes, puis le nombre de coups qui coûtent. (Pas leur vitesse : mesurée, elle n'explique pas tes erreurs.) */
 export function dayWords(f: DayFacts): string[] {
   const out: string[] = [];
   if (f.won) out.push(f.kept === f.won ? (f.won === 1 ? 'Une position gagnante, une victoire.' : `${f.won} positions gagnantes, toutes converties.`) : `Gagnant dans ${f.won} partie${f.won > 1 ? 's' : ''}, tu en as gagné ${f.kept || 'aucune'}.`);
-  if (f.costly === 1) out.push(f.fast ? `Ton seul coup qui coûte est parti en ${FAST} secondes ou moins.` : 'Un seul coup qui coûte.');
-  else if (f.costly) out.push(f.fast ? `${f.fast} de tes ${f.costly} coups qui coûtent ${f.fast > 1 ? 'sont partis' : 'est parti'} en ${FAST} secondes ou moins.` : `Aucun de tes ${f.costly} coups qui coûtent n'est parti trop vite.`);
+  if (f.costly) out.push(f.costly === 1 ? 'Un seul coup qui coûte.' : `${f.costly} coups qui coûtent.`);
   else if (f.ready) out.push('Aucun coup qui coûte vraiment.');
   return out;
 }

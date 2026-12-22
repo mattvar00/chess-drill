@@ -4,7 +4,6 @@ import { recentDeviations, refBranch } from '../core/drill';
 import type { Bloc, Branch, System } from '../core/types';
 import { esc, plural, $, icon } from '../ui/dom';
 import { miniBoard } from '../ui/board';
-import { openingPlan, slipPlan } from './trunk';
 import { bindPath, courseDock, devRow, pathBlock, setCourseView, shortName, unitFor } from './path';
 import { chaptersOf, knownLines, ownLines } from '../core/path';
 import { nomTitle, variantTitle } from '../core/names';
@@ -12,6 +11,8 @@ import { Chess } from '../core/chess';
 import { BR, store } from './store';
 import { lineUrl, startSession } from './session';
 import { calmSet } from '../core/calm';
+import { earlySet } from '../core/early';
+import { slipsIn } from './openings';
 import { gameRow } from './games';
 import { dayPage, playedDays } from './debrief';
 import { arenaUrl, troubleOf } from './arena';
@@ -20,24 +21,21 @@ import { courseHead, gamesOfSystem, mountTree, type CourseTab } from './course';
 
 const DAY = 864e5;
 const go = (label: string, pool: string[], back: string) => { location.hash = startSession(label, pool, back); };
-/** « aujourd'hui », « hier », « il y a 3 jours » : en jours de calendrier, pas en tranches de 24 heures. */
-const ago = (t: number) => { const a = new Date(t), b = new Date(); a.setHours(0, 0, 0, 0); b.setHours(0, 0, 0, 0); const d = Math.round((b.getTime() - a.getTime()) / DAY); return d <= 0 ? "aujourd'hui" : d === 1 ? 'hier' : `il y a ${d} jours`; };
 const chev = icon('chev', 'chev');
 
 /**
  * L'accueil : ta dernière journée de parties (ou une plus ancienne, `j`), puis ce que tu peux faire ensuite : au plus trois lignes,
- * la ligne qu'une partie vient de jouer autrement, la prochaine à apprendre, et « À lui de jouer ».
+ * l'ouverture du jour à refaire s'il y en a une, « À toi de jouer » et « À lui de jouer ».
  */
 export function viewHome(root: HTMLElement, j = 0) {
   const tools = `<a class="hicon" href="#/reglages" aria-label="Réglages">${icon('sliders')}</a>`, rows: string[] = [];
   const row = (href: string, board: string, title: string, sub: string) => `<a class="rowi" href="${href}">${board}<span class="body"><b>${esc(title)}</b><small>${sub}</small></span>${chev}</a>`;
-  const sl = slipPlan(), l = openingPlan().learn, fa = calmSet(store.faults, store.state.fault);
-  if (sl) rows.push(row('#/seance?rv=slips&r=%23%2F', sl.thumb, 'Rejouer ta ligne', `${esc(sl.name)} : ${esc(sl.played)} ${ago(sl.t)}, ton cours joue ${esc(sl.course)}`));
-  // l'ouverture qui a le plus mal tourné ce jour-là, à rejouer contre les mêmes coups ; elle prend la place de la ligne à apprendre quand il y a déjà trois choses
+  const fa = calmSet(store.faults, store.state.fault, 1), ea = earlySet(slipsIn(null), store.state.fault, () => null, 1);
+  // l'ouverture qui a le plus mal tourné ce jour-là, à rejouer contre les mêmes coups
   const tr = troubleOf(playedDays()[j] ?? []);
   if (tr) { const c = new Chess(); for (const m of tr.g.sans.slice(0, 16)) { try { c.move(m); } catch { break; } }
     rows.push(row(arenaUrl(tr.sys, tr.g.id, '#/'), miniBoard(c, tr.g.color), 'Refaire ton ouverture', `${esc(tr.name)}, sorti à ${tr.w} % contre ${esc(tr.g.opp)}`)); }
-  if (l && !(sl && tr && fa.length)) rows.push(row(`#/seance?a=${l.sys}&r=%23%2F`, l.thumb, 'Apprendre une ligne', `${esc(l.name)}, ${l.done} sur ${l.total} apprises`));
+  if (ea.length) rows.push(row('#/atoi?r=%23%2F', miniBoard(new Chess(ea[0].fen), ea[0].side), 'À toi de jouer', 'Là où tes ouvertures dérapent'));
   if (fa.length) rows.push(row('#/calme?r=%23%2F', miniBoard(new Chess(fa[0].fen), fa[0].side), 'À lui de jouer', 'Vois le coup calme avant lui'));
   const next = rows.length ? `<section class="grp dy-next"><h2>Ensuite</h2><div class="surf card list">${rows.join('')}</div></section>` : '';
   if (!playedDays().length) { root.innerHTML = `<header class="pagehead dy-h"><h1>Tes parties</h1><span class="dy-t">${tools}</span></header><section class="empty"><p>Tes parties apparaîtront ici juste après les avoir jouées sur Chess.com.</p></section>${next}`; return; }

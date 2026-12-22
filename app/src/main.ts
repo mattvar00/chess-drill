@@ -1,6 +1,6 @@
 /** Point d'entrée : coquille de l'app et navigation par adresse (#/…), pour que le bouton retour du téléphone fonctionne. */
 import '@fontsource-variable/onest';
-import { famTitle, familySystems, viewOpeningList, viewOpeningPage, openingScore } from './app/openings';
+import { famTitle, familySystems, slipReel, viewOpeningHome, viewOpeningList, viewOpeningPage } from './app/openings';
 import { getLastOpening, mountTrunkSession, viewLine, viewOpening } from './app/trunk';
 import { mountConvert } from './app/convert';
 import { mountArena } from './app/arena';
@@ -13,10 +13,11 @@ import { viewHome } from './app/views';
 import { viewSettings } from './app/settings';
 import { mountExercise, viewWood } from './app/wood';
 import { mountCalm } from './app/calm';
+import { mountAtoi } from './app/atoi';
 import { endSession } from './app/session';
 import { sync } from './app/api';
 import { DEBRIEF, refreshGames } from './app/quick';
-import { viewDebrief } from './app/debrief';
+import { viewDebrief, viewReel } from './app/debrief';
 import { applyLook, restoreLook } from './app/theme';
 import { errorsOf, gameUrl, mountReview, retryFault, reviewTitle, viewGames, viewProfile } from './app/games';
 import { LESSONS, endDue, endgameStart, lessonDrill, mountDrill, turnDrill, viewCourse, viewEndgame, viewEndgames } from './app/endgame';
@@ -62,7 +63,7 @@ function shell(title: string, sub: string, backHref: string | null, tab: string 
 const backOf = (q: URLSearchParams, dflt: string) => { const r = q.get('r'); return r && r.startsWith('#/') ? r : dflt; };
 /** La liste des plans d'où l'on vient (avec son retour vers la variante en cours), pour y revenir depuis un plan. */
 /** Profondeur d'une page dans l'onglet Ouvertures : la page glisse vers la gauche quand on avance, vers la droite quand on revient. */
-const DEPTH: Record<string, number> = { rep: 0, o: 1, partie: 2, l: 2, plan: 2, plans: 2, lecon: 2 };
+const DEPTH: Record<string, number> = { rep: 0, o: 1, accrocs: 2, partie: 2, l: 2, plan: 2, plans: 2, lecon: 2 };
 let lastDepth = -1;
 function slide() {
   const k = location.hash.slice(2).split(/[/?]/)[0], d = DEPTH[k];
@@ -122,6 +123,13 @@ function routeTo() {
   } else if (p[0] === 'calme') {
     const backTo = backOf(q, WOOD); endSession(); shell('À lui de jouer', '', backTo, null, '', 'session');
     cleanup = mountCalm(view, backTo, (sub, count) => { $('#subtitle').textContent = sub; $('#hright').innerHTML = count ? `<span class="dbn">${count}</span>` : ''; });
+  } else if (p[0] === 'atoi') {
+    const o = q.get('o'), backTo = backOf(q, TRAIN); endSession(); shell('À toi de jouer', '', backTo, null, '', 'session');
+    cleanup = mountAtoi(view, o, backTo, (sub, count) => { $('#subtitle').textContent = sub; $('#hright').innerHTML = count ? `<span class="dbn">${count}</span>` : ''; });
+  } else if (p[0] === 'accrocs' && q.get('o')) {
+    const o = q.get('o')!, fam = familySystems(o); if (!fam.length) { location.replace(TRAIN); return; }
+    endSession(); shell(famTitle(fam[0].titre), '', `#/o/${o}`, TRAIN);
+    cleanup = viewReel(view, slipReel(o), q.get('g'), id => `#/accrocs?o=${o}&g=${encodeURIComponent(id)}`, (i, n) => { $('#hright').innerHTML = `<span class="dbn">${i} sur ${n}</span>`; });
   } else if (p[0] === 'wood' && p[1] === 'go') {
     endSession(); shell('Fautes à rejouer', '', woodCur()?.back ?? '#/wood', null, '', 'session');
     cleanup = mountExercise(view, (title, sub, clock) => {
@@ -133,7 +141,7 @@ function routeTo() {
     const bloc = p[0] === 'rep' ? REP.blocs.find(b => b.id === p[1]) : undefined, sys = bloc?.systemes.find(s => s.id === p[2]);
     // une seule page par cours : #/cours, qui montre le cours choisi ; l'onglet Ouvertures, lui, montre la liste
     // une seule page par ouverture : #/o/<cours> (les anciennes adresses y mènent)
-    const vOf = (v: string | null) => (v === 'parties' ? `?v=${v}` : '');
+    const vOf = (v: string | null) => (v === 'parties' || v === 'lignes' ? `?v=${v}` : '');
     if (bloc && sys) { location.replace(`#/o/${sys.id}${vOf(q.get('v'))}`); return; }
     else if (p[0] === 'cours') { const o = q.get('o') ?? courseNow()?.id; location.replace(o ? `#/o/${o}${vOf(q.get('v'))}` : '#/rep'); return; }
     else if ((p[0] === 'rep' && (p[1] === 'sorties' || p[1] === 'choisir')) || p[0] === 'entrainer') { location.replace('#/rep'); return; }
@@ -142,8 +150,9 @@ function routeTo() {
       // « Mes parties » est une sous-page du cours : la flèche y ramène
       if (v === 'parties') { shell(so ? famTitle(so.titre) : 'Ouverture', 'Mes parties', `#/o/${p[1]}`, TRAIN); cleanup = viewOpeningPage(view, p[1], 'parties') || null; }
       else { const fam = familySystems(p[1]); if (!fam.length) { location.replace('#/rep'); return; }
-        // une seule page par ouverture : ses lignes ; tes parties dans cette ouverture sont à un geste, en haut à droite
-        shell(famTitle(fam[0].titre), '', oFrom, TRAIN, `<a class="hlink" href="#/o/${fam[0].id}?v=parties">Mes parties</a>`); viewOpening(view, fam, openingScore(fam.map(s => s.id))); } }
+        // la page d'une ouverture montre tes parties d'abord ; ses lignes et la liste de tes parties sont des sous-pages
+        if (v === 'lignes') { shell(famTitle(fam[0].titre), 'Tes lignes', `#/o/${fam[0].id}`, TRAIN); viewOpening(view, fam); }
+        else { shell(famTitle(fam[0].titre), '', oFrom, TRAIN); viewOpeningHome(view, fam[0].id); } } }
     else if (p[0] === 'seance') {
       // apprendre la ligne suivante d'une ouverture (a), réviser (rv : une ouverture ou « all »), ou jouer une ligne choisie (c, l)
       const only = q.get('c') || undefined, line = q.get('l') || undefined, review = q.get('rv') || undefined, learn = q.get('a') || q.get('o') || undefined;
@@ -155,7 +164,7 @@ function routeTo() {
     else if (p[0] === 't' && p[1]) { location.replace(`#/o/${p[1]}`); return; }
     else if (p[0] === 'rep' && p[1] === 'chercher') { shell('Chercher en jouant les coups', 'Tes lignes qui passent par la position', '#/rep', TRAIN, '', 'board'); cleanup = mountFreeExplorer(view, '#/rep', true, undefined, 'w', (q.get('m') ?? '').split(',').filter(Boolean).map(decodeURIComponent)); }
     else if (p[0] === 'rep') { shell('Ouvertures', '', null, TRAIN); viewOpeningList(view); view.insertAdjacentHTML('afterbegin', `<header class="pagehead pickhead"><h1>Ouvertures</h1><a class="hicon" href="#/rep/chercher" aria-label="Chercher une position en jouant les coups">${icon('search')}</a></header>`); }
-    else if (p[0] === 'ouvertures') { location.replace('#/progres?v=ouvertures'); return; }
+    else if (p[0] === 'ouvertures') { location.replace(TRAIN); return; }
     else if (p[0] === 'finales' && p[1] && LESSONS.some(l => l.id === p[1])) { const l = LESSONS.find(x => x.id === p[1])!;
       if (p[2]) { const d = lessonDrill(l, +p[2] || 1); shell(l.titre, `${l.goal === 'w' ? 'À toi de gagner' : 'À toi de tenir la nulle'} · ${d.step}`, '#/finales', FIN, '', 'session'); cleanup = mountDrill(view, d); }
       else { shell(l.titre, 'Le cours', '#/finales', FIN, '', 'session'); cleanup = viewCourse(view, l); } }
@@ -166,11 +175,11 @@ function routeTo() {
         turnDrill(g, +p[2]).then(d => { if (gone) return; if (!d) { location.replace(back); return; } off = mountDrill(view, d); }); }
       else { shell('Ta finale', `contre ${g.opp}`, '#/finales', FIN); cleanup = viewEndgame(view, g); } }
     else if (p[0] === 'lecon') { shell('Bilan', '', null, null); viewLessonEnd(view); }
-    else if (p[0] === 'wood') { const v = q.get('v'), by = v === 'type' ? 'Par type de faute' : v === 'ouv' ? 'Par ouverture' : ''; shell(by || 'Exercices', '', by ? WOOD : q.get('r') ? backOf(q, WOOD) : null, WOOD); viewWood(view, q); }
+    else if (p[0] === 'wood') { const v = q.get('v'), by = v === 'type' ? 'Par type de faute' : ''; shell(by || 'Exercices', '', by ? WOOD : q.get('r') ? backOf(q, WOOD) : null, WOOD); viewWood(view, q); }
     else if (p[0] === 'explorer') { const back = backOf(q, TRAIN); shell('Explorer une position', q.get('fen') ? 'Le moteur montre le meilleur coup' : '', back, TRAIN, '', 'board');
       cleanup = mountFreeExplorer(view, back, false, q.get('fen') ?? undefined, q.get('o') === 'b' ? 'b' : 'w'); }
-    else if (p[0] === 'progres' || p[0] === 'parties') { const v = q.get('v'), tab = p[0] === 'parties' || v === 'parties' ? 'parties' : v === 'ouvertures' ? 'ouvertures' : 'bilan';
-      if (tab === 'parties') shell('Toutes tes parties', '', '#/', '#/'); else shell('Progrès', '', null, PROG); viewGames(view, tab); }
+    else if (p[0] === 'progres' || p[0] === 'parties') { const v = q.get('v'), tab = p[0] === 'parties' || v === 'parties' ? 'parties' : v === 'chiffres' ? 'chiffres' : 'bilan';
+      if (tab === 'parties') shell('Toutes tes parties', '', '#/', '#/'); else if (tab === 'chiffres') shell('Tous tes chiffres', '', PROG, PROG); else shell('Progrès', '', null, PROG); viewGames(view, tab); }
     else if (p[0] === 'profil') { shell('Ta carte joueur', '', PROG, PROG); viewProfile(view); }
     else if (p[0] === 'reglages') { shell('Réglages', '', '#/', '#/reglages'); viewSettings(view); }
     else { shell('Chess Drill', '', null, '#/'); viewHome(view, Math.max(0, Math.floor(+(q.get('j') ?? 0)) || 0)); }
