@@ -24,6 +24,7 @@ import { evId, type Ev } from '../core/journal';
 import { maiaLoad, maiaMoves, pickMaia } from '../engine/maia';
 import { lineUrl } from './session';
 import { famOf } from './trunk';
+import { redirect } from './nav';
 
 export type ArenaMode = 'r' | 'p';
 export interface ArenaRec { t: number; sys: string; mode: ArenaMode; w: number; verdict: string; dev: number | null; errs: number; moves: string[]; /** La vraie partie rejouée, s'il y en a une. */ g?: string }
@@ -93,7 +94,7 @@ function entryBook(ids: string[], side: Color): Map<string, Set<string>> {
 
 export function mountArena(root: HTMLElement, sysId: string, from: Game | null, back: string, setHead: (title: string, sub: string) => void): () => void {
   const S = sysOf(sysId);
-  if (!S) { location.replace('#/rep'); return () => { /* rien */ }; }
+  if (!S) { redirect('#/rep'); return () => { /* rien */ }; }
   const side: Color = S.side, fam = famOf(sysId), entry = entryBook([...new Set([sysId, ...fam.ids])], side);
   const title = from ? nameOf(from, sysId) : fam.name;
   let mode: ArenaMode = store.state.arena?.[0]?.mode ?? 'r';

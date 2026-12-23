@@ -16,6 +16,7 @@ import { BR, REP, markActive, played, save, store } from './store';
 import { slipOf, withGames, type Meet } from '../core/played';
 import { syncSoon } from './api';
 import { explorerSlot } from './explorer';
+import { go, redirect } from './nav';
 
 /** Ce que tu as fait dans l'app sur une position, puis son état une fois tes parties comptées : c'est celui-ci que tout l'onglet lit. */
 const own = (id: string): PosState | undefined => stateById(id, store.state.trunk, store.state.br);
@@ -141,7 +142,7 @@ function lineNav(lineId: string | undefined, ids: string[], href: (id: string) =
     : `<span class="iconbtn lnav off" aria-hidden="true">${icon(ic)}</span>`);
   slot.innerHTML = a(flat[i - 1], 'back', 'Ligne précédente') + a(flat[i + 1], 'chev', 'Ligne suivante');
   // on remplace la page au lieu d'empiler : « Retour » ramène à la liste, pas à la ligne d'avant
-  slot.onclick = e => { const x = (e.target as HTMLElement).closest<HTMLAnchorElement>('a.lnav'); if (x) { e.preventDefault(); location.replace(x.getAttribute('href')!); } };
+  slot.onclick = e => { const x = (e.target as HTMLElement).closest<HTMLAnchorElement>('a.lnav'); if (x) { e.preventDefault(); redirect(x.getAttribute('href')!); } };
 }
 /** Une ligne à jouer : ses positions, les coups adverses, l'ouverture et la variante où elle est rangée, son rang dans la variante. */
 interface Run { path: TrunkCard[]; opp: (Via | undefined)[]; fam: Family; v: Variant | null; rank: number; total: number; fresh: boolean; line?: string }
@@ -306,7 +307,7 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
   function goNext() {
     if (mode === 'review') { si++; return startRun(); }
     const nx = R.v ? nextNew(R.v.lines) : undefined, r = nx ? runOf(nx, R.fam) : null;
-    if (!r) { location.hash = back; return; }
+    if (!r) { go(back, true); return; }
     runs = [r]; si = 0; startRun();
   }
   /** L'écran de fin : pour une révision terminée, ou quand il n'y avait rien à faire. */

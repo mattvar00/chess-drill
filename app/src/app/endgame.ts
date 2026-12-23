@@ -15,6 +15,7 @@ import { confetti } from '../ui/fx';
 import { SFX } from '../ui/sound';
 import { markActive, save, store } from './store';
 import { COURS, type Slide } from './endgame-cours';
+import { go as nav, redirect } from './nav';
 
 /* ---------- la table ---------- */
 /** Résultat pour le camp au trait : gagné, nul, perdu (les gains qui butent sur la règle des 50 coups comptent comme nuls). */
@@ -307,7 +308,7 @@ export function lessonDrill(l: Lesson, k = 1): Drill {
 /** Le cours : quelques écrans, chacun une position avec le plan dessiné (flèches, cases clés) et une phrase. */
 export function viewCourse(root: HTMLElement, l: Lesson): () => void {
   const S = COURS[l.id]?.cours ?? [], N = S.length;
-  if (!N) { location.replace(`#/finales/${l.id}/1`); return () => {}; }
+  if (!N) { redirect(`#/finales/${l.id}/1`); return () => {}; }
   root.innerHTML = `<div class="trainer cours egc"><div class="tboard"><div id="board"></div></div>
     <div class="tside"><div class="tmain"><div class="coach" id="coach" aria-live="polite"></div><div class="actions" id="actions"></div></div><div id="xp" hidden></div></div></div>`;
   coachUnderBoard($('.trainer', root), $('#coach', root));
@@ -383,7 +384,7 @@ export function mountDrill(root: HTMLElement, d: Drill): () => void {
     return { fen: d.fen, orient: d.side, lines: trailM.length ? [{ label: 'Tes coups', sans: trailM.map(m => m.san) }] : [], start: trailM.length, truth: truth(d.side) }; }, () => { paint(); btns(); });
   const goalWord = d.goal === 'w' ? 'le gain' : 'la nulle';
   const paint = (anim = false) => { board.set(game, d.side, last, anim); hintLv = 0; };
-  const go = (h: string) => { location.hash = h; };
+  const go = nav;
   const btns = () => {
     actions.innerHTML = over
       ? `<button class="btn" id="bAgain">${icon('restart')}Rejouer</button>${d.cours ? `<button class="btn" id="bCours">Revoir le cours</button>` : ''}${won && d.next ? `<button class="btn pri" id="bNext">${d.nextLabel ?? 'Suivante'}</button>` : `<button class="btn pri" id="bStop">Continuer</button>`}`

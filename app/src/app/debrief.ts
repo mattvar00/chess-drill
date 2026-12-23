@@ -11,6 +11,7 @@ import { gameUrl } from './games';
 import { filmCard, playInline } from './film';
 import { DEBRIEF, failed, waiting } from './quick';
 import { store } from './store';
+import { here } from './nav';
 
 const RES: Record<string, string> = { W: 'Victoire', D: 'Nulle', L: 'Défaite' };
 /** Pourquoi la partie a tourné, en quelques mots (d'après core/analysis.ts, faultTheme). */
@@ -107,7 +108,7 @@ export function viewDebrief(root: HTMLElement, j = 0, at: string | null = null, 
     const card = feed()!.children[i] as HTMLElement, back = dayUrl() + encodeURIComponent(g.id), film = g.st ? filmCard(card, g, gameKick(g), back) : null;
     if (film) films.set(g.id, film); else card.innerHTML = gameCard(g, back); if (!first) play(); };
   /** Le film de la carte à l'écran se joue, les autres attendent. Sur grand écran, toutes les cartes sont visibles : la première non vue. */
-  function play(): void { const F = feed(); if (!F || gone) return; const k = Math.round(F.scrollTop / Math.max(1, F.clientHeight)), id = (F.children[k] as HTMLElement | undefined)?.dataset.k; films.forEach((run, x) => run(x === id)); }
+  function play(): void { const F = feed(); if (!F || gone) return; const k = Math.round(F.scrollTop / Math.max(1, F.clientHeight)), id = (F.children[k] as HTMLElement | undefined)?.dataset.k; if (id && !first) here(dayUrl() + encodeURIComponent(id)); films.forEach((run, x) => run(x === id)); }
   window.addEventListener(DEBRIEF, paint); paint();
   // parties analysées la nuit : leurs évaluations se chargent une à une, pour l'explication complète
   void (async () => { for (const g of day) { if (gone) return; if (g.st && !g.ev?.length) { try { if ((await fullGame(g.id))?.ev?.length && !gone) paint(); } catch { return; } } } })();
@@ -119,7 +120,7 @@ export function viewReel(root: HTMLElement, items: { g: Game; m: Moment }[], at:
   if (!items.length) { root.innerHTML = '<section class="empty"><p>Rien à montrer ici pour l\'instant.</p></section>'; return () => { /* rien à nettoyer */ }; }
   root.innerHTML = `${CURVE_INK}<div class="feed dbf" id="feed">${items.map(() => '<section class="fcard"></section>').join('')}</div>`;
   const F = root.querySelector<HTMLElement>('#feed')!, runs = items.map(({ g, m }, i) => filmCard(F.children[i] as HTMLElement, g, gameKick(g), backOf(g.id), m)); let settle: ReturnType<typeof setTimeout> | undefined;
-  const k = () => Math.round(F.scrollTop / Math.max(1, F.clientHeight)), play = () => runs.forEach((run, i) => run?.(i === k())), count = () => onCount(Math.min(items.length, k() + 1), items.length);
+  const k = () => Math.round(F.scrollTop / Math.max(1, F.clientHeight)), play = () => { const x = items[k()]; if (x) here(backOf(x.g.id)); runs.forEach((run, i) => run?.(i === k())); }, count = () => onCount(Math.min(items.length, k() + 1), items.length);
   const i0 = items.findIndex(x => x.g.id === at); if (i0 > 0) F.children[i0].scrollIntoView({ block: 'start' });
   F.addEventListener('scroll', () => { count(); clearTimeout(settle); settle = setTimeout(play, 160); }, { passive: true }); count(); play();
   return () => { clearTimeout(settle); runs.forEach(run => run?.(false)); };

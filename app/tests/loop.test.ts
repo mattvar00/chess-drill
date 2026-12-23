@@ -12,15 +12,17 @@ describe('à ta portée', () => {
   it('sans mesure, rien n\'est caché', () => { expect(inReach(undefined, 1900)).toBe(true); });
   it('cinq bons coups ou plus : pas une question', () => { expect(isQuestion(f('a', { good: ['a', 'b', 'c', 'd', 'e'] }))).toBe(false); expect(isQuestion(f('a'))).toBe(true); });
 });
+const clear = () => true;
 describe('la séance', () => {
+  it('ne pose pas ce qu\'elle ne sait pas expliquer', () => { expect(loopSet([f('a'), f('b')], {}, { elo: 1900, clear: x => x.id === 'b' }, 5, NOW).map(p => p.f.id)).toEqual(['b']); });
   it('écarte le trop dur et ce qui attend sa date', () => {
-    const st = { b: { reps: 1, due: NOW + 864e5 } }, L = [f('a'), f('b'), f('c', { lv: [1, 1, 1, 1, 1] })]; expect(loopSet(L, st, { elo: 1900 }, 5, NOW).map(p => p.f.id)).toEqual(['a']); });
-  it('mélange : deux ouvertures alternent', () => { const L = ['s1', 's2', 's3', 'a1', 'a2'].map(id => f(id, { ply: 16 })); expect(loopSet(L, {}, { elo: 1900, group: x => x.id[0] }, 4, NOW).map(p => p.f.id[0]).sort()).toEqual(['a', 'a', 's', 's']); });
+    const st = { b: { reps: 1, due: NOW + 864e5 } }, L = [f('a'), f('b'), f('c', { lv: [1, 1, 1, 1, 1] })]; expect(loopSet(L, st, { elo: 1900, clear }, 5, NOW).map(p => p.f.id)).toEqual(['a']); });
+  it('mélange : deux ouvertures alternent', () => { const L = ['s1', 's2', 's3', 'a1', 'a2'].map(id => f(id, { ply: 16 })); expect(loopSet(L, {}, { elo: 1900, clear, group: x => x.id[0] }, 4, NOW).map(p => p.f.id[0]).sort()).toEqual(['a', 'a', 's', 's']); });
   it('une idée ratée revient dans une autre partie', () => {
     const st = { vu: { reps: 1, lapses: 1, ivl: 1, last: NOW - 36e5, due: NOW + 8e7 } }, L = [f('vu', { theme: 'Mat raté' }), ...['x', 'y', 'z'].map(id => f(id, { theme: 'Pion perdu' }, 65)), f('kin', { theme: 'Mat raté' })];
-    expect(loopSet(L, st, { elo: 1900 }, 1, NOW)[0].f.id).toBe('kin'); });
+    expect(loopSet(L, st, { elo: 1900, clear }, 1, NOW)[0].f.id).toBe('kin'); });
   it('alterne : à toi, à lui', () => { const calm = { fen: 'r4rk1/1b2bppp/pp2p3/2q3B1/4PPn1/P1NB4/1PQ3PP/3R1R1K w - - 0 19', theme: 'Menace ignorée', played: { san: 'h3', uci: 'h2h3', score: '', wp_before: 65, wp_after: 23, refut: '19...Ne3 20.Bxe7 Qxe7' } };
-    const L = [...['a', 'b', 'c'].map(id => f(id, {}, 90)), f('l1', calm), f('l2', calm)]; expect(loopSet(L, {}, { elo: 1900 }, 5, NOW).map(p => p.k)).toEqual(['toi', 'lui', 'toi', 'lui', 'toi']); expect(loopSet(L, {}, { elo: 1900, mine: true }, 5, NOW).every(p => p.k === 'toi')).toBe(true); });
+    const L = [...['a', 'b', 'c'].map(id => f(id, {}, 90)), f('l1', calm), f('l2', calm)]; expect(loopSet(L, {}, { elo: 1900, clear }, 5, NOW).map(p => p.k)).toEqual(['toi', 'lui', 'toi', 'lui', 'toi']); expect(loopSet(L, {}, { elo: 1900, clear, mine: true }, 5, NOW).every(p => p.k === 'toi')).toBe(true); });
   it('chaque axe a ses positions', () => { expect(onAxis(f('a', { ply: 10 }), 'ouverture')).toBe(true); expect(onAxis(f('a', {}, 80), 'conclure')).toBe(true); expect(onAxis(f('a', {}, 30), 'defendre')).toBe(true); expect(onAxis(f('a', {}, 30), 'conclure')).toBe(false); expect(onAxis(f('a'), 'punir')).toBe(true); });
   it('une faute d\'ouverture garde sa propre date', () => { expect(posKey({ f: f('a', { ply: 10 }), k: 'toi' })).toBe('ouv:a'); expect(posKey({ f: f('a'), k: 'toi' })).toBe('a'); expect(posKey({ f: f('a'), k: 'lui' })).toBe('calme:a'); });
 });

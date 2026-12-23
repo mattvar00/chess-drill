@@ -5,12 +5,11 @@
  */
 import { Chess, fenKey, tryMove, uciOf, uciToObj, type Move } from '../core/chess';
 import type { Fault } from '../core/analysis';
-import { MISSED, afterFault, calmWhy, quietReply } from '../core/calm';
+import { afterFault, calmWhy, quietReply } from '../core/calm';
 import { fits, isEarly } from '../core/early';
 import { evId } from '../core/journal';
 import { loopSet, posKey, type Pos } from '../core/loop';
-import { puzzleLine } from '../core/puzzle';
-import { matPhrase } from '../core/review';
+import { reasonOf } from '../core/reason';
 import { schedulePos, type PosResult } from '../core/schedule';
 import { themeHint } from '../core/wood';
 import type { VsKey } from '../core/versus';
@@ -19,7 +18,6 @@ import { SFX } from '../ui/sound';
 import { coachSay, coachUnderBoard, type Mood } from '../ui/coach';
 import { $, esc, icon } from '../ui/dom';
 import { syncSoon } from './api';
-import { WHY } from './debrief';
 import { explorerSlot, sanTokens } from './explorer';
 import { gameUrl, retryFault } from './games';
 import { familyNameOf, openingOfGame, slipsIn } from './openings';
@@ -35,33 +33,42 @@ interface Ask {
   /** L'explication, une fois trouvé ou montré : `other` est le coup joué quand ce n'est pas `want`. */
   after: (other: Move | null) => string;
   lines: { label: string; sans: string[] }[];
+  show: Scene[];
 }
+/** Une suite à rejouer sous tes yeux depuis la position de la faute, et ce qu'on en retient. */
+interface Scene { title: string; sans: string[]; end: string }
+const up = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 const num = (n: number, w: boolean, s: string) => esc(`${n}${w ? '.' : '…'}${s}`);
 
 /** Son coup : la position part juste après ta gaffe, vue de ton côté comme en partie. */
 function askLui(f: Fault): Ask | null {
   const a = afterFault(f), san = quietReply(f), m = a && san ? tryMove(new Chess(a.fen), san) : null; if (!a || !san || !m) return null;
   const mine = (s: string) => num(f.move_no, f.side === 'w', s), real = store.games.find(x => x.id === f.game)?.sans[f.ply + 1];
-  return { title: 'À lui de jouer', from: f.fen, intro: a.move, fen: a.fen, want: uciOf(m), ok: () => false, sub: `Contre ${f.opp}`, why: `Tu viens de jouer ${mine(f.played.san)}. Trouve son coup : ni échec, ni prise.`,
+  return { title: 'À lui de jouer', from: f.fen, intro: a.move, fen: a.fen, want: uciOf(m), ok: () => false, sub: `Contre ${f.opp}`, why: `Tu viens de te tromper avec ${mine(f.played.san)}. Mets-toi à sa place : quel coup ${f.side === 'w' ? 'noir' : 'blanc'} te punit ? Ni échec, ni prise.`,
     miss: x => [`${x.san} ${x.captured ? 'est une prise' : x.san.includes('+') ? 'est un échec' : 'ne suffit pas'}`, x.captured || x.san.includes('+') ? 'Cherche un coup calme, qui crée une menace.' : 'Que pourrait-il attaquer, ou préparer, en un coup ?'],
-    after: () => `<p class="punch">${esc(calmWhy(f))}</p><p>Il fallait jouer ${mine(f.best.san)}.${real ? (real.replace(/[+#]/g, '') === san ? ' Dans la partie, il l\'a trouvé.' : ' Dans la partie, il ne l\'a pas vu.') : ''}</p>`,
-    lines: [{ label: 'Son coup', sans: sanTokens(f.played.refut) }] };
+    after: () => `<p class="punch">${esc(/^Il /.test(calmWhy(f)) ? calmWhy(f) : up(reasonOf(f)?.you ?? calmWhy(f)))}</p><p>Il fallait jouer ${mine(f.best.san)}.${real ? (real.replace(/[+#]/g, '') === san ? ' Dans la partie, il l\'a trouvé.' : ' Dans la partie, il ne l\'a pas vu.') : ''}</p>`,
+    show: demo(f), lines: [{ label: 'Son coup', sans: sanTokens(f.played.refut) }] };
 }
 /** Le coup adverse qui mène à la position, et la position d'avant. */
 function before(f: Fault): { from: string; intro: Move | null } {
   const g = store.games.find(x => x.id === f.game), c = new Chess(); if (g) for (const s of g.sans.slice(0, f.ply - 1)) if (!tryMove(c, s)) return { from: f.fen, intro: null };
   const from = c.fen(), intro = g && f.ply ? tryMove(c, g.sans[f.ply - 1]) : null; return intro ? { from, intro } : { from: f.fen, intro: null };
 }
-/** Ce que rapporte le bon coup, quand la suite le montre. */
-function gain(f: Fault): string { const L = puzzleLine(f.fen, f.side, [f.best.san, ...sanTokens(f.best.suite)]); return L.mate ? (L.sans.length > 1 ? 'Au bout, c\'est mat.' : 'C\'est mat.') : L.gain >= 2 ? `Au bout, tu gagnes ${matPhrase(L.gain)}.` : ''; }
+/** Ce que « Montre-moi » joue sur l'échiquier : ton coup et sa punition, puis le bon coup et ce qu'il rapporte. */
+function demo(f: Fault): Scene[] {
+  const R = reasonOf(f); if (!R) return [];
+  return [...(R.you ? [{ title: 'Ton coup', sans: R.youLine, end: up(R.you) }] : []), ...(R.best ? [{ title: 'Le bon coup', sans: R.bestLine, end: up(R.best) }] : [])];
+}
 /** Ton coup : trouver mieux que ce que tu as joué. */
 function askToi(f: Fault): Ask {
   const { from, intro } = before(f), w = f.side === 'w', re = sanTokens(f.played.refut)[0], early = isEarly(f), name = early ? familyNameOf(openingOfGame(f.game)) : '', at = f.played.wp_before;
-  const here = early ? 'c\'est ici que ça a dérapé' : at >= 70 ? `tu gagnais, à ${Math.round(at)} %` : MISSED.has(f.theme) ? 'il y avait mieux à prendre' : at < 45 ? 'tu tenais encore' : 'c\'est ici que ça a basculé';
+  const state = at >= 65 ? `Tu gagnais, à ${Math.round(at)} %. ` : at < 40 ? 'Tu étais moins bien, mais ça tenait. ' : '', R = reasonOf(f);
   return { title: 'À toi de jouer', from, intro, fen: f.fen, want: f.best.uci, ok: u => fits(f, u), sub: name || `Contre ${f.opp}`,
-    why: `${intro ? `Il vient de jouer ${num(w ? f.move_no - 1 : f.move_no, !w, intro.san)}. ` : ''}${name ? `Contre ${esc(f.opp)}, ${here}` : here.charAt(0).toUpperCase() + here.slice(1)}.`,
+    why: `${state}Dans la partie, tu as joué ${num(f.move_no, w, f.played.san)}. Trouve mieux.`,
     miss: x => x.from + x.to === f.played.uci.slice(0, 4) ? [`${x.san} est le coup de la partie`, re ? `Il répond ${re}. Trouve mieux.` : 'Trouve mieux.'] : [`Il y a mieux que ${x.san}`, early ? 'Que veut-il faire ? Quelle pièce n\'est pas encore sortie ?' : themeHint(f.theme)],
-    after: other => { const g = other ? '' : gain(f); return `${other ? `<p class="punch">Aussi bon que ${num(f.move_no, w, f.best.san)}.</p>` : g ? `<p class="punch">${esc(g)}</p>` : ''}<p>Dans la partie : ${num(f.move_no, w, f.played.san)}${re ? `, et il répond ${num(w ? f.move_no : f.move_no + 1, !w, re)}` : ''}.${WHY[f.theme] ? ` ${WHY[f.theme]}.` : ''}</p>`; },
+    after: other => { const mine = num(f.move_no, w, f.played.san), lose = R?.you ? `Avec ${mine}, ${esc(R.you)}` : '';
+      return other ? `<p class="punch">Aussi bon que ${num(f.move_no, w, f.best.san)}.</p>${lose ? `<p>${lose}</p>` : ''}` : R?.best ? `<p class="punch">${esc(up(R.best))}</p>${lose ? `<p>${lose}</p>` : ''}` : lose ? `<p class="punch">${lose}</p><p>Ce coup l'évite.</p>` : `<p class="punch">Rien à gagner tout de suite, mais ce coup garde tes ${Math.round(at)} %.</p>`; },
+    show: demo(f),
     lines: [{ label: 'Le bon coup', sans: [f.best.san, ...sanTokens(f.best.suite)] }, { label: 'Ton coup dans la partie', sans: [f.played.san, ...sanTokens(f.played.refut)] }] };
 }
 /** Garde une réponse : la date où la position revient, et une ligne au journal. */
@@ -87,24 +94,26 @@ export function playCard(s: Scope, back: string, title: string, text: string): s
 }
 
 /** Les séances en cours : on les retrouve en revenant d'une partie. */
-const live = new Map<string, { set: Pos[]; i: number; clean: number; missed: Pos[] }>();
+interface Live { set: Pos[]; i: number; clean: number; missed: Pos[]; /** La réponse donnée à la dernière position, et si l'on est parti voir la partie : on la retrouve en revenant. */ said?: { uci: string | null; clean: boolean }; away?: boolean }
+const live = new Map<string, Live>();
 
 export function mountLoop(root: HTMLElement, scope: Scope, back: string, header: (title: string, sub: string, count: string) => void): () => void {
-  const id = JSON.stringify(scope); let S = live.get(id)!; if (!S || S.i >= S.set.length) live.set(id, S = { set: pick(scope), i: 0, clean: 0, missed: [] });
+  const id = JSON.stringify(scope); let S = live.get(id)!; if (!S || (S.i >= S.set.length && !S.away)) live.set(id, S = { set: pick(scope), i: 0, clean: 0, missed: [] });
   if (!S.set.length) { live.delete(id); root.innerHTML = `<section class="empty"><p>${scope.axis || scope.sys ? 'Aucune position ici pour l\'instant. Elles viennent de tes prochaines parties.' : 'Les positions arrivent dès que tes parties sont analysées.'}</p><a class="btn pri block" href="${back}">Retour</a></section>`; return () => { /* rien à nettoyer */ }; }
   root.innerHTML = `<div class="trainer"><div class="tboard"><div id="board"></div></div>
     <div class="tside"><div id="ex"><div class="coach" id="coach" aria-live="polite"></div><div class="actions" id="actions"></div></div><div id="xp" hidden></div></div></div>`;
   const coach = $('#coach', root), actions = $('#actions', root); coachUnderBoard($('.trainer', root), coach);
   const say = (mood: Mood, html: string) => { coach.innerHTML = coachSay(mood, html); };
-  let P: Pos, F: Fault, Q: Ask, last: Move | null = null, game = new Chess(), tries = 0, hints = 0, over = true, wait = 0;
+  let P: Pos, F: Fault, Q: Ask, last: Move | null = null, game = new Chess(), tries = 0, hints = 0, over = true, wait = 0, playing = 0;
   const xa = () => XS.active();
   const board = new Board($('#board', root), { movable: () => xa() ? xa()!.movable() : over ? null : game.turn(), onMove: m => xa() ? xa()!.onMove(m) : attempt(m) });
   const XS = explorerSlot(board, () => $('#ex', root), () => $('#xp', root), () => ({ fen: Q.fen, orient: F.side, lines: Q.lines }), () => board.set(game, F.side, last));
 
+  /** La position `i` devient la question en cours ; faux si on ne sait pas la poser. */
+  const take = (i: number) => { P = S.set[i]; F = P.f; const q = P.k === 'lui' ? askLui(F) : askToi(F); if (q) { Q = q; header(Q.title, Q.sub, S.set.length > 1 ? `${i + 1} sur ${S.set.length}` : ''); } return !!q; };
   function load() {
-    if (S.i >= S.set.length) return finish();
-    P = S.set[S.i]; F = P.f; const q = P.k === 'lui' ? askLui(F) : askToi(F); if (!q) { S.i++; return load(); } Q = q;
-    tries = hints = 0; XS.available(false, 'Trouve le coup, ou affiche la solution, pour explorer la position.'); header(Q.title, Q.sub, S.set.length > 1 ? `${S.i + 1} sur ${S.set.length}` : '');
+    stop(); if (S.i >= S.set.length) return finish(); if (!take(S.i)) { S.i++; return load(); }
+    tries = hints = 0; XS.available(false, 'Trouve le coup, ou affiche la solution, pour explorer la position.');
     // le coup d'avant se joue sous tes yeux, puis c'est la question
     const ask = () => { game = new Chess(Q.fen); last = Q.intro; board.set(game, F.side, last, !!Q.intro); over = false; };
     over = true; clearTimeout(wait); game = new Chess(Q.from); last = null; board.set(game, F.side); if (Q.intro) wait = window.setTimeout(ask, 450); else ask();
@@ -118,14 +127,32 @@ export function mountLoop(root: HTMLElement, scope: Scope, back: string, header:
     board.set(game, F.side, last); board.flash(m.to, 'bad'); const [a, b] = Q.miss(m); say('oops', `<p class="lead bad">${esc(a)}</p><p>${esc(b)}</p>`);
   }
   function reveal(uci: string | null) {
-    over = true; const clean = !!uci && tries === 1 && !hints, n = game.moveNumber(), w = game.turn() === 'w', more = S.i + 1 < S.set.length, one = S.set.length === 1;
-    last = tryMove(game, uciToObj(uci ?? Q.want)); board.set(game, F.side, last, true); if (last) board.flash(last.to, 'good');
-    record(P, Q.fen, Q.want, !uci ? 'fail' : clean ? 'good' : 'ok', tries); if (clean) S.clean++; if (!uci) S.missed.push(P); S.i++;
-    say(uci ? 'happy' : 'talk', `<p class="lead">${uci ? `<span class="okb">${icon('check')}</span>` : ''}${num(n, w, last?.san ?? '')}${clean ? '<span class="tag ok">du premier coup</span>' : ''}</p>${Q.after(uci && uci !== Q.want ? last : null)}
-      <div class="ingame"><p class="odds"><span>Tes chances</span><b>${Math.round(F.played.wp_before)} %</b>${icon('arrow')}<b class="down">${Math.round(F.played.wp_after)} %</b></p></div>`);
-    if (one) { live.delete(id); syncSoon(); }
-    actions.innerHTML = `${one ? `<a class="btn pri" href="${back}">Terminer</a>` : `<button class="btn pri" id="bNext">${more ? 'Suivante' : 'Terminer'}</button>`}${!scope.ids && store.games.some(x => x.id === F.game) ? `<a class="btn" href="${gameUrl(F.game, F.ply + 1, loopUrl(scope, back))}">Voir la partie</a>` : ''}`;
-    const next = actions.querySelector<HTMLButtonElement>('#bNext'); if (next) next.onclick = load; XS.available(true);
+    const clean = !!uci && tries === 1 && !hints; record(P, Q.fen, Q.want, !uci ? 'fail' : clean ? 'good' : 'ok', tries); if (clean) S.clean++; if (!uci) S.missed.push(P); S.i++;
+    S.said = { uci, clean }; answer(uci, clean, true); if (S.set.length === 1) syncSoon();
+  }
+  /** La réponse, expliquée : ce que fait le bon coup, ce que coûtait le tien, et « Montre-moi » qui joue les deux sur l'échiquier. */
+  function answer(uci: string | null, clean: boolean, fresh: boolean) {
+    over = true; game = new Chess(Q.fen); const n = game.moveNumber(), w = game.turn() === 'w', more = S.i < S.set.length, one = S.set.length === 1, known = !scope.ids && store.games.some(x => x.id === F.game);
+    last = tryMove(game, uciToObj(uci ?? Q.want)); board.set(game, F.side, last, fresh); if (last && fresh) board.flash(last.to, 'good');
+    const text = `<p class="lead">${uci ? `<span class="okb">${icon('check')}</span>` : ''}${num(n, w, last?.san ?? '')}${clean ? '<span class="tag ok">du premier coup</span>' : ''}</p>${Q.after(uci && uci !== Q.want ? last : null)}
+      <div class="ingame"><p class="odds"><span>Ton coup</span><b>${Math.round(F.played.wp_before)} %</b>${icon('arrow')}<b class="down">${Math.round(F.played.wp_after)} %</b>${known ? `<a class="togame" href="${gameUrl(F.game, F.ply + 1, loopUrl(scope, back))}">La partie</a>` : ''}</p></div>`, tell = () => say(uci ? 'happy' : 'talk', text);
+    tell(); coach.onclick = e => { if ((e.target as HTMLElement).closest('.togame')) S.away = true; };
+    actions.className = 'actions duo'; actions.innerHTML = `${one ? `<a class="btn pri" href="${back}">Terminer</a>` : `<button class="btn pri" id="bNext">${more ? 'Suivante' : 'Terminer'}</button>`}${Q.show.length ? '<button class="btn" id="bShow">Montre-moi</button>' : ''}`;
+    const next = actions.querySelector<HTMLButtonElement>('#bNext'), show = actions.querySelector<HTMLButtonElement>('#bShow'); if (next) next.onclick = load; XS.available(true);
+    if (show) show.onclick = () => { const rest = () => { stop(); show.textContent = 'Montre-moi'; XS.available(true); board.set(game, F.side, last); tell(); }; if (playing) return rest(); show.textContent = 'Arrêter'; XS.available(false); watch(Q.show, rest); };
+  }
+  const stop = () => { clearTimeout(playing); playing = 0; };
+  /** Joue les suites l'une après l'autre, coup par coup, avec ce qu'il faut en retenir à la fin de chacune. */
+  function watch(L: Scene[], done: () => void) {
+    let k = 0, i = -1, g = new Chess(F.fen), first = '';
+    const step = () => {
+      const x = L[k]; if (!x) return done(); const later = (ms: number) => { playing = window.setTimeout(step, ms); };
+      if (i < 0) { g = new Chess(F.fen); board.set(g, F.side); say('talk', `<p class="lead">${x.title}</p><p>&nbsp;</p>`); i = 0; return later(550); }
+      const n = g.moveNumber(), w = g.turn() === 'w', m = i < x.sans.length ? tryMove(g, x.sans[i]) : null;
+      if (m) { board.set(g, F.side, m, true); if (!i) first = num(n, w, m.san); i++; const end = i >= x.sans.length; if (end) board.flash(m.to, k || x.title === 'Le bon coup' ? 'good' : 'bad'); say('talk', `<p class="lead">${x.title} : ${first}</p><p${end ? ' class="punch"' : ''}>${end ? esc(x.end) : i > 1 ? num(n, w, m.san) : '&nbsp;'}</p>`); if (end) { k++; i = -1; return later(2300); } return later(900); }
+      k++; i = -1; later(0);
+    };
+    step();
   }
   function finish() {
     const n = S.set.length, k = S.missed.length; live.delete(id); SFX.done(); syncSoon(); header('Terminé', '', ''); XS.destroy();
@@ -133,6 +160,7 @@ export function mountLoop(root: HTMLElement, scope: Scope, back: string, header:
       <div class="row">${scope.ids ? '' : `<button class="btn pri" id="bAgain">Encore 5</button>`}<a class="btn${scope.ids ? ' pri' : ''}" href="${back}">Terminer</a></div></section></div>`;
     const again = root.querySelector<HTMLButtonElement>('#bAgain'); if (again) again.onclick = () => window.dispatchEvent(new HashChangeEvent('hashchange'));
   }
-  load();
-  return () => { clearTimeout(wait); XS.destroy(); board.destroy(); syncSoon(); };
+  // de retour de la partie : on retrouve sa réponse, pas la question suivante
+  if (S.away && S.said && S.i && take(S.i - 1)) { S.away = false; answer(S.said.uci, S.said.clean, false); } else { S.away = false; load(); }
+  return () => { clearTimeout(wait); stop(); XS.destroy(); board.destroy(); syncSoon(); };
 }

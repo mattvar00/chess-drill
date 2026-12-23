@@ -1774,3 +1774,8 @@ body.focus main>.empty{padding:16px var(--pad)}
 
 /* la question d'un film : l'échiquier jouable posé sur la scène. On touche une pièce puis sa case ; le doigt qui glisse fait défiler. */
 .fl-play{position:absolute;inset:0;z-index:4}.fl-play.board{touch-action:pan-y}.fl-play .co{display:none}
+/* l'échiquier du film est à toi : un cadre jaune, tant que tu n'as pas répondu */
+.fl-play::after{content:'';position:absolute;inset:0;border:3px solid var(--act,#F7E11A);pointer-events:none;z-index:6}.over .fl-play::after{display:none}
+.fl-go{display:inline-flex;align-items:center;min-height:36px;margin-top:10px;padding:0 16px;border-radius:999px;background:#F7E11A;color:#0F1E36;font:600 14px/1 var(--f-text);font-style:normal}
+.cbub .odds{white-space:nowrap;gap:6px}
+.togame{margin:-12px 0 -12px auto;padding:14px 0 14px 12px;color:var(--ink);font-weight:500;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}

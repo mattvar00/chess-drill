@@ -14,6 +14,7 @@ import { plyTimes } from '../core/clock';
 import type { Fault } from '../core/analysis';
 import type { Color, Game } from '../core/types';
 import { fits } from '../core/early';
+import { reasonOf } from '../core/reason';
 import { inReach, isQuestion, posKey, type Pos } from '../core/loop';
 import { Board, pieceImg } from '../ui/board';
 import { $, esc } from '../ui/dom';
@@ -23,6 +24,7 @@ import { sceneOf, why } from './debrief';
 import { gameUrl, reviewTitle, retryFault } from './games';
 import { myElo, record } from './loop';
 import { store } from './store';
+import { redirect } from './nav';
 
 /** Une valeur qui va de `a` à `b` entre deux instants. */
 interface Seg<T> { t0: number; t1: number; a: T; b: T }
@@ -75,7 +77,7 @@ function scenario(g: Game, m0?: Moment): Film | null {
     if (i % 2 === 0 && i >= 12) F.cues.push({ t, head: `Coup ${i / 2 + 1}`, text: op }); t += d; }
   if (!m || !S) { F.cues.push({ t, head: why(g, m, fens, moves), text: '' }); F.end = t + 700; return F; }
   // 2. le moment : la caméra s'approche, le coup part lentement, les chances s'effondrent (ou s'envolent si l'erreur est la sienne)
-  const num = (ply: number, san: string) => `${Math.floor(ply / 2) + 1}${ply % 2 ? '…' : '.'}${esc(san)}`, bad = m.mine;
+  const num = (ply: number, san: string) => `${Math.floor(ply / 2) + 1}${ply % 2 ? '…' : '.'}${esc(san)}`, bad = m.mine, fault = bad ? store.faults.find(f => f.id === `${g.id}:${m.ply}`) ?? retryFault(g.id, m.ply) : null, R = fault && reasonOf(fault), up = (t: string) => esc(t.charAt(0).toUpperCase() + t.slice(1));
   F.focus.push({ t0: t, t1: t, a: S.played.to, b: S.played.to }); F.zoom.push({ t0: t, t1: t + 900, a: 1, b: 1.42 }); t += 650;
   F.cues.push({ t, head: num(m.ply, S.played.san), text: m.mine ? 'Tu joues…' : `${esc(g.opp)} joue…` });
   const p1 = move(S.played, t, 850); F.hot.push({ t0: t, t1: Infinity, sq: [S.played.from, S.played.to], cls: 'last' }); t += 850;
@@ -85,14 +87,14 @@ function scenario(g: Game, m0?: Moment): Film | null {
   // 3. la réponse qui le punit
   let p2: ReturnType<typeof move> | null = null;
   if (S.reply) { F.hot[F.hot.length - 1].t1 = t; F.badge[0].t1 = t; p2 = move(S.reply, t, 700); F.focus.push({ t0: t - 200, t1: t + 600, a: S.played.to, b: S.reply.to }); F.hot.push({ t0: t, t1: Infinity, sq: [S.reply.from, S.reply.to], cls: 'last' });
-    F.cues.push({ t, head: num(m.ply + 1, S.reply.san), text: m.mine ? 'Et c\'est puni.' : 'Et tu en profites.' }); t += 700 + 900; }
+    F.cues.push({ t, head: num(m.ply + 1, S.reply.san), text: m.mine ? (R?.you ? up(R.you) : 'Et c\'est puni.') : 'Et tu en profites.' }); t += 700 + 900; }
   // 4. on rembobine, et le bon coup apparaît : les chances remontent
   if (S.best && m.mine) {
     F.hot[F.hot.length - 1].t1 = t; F.badge[0].t1 = Math.min(F.badge[0].t1, t); if (p2) rewind(p2, t, 380); rewind(p1, t + (p2 ? 320 : 0), 380); F.cues.push({ t, head: 'On rembobine', text: '' });
     F.wp.push({ t0: t, t1: t + 700, a: w[m.ply + 1], b: w[m.ply] }); F.x.push({ t0: t, t1: t + 700, a: (m.ply + 1) / n, b: m.ply / n }); t += 1000;
-    F.zoom.push({ t0: t - 900, t1: t - 100, a: 1.42, b: 1 }); F.ask = t; F.cues.push({ t, head: 'À toi de jouer', text: `Trouve mieux que ${num(m.ply, S.played.san)}.` }); t += 1;
+    F.zoom.push({ t0: t - 900, t1: t - 100, a: 1.42, b: 1 }); F.ask = t; F.cues.push({ t, head: 'À toi de jouer', text: `Bouge une pièce : trouve mieux que ${num(m.ply, S.played.san)}.` }); t += 1;
     move(S.best, t, 750); F.hot.push({ t0: t, t1: Infinity, sq: [S.best.from, S.best.to], cls: 'good' });
-    F.cues.push({ t, head: `Il fallait ${esc(S.best.san)}`, text: `Tu restais à ${Math.round(w[m.ply])} %.` }); F.badge.push({ t0: t + 750, t1: Infinity, sq: S.best.to, text: '!', cls: 'best' }); t += 1450;
+    F.cues.push({ t, head: `Il fallait ${esc(S.best.san)}`, text: R?.best ? up(R.best) : `Tu restais à ${Math.round(w[m.ply])} %.` }); F.badge.push({ t0: t + 750, t1: Infinity, sq: S.best.to, text: '!', cls: 'best' }); t += 1450;
   } else { F.zoom.push({ t0: t, t1: t + 700, a: 1.42, b: 1 }); t += 700; }
   F.end = t; return F;
 }
@@ -149,7 +151,8 @@ export function playInline(el: HTMLElement, id: string, slip?: { g: Game; m: Mom
   const drop = () => el.closest('.poster')?.remove();   // hors ligne, sans évaluations : pas de carte vide
   void (slip ? Promise.resolve(slip.g) : fullGame(id)).then(async g => {
     const F = g && scenario(g, slip?.m), w = g && myWp(g); if (!g || !F || !w) { drop(); return; } if (!el.isConnected) return;
-    const q = questionOf(g, slip?.m), stop = q && !answered(q) ? F.ask : F.end, draw = stage(el, g, F, w, slip?.m), end = () => { draw(Math.min(stop, F.end)); el.classList.add('over'); };
+    const q = questionOf(g, slip?.m), stop = q && !answered(q) ? F.ask : F.end, draw = stage(el, g, F, w, slip?.m), end = () => { draw(Math.min(stop, F.end)); el.classList.add('over');
+      if (stop < F.end) $('#cue', el).innerHTML = `<b>À toi de jouer</b><span>Trouve mieux que ${esc(q!.f.played.san)}.</span><em class="fl-go">Jouer</em>`; };
     if (calm() || (seen().includes(id) && !played.has(id))) { end(); return; }
     let t = played.get(id) ?? -500, prev = 0, visible = false; draw(Math.max(0, Math.min(t, stop)));
     await Promise.all([...el.querySelectorAll('img')].map(i => i.decode().catch(() => 0)));
@@ -181,7 +184,7 @@ function player(el: HTMLElement, acts: HTMLElement, g: Game, F: Film, w: number[
     board = new Board(b, { movable: () => done ? null : f.side, onMove: x => { tries++; const u = x.from + x.to + (x.promotion ?? '');
       if (!fits(f, u) && !x.san.includes('#')) { board!.set(c, f.side, came); board!.flash(x.to, 'bad'); cue(u.slice(0, 4) === f.played.uci.slice(0, 4) ? `${esc(x.san)}, encore ?` : `Pas ${esc(x.san)}`, u.slice(0, 4) === f.played.uci.slice(0, 4) ? 'C\'est le coup de la partie.' : 'Échecs, prises, menaces.'); return; }
       done = true; const l = tryMove(c, x.san); board!.set(c, f.side, l, true); board!.flash(x.to, 'good'); record(q, f.fen, f.best.uci, tries === 1 ? 'good' : 'ok', tries);
-      cue(`${esc(x.san)}${u === f.best.uci ? ' !' : ''}`, u === f.best.uci || x.san.includes('#') ? `Trouvé. Tu restais à ${Math.round(f.played.wp_before)} %.` : `Aussi bon que ${esc(f.best.san)}.`); t = F.end; el.classList.add('over'); buttons(); } });
+      cue(`${esc(x.san)}${u === f.best.uci ? ' !' : ''}`, u === f.best.uci || x.san.includes('#') ? reasonOf(f)?.best ? `Trouvé : ${esc(reasonOf(f)!.best)}` : `Trouvé. Tu restais à ${Math.round(f.played.wp_before)} %.` : `Aussi bon que ${esc(f.best.san)}.`); t = F.end; el.classList.add('over'); buttons(); } });
     board.set(c, f.side, came); };
   const limit = () => done ? F.end : F.ask;
   const paint = () => { draw(t); el.classList.toggle('over', t >= F.end); if (!done && t >= F.ask) open(); };
@@ -206,12 +209,12 @@ export function mountFilm(root: HTMLElement, id: string, back: string): () => vo
   root.innerHTML = '<p class="status">Chargement de la partie…</p>';
   void fullGame(id).then(g => {
     if (dead) return; const F = g && scenario(g), w = g && myWp(g);
-    if (!g || !F || !w) { location.replace(gameUrl(id, undefined, back)); return; }
+    if (!g || !F || !w) { redirect(gameUrl(id, undefined, back)); return; }
     root.innerHTML = '<div class="film" id="film"><div class="fl-stage" id="stage"></div><div class="fl-end"><div class="actions" id="acts"></div></div></div>';
-    const film = $('#film', root); P = player($('#stage', root), $('#acts', root), g, F, w, back);
+    const film = $('#film', root); P = player($('#stage', root), $('#acts', root), g, F, w, location.hash);   // l'analyse et « Finis-la » reviennent au film
     // pour les tests : peindre un instant précis
     (film as unknown as { film: unknown }).film = { end: F.end, hit: F.hit, ask: F.ask, draw: (t: number) => P?.at(t) };
     void Promise.all([...film.querySelectorAll('img')].map(i => i.decode().catch(() => 0))).then(() => { if (!dead) P?.run(true); });
-  }).catch(() => { if (!dead) location.replace(gameUrl(id, undefined, back)); });
+  }).catch(() => { if (!dead) redirect(gameUrl(id, undefined, back)); });
   return () => { dead = true; P?.stop(); };
 }

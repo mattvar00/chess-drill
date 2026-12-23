@@ -21,6 +21,7 @@ import { lossPhase } from './course';
 import { arenaUrl } from './arena';
 import { bindPath, courseBoard, courseDock, pathBlock, setCurrentCourse, shortName, unitFor } from './path';
 import { gameUrl } from './games';
+import { redirect } from './nav';
 
 /** Les parties de chaque cours (une partie appartient au cours de la ligne qu'elle a suivie le plus longtemps). */
 function gamesBySys(): Map<string, Game[]> {
@@ -139,7 +140,7 @@ export type OTab = 'chemin' | 'parties';
  */
 export function viewOpeningPage(root: HTMLElement, sysId: string, tab: OTab = 'chemin'): (() => void) | void {
   const fam = familyOf(sysId);
-  if (!fam) { location.replace('#/rep'); return; }
+  if (!fam) { redirect('#/rep'); return; }
   const { b, list } = fam, sys = list.find(x => x.id === sysId) ?? list[0], byS = gamesBySys(), games = list.flatMap(x => byS.get(x.id) ?? []).sort((x, y) => y.t - x.t);
   const n = games.length, here = openingUrl(sys.id);
   setCurrentCourse(sys.id);

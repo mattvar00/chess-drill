@@ -21,6 +21,7 @@ import { Chess, tryMove, uciToObj } from '../core/chess';
 import { esc, icon, plural } from '../ui/dom';
 import { BR, REP, lastLesson, planLines, save, store } from './store';
 import { startSession } from './session';
+import { go as goTo, redirect } from './nav';
 
 const SIDE_KEY = 'cd_rep_side', LAST_KEY = 'cd_last_sys';
 const getLS = (k: string) => { try { return localStorage.getItem(k) || ''; } catch { return ''; } };
@@ -52,8 +53,8 @@ export function lessonIds(L: Lesson): string[] {
 /** Ouvre une leçon : ses lignes en séance, le bilan à la fin, la croix ramène à la page de l'ouverture. */
 function startLesson(u: Unit, i: number) {
   const L = u.lessons[i], ids = lessonIds(L); setLS(LAST_KEY, u.sys.id);
-  location.hash = startSession(`${shortName(u.sys.titre)}, case ${i + 1}`, ids, '#/lecon/fin', ids[0],
-    { exit: openingUrl(u), lesson: { bloc: u.bloc.id, sys: u.sys.id, idx: i, rank: L.rank, doneBefore: u.done }, ordered: !!L.name });
+  goTo(startSession(`${shortName(u.sys.titre)}, case ${i + 1}`, ids, '#/lecon/fin', ids[0],
+    { exit: openingUrl(u), lesson: { bloc: u.bloc.id, sys: u.sys.id, idx: i, rank: L.rank, doneBefore: u.done }, ordered: !!L.name }));
 }
 
 const X = [50, 35, 62, 42, 60, 38, 52];   // position horizontale des cases (en %), pour le zigzag
@@ -173,7 +174,7 @@ export function bindPath(root: HTMLElement, u: Unit) {
     if (go) return startLesson(u, +go.dataset.go!);
     if (!t.closest('#bRev')) return;
     const due = dueIds(u), known = ownLines(u.sys).map(b => b.id).filter(id => passed(store.state.br[id])), ids = due.length ? due : known.length ? known : ownLines(u.sys).map(b => b.id);
-    location.hash = startSession(`${shortName(u.sys.titre)}, révision`, ids, openingUrl(u), ids[0], { exit: openingUrl(u), ordered: true }); });
+    goTo(startSession(`${shortName(u.sys.titre)}, révision`, ids, openingUrl(u), ids[0], { exit: openingUrl(u), ordered: true })); });
   if (path) { trail(path, u); if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => trail(path, u)).observe(path); }
   path?.addEventListener('click', e => {
     const sq = (e.target as HTMLElement).closest<HTMLElement>('.psq');
@@ -264,8 +265,8 @@ export function devRow(g: import('../core/types').Game) {
 
 /** Bilan d'une leçon : le pion avance (ou pas encore), et la promotion si l'ouverture est finie. */
 export function viewLessonEnd(root: HTMLElement) {
-  const L = lastLesson; if (!L) { location.replace('#/rep'); return; }
-  const u = allUnits().find(x => x.sys.id === L.sys); if (!u) { location.replace('#/rep'); return; }
+  const L = lastLesson; if (!L) { redirect('#/rep'); return; }
+  const u = allUnits().find(x => x.sys.id === L.sys); if (!u) { redirect('#/rep'); return; }
   const back = openingUrl(u), moved = u.done > L.doneBefore, name = shortName(u.sys.titre), tsec = Math.round(L.ms / 1000), mins = Math.floor(tsec / 60), secs = tsec % 60;
   const time = `${mins}:${String(secs).padStart(2, '0')}`;
   if (u.promoted && moved) {

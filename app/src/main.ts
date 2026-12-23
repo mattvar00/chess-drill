@@ -23,6 +23,7 @@ import { LESSONS, endgameStart, lessonDrill, mountDrill, turnDrill, viewCourse, 
 import { isCalm } from './core/calm';
 import { mountFreeExplorer, mountTool, setTool } from './app/explorer';
 import { courseNow, viewLessonEnd } from './app/path';
+import { redirect, settle, startNav } from './app/nav';
 
 restoreLook();
 /** Trois onglets : mes parties, mes ouvertures, où j'en suis. S'exercer n'est pas un endroit : on joue depuis chacun des trois. */
@@ -76,7 +77,7 @@ function routeTo() {
   if (p[0] === 'l' && BR[p[1]]) {
     // voir une ligne : on la feuillette ; pour la jouer, c'est l'entraînement (les anciens liens « drill » y mènent aussi)
     const { br, sys } = BR[p[1]], back = backOf(q, `#/o/${sys.id}`);
-    if (p[2] === 'drill') { location.replace(`#/seance?l=${br.id}`); return; }
+    if (p[2] === 'drill') { redirect(`#/seance?l=${br.id}`); return; }
     shell(famTitle(sys.titre), 'Voir la ligne', back, null, '', 'session');   // le nom de la ligne, c'est le coach qui le dit
     cleanup = viewLine(view, br.id, back, +(q.get('k') ?? 0) || 0);
   } else if (p[0] === 'partie' && p[1]) {
@@ -88,7 +89,7 @@ function routeTo() {
     const j = Math.max(0, Math.floor(+(q.get('j') ?? 0)) || 0); endSession(); shell('Débrief', '', j ? `#/?j=${j}` : '#/', '#/');
     cleanup = viewDebrief(view, j, q.get('g'), (i, n) => { $('#hright').innerHTML = `<span class="dbn">${i} sur ${n}</span>`; });
   } else if (p[0] === 'conclure') {
-    const id = q.get('g'), backTo = backOf(q, '#/'); if (!id) { location.replace('#/progres'); return; }
+    const id = q.get('g'), backTo = backOf(q, '#/'); if (!id) { redirect('#/progres'); return; }
     endSession(); shell('Finis-la', `Contre ${store.games.find(g => g.id === id)?.opp ?? ''}`, backTo, PROG, '', 'session'); cleanup = mountConvert(view, id, backTo);
   } else if (p[0] === 'arena' && p[1]) {
     // l'adresse peut nommer une vraie partie (`g`) : l'adversaire en rejoue les coups
@@ -96,13 +97,13 @@ function routeTo() {
     shell('Jouer', '', backTo, TRAIN, '', 'session');
     cleanup = mountArena(view, p[1], store.games.find(x => x.id === q.get('g')) ?? null, backTo, (t, sub) => { $('#title').textContent = t; $('#subtitle').textContent = sub; });
   } else if (p[0] === 'plan' || p[0] === 'plans' || p[0] === 'structure' || p[0] === 'structures') {
-    location.replace('#/rep'); return;   // les anciens plans vivent maintenant dans les cours, au chapitre « Le milieu de jeu »
+    redirect('#/rep'); return;   // les anciens plans vivent maintenant dans les cours, au chapitre « Le milieu de jeu »
   } else if (p[0] === 'jouer') {
     const a = q.get('a'), scope: Scope = { axis: VS_AXES.find(x => x[0] === a)?.[0], sys: q.get('o') ?? undefined, ids: q.get('f')?.split(',') }, backTo = backOf(q, '#/'); endSession(); shell('À toi de jouer', '', backTo, null, '', 'session');
     cleanup = mountLoop(view, scope, backTo, (t, sub, count) => { $('#title').textContent = t; $('#subtitle').textContent = sub; $('#hright').innerHTML = count ? `<span class="dbn">${count}</span>` : ''; });
-  } else if (['wood', 'calme', 'atoi'].includes(p[0])) { location.replace(p[0] === 'wood' ? PROG : '#/jouer');   // les anciennes adresses
+  } else if (['wood', 'calme', 'atoi'].includes(p[0])) { redirect(p[0] === 'wood' ? PROG : '#/jouer');   // les anciennes adresses
   } else if (p[0] === 'accrocs' && q.get('o')) {
-    const o = q.get('o')!, fam = familySystems(o); if (!fam.length) { location.replace(TRAIN); return; }
+    const o = q.get('o')!, fam = familySystems(o); if (!fam.length) { redirect(TRAIN); return; }
     endSession(); shell(famTitle(fam[0].titre), '', `#/o/${o}`, TRAIN);
     cleanup = viewReel(view, slipReel(o), q.get('g'), id => `#/accrocs?o=${o}&g=${encodeURIComponent(id)}`, (i, n) => { $('#hright').innerHTML = `<span class="dbn">${i} sur ${n}</span>`; });
   } else {
@@ -111,14 +112,14 @@ function routeTo() {
     // une seule page par cours : #/cours, qui montre le cours choisi ; l'onglet Ouvertures, lui, montre la liste
     // une seule page par ouverture : #/o/<cours> (les anciennes adresses y mènent)
     const vOf = (v: string | null) => (v === 'parties' || v === 'lignes' ? `?v=${v}` : '');
-    if (bloc && sys) { location.replace(`#/o/${sys.id}${vOf(q.get('v'))}`); return; }
-    else if (p[0] === 'cours') { const o = q.get('o') ?? courseNow()?.id; location.replace(o ? `#/o/${o}${vOf(q.get('v'))}` : '#/rep'); return; }
-    else if ((p[0] === 'rep' && (p[1] === 'sorties' || p[1] === 'choisir')) || p[0] === 'entrainer') { location.replace('#/rep'); return; }
+    if (bloc && sys) { redirect(`#/o/${sys.id}${vOf(q.get('v'))}`); return; }
+    else if (p[0] === 'cours') { const o = q.get('o') ?? courseNow()?.id; redirect(o ? `#/o/${o}${vOf(q.get('v'))}` : '#/rep'); return; }
+    else if ((p[0] === 'rep' && (p[1] === 'sorties' || p[1] === 'choisir')) || p[0] === 'entrainer') { redirect('#/rep'); return; }
     else if (p[0] === 'o' && p[1]) { const so = REP.blocs.flatMap(b => b.systemes).find(x => x.id === p[1]), v = q.get('v');
       if (prevSeg === '' || prevSeg === 'progres' || prevSeg === 'rep') oFrom = prevSeg === 'rep' ? '#/rep' : `#/${prevSeg}`;
       // « Mes parties » est une sous-page du cours : la flèche y ramène
       if (v === 'parties') { shell(so ? famTitle(so.titre) : 'Ouverture', 'Mes parties', `#/o/${p[1]}`, TRAIN); cleanup = viewOpeningPage(view, p[1], 'parties') || null; }
-      else { const fam = familySystems(p[1]); if (!fam.length) { location.replace('#/rep'); return; }
+      else { const fam = familySystems(p[1]); if (!fam.length) { redirect('#/rep'); return; }
         // la page d'une ouverture montre tes parties d'abord ; ses lignes et la liste de tes parties sont des sous-pages
         if (v === 'lignes') { shell(famTitle(fam[0].titre), 'Tes lignes', `#/o/${fam[0].id}`, TRAIN); viewOpening(view, fam); }
         else { shell(famTitle(fam[0].titre), '', oFrom, TRAIN); viewOpeningHome(view, fam[0].id); } } }
@@ -130,29 +131,29 @@ function routeTo() {
       cleanup = mountTrunkSession(view, (t, sub) => { $('#title').textContent = t; $('#subtitle').textContent = sub; document.title = `${t} · Chess Drill`; }, { only, line: line && BR[line] ? line : undefined, review, learn, variant: q.get('v') != null ? Number(q.get('v')) : undefined, back: from });
       // sans retour imposé, la croix ramène à la page de l'ouverture travaillée : la séance vient de la choisir
       if (!from) { const b = document.getElementById('back') as HTMLAnchorElement | null, f = getLastOpening(); if (b && f) b.href = `#/o/${f}`; } }
-    else if (p[0] === 't' && p[1]) { location.replace(`#/o/${p[1]}`); return; }
+    else if (p[0] === 't' && p[1]) { redirect(`#/o/${p[1]}`); return; }
     else if (p[0] === 'rep' && p[1] === 'chercher') { shell('Chercher en jouant les coups', 'Tes lignes qui passent par la position', '#/rep', TRAIN, '', 'board'); cleanup = mountFreeExplorer(view, '#/rep', true, undefined, 'w', (q.get('m') ?? '').split(',').filter(Boolean).map(decodeURIComponent)); }
     else if (p[0] === 'rep') { shell('Ouvertures', '', null, TRAIN); viewOpeningList(view); view.insertAdjacentHTML('afterbegin', `<header class="pagehead pickhead"><h1>Ouvertures</h1><a class="hicon" href="#/rep/chercher" aria-label="Chercher une position en jouant les coups">${icon('search')}</a></header>`); }
-    else if (p[0] === 'ouvertures') { location.replace(TRAIN); return; }
+    else if (p[0] === 'ouvertures') { redirect(TRAIN); return; }
     else if (p[0] === 'finales' && p[1] && LESSONS.some(l => l.id === p[1])) { const l = LESSONS.find(x => x.id === p[1])!;
       if (p[2]) { const d = lessonDrill(l, +p[2] || 1); shell(l.titre, `${l.goal === 'w' ? 'À toi de gagner' : 'À toi de tenir la nulle'} · ${d.step}`, '#/finales', FIN, '', 'session'); cleanup = mountDrill(view, d); }
       else { shell(l.titre, 'Le cours', '#/finales', FIN, '', 'session'); cleanup = viewCourse(view, l); } }
     else if (p[0] === 'finales') { const mine = q.get('v') === 'jouees'; shell(mine ? 'Tes finales jouées' : 'Finales', '', mine ? '#/finales' : PROG, FIN); cleanup = viewEndgames(view, mine ? 'jouees' : 'lecons'); }
     else if (p[0] === 'finale' && p[1]) { const g = store.games.find(x => x.id === decodeURIComponent(p[1])), back = `#/finale/${p[1]}`;
-      if (!g) { location.replace('#/finales'); return; }
+      if (!g) { redirect('#/finales'); return; }
       if (p[2]) { shell('Rejoue ce moment', `contre ${g.opp}`, back, FIN, '', 'session'); let off = () => { /* pas encore monté */ }, gone = false; cleanup = () => { gone = true; off(); };
-        turnDrill(g, +p[2]).then(d => { if (gone) return; if (!d) { location.replace(back); return; } off = mountDrill(view, d); }); }
+        turnDrill(g, +p[2]).then(d => { if (gone) return; if (!d) { redirect(back); return; } off = mountDrill(view, d); }); }
       else { shell('Ta finale', `contre ${g.opp}`, '#/finales', FIN); cleanup = viewEndgame(view, g); } }
     else if (p[0] === 'lecon') { shell('Bilan', '', null, null); viewLessonEnd(view); }
     else if (p[0] === 'explorer') { const back = backOf(q, TRAIN); shell('Explorer une position', q.get('fen') ? 'Le moteur montre le meilleur coup' : '', back, TRAIN, '', 'board');
       cleanup = mountFreeExplorer(view, back, false, q.get('fen') ?? undefined, q.get('o') === 'b' ? 'b' : 'w'); }
     else if (p[0] === 'progres' || p[0] === 'parties') { const v = q.get('v'), tab = p[0] === 'parties' || v === 'parties' ? 'parties' : 'bilan';
       if (tab === 'parties') shell('Toutes tes parties', '', '#/', '#/'); else shell('Progrès', '', null, PROG); viewGames(view, tab); }
-    else if (p[0] === 'profil') location.replace(PROG);
+    else if (p[0] === 'profil') redirect(PROG);
     else if (p[0] === 'reglages') { shell('Réglages', '', '#/', '#/reglages'); viewSettings(view); }
     else { shell('Chess Drill', '', null, '#/'); viewHome(view, Math.max(0, Math.floor(+(q.get('j') ?? 0)) || 0)); }
   }
-  window.scrollTo(0, 0);
+  settle();
 }
 
 /** Prépare en tâche de fond ce que Progrès, Finales et les exercices calculent sur chaque partie ou chaque faute, pour qu'ouvrir ces pages soit immédiat. */
@@ -166,7 +167,7 @@ function warm() {
 async function boot() {
   await loadStore(); const s = store.state.settings; setSound(s.son === true); setSoundSet(String(s.soundSet ?? 'classique'));
   if (s.palette || s.mode || s.board) applyLook({ palette: s.palette, mode: s.mode, board: s.board });
-  window.addEventListener('hashchange', route); route(); warm();
+  startNav(route); route(); warm();
   // Nouvelles parties et progression des autres appareils : on rafraîchit l'écran d'accueil si quelque chose est arrivé.
   // (seulement sur les écrans de liste : une revue ou un exercice en cours n'est pas interrompu)
   sync().then(r => { if (r.games) warm(); if ((r.games || r.lines) && /^(#\/?)?(rep|parties|progres)?$/.test(location.hash)) route(); }).catch(() => { /* hors ligne : l'app reste utilisable */ });

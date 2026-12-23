@@ -13,6 +13,7 @@ import { linesThrough } from '../core/path';
 import { lineName, typeLabel } from '../core/names';
 import { REP } from './store';
 import { lineUrl } from './session';
+import { go, here } from './nav';
 
 export interface ExplorerLine { label: string; sans: string[] }
 export interface Explorer { movable(): Color | null; onMove(m: Move): void; destroy(): void; /** Redessine la position affichée. */ refresh(): void }
@@ -162,10 +163,10 @@ export function mountFreeExplorer(root: HTMLElement, back: string, rep = false, 
   if (rep && (saved === 'w' || saved === 'b')) orient = saved;
   let x: Explorer | null = null, extra: HTMLElement | null = null;
   const onPath = rep ? (sans: string[]) => { if (!extra) return; extra.innerHTML = repLines(sans);
-    try { history.replaceState(null, '', `#/rep/chercher${sans.length ? '?m=' + sans.map(encodeURIComponent).join(',') : ''}`); } catch { /* adresse inchangée */ } } : undefined;
+    here(`#/rep/chercher${sans.length ? '?m=' + sans.map(encodeURIComponent).join(',') : ''}`); } : undefined;
   const board = new Board(root.querySelector<HTMLElement>('#board')!, { movable: () => x?.movable() ?? null, onMove: m => x?.onMove(m) });
   const xp = root.querySelector<HTMLElement>('#xp')!;
-  x = createExplorer(board, xp, { fen, orient, lines: [], close: () => { location.hash = back; }, onPath, free: true, moves, onFlip: c => { if (rep) try { localStorage.setItem(KEY, c); } catch { /* pas de stockage */ } } });
+  x = createExplorer(board, xp, { fen, orient, lines: [], close: () => go(back, true), onPath, free: true, moves, onFlip: c => { if (rep) try { localStorage.setItem(KEY, c); } catch { /* pas de stockage */ } } });
   // les lignes trouvées s'affichent avant les coups du moteur
   if (rep) { extra = xp.querySelector<HTMLElement>('#xExtra'); extra?.classList.add('xrep'); x.refresh(); }
   return () => { x?.destroy(); board.destroy(); };

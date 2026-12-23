@@ -37,6 +37,8 @@ Voir, jouer, retrouver. Un seul écran d'exercice pour toute l'app.
 - Une séance, c'est cinq positions. Deux questions : « À toi de jouer » (mieux que mon coup), « À lui de jouer » (son coup calme, juste après ma gaffe). Elles alternent.
 - **À ma portée.** Maia dit à quel point un coup se trouve à chaque Elo. L'app ne propose que ce que mon niveau trouve souvent, ou mon prochain palier. Mesuré en décembre 2026 sur 786 fautes en rapide : 434 valent le coup, le reste est mis de côté et reviendra si je monte. Rien n'est effacé.
 - Tout coup aussi bon que le meilleur est accepté, partout. S'il y en a cinq ou plus, la position n'est pas une question.
+- **On sait pourquoi.** L'app ne pose que ce qu'elle sait expliquer en une phrase concrète : ce que perd mon coup, ce que gagne le bon, en pièces et pas en points. « Montre-moi » joue les deux suites sur l'échiquier.
+- La question dit toujours ce qu'on cherche : « Dans la partie, tu as joué 26…Be4. Trouve mieux. » Un échiquier de film jouable a un cadre jaune.
 - Pas de liste de fautes, pas de cycle, pas de compteur : c'est l'app qui choisit.
 - Pourquoi : chez les joueurs avancés, revoir ses parties va avec plus de progrès par heure que les puzzles ou les parties (44 213 comptes Chess.com, Psychological Science, 2026 ; corrélation, pas preuve). Et une faute trop dure pour mon niveau ne m'apprend rien aujourd'hui (l'idée de l'équipe de Maia).
 
@@ -71,6 +73,11 @@ Une ouverture douteuse s'apprend par sa réfutation, pour la punir plus fort.
 - **Le hasard ne se dessine pas.** Un écart est réduit d'autant plus qu'il peut venir du hasard ; « Mieux » et « Moins bien » demandent un écart d'au moins deux fois son erreur, sur 200 parties. Sinon l'écran le dit.
 - Défendre se mesure après le 12e coup : avant, mes adversaires sont plus souvent un peu moins bien dans des positions faciles, et la comparaison est fausse.
 - Dessous : mon Elo, mes victoires, mes quatre semaines, toutes mes parties. Rien d'autre : un chiffre qui n'explique rien n'est pas affiché (la vitesse de mes coups, l'heure de la journée, le score par ouverture).
+
+## Revenir
+
+- La croix, la flèche, « Terminer » et le retour du téléphone font la même chose : la page d'avant, à la hauteur où je l'ai laissée (app/nav.ts).
+- Une séance quittée ne reste pas derrière moi. Depuis la partie, je retrouve ma réponse, pas la question suivante. Le débrief rouvre sur la même carte.
 
 ## À lui de jouer
 

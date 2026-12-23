@@ -16,9 +16,10 @@ import { dayPage, playedDays } from './debrief';
 import { arenaUrl, troubleOf } from './arena';
 import { myWp } from '../core/stats';
 import { courseHead, gamesOfSystem, mountTree, type CourseTab } from './course';
+import { go as goTo } from './nav';
 
 const DAY = 864e5;
-const go = (label: string, pool: string[], back: string) => { location.hash = startSession(label, pool, back); };
+const go = (label: string, pool: string[], back: string) => { goTo(startSession(label, pool, back)); };
 const chev = icon('chev', 'chev');
 
 /**

@@ -3,6 +3,7 @@
  * un axe du radar), et une seule règle de choix :
  * - à ta portée : Maia (un modèle qui joue comme un humain d'un Elo donné) dit à quel point le bon coup se trouve à chaque niveau. Une faute
  *   que même un joueur bien plus fort referait ne sert à rien aujourd'hui (mesuré en décembre 2026 : un tiers du stock) ;
+ * - claire : l'app sait dire en une phrase ce que perd ton coup ou ce que gagne le bon (core/reason.ts). Sinon, elle ne la pose pas ;
  * - ce que tu as raté revient, le jour dit, puis sous une autre forme : une position de même nature dans une autre partie ;
  * - on mélange : ni deux fois la même ouverture, ni deux fois la même faute quand on peut l'éviter ; et la question change de camp : deux fois sur cinq, c'est à lui de jouer.
  */
@@ -10,6 +11,7 @@ import type { Fault } from './analysis';
 import { MISSED, SET, calmKey, isCalm, maybeCalm } from './calm';
 import { earlyKey, isEarly } from './early';
 import { drop, ageDays, type PosStates } from './wood';
+import { isClear } from './reason';
 import { posDue, posPriority } from './schedule';
 import type { VsKey } from './versus';
 
@@ -49,7 +51,7 @@ export function onAxis(f: Fault, a: VsKey): boolean {
 /** Là, c'est ton coup qu'on cherche, jamais le sien. */
 const MINE: (VsKey | undefined)[] = ['ouverture', 'conclure', 'punir'];
 
-export interface Ask { elo: number; axis?: VsKey; /** Seulement ton coup (une ouverture). */ mine?: boolean; /** Ce qu'on évite de répéter, pour une faute d'ouverture : son ouverture. */ group?: (f: Fault) => string | null }
+export interface Ask { elo: number; axis?: VsKey; /** Seulement ton coup (une ouverture). */ mine?: boolean; /** Ce qu'on évite de répéter, pour une faute d'ouverture : son ouverture. */ group?: (f: Fault) => string | null; /** Sait-on expliquer cette faute ? */ clear?: (f: Fault) => boolean }
 /** La prochaine séance. */
 export function loopSet(faults: Fault[], st: PosStates, o: Ask, n = SET, now = Date.now()): Pos[] {
   const own = o.mine || MINE.includes(o.axis), all: Pos[] = [];
@@ -67,6 +69,7 @@ export function loopSet(faults: Fault[], st: PosStates, o: Ask, n = SET, now = D
       low = Math.min(...from.map(cost)), p = from.find(p => cost(p) === low)!; left.splice(left.indexOf(p), 1);
     // dire ce que menace le coup adverse demande de rejouer la position : on ne le vérifie que pour les positions choisies
     if (p.k === 'lui' && !isCalm(p.f)) { if (isQuestion(p.f) && inReach(p.f.lv, o.elo)) left.push({ f: p.f, k: 'toi' }); continue; }
+    if (p.k === 'toi' && !(o.clear ?? isClear)(p.f)) continue;
     out.push(p); games.add(p.f.game);
   }
   return out;

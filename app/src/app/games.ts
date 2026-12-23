@@ -18,6 +18,7 @@ import { shortName } from './path';
 import { explorerSlot } from './explorer';
 import { tight } from '../ui/coach';
 import { arenaUrl, troubleIn } from './arena';
+import { here } from './nav';
 
 const chev = icon('chev', 'chev');
 const RES: Record<string, string> = { W: 'Victoire', D: 'Nulle', L: 'Défaite' };
@@ -177,7 +178,7 @@ export function mountReview(root: HTMLElement, id: string, start: number | null,
     seg.innerHTML = `<span class="hseg" role="tablist">${[['a', 'Analyse'], ['c', 'Coup par coup']].map(([k, l]) => `<button role="tab" data-tab="${k}">${l}</button>`).join('')}</span>`;
     const tab = (k: string, j?: number) => { const moves = k === 'c'; anl.hidden = moves; cbc.hidden = !moves; XS!.available(moves);
       seg.querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', String((b as HTMLElement).dataset.tab === k)));
-      history.replaceState(history.state, '', gameUrl(g.id, moves ? j ?? i : undefined, back)); if (moves) to(j ?? i); };
+      here(gameUrl(g.id, moves ? j ?? i : undefined, back)); if (moves) to(j ?? i); };
     seg.onclick = e => { const k = (e.target as HTMLElement).closest<HTMLElement>('[data-tab]')?.dataset.tab; if (k) tab(k); };
     anl.addEventListener('click', e => { const k = (e.target as HTMLElement).closest<HTMLElement>('[data-k]')?.dataset.k; if (k) tab('c', +k); });
     bindChart(anl.querySelector<HTMLElement>('.chart.adv')!, j => tab('c', snap(j)));
