@@ -18,8 +18,10 @@ export interface Fault {
   played: { san: string; uci: string; score: string; wp_before: number; wp_after: number; refut: string };
   /** Points de chances entre la réponse qui punit la faute et la suivante : grand, il n'y a qu'un coup à voir (core/calm.ts). */
   gap?: number;
-  /** Fautes d'ouverture : les coups à moins de 5 points du meilleur (en coordonnées), tous acceptés à l'exercice (core/early.ts). */
+  /** Les coups à moins de 5 points du meilleur (en coordonnées), tous acceptés à l'exercice. */
   good?: string[];
+  /** La chance (en %) de trouver un bon coup, et de trouver la réponse adverse, aux niveaux de core/loop.ts (Maia, scripts/maia.ts). */
+  lv?: number[]; lr?: number[];
 }
 /** `ph` : demi-coups où commencent le milieu de partie et la finale (d'après le matériel, voir core/phase.ts). */
 export interface GameStats { acc: number | null; loss: number; blunder: number; mistake: number; inacc: number; depth: number; ph?: [number | null, number | null] }

@@ -2,6 +2,8 @@
  * Passe Maia, après l'analyse de nuit : pour chaque partie déjà analysée par Stockfish et pas encore vue par Maia,
  * calcule à quel point chaque coup joué est probable à cinq niveaux (1100 à 2700), et l'envoie à l'API.
  * C'est la matière du profil « face à tes adversaires » (src/core/skill.ts).
+ * Puis, pour chaque faute : la chance de trouver un bon coup, et de trouver la réponse adverse, à cinq niveaux (src/core/loop.ts).
+ * C'est ce qui dit à l'app quelles positions sont à ta portée.
  *
  *   npx tsx scripts/maia.ts --user matt_chess00 --days 400 --max 400
  *   npx tsx scripts/maia.ts --input parties.json --out maia.json      (hors ligne : un tableau de parties au format Game)
@@ -11,8 +13,10 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 import { Maia3 } from 'maia3-js';
-import { replay } from '../src/core/analysis';
-import { uciOf } from '../src/core/chess';
+import { replay, type Fault } from '../src/core/analysis';
+import { Chess, tryMove, uciOf } from '../src/core/chess';
+import { afterFault, quietReply } from '../src/core/calm';
+import { LEVELS } from '../src/core/loop';
 import { MAIA_ELOS, packP } from '../src/core/skill';
 import type { Game } from '../src/core/types';
 
@@ -35,6 +39,25 @@ export async function maiaPass(maia: Maia3, g: Pick<Game, 'sans'>): Promise<numb
   return mp;
 }
 
+/** À quel niveau se trouvent le bon coup (`lv`) et, si elle est calme, la réponse qui punit (`lr`) : en %, un chiffre par niveau. */
+export async function levels(maia: Maia3, items: { f: Fault; sans: string[] }[]): Promise<{ id: string; lv: number[]; lr?: number[] }[]> {
+  const X = items.map(({ f, sans }) => { const prior = replay(sans).moves.slice(0, f.ply).map(uciOf), a = afterFault(f), san = quietReply(f), r = a && san ? tryMove(new Chess(a.fen), san) : null;
+    return { id: f.id, fen: f.fen, prior, good: [...new Set([f.best.uci, ...(f.good ?? [])])], lui: a && r ? { fen: a.fen, prior: [...prior, f.played.uci], want: uciOf(r) } : null }; }), out = X.map(x => ({ id: x.id, lv: [] as number[], ...(x.lui ? { lr: [] as number[] } : {}) }));
+  for (const elo of LEVELS) {
+    const ask = (l: { fen: string; prior: string[] }[]) => maia.predictBatch(l.map(x => ({ fen: x.fen, priorMoves: x.prior, selfElo: elo, oppoElo: elo })), { maxBatchSize: 64, topK: 0 }), pc = (v: number) => Math.max(0, Math.min(100, Math.round(100 * v)));
+    (await ask(X)).forEach((r, i) => out[i].lv.push(pc(X[i].good.reduce((a, u) => a + (r.moves.get(u) ?? 0), 0))));
+    const L = X.flatMap((x, i) => x.lui ? [{ ...x.lui, i }] : []); if (L.length) (await ask(L)).forEach((r, k) => out[L[k].i].lr!.push(pc(r.moves.get(L[k].want) ?? 0)));
+  }
+  return out;
+}
+/** Les fautes pas encore mesurées (une réanalyse les réécrit sans leur niveau). */
+async function faultPass(maia: Maia3): Promise<void> {
+  for (const user of users) { const u = encodeURIComponent(user), games = new Map((await call<Game[]>(`/api/games?user=${u}&since=${SINCE}`)).map(g => [g.id, g.sans]));
+    const need = (await call<Fault[]>(`/api/faults?user=${u}&since=${SINCE}`)).filter(f => !f.lv && games.get(f.game)?.length); let n = 0;
+    for (let i = 0; i < need.length; i += 50) { const r = await levels(maia, need.slice(i, i + 50).map(f => ({ f, sans: games.get(f.game)! }))); await call('/api/levels', { method: 'POST', body: JSON.stringify({ results: r.map(x => ({ user, ...x })) }) }); n += r.length; }
+    console.log(`${user} : niveau de ${n} faute(s)`); }
+}
+
 async function main() {
   const maia = new Maia3({ variant: '5m' }); await maia.load();
   const todo: { user: string; game: Game }[] = [];
@@ -53,6 +76,7 @@ async function main() {
   await flush(true);
   console.log(`Maia : ${done.length}/${list.length} en ${((Date.now() - t0) / 1000).toFixed(0)} s`);
   if (a.out) await writeFile(a.out, JSON.stringify(done));
+  if (API && !a.input) await faultPass(maia);
   if (list.length && !done.length) process.exit(1);
 }
 if (process.argv[1]?.endsWith('maia.ts')) main().catch(e => { console.error(e); process.exit(1); });

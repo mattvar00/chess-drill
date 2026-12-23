@@ -10,7 +10,6 @@ import type { Color, Game } from '../core/types';
 import { Board, miniFen } from '../ui/board';
 import { coachUnderBoard, coachSay, type Mood } from '../ui/coach';
 import { explorerSlot } from './explorer';
-import { exoSeg } from './wood';
 import { $, esc, icon, plural } from '../ui/dom';
 import { confetti } from '../ui/fx';
 import { SFX } from '../ui/sound';
@@ -227,7 +226,7 @@ const GROUPS: [Lesson['g'], string][] = [['Tours', 'Finales de tours'], ['Pions'
 /** La page Finales : tes parties qui se sont jouées en finale, puis les classiques. */
 export type EgTab = 'lecons' | 'jouees';
 /**
- * L'onglet Finales, en deux vues : les leçons (par type de finale), et tes finales jouées (lues par la table).
+ * Les finales (depuis l'axe Finale de Progrès), en deux vues : les leçons (par type de finale), et tes finales jouées (lues par la table).
  * L'action est dans le socle, en bas : la leçon à revoir ou la suivante, et tes fautes de finale à rejouer.
  */
 export function viewEndgames(root: HTMLElement, tab: EgTab = 'lecons'): () => void {
@@ -244,7 +243,7 @@ export function viewEndgames(root: HTMLElement, tab: EgTab = 'lecons'): () => vo
   const lessons = GROUPS.map(([g, title]) => `<section class="grp"><h2>${title}</h2><div class="surf card list">${LESSONS.filter(l => l.g === g).map(l => `<a class="rowi egrow" href="#/finales/${l.id}">${miniFen(l.fen, l.side).replace('class="mini"', 'class="mini cthumb"')}<span class="body"><b>${esc(l.titre)}</b><small>${esc(l.sub)}</small></span>${done(l.id) ? (isDue(l.id) ? '<span class="vdue">à revoir</span>' : `<span class="vok">${icon('check')}</span>`) : ''}${icon('chev', 'chev')}</a>`).join('')}</div></section>`).join('');
   const played = `<section class="grp"><p class="egrec" id="egrec"${rec.text ? '' : ' hidden'}>${esc(rec.text)}</p><div class="surf card list"><a class="rowi egrow" id="egm" href="${dm[0]?.href ?? '#'}"${dm.length ? '' : ' hidden'}><span class="ico">${icon('target')}</span><span class="body"><b>Tes fautes à rejouer</b><small>${plural(dm.length, 'position')}, jugées par la table</small></span>${icon('chev', 'chev')}</a>${gs.map((g, k) => { const f = endFen(g);
       return `<a class="rowi egrow${k >= 8 ? ' egmore' : ''}" href="#/finale/${encodeURIComponent(g.id)}">${miniFen(f, g.color).replace('class="mini"', 'class="mini cthumb"')}<span class="body"><b>${esc(material(f, g.color))}</b><small>${RES[g.res] ?? ''} contre ${esc(g.opp)} · ${dayOf(g.t)}</small></span>${icon('chev', 'chev')}</a>`; }).join('')}${gs.length > 8 ? `<button class="rowi egall" id="egall" type="button"><span class="body"><b>Voir les ${gs.length} finales</b></span>${icon('chev', 'chev')}</button>` : ''}</div></section>`;
-  root.innerHTML = `<header class="pagehead"><h1>${tab === 'jouees' ? 'Tes finales' : 'Exercices'}</h1></header>${tab === 'jouees' ? '<a class="quiet egback" href="#/finales">Retour aux leçons</a>' + played : exoSeg('finales') + hero + lessons + mine}`;
+  root.innerHTML = tab === 'jouees' ? played : hero + lessons + mine;
   root.querySelector('#egall')?.addEventListener('click', e => { (e.currentTarget as HTMLElement).closest('.list')!.classList.add('all'); });
   // les finales pas encore lues le sont en fond, une à la fois : le bilan se complète, et tes fautes entrent dans les révisions
   void (async () => { for (const g of rec.todo.slice(0, 6)) { if (dead || !(await endReport(g))) return; if (dead) return; const el = root.querySelector<HTMLElement>('#egrec'), t = endRecord().text; if (el && t) { el.textContent = t; el.hidden = false; }

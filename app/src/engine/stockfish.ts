@@ -6,7 +6,7 @@
  */
 import { cleanFen } from '../core/chess';
 
-export interface EngineResult { cp: number | null; mate: number | null; best: string | null; pv: string[]; alt: { uci: string; cp: number | null; mate: number | null } | null }
+export interface EngineResult { cp: number | null; mate: number | null; best: string | null; pv: string[]; alt: { uci: string; cp: number | null; mate: number | null } | null; lines?: { cp: number | null; mate: number | null; pv: string[] }[] }
 export const canThread = () => typeof SharedArrayBuffer !== 'undefined' && (globalThis as { crossOriginIsolated?: boolean }).crossOriginIsolated === true;
 const BASE = (import.meta as { env?: { BASE_URL?: string } }).env?.BASE_URL || './';
 
@@ -46,7 +46,7 @@ export class Engine {
           lines[k] = { cp, mate, pv: s.split(' pv ')[1].split(' ') };
           if (onInfo && k === 1) onInfo({ cp, mate, best: lines[1].pv[0] ?? null, pv: lines[1].pv, alt: null, depth: +((/ depth (\d+)/.exec(s) || [0, 0])[1]) });
         } else if (s.startsWith('bestmove')) { clearTimeout(wd); this.handler = null; const best = s.split(' ')[1]; const l = lines[1], a = lines[2];
-          res({ cp: l ? l.cp : 0, mate: l ? l.mate : null, best: best === '(none)' ? null : best, pv: l ? l.pv : [], alt: a ? { uci: a.pv[0], cp: a.cp, mate: a.mate } : null }); }
+          res({ cp: l ? l.cp : 0, mate: l ? l.mate : null, best: best === '(none)' ? null : best, pv: l ? l.pv : [], alt: a ? { uci: a.pv[0], cp: a.cp, mate: a.mate } : null, lines: Object.values(lines) }); }
       };
       this.w.postMessage('position fen ' + cleanFen(fen)); this.w.postMessage(`go depth ${depth} movetime ${movetime}`);
     });

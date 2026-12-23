@@ -1,17 +1,17 @@
 /**
  * L'onglet Ouvertures, bâti comme le débrief : on montre ce qui se passe dans tes parties, puis on joue.
  * - la liste : cinq positions où tes ouvertures dérapent, puis tes ouvertures (position habituelle, courbe moyenne, chances à la sortie) ;
- * - la page d'une ouverture : le film du dernier dérapage, « À toi de jouer », les autres films, puis ses lignes, une partie, tes parties.
+ * - la page d'une ouverture : le film du dernier dérapage, cinq positions à jouer, les autres films, puis ses lignes, une partie, tes parties.
  */
 import { registerFamilies, slipPlan, trunkRow } from './trunk';
 import { refBranch } from '../core/drill';
-import { Chess } from '../core/chess';
-import { earlyLeft, earlySet, isAsk, isEarly, meanCurve, usualFen, usualSlip } from '../core/early';
+import { isEarly, meanCurve, usualFen, usualSlip } from '../core/early';
 import type { Fault } from '../core/analysis';
 import type { Moment } from '../core/debrief';
-import { miniBoard, miniFen } from '../ui/board';
+import { miniFen } from '../ui/board';
 import { CURVE_INK, curveOf } from './debrief';
 import { playInline, slipMoment } from './film';
+import { loopUrl, pick, playCard } from './loop';
 import { keyMoment, myWp } from '../core/stats';
 import { PHASE_LABEL, type Phase } from '../core/phase';
 import type { Bloc, Game, System } from '../core/types';
@@ -90,31 +90,24 @@ export function viewOpeningList(root: HTMLElement) {
         <div class="surf rp-card">${rare.map(r => `<a class="rp-mini" href="#/o/${r.s.id}"><b>${esc(famName(r.s))}</b><small>${r.gs.length ? plural(r.gs.length, 'partie') : 'pas encore jouée'}</small>${icon('chev', 'chev')}</a>`).join('')}</div></details>` : ''}`;
     root.querySelectorAll<HTMLButtonElement>('#rpSide button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.side === side)));
   };
-  root.innerHTML = `${CURVE_INK}${atoiCard(null, '#/rep')}<section class="rp"><h2 class="op-h">Tes ouvertures</h2><div class="seg rp-side" id="rpSide" role="group" aria-label="Camp"><button type="button" data-side="w">Avec les Blancs</button><button type="button" data-side="b">Avec les Noirs</button></div><div id="rpBody"></div></section>`;
+  root.innerHTML = `${CURVE_INK}${playCard({ axis: 'ouverture' }, '#/rep', 'Là où ça dérape', 'Cinq positions sorties de tes ouvertures. Trouve mieux que ce que tu as joué.')}<section class="rp"><h2 class="op-h">Tes ouvertures</h2><div class="seg rp-side" id="rpSide" role="group" aria-label="Camp"><button type="button" data-side="w">Avec les Blancs</button><button type="button" data-side="b">Avec les Noirs</button></div><div id="rpBody"></div></section>`;
   $('#rpSide', root).addEventListener('click', e => { const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-side]'); if (!b || b.dataset.side === side) return;
     side = b.dataset.side as 'w' | 'b'; try { localStorage.setItem(SIDE_KEY, side); } catch { /* pas de stockage */ } draw(); });
   draw();
 }
-/** La carte qui lance « À toi de jouer », la même que celle d'« À lui de jouer » dans Exercices. */
-function atoiCard(sysId: string | null, back: string): string {
-  const pool = slipsIn(sysId), set = earlySet(pool, store.state.fault, f => openingOfGame(f.game)); if (!set.length) return '';
-  const total = pool.filter(isAsk).length, seen = total - earlyLeft(pool, store.state.fault);
-  return `<section class="surf today"><div class="today-top"><div class="today-text"><h2>Là où ça dérape</h2><p>Cinq positions sorties de tes ouvertures. Trouve mieux que ce que tu as joué.</p><p class="nextline">${seen ? `${seen} vues sur ${total}` : `${plural(total, 'position')} de tes parties`}</p></div>${miniBoard(new Chess(set[0].fen), set[0].side)}</div><a class="btn pri block" href="#/atoi?r=${encodeURIComponent(back)}">Commencer</a></section>`;
-}
-
 /**
- * La page d'une ouverture, comme une journée de parties : le film de ton dernier dérapage, une phrase, « À toi de jouer », les autres
+ * La page d'une ouverture, comme une journée de parties : le film de ton dernier dérapage, une phrase, cinq positions à jouer, les autres
  * dérapages à toucher, puis le reste en trois lignes (tes lignes, jouer, tes parties).
  */
 export function viewOpeningHome(root: HTMLElement, sysId: string): void {
-  const fam = familyOf(sysId)!, id = fam.list[0].id, by = gamesBySys(), games = fam.list.flatMap(x => by.get(x.id) ?? []).sort((a, b) => b.t - a.t), reel = slipReel(id), w = meanCurve(games), pool = slipsIn(id), set = earlySet(pool, store.state.fault, () => null), late = usualSlip(pool), here = encodeURIComponent(`#/o/${id}`), t = trunkRow(fam.list.map(x => x.id)), slip = slipPlan(fam.list.map(x => x.id));
+  const fam = familyOf(sysId)!, id = fam.list[0].id, by = gamesBySys(), games = fam.list.flatMap(x => by.get(x.id) ?? []).sort((a, b) => b.t - a.t), reel = slipReel(id), w = meanCurve(games), pool = slipsIn(id), set = pick({ sys: id }, 1), late = usualSlip(pool), from = `#/o/${id}`, here = encodeURIComponent(from), t = trunkRow(fam.list.map(x => x.id)), slip = slipPlan(fam.list.map(x => x.id));
   const film = (gid: string) => `#/accrocs?o=${id}&g=${encodeURIComponent(gid)}`, r0 = reel[0], n = (f: Fault) => `${f.move_no}${f.move_no === 1 ? 'er' : 'ᵉ'} coup`;
   const row = (href: string, ic: string, a: string, b: string) => `<a class="rowi" href="${href}"><span class="ico">${icon(ic)}</span><span class="body"><b>${a}</b><small>${b}</small></span>${icon('chev', 'chev')}</a>`;
   root.innerHTML = `${CURVE_INK}<section class="dy ohome">
       ${r0 ? `<a class="poster" href="${film(r0.g.id)}" aria-label="Le film en grand : contre ${esc(r0.g.opp)}, ${n(r0.f)}"><b class="po-h">Contre ${esc(r0.g.opp)}, ${n(r0.f)}</b><span class="fl-stage" id="slip"></span></a>` : ''}
       <p class="dy-w">${w ? `Tu en sors à ${Math.round(w[w.length - 1])} %.` : 'Pas encore de partie.'}</p>
       ${w ? `<p class="dy-w2">En moyenne après douze coups, sur ${plural(games.length, 'partie')}.${late != null ? ` Quand ça dérape, c'est plutôt vers le ${Math.floor(late / 2) + 1}ᵉ coup.` : ''}</p>` : ''}
-      ${set.length ? `<a class="btn pri block" href="#/atoi?o=${id}&r=${here}">À toi de jouer</a>` : ''}
+      ${set.length ? `<a class="btn pri block" href="${loopUrl({ sys: id }, from)}">Jouer 5 positions</a>` : ''}
       ${reel.length > 1 ? `<div class="cvgrid">${reel.slice(0, 8).map((x, i) => `<a class="cvt r-${x.g.res}" style="--i:${i}" href="${film(x.g.id)}" aria-label="Contre ${esc(x.g.opp)}, ${n(x.f)}">${curveOf(myWp(x.g)!.slice(0, 31), x.f.ply + 1)}<span>${x.f.move_no}ᵉ</span></a>`).join('')}</div>
       <p class="dy-k">Tes derniers dérapages, et leur coup. Touche une courbe pour voir le film.</p>` : ''}
     </section>
@@ -162,14 +155,12 @@ export function viewOpeningPage(root: HTMLElement, sysId: string, tab: OTab = 'c
     const phOf = new Map<string, Phase>(); for (const k of PHS) for (const g of ph[k]) phOf.set(g.id, k);
     const grow = (g: Game) => { const k = keyMoment(g);
       return `<a class="orow" href="${keyUrl(g, here + '?v=parties')}">${spark(g)}<span class="ot"><b>${esc(g.opp)}</b><small>${dateFr(g.t)}${k ? ` · ${Math.floor(k.ply / 2) + 1}${k.ply % 2 ? '…' : '.'}${esc(k.san)}, ${k.before} → ${k.after} %` : ''}</small></span><i class="ores ${g.res}"></i></a>`; };
-    const ids = new Set(games.map(g => g.id)), faults = store.faults.filter(f => ids.has(f.game)).length;
     wrap(`<div class="op">${nPh ? `<h2 class="oh">Tes ${plural(nPh, 'défaite')}, par phase</h2>
       <div class="ophases" id="ophases">${PHS.filter(k => ph[k].length).map(k => `<button type="button" data-ph="${k}" class="${k}" style="flex-grow:${ph[k].length}" aria-label="${PHASE_LABEL[k]} : ${plural(ph[k].length, 'défaite')}">${ph[k].length}</button>`).join('')}</div>
       <div class="olegend">${PHS.map(k => `<span><i class="${k}"></i>${PHASE_LABEL[k].replace(' de partie', '')} ${ph[k].length}</span>`).join('')}</div>` : ''}
       <div class="odots" id="odots">${games.map(g => `<a href="${keyUrl(g, here + '?v=parties')}" class="${g.res}" data-ph="${phOf.get(g.id) ?? ''}" aria-label="${esc(g.opp)}, ${dateFr(g.t)}"></a>`).join('')}</div>
       <div class="olegend"><span><i class="W"></i>gagnée</span><span><i class="L"></i>perdue</span><span><i class="D"></i>nulle</span></div>
-      <div id="glist" class="surf ocard">${games.slice(0, 5).map(grow).join('')}</div>
-      ${faults ? `<a class="btn block ofaults" href="#/wood?o=${list.map(x => x.id).join(',')}&r=${encodeURIComponent(here + '?v=parties')}">Rejouer mes ${plural(faults, 'faute')} ici</a>` : ''}</div>`);
+      <div id="glist" class="surf ocard">${games.slice(0, 5).map(grow).join('')}</div></div>`);
     const P = root.querySelector<HTMLElement>('#ophases'), D = $('#odots', root), L = $('#glist', root);
     P?.addEventListener('click', e => { const bt = (e.target as HTMLElement).closest<HTMLElement>('[data-ph]'); if (!bt) return;
       const on = bt.classList.contains('on'); P.querySelectorAll('button').forEach(x => x.classList.remove('on')); P.classList.toggle('pick', !on); D.classList.toggle('pick', !on);

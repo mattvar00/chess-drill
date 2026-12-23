@@ -108,7 +108,7 @@ async function api(req: Request, env: Env, ctx: ExecutionContext, url: URL): Pro
   if (p === '/api/explorer' && req.method === 'GET') return explorer(url, env, ctx);
   if (p === '/api/health') return json({ ok: true });
   const account = 'me';
-  if (req.method === 'POST' && (p === '/api/ingest' || p === '/api/maia' || p === '/api/analyse-now' || p === '/api/follows') && !authed(req, env)) return err('non autorisé', 401);
+  if (req.method === 'POST' && (p === '/api/ingest' || p === '/api/maia' || p === '/api/levels' || p === '/api/analyse-now' || p === '/api/follows') && !authed(req, env)) return err('non autorisé', 401);
   const user = lower(q.get('user')), since = +(q.get('since') || 0);
 
   if (p === '/api/follows' && req.method === 'GET')
@@ -132,6 +132,15 @@ async function api(req: Request, env: Env, ctx: ExecutionContext, url: URL): Pro
       stmts.push(env.DB.prepare('UPDATE games SET updated = ? WHERE username = ? AND id = ? AND EXISTS (SELECT 1 FROM analyses a WHERE a.username = games.username AND a.game_id = games.id)').bind(now, u, r.id)); }
     if (stmts.length) await env.DB.batch(stmts);
     return json({ ok: true, games: res.length });
+  }
+  if (p === '/api/levels' && req.method === 'POST') {   // à quel niveau chaque faute se trouve (Maia) : ajouté à la faute, et sa partie est marquée modifiée
+    const res = ((await req.json()) as { results?: { user?: string; id?: string; lv?: unknown; lr?: unknown }[] }).results; if (!Array.isArray(res) || res.length > 100) return err('results manquant (100 au plus)', 400);
+    const ok = (l: unknown) => Array.isArray(l) && l.length === 5 && l.every(v => Number.isInteger(v) && v >= 0 && v <= 100), now = Date.now(), stmts: D1PreparedStatement[] = [];
+    for (const r of res) { const u = lower(r.user ?? null); if (!u || typeof r.id !== 'string' || !ok(r.lv) || (r.lr != null && !ok(r.lr))) return err('entrée invalide', 400);
+      stmts.push(env.DB.prepare(`UPDATE faults SET data = json_set(data, '$.lv', json(?1)${r.lr ? ", '$.lr', json(?4)" : ''}) WHERE username = ?2 AND id = ?3`).bind(JSON.stringify(r.lv), u, r.id, ...(r.lr ? [JSON.stringify(r.lr)] : [])));
+      stmts.push(env.DB.prepare('UPDATE games SET updated = ?1 WHERE username = ?2 AND id = (SELECT game_id FROM faults WHERE username = ?2 AND id = ?3)').bind(now, u, r.id)); }
+    if (stmts.length) await env.DB.batch(stmts);
+    return json({ ok: true, faults: res.length });
   }
   if (p === '/api/analyse-now' && req.method === 'POST') return analyseNow(env, account, lower(((await req.json().catch(() => ({}))) as { username?: string }).username ?? null));
 

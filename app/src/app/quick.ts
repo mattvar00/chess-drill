@@ -16,7 +16,7 @@ const DEPTH = 13, TIME = 200, DEEP = 17, DEEP_TIME = 500;
 /** Une baisse vue à la première passe mérite une vérification à partir de ce nombre de points ; au plus tant de coups par partie. */
 const DOUBT = 6, CHECKS = 5;
 /** Où le moteur sert déjà à jouer : l'analyse attend son tour. */
-const BUSY = /^#\/(arena|atoi|calme|film|conclure|finales?\/|explorer|wood\/go|partie\/[^/]+\/refaire)/;
+const BUSY = /^#\/(arena|jouer|film|conclure|finales?\/|explorer)/;
 export const DEBRIEF = 'cd:debrief';
 const tell = () => window.dispatchEvent(new Event(DEBRIEF));
 const wait = (ms: number) => new Promise(r => setTimeout(r, ms));
@@ -37,6 +37,9 @@ async function analyseOne(g: Game, E: Engine): Promise<void> {
   for (const p of [...(m ? [m.ply] : []), ...drops.map(x => x.i)]) { at.add(p); at.add(p + 1); }
   for (const i of at) if (!ev[i].end) ev[i] = await E.eval(fens[i], DEEP, DEEP_TIME);
   const { r, game } = withWp(g, ev, DEPTH);
+  // les coups aussi bons que le meilleur : le film et l'exercice les acceptent
+  for (const f of r.faults) { const me = (x: { cp: number | null; mate: number | null }) => { const w = winPct(x.cp, x.mate); return f.side === 'w' ? w : 100 - w; }, L = (await E.eval(f.fen, DEEP, DEEP_TIME, 6)).lines ?? [], top = Math.max(...L.map(me));
+    if (L.length) f.good = L.filter(l => top - me(l) <= 5 && l.pv[0] !== f.played.uci).map(l => l.pv[0]); }
   // la partie a pu arriver entre-temps avec l'analyse de la nuit : elle gagne
   if (store.games.find(x => x.id === g.id)?.st) return;
   await addGames([game]); await addFaults(r.faults);

@@ -8,27 +8,26 @@ import { mountFilm } from './app/film';
 import './styles.css';
 import { $, esc, icon } from './ui/dom';
 import { setSound, setSoundSet } from './ui/sound';
-import { BR, REP, loadStore, store, woodCur } from './app/store';
+import { BR, REP, loadStore, store } from './app/store';
 import { viewHome } from './app/views';
 import { viewSettings } from './app/settings';
-import { mountExercise, viewWood } from './app/wood';
-import { mountCalm } from './app/calm';
-import { mountAtoi } from './app/atoi';
+import { mountLoop, type Scope } from './app/loop';
+import { VS_AXES } from './core/versus';
 import { endSession } from './app/session';
 import { sync } from './app/api';
 import { DEBRIEF, refreshGames } from './app/quick';
 import { viewDebrief, viewReel } from './app/debrief';
 import { applyLook, restoreLook } from './app/theme';
-import { errorsOf, gameUrl, mountReview, retryFault, reviewTitle, viewGames } from './app/games';
-import { LESSONS, endDue, endgameStart, lessonDrill, mountDrill, turnDrill, viewCourse, viewEndgame, viewEndgames } from './app/endgame';
+import { mountReview, reviewTitle, viewGames } from './app/games';
+import { LESSONS, endgameStart, lessonDrill, mountDrill, turnDrill, viewCourse, viewEndgame, viewEndgames } from './app/endgame';
 import { isCalm } from './core/calm';
 import { mountFreeExplorer, mountTool, setTool } from './app/explorer';
 import { courseNow, viewLessonEnd } from './app/path';
 
 restoreLook();
-/** Quatre onglets : mes parties, mes ouvertures, m'exercer (fautes et finales), où j'en suis. */
-const TABS = [['#/', 'Parties', 'home'], ['#/rep', 'Ouvertures', 'book'], ['#/wood', 'Exercices', 'target'], ['#/progres', 'Progrès', 'chart']] as const;
-const TRAIN = '#/rep', WOOD = '#/wood', FIN = WOOD, PROG = '#/progres';
+/** Trois onglets : mes parties, mes ouvertures, où j'en suis. S'exercer n'est pas un endroit : on joue depuis chacun des trois. */
+const TABS = [['#/', 'Parties', 'home'], ['#/rep', 'Ouvertures', 'book'], ['#/progres', 'Progrès', 'chart']] as const;
+const TRAIN = '#/rep', PROG = '#/progres', FIN = PROG;
 document.getElementById('app')!.innerHTML = `
   <header class="top" id="top" hidden><a class="back" id="back" aria-label="Retour">${icon('back')}</a><div class="htitle"><b id="title"></b><small id="subtitle"></small></div><span class="hright" id="hright"></span><button class="xtool" id="xtool" type="button" hidden>${icon('branch')}<span>Explorer</span></button></header>
   <main id="view" tabindex="-1"></main>
@@ -55,8 +54,6 @@ function shell(title: string, sub: string, backHref: string | null, tab: string 
   const fit = quit || kind === 'review';
   $('#tabs').hidden = !tab || quit; document.body.classList.toggle('focus', kind !== 'page'); document.body.classList.toggle('withtabs', !quit && !!tab); document.body.classList.toggle('fit', fit);
   document.querySelectorAll<HTMLAnchorElement>('#tabs a').forEach(a => { if (a.getAttribute('href') === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-  // un point sur l'onglet Exercices quand une faute ou une leçon est à revoir
-  try { document.querySelector('#tabs a[href="#/wood"]')?.classList.toggle('dot', !!endDue()); } catch { /* état pas encore chargé */ }
 }
 /** Retour : la page d'où l'on vient quand elle est passée dans l'adresse (`r`), sinon `dflt`. */
 const backOf = (q: URLSearchParams, dflt: string) => { const r = q.get('r'); return r && r.startsWith('#/') ? r : dflt; };
@@ -82,17 +79,6 @@ function routeTo() {
     if (p[2] === 'drill') { location.replace(`#/seance?l=${br.id}`); return; }
     shell(famTitle(sys.titre), 'Voir la ligne', back, null, '', 'session');   // le nom de la ligne, c'est le coach qui le dit
     cleanup = viewLine(view, br.id, back, +(q.get('k') ?? 0) || 0);
-  } else if (p[0] === 'partie' && p[1] && p[2] === 'refaire') {
-    const id = decodeURIComponent(p[1]), ply = +p[3], f = retryFault(id, ply), r = q.get('r') ?? undefined;
-    // `s` : tes erreurs de la partie à la suite, puis retour à son analyse
-    const L = q.has('s') ? errorsOf(id) : [], k = L.indexOf(ply), backTo = gameUrl(id, k >= 0 ? undefined : ply + 1, r);
-    const next = k >= 0 && k + 1 < L.length ? `#/partie/${encodeURIComponent(id)}/refaire/${L[k + 1]}?${q}` : undefined;
-    if (!f) { location.replace(backTo); return; }
-    endSession(); shell('Le bon coup', '', backTo, null, '', 'session');
-    cleanup = mountExercise(view, (title, sub, clock) => {
-      $('#title').textContent = title; $('#subtitle').textContent = sub;
-      $('#hright').innerHTML = clock ? `<span class="pill clock surf">${icon('clock')}${esc(clock)}</span>` : '';
-    }, { fault: f, back: backTo, next, label: k >= 0 && L.length > 1 ? `Erreur ${k + 1} sur ${L.length}` : undefined });
   } else if (p[0] === 'partie' && p[1]) {
     endSession(); const id = decodeURIComponent(p[1]), r = q.get('r'), backTo = r && r.startsWith('#/') ? r : PROG, [t, sub] = reviewTitle(id);
     shell(t, sub, backTo, PROG, '', 'review'); cleanup = mountReview(view, id, q.has('i') ? +q.get('i')! : null, backTo);
@@ -109,32 +95,16 @@ function routeTo() {
     endSession(); const backTo = backOf(q, `#/o/${p[1]}`);
     shell('Jouer', '', backTo, TRAIN, '', 'session');
     cleanup = mountArena(view, p[1], store.games.find(x => x.id === q.get('g')) ?? null, backTo, (t, sub) => { $('#title').textContent = t; $('#subtitle').textContent = sub; });
-  } else if (p[0] === 'afaute' && p[1]) {
-    const f = store.faults.find(x => x.id === decodeURIComponent(p[1])), sysId = f?.game.split(':')[1], backTo = sysId ? `#/o/${sysId}` : WOOD;
-    if (!f) { location.replace(WOOD); return; }
-    endSession(); shell('Le bon coup', '', backTo, null, '', 'session');
-    cleanup = mountExercise(view, (title, sub, clock) => {
-      $('#title').textContent = title; $('#subtitle').textContent = sub;
-      $('#hright').innerHTML = clock ? `<span class="pill clock surf">${icon('clock')}${esc(clock)}</span>` : '';
-    }, { fault: f, back: backTo });
   } else if (p[0] === 'plan' || p[0] === 'plans' || p[0] === 'structure' || p[0] === 'structures') {
     location.replace('#/rep'); return;   // les anciens plans vivent maintenant dans les cours, au chapitre « Le milieu de jeu »
-  } else if (p[0] === 'calme') {
-    const backTo = backOf(q, WOOD); endSession(); shell('À lui de jouer', '', backTo, null, '', 'session');
-    cleanup = mountCalm(view, backTo, (sub, count) => { $('#subtitle').textContent = sub; $('#hright').innerHTML = count ? `<span class="dbn">${count}</span>` : ''; });
-  } else if (p[0] === 'atoi') {
-    const o = q.get('o'), backTo = backOf(q, TRAIN); endSession(); shell('À toi de jouer', '', backTo, null, '', 'session');
-    cleanup = mountAtoi(view, o, backTo, (sub, count) => { $('#subtitle').textContent = sub; $('#hright').innerHTML = count ? `<span class="dbn">${count}</span>` : ''; });
+  } else if (p[0] === 'jouer') {
+    const a = q.get('a'), scope: Scope = { axis: VS_AXES.find(x => x[0] === a)?.[0], sys: q.get('o') ?? undefined, ids: q.get('f')?.split(',') }, backTo = backOf(q, '#/'); endSession(); shell('À toi de jouer', '', backTo, null, '', 'session');
+    cleanup = mountLoop(view, scope, backTo, (t, sub, count) => { $('#title').textContent = t; $('#subtitle').textContent = sub; $('#hright').innerHTML = count ? `<span class="dbn">${count}</span>` : ''; });
+  } else if (['wood', 'calme', 'atoi'].includes(p[0])) { location.replace(p[0] === 'wood' ? PROG : '#/jouer');   // les anciennes adresses
   } else if (p[0] === 'accrocs' && q.get('o')) {
     const o = q.get('o')!, fam = familySystems(o); if (!fam.length) { location.replace(TRAIN); return; }
     endSession(); shell(famTitle(fam[0].titre), '', `#/o/${o}`, TRAIN);
     cleanup = viewReel(view, slipReel(o), q.get('g'), id => `#/accrocs?o=${o}&g=${encodeURIComponent(id)}`, (i, n) => { $('#hright').innerHTML = `<span class="dbn">${i} sur ${n}</span>`; });
-  } else if (p[0] === 'wood' && p[1] === 'go') {
-    endSession(); shell('Fautes à rejouer', '', woodCur()?.back ?? '#/wood', null, '', 'session');
-    cleanup = mountExercise(view, (title, sub, clock) => {
-      $('#title').textContent = title; $('#subtitle').textContent = sub;
-      $('#hright').innerHTML = clock ? `<span class="pill clock surf">${icon('clock')}${esc(clock)}</span>` : '';
-    });
   } else {
     if (p[0] !== 'plans') endSession();   // les plans se consultent entre deux variantes sans quitter le cours
     const bloc = p[0] === 'rep' ? REP.blocs.find(b => b.id === p[1]) : undefined, sys = bloc?.systemes.find(s => s.id === p[2]);
@@ -167,14 +137,13 @@ function routeTo() {
     else if (p[0] === 'finales' && p[1] && LESSONS.some(l => l.id === p[1])) { const l = LESSONS.find(x => x.id === p[1])!;
       if (p[2]) { const d = lessonDrill(l, +p[2] || 1); shell(l.titre, `${l.goal === 'w' ? 'À toi de gagner' : 'À toi de tenir la nulle'} · ${d.step}`, '#/finales', FIN, '', 'session'); cleanup = mountDrill(view, d); }
       else { shell(l.titre, 'Le cours', '#/finales', FIN, '', 'session'); cleanup = viewCourse(view, l); } }
-    else if (p[0] === 'finales') { shell('Finales', '', null, FIN); cleanup = viewEndgames(view, q.get('v') === 'jouees' ? 'jouees' : 'lecons'); }
+    else if (p[0] === 'finales') { const mine = q.get('v') === 'jouees'; shell(mine ? 'Tes finales jouées' : 'Finales', '', mine ? '#/finales' : PROG, FIN); cleanup = viewEndgames(view, mine ? 'jouees' : 'lecons'); }
     else if (p[0] === 'finale' && p[1]) { const g = store.games.find(x => x.id === decodeURIComponent(p[1])), back = `#/finale/${p[1]}`;
       if (!g) { location.replace('#/finales'); return; }
       if (p[2]) { shell('Rejoue ce moment', `contre ${g.opp}`, back, FIN, '', 'session'); let off = () => { /* pas encore monté */ }, gone = false; cleanup = () => { gone = true; off(); };
         turnDrill(g, +p[2]).then(d => { if (gone) return; if (!d) { location.replace(back); return; } off = mountDrill(view, d); }); }
       else { shell('Ta finale', `contre ${g.opp}`, '#/finales', FIN); cleanup = viewEndgame(view, g); } }
     else if (p[0] === 'lecon') { shell('Bilan', '', null, null); viewLessonEnd(view); }
-    else if (p[0] === 'wood') { const v = q.get('v'), by = v === 'type' ? 'Par type de faute' : ''; shell(by || 'Exercices', '', by ? WOOD : q.get('r') ? backOf(q, WOOD) : null, WOOD); viewWood(view, q); }
     else if (p[0] === 'explorer') { const back = backOf(q, TRAIN); shell('Explorer une position', q.get('fen') ? 'Le moteur montre le meilleur coup' : '', back, TRAIN, '', 'board');
       cleanup = mountFreeExplorer(view, back, false, q.get('fen') ?? undefined, q.get('o') === 'b' ? 'b' : 'w'); }
     else if (p[0] === 'progres' || p[0] === 'parties') { const v = q.get('v'), tab = p[0] === 'parties' || v === 'parties' ? 'parties' : 'bilan';
@@ -186,7 +155,7 @@ function routeTo() {
   window.scrollTo(0, 0);
 }
 
-/** Prépare en tâche de fond ce que Progrès, Finales et Exercices calculent sur chaque partie ou chaque faute, pour qu'ouvrir ces pages soit immédiat. */
+/** Prépare en tâche de fond ce que Progrès, Finales et les exercices calculent sur chaque partie ou chaque faute, pour qu'ouvrir ces pages soit immédiat. */
 function warm() {
   const list = [...store.games].sort((a, b) => b.t - a.t), quiet = [...store.faults]; let i = 0;
   // par tranches courtes, pour ne jamais bloquer un appui
@@ -200,7 +169,7 @@ async function boot() {
   window.addEventListener('hashchange', route); route(); warm();
   // Nouvelles parties et progression des autres appareils : on rafraîchit l'écran d'accueil si quelque chose est arrivé.
   // (seulement sur les écrans de liste : une revue ou un exercice en cours n'est pas interrompu)
-  sync().then(r => { if (r.games) warm(); if ((r.games || r.lines) && /^(#\/?)?(rep|wood|parties|progres|entrainer|structures|plans)?$/.test(location.hash)) route(); }).catch(() => { /* hors ligne : l'app reste utilisable */ });
+  sync().then(r => { if (r.games) warm(); if ((r.games || r.lines) && /^(#\/?)?(rep|parties|progres)?$/.test(location.hash)) route(); }).catch(() => { /* hors ligne : l'app reste utilisable */ });
   // Tes dernières parties Chess.com, puis leur analyse sur l'appareil, sans attendre la nuit : à l'ouverture et quand tu reviens dans l'app.
   const listed = () => /^(#\/?)?(progres|parties|finales)?$/.test(location.hash);
   window.addEventListener(DEBRIEF, () => { if (/^(#\/?)?$/.test(location.hash)) viewHome(view); });

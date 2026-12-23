@@ -10,9 +10,7 @@ import { nomTitle, variantTitle } from '../core/names';
 import { Chess } from '../core/chess';
 import { BR, store } from './store';
 import { lineUrl, startSession } from './session';
-import { calmSet } from '../core/calm';
-import { earlySet } from '../core/early';
-import { slipsIn } from './openings';
+import { playCard } from './loop';
 import { gameRow } from './games';
 import { dayPage, playedDays } from './debrief';
 import { arenaUrl, troubleOf } from './arena';
@@ -24,20 +22,18 @@ const go = (label: string, pool: string[], back: string) => { location.hash = st
 const chev = icon('chev', 'chev');
 
 /**
- * L'accueil : ta dernière journée de parties (ou une plus ancienne, `j`), puis ce que tu peux faire ensuite : au plus trois lignes,
- * l'ouverture du jour à refaire s'il y en a une, « À toi de jouer » et « À lui de jouer ».
+ * L'accueil : ta dernière journée de parties (ou une plus ancienne, `j`), puis cinq positions à jouer, et l'ouverture du jour à refaire
+ * s'il y en a une.
  */
 export function viewHome(root: HTMLElement, j = 0) {
   const tools = `<a class="hicon" href="#/reglages" aria-label="Réglages">${icon('sliders')}</a>`, rows: string[] = [];
   const row = (href: string, board: string, title: string, sub: string) => `<a class="rowi" href="${href}">${board}<span class="body"><b>${esc(title)}</b><small>${sub}</small></span>${chev}</a>`;
-  const fa = calmSet(store.faults, store.state.fault, 1), ea = earlySet(slipsIn(null), store.state.fault, () => null, 1);
   // l'ouverture qui a le plus mal tourné ce jour-là, à rejouer contre les mêmes coups
   const tr = troubleOf(playedDays()[j] ?? []);
   if (tr) { const c = new Chess(); for (const m of tr.g.sans.slice(0, 16)) { try { c.move(m); } catch { break; } }
     rows.push(row(arenaUrl(tr.sys, tr.g.id, '#/'), miniBoard(c, tr.g.color), 'Refaire ton ouverture', `${esc(tr.name)}, sorti à ${tr.w} % contre ${esc(tr.g.opp)}`)); }
-  if (ea.length) rows.push(row('#/atoi?r=%23%2F', miniBoard(new Chess(ea[0].fen), ea[0].side), 'À toi de jouer', 'Là où tes ouvertures dérapent'));
-  if (fa.length) rows.push(row('#/calme?r=%23%2F', miniBoard(new Chess(fa[0].fen), fa[0].side), 'À lui de jouer', 'Vois le coup calme avant lui'));
-  const next = rows.length ? `<section class="grp dy-next"><h2>Ensuite</h2><div class="surf card list">${rows.join('')}</div></section>` : '';
+  // rejouer, puis l'ouverture du jour s'il y en a une à refaire
+  const play = playCard({}, '#/', 'À toi de jouer', 'Cinq moments de tes parties, choisis à ta portée.'), next = play || rows.length ? `<section class="grp dy-next">${play}${rows.length ? `<div class="surf card list">${rows.join('')}</div>` : ''}</section>` : '';
   if (!playedDays().length) { root.innerHTML = `<header class="pagehead dy-h"><h1>Tes parties</h1><span class="dy-t">${tools}</span></header><section class="empty"><p>Tes parties apparaîtront ici juste après les avoir jouées sur Chess.com.</p></section>${next}`; return; }
   dayPage(root, j, next, tools);
 }
@@ -57,7 +53,6 @@ export function viewSystem(root: HTMLElement, bloc: Bloc, sys: System, tab: Cour
   const u = unitFor(bloc, sys), known = knownLines(u, store.state.br);
   const own = ownLines(sys);
   const devs = recentDeviations(store.games, store.state.fixed, BR, Date.now(), 60, 10).filter(g => BR[refBranch(g, BR)!]?.sys.id === sys.id).slice(0, 3);
-  const gids = new Set(played.map(g => g.id)), nFaults = store.faults.filter(f => gids.has(f.game)).length;
   // un cours : les lignes sous le nom de leur chapitre (une case du chemin), avec leur rôle ; sinon une seule liste
   const chapters = chaptersOf(own.filter(b => !b.type)), rest = own.filter(b => b.type);
   const groups: { name: string; lines: Branch[] }[] = chapters ? [...chapters, ...(rest.length ? [{ name: 'Tirées de tes parties', lines: rest }] : [])] : [{ name: '', lines: own }];
@@ -73,8 +68,7 @@ export function viewSystem(root: HTMLElement, bloc: Bloc, sys: System, tab: Cour
     ${pathBlock(u)}${courseDock(u)}
     ${devs.length ? `<section class="grp fix"><h2>À corriger : quittée en partie</h2><div class="surf card list">${devs.map(g => devRow(g)).join('')}</div></section>` : ''}
     ${plusIds.length ? (u.promoted ? `<button class="surf card lk1" id="bPlus"><b>Pour aller plus loin</b><span class="dim">${plusLeft.length ? plural(plusLeft.length, 'variante rare', 'variantes rares') : 'tout est su'}</span>${chev}</button>` : `<p class="pnote plusnote">Pour aller plus loin : ${plural(plusIds.length, 'variante rare', 'variantes rares')}, après la dame.</p>`) : ''}
-    <details class="others allv morec"><summary>Plus : toutes les variantes, tes fautes, tes parties</summary>
-    ${nFaults ? `<a class="surf card lk1" href="#/wood?o=${sys.id}&r=${encodeURIComponent(back)}"><b>Tes fautes dans cette ouverture</b><span class="dim">${nFaults}</span>${chev}</a>` : ''}
+    <details class="others allv morec"><summary>Plus : toutes les variantes, tes parties</summary>
     <h3 class="chap">Toutes les variantes</h3>${groups.map(g => { const cn = commonNom(g.lines); return `${g.name ? `<h3 class="chap">${esc(cn ? nomTitle(cn) : g.name.split(' : ')[0])}</h3>` : ''}<div class="surf card list">${g.lines.map(b => row(b, cn)).join('')}</div>`; }).join('')}
       <button class="quiet" id="bDrill">Rejouer les ${own.length} variantes à la suite</button>
     ${played.length ? `<section class="grp"><h2>Tes dernières parties dans cette ouverture</h2>${inYourGames(sys)}<div class="surf card list">${played.slice(0, 5).map(g => gameRow(g, back)).join('')}</div></section>` : ''}</details>`;

@@ -19,14 +19,26 @@ Je joue un coup moins de 10 secondes après avoir ouvert l'app.
 
 - **Parties** : le film de ma dernière partie.
 - **Ouvertures** : « À toi de jouer », les positions où mes ouvertures dérapent.
-- **Exercices** : « À lui de jouer », puis une finale.
-- **Progrès** : ma carte joueur. Je touche un axe du radar, il s'explique et ouvre son exercice.
+- **Progrès** : ma carte joueur. Je touche un axe du radar, il s'explique et ouvre cinq positions.
 
-La page d'une ouverture, dans cet ordre : le film de mon dernier dérapage, où j'en suis à la sortie, « À toi de jouer » dans cette ouverture, les autres dérapages en film, puis trois lignes : ses lignes (méthode Chessreps), la jouer (Arena), mes parties.
+La page d'une ouverture, dans cet ordre : le film de mon dernier dérapage, où j'en suis à la sortie, cinq positions à jouer dans cette ouverture, les autres dérapages en film, puis trois lignes : ses lignes (méthode Chessreps), la jouer (Arena), mes parties.
 
-Quatre onglets, un rôle chacun : **Parties** (ma journée, l'accueil), **Ouvertures** (apprendre), **Exercices** (« À lui de jouer » et finales), **Progrès** (où j'en suis).
+Trois onglets, un rôle chacun : **Parties** (ma journée, l'accueil), **Ouvertures** (apprendre), **Progrès** (où j'en suis). S'exercer n'est pas un endroit : on joue depuis chacun des trois.
 Un seul choix en haut d'un écran avant le contenu. Ce qui est secondaire est une ligne, pas une barre de plus.
-L'accueil finit par trois lignes au plus : l'ouverture du jour à refaire s'il y en a une, « À toi de jouer », « À lui de jouer ».
+L'accueil finit par « Jouer 5 positions », puis l'ouverture du jour à refaire s'il y en a une.
+
+## La boucle
+
+Voir, jouer, retrouver. Un seul écran d'exercice pour toute l'app.
+
+- **Voir** : le film s'arrête sur le coup qui a compté, puis rembobine.
+- **Jouer** : l'échiquier du film devient jouable. Je cherche mieux, ou je demande le coup. Pas d'autre écran, pas de bouton « rejouer ».
+- **Retrouver** : ce que j'ai raté revient, puis la même idée dans une autre de mes parties.
+- Une séance, c'est cinq positions. Deux questions : « À toi de jouer » (mieux que mon coup), « À lui de jouer » (son coup calme, juste après ma gaffe). Elles alternent.
+- **À ma portée.** Maia dit à quel point un coup se trouve à chaque Elo. L'app ne propose que ce que mon niveau trouve souvent, ou mon prochain palier. Mesuré en décembre 2026 sur 786 fautes en rapide : 434 valent le coup, le reste est mis de côté et reviendra si je monte. Rien n'est effacé.
+- Tout coup aussi bon que le meilleur est accepté, partout. S'il y en a cinq ou plus, la position n'est pas une question.
+- Pas de liste de fautes, pas de cycle, pas de compteur : c'est l'app qui choisit.
+- Pourquoi : chez les joueurs avancés, revoir ses parties va avec plus de progrès par heure que les puzzles ou les parties (44 213 comptes Chess.com, Psychological Science, 2026 ; corrélation, pas preuve). Et une faute trop dure pour mon niveau ne m'apprend rien aujourd'hui (l'idée de l'équipe de Maia).
 
 ## Mes parties révisent pour moi
 
@@ -38,25 +50,24 @@ L'accueil finit par trois lignes au plus : l'ouverture du jour à refaire s'il y
 ## Le débrief
 
 - L'app s'ouvre sur ma dernière journée de parties, analysée tout de suite sur le téléphone, sans attendre la nuit.
-- Une partie = un seul moment : ma plus grosse erreur si je n'ai pas gagné, la sienne si j'ai gagné. On me l'explique, on ne me fait pas rejouer.
+- Une partie = un seul moment : ma plus grosse erreur si je n'ai pas gagné, la sienne si j'ai gagné. On me l'explique, et le film me laisse chercher le bon coup.
 - C'est l'accueil. Les autres journées sont à une flèche.
 - Toucher une courbe ouvre les films de la journée : je fais défiler, chaque partie se joue quand elle arrive à l'écran.
-- Il s'ouvre sur le film de ma dernière partie, joué tout seul dans sa carte, sans bouton, une seule fois par partie ; ensuite la carte reste sur le bon coup (la toucher l'ouvre en grand) : la partie défile, tout ralentit sur le coup qui a compté, puis on rembobine sur le bon coup. À la fin, un seul bouton jaune au plus : « Finis-la » si je gagnais, sinon « Rejouer ce coup », rien si c'était propre. Les moments clés des autres parties s'ouvrent en touchant leur courbe.
+- Il s'ouvre sur le film de ma dernière partie, joué tout seul dans sa carte, sans bouton, une seule fois par partie ; ensuite la carte reste sur la question, puis sur le bon coup une fois que j'ai répondu (la toucher l'ouvre en grand) : la partie défile, tout ralentit sur le coup qui a compté, puis on rembobine et c'est à moi. À la fin, un seul bouton jaune au plus : « Finis-la » si je gagnais. Les moments clés des autres parties s'ouvrent en touchant leur courbe.
 - Une partie se reconnaît à sa courbe de chances, un moment à sa scène rejouée (mon coup, sa réponse, le bon coup), une ouverture à son échiquier. On montre avant d'écrire.
 
 La page Ouvertures liste les ouvertures qu'on me joue, triées par fréquence, avec la courbe moyenne de mes chances et où j'en suis après 12 coups. Pas de score en victoires : sur 20 à 60 parties il change au hasard (mesuré), les chances à la sortie se répètent.
 Une ouverture douteuse s'apprend par sa réfutation, pour la punir plus fort.
 
-## À toi de jouer
+## À toi de jouer (les ouvertures)
 
 - Mesuré en décembre 2026 sur 471 rapides : 338 grosses erreurs avant le 12e coup, dont 23 seulement dans une position de mes lignes. Les autres viennent 3 à 7 coups après. C'est donc là qu'on s'entraîne ; mes lignes restent, à un geste.
-- La même séance qu'« À lui de jouer » (un seul code) : cinq positions, l'échiquier qui ne bouge pas, la réponse expliquée, le bilan. Les ouvertures sont mélangées.
-- Tout coup aussi bon que le meilleur est accepté. S'il y en a cinq ou plus, la position n'est pas une question.
+- Les ouvertures sont mélangées dans une séance.
 
 ## Progrès
 
 - **La carte joueur ouvre l'onglet.** Le radar me compare à mes adversaires, dans les mêmes parties : ils ont mon Elo, donc aucun barème inventé. Le trait pointillé, c'est eux ; au-delà, je fais mieux.
-- Six axes : trois phases (ouverture, milieu, finale), trois situations (conclure, défendre, punir). Chacun ouvre un exercice.
+- Six axes : trois phases (ouverture, milieu, finale), trois situations (conclure, défendre, punir). Chacun ouvre cinq positions ; Finale mène aussi aux leçons, Conclure à une vraie partie à finir.
 - **Le hasard ne se dessine pas.** Un écart est réduit d'autant plus qu'il peut venir du hasard ; « Mieux » et « Moins bien » demandent un écart d'au moins deux fois son erreur, sur 200 parties. Sinon l'écran le dit.
 - Défendre se mesure après le 12e coup : avant, mes adversaires sont plus souvent un peu moins bien dans des positions faciles, et la comparaison est fausse.
 - Dessous : mon Elo, mes victoires, mes quatre semaines, toutes mes parties. Rien d'autre : un chiffre qui n'explique rien n'est pas affiché (la vitesse de mes coups, l'heure de la journée, le score par ouverture).
@@ -64,7 +75,7 @@ Une ouverture douteuse s'apprend par sa réfutation, pour la punir plus fort.
 ## À lui de jouer
 
 - On s'entraîne sur ce que mes parties montrent, pas sur toutes mes fautes en vrac. Mesuré en décembre 2026 contre mes adversaires, à danger égal, puis retrouvé en novembre : je me fais punir plus souvent qu'eux par un coup calme (ni échec, ni prise), et c'est mon seul écart net.
-- La position part juste après ma gaffe, vue de mon côté comme en partie. Je joue le coup de l'adversaire. Cinq positions, puis le bilan.
+- La position part juste après ma gaffe, vue de mon côté comme en partie. Je joue le coup de l'adversaire.
 - Une position n'y entre que si la réponse est calme, nettement la meilleure, et si le coach peut dire ce qu'elle menace.
 - La mesure se refait chaque mois. Si l'écart ne baisse pas, l'exercice laisse la place.
 
@@ -95,7 +106,7 @@ Une ouverture douteuse s'apprend par sa réfutation, pour la punir plus fort.
 
 ## Soustraction réversible
 
-- Woodpecker et « rejouer une faute » vivent sous « Tes autres fautes », dans l'onglet Exercices.
+- Les cycles chronométrés (Woodpecker), la liste des fautes par type et l'onglet Exercices sont partis en décembre 2026 ; leur code est dans l'historique.
 - Le secondaire passe dans Réglages, section « Fonctions optionnelles » : 4 à 5 interrupteurs au plus, éteints par défaut (Finales si je le décide).
 - Arena est courte : 12 coups, puis un verdict en pourcentage. L'adversaire entre toujours dans l'ouverture choisie. Elle se lance aussi depuis une partie dont l'ouverture a mal tourné (35 % ou moins au 12e coup) : l'adversaire en rejoue alors les coups. Sur l'accueil, cette ligne prend la place d'« Apprendre une ligne » s'il y en a déjà trois.
 - Le code mort se supprime (chemin pion → dame).

@@ -6,7 +6,6 @@
 import { Chess, fenKey } from './chess';
 import type { Fault } from './analysis';
 import { myWp } from './stats';
-import { priorityFaults, type PosStates } from './wood';
 import type { Game } from './types';
 
 /** L'ouverture, ici : tes 14 premiers coups. */
@@ -16,20 +15,8 @@ export const OUT = 24;
 export const isEarly = (f: Pick<Fault, 'ply'>) => f.ply < EARLY;
 /** Dans `state.fault`, à part du même coup rejoué depuis la revue. */
 export const earlyKey = (id: string) => 'ouv:' + id;
-/** Une question d'ouverture : une faute précoce où tout ne convient pas (cinq bons coups ou plus, il n'y a rien à trouver). */
-export const isAsk = (f: Fault) => isEarly(f) && (f.good == null || f.good.length <= 4);
 /** Le coup joué convient-il ? Le meilleur, ou un aussi bon. */
 export const fits = (f: Fault, uci: string) => uci === f.best.uci || !!f.good?.includes(uci);
-
-const states = (l: Fault[], st: PosStates): PosStates => Object.fromEntries(l.map(f => [f.id, st[earlyKey(f.id)]]));
-/** Une séance : les plus utiles d'abord, en changeant d'ouverture à chaque position quand c'est possible (on les distingue mieux mélangées). */
-export function earlySet(faults: Fault[], st: PosStates, opening: (f: Fault) => string | null, n = 5, now = Date.now()): Fault[] {
-  const all = faults.filter(isAsk), s = states(all, st), open = all.filter(f => !s[f.id]?.due || s[f.id]!.due! <= now), left = priorityFaults(open.length ? open : all, s, all.length, now), out: Fault[] = [];
-  while (left.length && out.length < n) { const seen = new Map<string, number>(); for (const f of out) seen.set(opening(f) ?? '', (seen.get(opening(f) ?? '') ?? 0) + 1);
-    const low = Math.min(...left.map(f => seen.get(opening(f) ?? '') ?? 0)), k = left.findIndex(f => (seen.get(opening(f) ?? '') ?? 0) === low); out.push(...left.splice(k, 1)); }
-  return out;
-}
-export const earlyLeft = (faults: Fault[], st: PosStates) => faults.filter(f => isAsk(f) && !st[earlyKey(f.id)]?.reps).length;
 
 /** Tes chances moyennes, demi-coup par demi-coup, sur les douze premiers coups. */
 export function meanCurve(games: Game[]): number[] | null {

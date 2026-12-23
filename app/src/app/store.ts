@@ -18,16 +18,14 @@ const rematch = (g: Game): Game => { try { return { ...g, a: analyseGame(BOOK, B
 /** Nombre de variantes « Le milieu de jeu » d'un cours : le plan joué au-delà de l'ouverture. */
 export const planLines = (sysId: string) => REP.blocs.flatMap(b => b.systemes).find(x => x.id === sysId)?.branches.filter(b => b.plan).length ?? 0;
 
-/** Cycle Woodpecker en cours (repris après une fermeture de l'app) et cycles terminés. */
-export interface WoodCur { ids: string[]; i: number; solved: number; elapsed: number; label: string; back?: string; plan?: boolean; tried?: number }
+/** Les anciens cycles chronométrés : on ne les joue plus, on garde leur trace. */
 export interface WoodCycle { date: number; time: number; solved: number; n: number; label: string }
 export const store = { state: emptyState() as AppState, games: [] as Game[], faults: [] as Fault[], devs: {} as Record<string, number>, journal: [] as Ev[] };
 export const woodHistory = () => ((store.state.wood ?? []) as WoodCycle[]).filter(c => c && typeof c.date === 'number' && typeof c.time === 'number');
-export const woodCur = () => (store.state.woodCur ?? null) as WoodCur | null;
 
 export async function loadStore() {
   await migrateLegacy(); store.state = await getState(); store.games = (await getAllGames()).map(rematch); refreshDevs();
-  store.faults = sortFaults(Object.values(await getAllGFaults()).flat() as Fault[]);
+  store.faults = sortFaults(await rated(Object.values(await getAllGFaults()).flat() as Fault[]));
   store.journal = await getJournal(); await seedJournal();
 }
 
@@ -71,6 +69,15 @@ export async function addGames(games: Game[]) {
   const byId = new Map(store.games.map(g => [g.id, g])); for (const g of games) byId.set(g.id, rematch(g));
   store.games = [...byId.values()]; refreshDevs();
 }
+/**
+ * Le niveau des fautes connues au moment où il a été introduit, livré avec l'app : l'analyse de la nuit le calcule pour les suivantes.
+ * Une faute qui l'a déjà le garde. À retirer quand toutes les fautes du serveur auront le leur.
+ */
+async function rated(faults: Fault[]): Promise<Fault[]> {
+  if (faults.every(f => f?.lv)) return faults;
+  try { const N = (await import('../data/niveaux.json')).default as Record<string, { g?: string[]; v: number[]; r?: number[] }>;
+    return faults.map(f => { const n = f && !f.lv ? N[f.id] : null; return n ? { ...f, lv: n.v, ...(n.r ? { lr: n.r } : {}), good: f.good ?? n.g } : f; }); } catch { return faults; }
+}
 const isFault = (f: Fault) => !!f && typeof f.id === 'string' && !!f.fen && !!f.best?.uci && !!f.played;
 const sortFaults = (l: Fault[]) => l.filter(isFault).sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
 /** Enregistre les fautes reçues du serveur, rangées par partie. */
@@ -78,15 +85,11 @@ export async function addFaults(faults: Fault[]) {
   if (!faults.length) return; const byGame: Record<string, Fault[]> = {};
   for (const f of faults) if (isFault(f)) (byGame[f.game] ??= []).push(f);
   await putGFaults(byGame);
-  const keep = store.faults.filter(f => !byGame[f.game]); store.faults = sortFaults([...keep, ...Object.values(byGame).flat()]);
+  const keep = store.faults.filter(f => !byGame[f.game]); store.faults = sortFaults([...keep, ...await rated(Object.values(byGame).flat())]);
 }
 /** Jours où tu t'es entraîné (pour la série). */
 export const trainingDays = () => (Array.isArray(store.state.settings.days) ? store.state.settings.days : []) as string[];
 export function markActive() { store.state.settings.days = addDay(trainingDays()); save(); }
 
-/** Plan du jour : étapes faites aujourd'hui (« tac », « lines », « review »). Il repart de zéro chaque matin. */
-const today = () => new Date().toLocaleDateString('sv');
-export const planDone = (): string[] => { const p = store.state.settings.plan as { day: string; done: string[] } | undefined; return p?.day === today() && Array.isArray(p.done) ? p.done : []; };
 /** Bilan de la dernière leçon finie, pour l'écran qui suit. */
 export let lastLesson: { bloc: string; sys: string; rank: number; doneBefore: number; clean: number; lines: number; best: number; ms: number } | null = null;
-export function markPlan(step: string) { const d = planDone(); if (!d.includes(step)) { store.state.settings.plan = { day: today(), done: [...d, step] }; save(); } }

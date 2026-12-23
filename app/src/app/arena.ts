@@ -18,6 +18,7 @@ import { Board } from '../ui/board';
 import { coachUnderBoard, coachSay, type Mood } from '../ui/coach';
 import { $, esc, icon } from '../ui/dom';
 import { SFX } from '../ui/sound';
+import { loopUrl } from './loop';
 import { BOOK, BR, REP, addFaults, logEvents, save, store } from './store';
 import { evId, type Ev } from '../core/journal';
 import { maiaLoad, maiaMoves, pickMaia } from '../engine/maia';
@@ -212,7 +213,7 @@ export function mountArena(root: HTMLElement, sysId: string, from: Game | null, 
     else if (A.status === 'gap') rows.push(line('', book, `${num(A.ply ?? 0)}${esc(A.played)}`, 'Il sort de ton cours'));
     const cost = (i: number) => wp(i) - wp(i + 1), top = sans.map((_, i) => i).filter(i => isMine(i) && cost(i) >= 5).sort((a, b) => cost(b) - cost(a)).slice(0, 3 - rows.length).sort((a, b) => a - b);
     for (const i of top) { const ft = faults.find(f => f.ply === i), bm = evs[i].best ? tryMove(new Chess(fens[i]), uciToObj(evs[i].best!)) : null;
-      rows.push(line(ft ? `#/afaute/${encodeURIComponent(ft.id)}` : '', bad(cost(i) >= 20 ? 'blunder' : cost(i) >= 10 ? 'mistake' : 'inacc'), `${num(i)}${esc(sans[i])}`, bm ? `Il fallait ${esc(bm.san)}` : '', `<span class="chg">${pc(wp(i))} %${icon('arrow')}<b class="down">${pc(wp(i + 1))} %</b></span>`)); }
+      rows.push(line(ft ? loopUrl({ ids: [ft.id] }, back) : '', bad(cost(i) >= 20 ? 'blunder' : cost(i) >= 10 ? 'mistake' : 'inacc'), `${num(i)}${esc(sans[i])}`, bm ? `Il fallait ${esc(bm.san)}` : '', `<span class="chg">${pc(wp(i))} %${icon('arrow')}<b class="down">${pc(wp(i + 1))} %</b></span>`)); }
     if (V.cls === 'W') SFX.done();
     // de quoi se comparer : la vraie partie qu'on vient de rejouer, sinon ta moyenne en partie dans cette ouverture, au même moment
     const past = store.games.filter(g => { const id = refBranch(g, BR); return !!id && fam.ids.includes(BR[id].sys.id) && inOpening(g, BR); }).map(g => openingWp(g, n)).filter((w): w is number => w != null);

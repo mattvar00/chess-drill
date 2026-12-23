@@ -5,8 +5,6 @@ import { lineName, tell } from '../src/core/names';
 import { caseOf, chaptersOf, knownLines, trunkOf, unitOf, type Unit } from '../src/core/path';
 import { Chess } from '../src/core/chess';
 import { newBranchState } from '../src/core/schedule';
-import { themeCounts, themeLabel } from '../src/core/wood';
-import type { Fault } from '../src/core/analysis';
 
 describe('noms de lignes', () => {
   it("met l'idée en titre quand le titre commence par des coups", () => {
@@ -35,13 +33,6 @@ describe('chemin : une seule mesure', () => {
   });
 });
 
-describe('fautes par type', () => {
-  it('compte et nomme simplement', () => {
-    const f = (theme: string) => ({ theme }) as Fault;
-    expect(themeCounts([f('Coup calme'), f('Pièce à prendre'), f('Coup calme')])).toEqual([['Coup calme', 2], ['Pièce à prendre', 1]]);
-    expect(themeLabel('Coup calme')).toBe('Bon coup tranquille manqué');
-  });
-});
 
 import { earnedQueen, linesThrough } from '../src/core/path';
 describe('ouvertures regroupées', () => {

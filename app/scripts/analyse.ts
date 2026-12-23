@@ -8,7 +8,6 @@
  *
  * Variables d'environnement : STOCKFISH (chemin du binaire), API_URL + API_TOKEN (envoi des résultats).
  */
-import { isEarly } from '../src/core/early';
 import { readFile, writeFile } from 'node:fs/promises';
 import { cpus } from 'node:os';
 import { parseArgs } from 'node:util';
@@ -88,8 +87,8 @@ async function analyse(g: Game, E: UciEngine): Promise<Rated> {
       if (me(b) - me(p) >= FAULT_LOSS) kept.push(f);
     } catch { kept.push(f); }
   }
-  // dans l'ouverture, plusieurs coups se valent souvent : on garde tous ceux qui conviennent, l'exercice « À toi de jouer » les accepte
-  for (const f of kept.filter(isEarly)) {
+  // plusieurs coups se valent souvent : on garde tous ceux qui conviennent, l'exercice les accepte
+  for (const f of kept) {
     try { const L = (await E.eval(f.fen, DEPTH - 1, 6)).lines ?? [], me = (x: { cp: number | null; mate: number | null }) => { const w = winPct(x.cp, x.mate); return f.side === 'w' ? w : 100 - w; }, top = Math.max(...L.map(me));
       if (L.length) f.good = L.filter(l => top - me(l) <= 5 && l.pv[0] !== f.played.uci).map(l => l.pv[0]); } catch { /* le meilleur coup suffit */ }
   }

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { commentMove, ecoName, reviewGame, whatMove } from '../src/core/review';
 import { sanTokens } from '../src/app/explorer';
 import { Chess } from '../src/core/chess';
-import type { EvalEntry, Game } from '../src/core/types';
+import type { EvalEntry } from '../src/core/types';
 
 const E = (c: number | null, b: string | null, p: string[] = [], m: number | null = null): EvalEntry => ({ c, m, b, p });
 // 1.e4 e5 2.Bc4 Nc6 3.Qh5 Nf6?? 4.Qxf7#, avec les Noirs

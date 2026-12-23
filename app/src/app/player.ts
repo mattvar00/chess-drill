@@ -4,21 +4,23 @@ import { quietReply } from '../core/calm';
 import { thrown, winLost } from './convert';
 import type { Game } from '../core/types';
 import { esc } from '../ui/dom';
+import { loopUrl, pick } from './loop';
 import { store } from './store';
 
 const WORD: Record<Verdict, string> = { mieux: 'Mieux', plutot: 'Plutôt mieux', pareil: 'Pareil', surveiller: 'À surveiller', moins: 'Moins bien' };
 const LONG: Record<Verdict, string> = { mieux: 'Mieux qu\'eux', plutot: 'Plutôt mieux qu\'eux', pareil: 'Comme eux', surveiller: 'À surveiller', moins: 'Moins bien qu\'eux' };
-const BACK = 'r=%23%2Fprogres';
 const f1 = (v: number) => v.toFixed(1).replace('.', ',') + ' %', pc = (v: number) => `${Math.round(100 * v)} %`;
-/** Ce que chaque axe mesure, comment son chiffre s'écrit, et l'exercice qu'il ouvre. */
-const AX: Record<VsKey, { what: string; fmt: (v: number) => string; act: string; href: (G: Game[]) => string }> = {
-  ouverture: { what: 'Chances perdues par coup, sur les 12 premiers coups', fmt: f1, act: 'À toi de jouer', href: () => `#/atoi?${BACK}` },
-  milieu: { what: 'Chances perdues par coup, en milieu de partie', fmt: f1, act: 'À lui de jouer', href: () => `#/calme?${BACK}` },
-  finale: { what: 'Chances perdues par coup, en finale', fmt: f1, act: 'Jouer une finale', href: () => '#/finales' },
-  conclure: { what: 'Positions gagnantes que tu finis par gagner', fmt: v => pc(1 - v), act: 'Finir une partie gagnante', href: G => { const g = thrown(G).filter(x => winLost(x) != null).pop(); return g ? `#/conclure?g=${encodeURIComponent(g.id)}&${BACK}` : '#/finales'; } },
-  defendre: { what: 'Chances perdues par coup, quand tu es un peu moins bien', fmt: f1, act: 'Défendre 10 positions', href: () => `#/wood?m=defendre&${BACK}` },
-  punir: { what: 'Erreurs adverses punies', fmt: v => pc(1 - v), act: 'Punir 10 erreurs', href: () => `#/wood?m=punir&${BACK}` },
+/** Ce que chaque axe mesure, et comment son chiffre s'écrit. Tous ouvrent la même séance, sur leurs positions. */
+const AX: Record<VsKey, { what: string; fmt: (v: number) => string }> = {
+  ouverture: { what: 'Chances perdues par coup, sur les 12 premiers coups', fmt: f1 }, milieu: { what: 'Chances perdues par coup, en milieu de partie', fmt: f1 },
+  finale: { what: 'Chances perdues par coup, en finale', fmt: f1 }, conclure: { what: 'Positions gagnantes que tu finis par gagner', fmt: v => pc(1 - v) },
+  defendre: { what: 'Chances perdues par coup, quand tu es un peu moins bien', fmt: f1 }, punir: { what: 'Erreurs adverses punies', fmt: v => pc(1 - v) },
 };
+/** Deux axes ont aussi autre chose à offrir, en une ligne discrète : les leçons de finales, et finir une vraie partie. */
+function also(key: VsKey, G: Game[]): string {
+  if (key === 'finale') return '<a class="quiet" href="#/finales">Les leçons de finales</a>';
+  const g = key === 'conclure' ? thrown(G).filter(x => winLost(x) != null).pop() : null; return g ? `<a class="quiet" href="#/conclure?g=${encodeURIComponent(g.id)}&r=%23%2Fprogres">Finir ta partie contre ${esc(g.opp)}</a>` : '';
+}
 type Card = ReturnType<typeof versusCard>;
 let open: VsKey | null = null;
 
@@ -45,14 +47,14 @@ function radar(card: Card, on: VsKey): string {
 }
 function detail(card: Card, G: Game[], key: VsKey): string {
   const c = card.find(x => x.key === key)!, a = AX[key], v = c.now;
-  if (!v) return `<div class="vs-h"><h2>${c.label}</h2></div><p class="vs-n">Pas encore assez de parties pour comparer.</p>`;
+  if (!v) return `<div class="vs-h"><h2>${c.label}</h2></div><p class="vs-n">Pas encore assez de parties pour comparer.</p>${also(key, G)}`;
   const last = G.slice(-VS_LAST), quiet = key === 'milieu' ? store.faults.filter(f => quietReply(f) && last.some(g => g.id === f.game)).length : 0;
   return `<div class="vs-h"><h2>${c.label}</h2><span class="vs-v ${v.verdict}">${LONG[v.verdict]}</span></div>
     <p class="vs-n">${a.what}</p>
     <div class="vs-two"><div><b>${a.fmt(v.me)}</b><span>Toi</span></div><div><b>${a.fmt(v.op)}</b><span>Eux</span></div>${c.before ? `<div class="vs-old"><b>${a.fmt(c.before.me)}</b><span>Toi, avant</span></div>` : ''}</div>
     ${quiet ? `<p class="vs-n">${(10 * quiet / last.length).toFixed(1).replace('.', ',')} gaffes punies par un coup calme, sur 10 parties.</p>` : ''}
     ${v.verdict === 'mieux' || v.verdict === 'moins' ? '' : '<p class="vs-n">Cet écart peut encore venir du hasard.</p>'}
-    <a class="btn block" href="${a.href(G)}">${a.act}</a>`;
+    ${pick({ axis: key }, 1).length ? `<a class="btn block" href="${loopUrl({ axis: key }, '#/progres')}">Jouer 5 positions</a>` : ''}${also(key, G)}`;
 }
 /** `G` : tes rapides analysées, de la plus ancienne à la plus récente. */
 export function playerCardHtml(G: Game[]): string {

@@ -7,6 +7,7 @@ import type { Game } from '../core/types';
 import { Board } from '../ui/board';
 import { VS_LAST } from '../core/versus';
 import { bindPlayerCard, playerCardHtml } from './player';
+import { loopUrl } from './loop';
 import { advantageChart, bindChart, eloChart, setAdvantageCursor } from '../ui/charts';
 import { $, esc, icon, plural } from '../ui/dom';
 import { BR, store } from './store';
@@ -126,7 +127,7 @@ export function mountReview(root: HTMLElement, id: string, start: number | null,
         <section><div class="an-h"><h2>Tes chances de gain</h2><a class="an-f" href="#/film/${encodeURIComponent(g.id)}?r=${encodeURIComponent(hash)}">${icon('play')}Le film</a></div>${advantageChart(mineWp, marks, lbl)}</section>
         ${mom.length ? `<section><h2>Moments clés</h2><div class="an-k">${mom.map(r => { const a = Math.round(mineWp[r.i]), b = Math.round(mineWp[r.i + 1]);
           return `<button data-k="${r.i + 1}">${`<span class="cls c-${r.k}"><i>${CLASS[r.k][1]}</i></span>`}<span><b>${num(r.i)}${esc(r.m.san)}</b><small>${CLASS[r.k][0]}${r.me === me ? (r.t != null && r.loss >= 10 ? `, en ${Math.round(r.t)} s` : '') : ' adverse'}</small></span><span class="chg">${Math.abs(a - b) < 3 ? `${b} %` : `${a} %${icon('arrow')}<b class="${b < a ? 'down' : 'up'}">${b} %</b>`}</span>${icon('chev', 'chev')}</button>`; }).join('')}</div></section>` : ''}
-        <div class="an-go${tr ? ' two' : ''}">${tr ? `<a class="btn" href="${arenaUrl(tr.sys, g.id, hash)}">Refaire l'ouverture</a>` : ''}${errs.length ? `<a class="btn pri" href="#/partie/${encodeURIComponent(g.id)}/refaire/${errs[0]}?s=1&r=${encodeURIComponent(back)}">${tr ? `Rejouer ${plural(errs.length, 'erreur')}` : errs.length > 1 ? `Rejouer tes ${errs.length} erreurs` : 'Rejouer ton erreur'}</a>` : `<button class="btn pri" data-k="0">${tr ? 'Coup par coup' : 'Revoir coup par coup'}</button>`}</div></div>`; };
+        <div class="an-go${tr ? ' two' : ''}">${tr ? `<a class="btn" href="${arenaUrl(tr.sys, g.id, hash)}">Refaire l'ouverture</a>` : ''}${errs.length ? `<a class="btn pri" href="${loopUrl({ ids: errs.map(p => `${g.id}:${p}`) }, gameUrl(g.id, undefined, back))}">${tr ? `Rejouer ${plural(errs.length, 'erreur')}` : errs.length > 1 ? `Rejouer tes ${errs.length} erreurs` : 'Rejouer ton erreur'}</a>` : `<button class="btn pri" data-k="0">${tr ? 'Coup par coup' : 'Revoir coup par coup'}</button>`}</div></div>`; };
     root.innerHTML = `<div id="anl" hidden></div><div class="trainer review" id="cbc">
       <div class="tboard">
         <div class="mstrip" id="strip" role="list" aria-label="Coups de la partie"><button class="mc" data-i="0" role="listitem">Départ</button>${A.R.map(r => `<button class="mc${NOTABLE.includes(r.k) ? ' c-' + r.k : ''}" data-i="${r.i + 1}" role="listitem">${r.i % 2 === 0 ? `<span class="n">${r.i / 2 + 1}.</span>` : ''}${esc(r.m.san)}${NOTABLE.includes(r.k) ? `<i>${CLASS[r.k][1]}</i>` : ''}</button>`).join('')}</div>
@@ -155,7 +156,7 @@ export function mountReview(root: HTMLElement, id: string, start: number | null,
       evb.style.height = `${Math.round(mineWp[i])}%`;
       // bouton du milieu : retrouver le bon coup sur ta faute, sinon aller au moment clé suivant
       const nextKey = A.key.find(k => k.i + 1 > i), retry = r && r.me === me && r.loss >= 10 && ev[r.i].b;
-      mid.innerHTML = retry ? `<a class="btn pri" href="#/partie/${encodeURIComponent(g.id)}/refaire/${r!.i}">Retrouver le bon coup</a>`
+      mid.innerHTML = retry ? `<a class="btn pri" href="${loopUrl({ ids: [`${g.id}:${r!.i}`] }, gameUrl(g.id, r!.i + 1, back))}">Retrouver le bon coup</a>`
         : nextKey ? `<button class="btn" data-k="${nextKey.i + 1}">Moment clé suivant</button>` : '';
       mid.querySelector<HTMLButtonElement>('[data-k]')?.addEventListener('click', e => to(+(e.currentTarget as HTMLElement).dataset.k!));
       if (!r) { coach.innerHTML = '<p class="rvlab"><b>Départ</b></p><p class="rvtext">Avance avec les flèches, ou touche un point de la courbe.</p>'; return; }
@@ -191,9 +192,8 @@ export function myErrors(g: Game): number[] {
   if (!g.ev) return []; const A = reviewGame({ ...g, ev: g.ev });
   return A.R.filter(r => r.me === g.color && r.loss >= 10 && ['mistake', 'blunder', 'miss'].includes(r.k) && retryFault(g.id, r.i)).map(r => r.i);
 }
-export const errorsOf = (id: string) => { const g = store.games.find(x => x.id === id); return g ? myErrors(g) : []; };
 
-/** Exercice « Retrouver le bon coup » sur un coup de la partie. */
+/** Un coup de la partie comme exercice, même s'il n'est pas dans le stock des fautes. */
 export function retryFault(id: string, ply: number): Fault | null {
   const g = store.games.find(x => x.id === id); const ev = g?.ev; if (!g || !ev?.[ply] || !ev[ply + 1]) return store.faults.find(f => f.id === `${id}:${ply}`) ?? null;   // sans évaluations sur l'appareil, la faute enregistrée suffit
   const A = reviewGame({ ...g, ev }), r = A.R[ply]; if (!r) return null;

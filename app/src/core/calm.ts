@@ -7,7 +7,6 @@ import { Chess, tryMove, type Move } from './chess';
 import { hanging, type Fault } from './analysis';
 import { balance } from './puzzle';
 import { matPhrase } from './review';
-import { priorityFaults, type PosStates } from './wood';
 import type { Color } from './types';
 
 /** Points de chances entre le coup calme et le coup suivant : en dessous, il y a plusieurs réponses et la question n'est pas nette. */
@@ -24,16 +23,6 @@ const sans = (line: string) => line.split(/\s+/).map(t => t.replace(/^\d+\.+/, '
 export function quietReply(f: Pick<Fault, 'theme' | 'played'>): string | null {
   const r = sans(f.played.refut)[0]; return r && !/[+#x=]/.test(r) && !/[+#]/.test(f.played.san) && !MISSED.has(f.theme) ? r : null;
 }
-export const calmFaults = (faults: Fault[]) => faults.filter(isCalm);
-const states = (faults: Fault[], st: PosStates): PosStates => Object.fromEntries(faults.map(f => [f.id, st[calmKey(f.id)]]));
-/** La prochaine séance : ce qui est à revoir, puis le plus coûteux et le plus récent. Une position réussie ne revient pas avant sa date. */
-export function calmSet(faults: Fault[], st: PosStates, n = SET, now = Date.now()): Fault[] {
-  // dire la menace demande de rejouer la position : on ne le fait que pour les premières de la file, l'accueil n'attend pas
-  const all = faults.filter(clear), s = states(all, st), take = (l: Fault[]) => { const out: Fault[] = []; for (const f of priorityFaults(l, s, l.length, now)) { if (out.length === n) break; if (isCalm(f)) out.push(f); } return out; };
-  const open = take(all.filter(f => !s[f.id]?.due || s[f.id]!.due! <= now)); return open.length ? open : take(all);
-}
-/** Combien n'ont encore jamais été vues. */
-export const calmLeft = (faults: Fault[], st: PosStates) => calmFaults(faults).filter(f => !st[calmKey(f.id)]?.reps).length;
 
 /** La position juste après ta faute, et ton coup. */
 export function afterFault(f: Pick<Fault, 'fen' | 'played'>): { fen: string; move: Move } | null { const c = new Chess(f.fen), m = tryMove(c, f.played.san); return m ? { fen: c.fen(), move: m } : null; }
@@ -58,5 +47,5 @@ export function calmWhy(f: Fault): string {
   said.set(f, out); return out;
 }
 /** Une faute devient un exercice quand la réponse est calme, nettement la meilleure, et qu'on peut dire ce qu'elle menace. Les fautes d'avant la mesure (`gap` absent) passent. */
-const clear = (f: Fault) => (f.gap == null || f.gap >= CLEAR) && !!quietReply(f);
-export const isCalm = (f: Fault) => clear(f) && !!calmWhy(f);
+export const maybeCalm = (f: Fault) => (f.gap == null || f.gap >= CLEAR) && !!quietReply(f);
+export const isCalm = (f: Fault) => maybeCalm(f) && !!calmWhy(f);
