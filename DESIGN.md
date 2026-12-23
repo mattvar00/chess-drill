@@ -97,7 +97,9 @@ Une ouverture douteuse s'apprend par sa réfutation, pour la punir plus fort.
 - **Peu de notions, peu de texte.** Une bulle, jamais « 1/2 ». Noms officiels des variantes. Pas de codification, pas de pastilles, pas de notion de « sortie du cours ».
 - **Liberté.** Enchaîner sans « reviens demain », revenir en arrière, explorer partout, retourner l'échiquier.
 - **L'échiquier ne bouge pas.** Partout où l'on joue sur téléphone : l'échiquier en haut, ce qu'on me dit juste dessous, les boutons sous le pouce. Rien à faire défiler pour lire ou agir.
-- **Un coach, un explorateur.** Les mêmes sur tous les écrans, au même endroit. L'explorateur s'ouvre par le bouton de la barre du haut et prend la place du coach.
+- **Un coach, un explorateur.** Le coach parle dans les leçons et les analyses, au même endroit. L'explorateur s'ouvre par le bouton de la barre du haut et prend la place de ce qui est sous l'échiquier.
+- **Trois objets, partout.** L'échiquier, tes chances en grand, la courbe. Un film et un exercice ont la même scène : dans un exercice, la courbe de la partie s'arrête au coup, puis va là où mène le coup joué. Trouver, c'est la voir remonter.
+- **Rien n'apparaît de nulle part.** L'objet touché grandit jusqu'à sa place sur l'écran suivant et y retourne au retour ; le reste se fond. Aucun autre effet de passage.
 - **Silencieux par défaut.** Le son s'allume dans Réglages.
 - **Le jaune, c'est pour agir.** Bouton principal, onglet où je suis, coach. Les données, les icônes et les liens sont neutres ; vert et rouge disent seulement bien ou mal. (Seule exception : la carte joueur.)
 - **Un seul bord.** Titres, cartes et boutons partent de la même ligne, à 20 px, sur tous les écrans.
