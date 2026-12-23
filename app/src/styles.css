@@ -371,13 +371,7 @@ body.focus main{display:block;padding:0 var(--pad)}
 .elohead span{font-size:13px;font-weight:600}.elohead .up{color:var(--ok)}.elohead .down{color:var(--bad)}
 
 /* ---------- onglet Parties ---------- */
-.axes .axis{display:flex;flex-direction:column;gap:4px;padding:14px}
-.axes .axis+.axis{border-top:1px solid var(--line)}
-.axh{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
-.axh .big{font:700 20px/1.2 var(--f-title);letter-spacing:-.01em}
-.axis small{font-size:13px;color:var(--mute)}
-.axis .prog{margin:4px 0 2px}
-.axs{font-size:13px;color:var(--mute);max-width:68ch}
+
 .rowi .dim{font-weight:400;color:var(--mute);font-size:13px}
 .acc{flex:none;min-width:30px;text-align:right;font-weight:600;font-size:14px;color:var(--ink)}
 .res{flex:none;display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:999px;font-size:12px;font-weight:600}
@@ -410,23 +404,7 @@ body.focus main{display:block;padding:0 var(--pad)}
 .xbar b{display:block;height:100%;border-radius:3px;background:var(--ink);transition:width .25s ease-out}
 .insight{padding:12px 14px;border-radius:14px;background:var(--c-soft);color:var(--c-soft-ink);font-size:14px;font-weight:500;max-width:68ch}
 /* ---------- carte joueur et tuiles (onglet Parties) ---------- */
-.pcard{display:flex;flex-direction:column;gap:14px;padding:20px;border-radius:24px;background:var(--c-pri);color:var(--c-on-pri)}
-.pcard-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
-.pcard-note{display:flex;flex-direction:column}
-.pcard-note b{font:700 84px/.9 var(--f-title);letter-spacing:-.04em}
-.pcard-note span{margin-top:8px;font-size:13px;font-weight:600}
-.pcard-elo{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
-.pcard-elo span{display:inline-flex;align-items:center;height:28px;padding:0 10px;border-radius:999px;background:var(--c-on-pri);color:var(--c-pri);font-size:13px;font-weight:600;white-space:nowrap}
-.pcard-elo span.out{background:none;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}
-.pcard-id{display:flex;flex-direction:column;gap:2px}
-.pcard-id b{font:700 24px/1.2 var(--f-title);letter-spacing:-.02em;overflow-wrap:anywhere}
-.pcard-id span{font-size:14px;font-weight:500}
-.pcard-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px;padding-top:14px;border-top:1.5px solid color-mix(in srgb,currentColor 25%,transparent)}
-.pcard-grid div{display:flex;flex-direction:column}
-.pcard-grid b{font:700 30px/1.1 var(--f-title)}
-.pcard-grid span{font-size:13px;font-weight:500}
-.pcard-more{display:flex;align-items:center;gap:2px;font-size:13px;font-weight:600}
-.pcard-more .ic{width:16px;height:16px}
+
 .tile{display:flex;flex-direction:column;gap:10px;border-radius:20px}
 .tile h2{font-size:13px;font-weight:600;color:var(--mute)}
 .tile .elohead{align-items:flex-end;justify-content:space-between}
@@ -445,13 +423,7 @@ body.focus main{display:block;padding:0 var(--pad)}
 .phases{display:grid;grid-template-columns:auto minmax(0,1fr) 28px;align-items:center;gap:10px;font-size:13px}
 .phases b{text-align:right}
 .phases .prog{height:8px;border-radius:4px}.phases .prog b{background:var(--accent-text)}
-.radar{display:block;width:100%;height:auto}
-.rd-grid{fill:none;stroke:var(--line);stroke-width:1}
-.rd-area{fill:color-mix(in srgb,var(--accent-text) 18%,transparent);stroke:var(--accent-text);stroke-width:2;stroke-linejoin:round}
-.rd-dot{fill:var(--accent-text);stroke:var(--surface);stroke-width:2}
-.rd-l{font:12px var(--f-text);fill:var(--mute);text-anchor:middle}
-.rd-v{font:700 14px var(--f-text);fill:var(--ink);text-anchor:middle}
-.rd-all{font:700 18px var(--f-title);color:var(--ink)}
+
 .dim{color:var(--mute);font-size:13px}
 /* ---------- Aujourd'hui et S'entraîner : listes à vignette (la position qu'on va travailler) ---------- */
 .mini.sm{width:56px;height:56px;border-radius:8px}
@@ -463,8 +435,7 @@ body.focus main{display:block;padding:0 var(--pad)}
 .why2{display:flex;align-items:center;gap:14px}
 .why2 div:last-child{display:flex;flex-direction:column;gap:2px}
 .why2 small{font-size:13px;color:var(--mute)}
-.bars3{flex:none;display:flex;align-items:flex-end;gap:5px;width:64px;height:56px}
-.bars3 i{flex:1;border-radius:5px 5px 2px 2px;background:var(--ok)}.bars3 i.lo{background:var(--bad)}
+
 .quiet{display:grid;place-items:center;min-height:44px;margin-top:-6px;color:var(--c-mute);font-size:14px;font-weight:500}
 @media(min-width:600px){
   .tboard{margin:0}
@@ -532,14 +503,12 @@ body.focus main{display:block;padding:0 var(--pad)}
 .heat{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
 .heat i{aspect-ratio:1;border-radius:3px;background:color-mix(in srgb,var(--ink) 9%,transparent)}
 .heat i[style]{background:color-mix(in srgb,var(--accent-text) calc(var(--v)*100%),transparent)}
-.tile.t2 .bars3{width:44px;height:40px;margin:2px 0}
+
 .cols{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px}
 .cols div{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;text-align:center}
 .cols b{font:700 18px/1.2 var(--f-title)}
 .cols small{font-size:12px;color:var(--mute)}
-.colbar{display:flex;align-items:flex-end;width:100%;max-width:56px;height:64px;border-radius:6px;background:color-mix(in srgb,var(--ink) 7%,transparent);overflow:hidden}
-.colbar i{width:100%;border-radius:6px 6px 0 0;background:var(--chev)}
-.cols .best .colbar i{background:var(--accent-text)}
+
 .phases.faults{grid-template-columns:minmax(0,auto) minmax(40px,1fr) 28px}
 /* ---------- plan animé : les coups du tronçon ---------- */
 .moves.mseg{max-height:none;margin:-4px 0}
@@ -849,7 +818,7 @@ button.quiet{border:0;background:none;width:100%}
 .flist .rowi .prog{margin-top:6px}
 .flist .dim{font-weight:600}
 .flist .go{flex:none;font-size:13px;font-weight:600;color:var(--accent-text)}
-.pcard-miss{font-size:13px;line-height:1.4}
+
 /* la bande du chemin porte aussi la classe « mini » : elle ne doit pas prendre la taille ni le placement d'un mini-échiquier */
 .estrip.mini,.feat .estrip.mini{width:auto;height:auto;display:flex}
 .estrip.mini .ecell{position:relative}.estrip.mini .ecell img{position:static;inset:auto}
@@ -1103,9 +1072,6 @@ h1,h2,.pbn,.ftext h2,.cpick b{letter-spacing:-.015em}
 .egnext{display:flex;align-items:center;gap:14px;margin-bottom:14px}.egnext>div{flex:1;display:flex;flex-direction:column;gap:8px}.egnext b{font:700 18px/1 var(--f-title)}.egnext .btn{flex:none;padding:12px 20px}
 
 /* la carte joueur à huit notes */
-.pcard-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 8px}.pcard-grid b{font-size:26px}.pcard-grid span{font-size:12px}
-.rd-l{font-size:12px}
-.axs a{color:var(--c-link);font-weight:600;white-space:nowrap}
 
 /* finales : cours, explorateur */
 .sq.mk-zone::after{content:"";position:absolute;inset:0;background:rgba(224,112,60,.2);z-index:1}
@@ -1122,9 +1088,9 @@ h1,h2,.pbn,.ftext h2,.cpick b{letter-spacing:-.015em}
 .cseg{flex:1;min-height:40px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:10px;text-decoration:none;font-weight:600;font-size:14px;color:var(--c-ink)}
 .cseg.on{background:var(--c-seg-on,var(--surface));color:var(--c-seg-on-ink,var(--ink));box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .cseg .cn{font-size:11px;padding:2px 6px;border-radius:8px;background:rgba(127,127,127,.22)}
-.pcards{display:grid;gap:10px;margin-bottom:14px}
-.pcard2{display:flex;align-items:center;gap:10px;padding:10px;color:var(--c-ink)}.pcard2 .pmain{flex:1;min-width:0;display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}.pjouer{flex:none;min-height:44px;padding:0 14px}
-.pcard2 .body{flex:1;display:grid;gap:4px}.pcard2 b{font-size:15px;line-height:1.3}.pcard2 small{font-size:13px;color:var(--c-mute)}
+
+.pjouer{flex:none;min-height:44px;padding:0 14px}
+
 .minip{position:relative;flex:none;display:block}.minip .mini{width:92px;height:92px}
 .minip svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .minip svg .mk{fill:#F7E11A;opacity:.5}.minip svg line{stroke:#E0703C;stroke-width:.2;stroke-linecap:round;opacity:.92}.minip svg polygon{fill:#E0703C;opacity:.92}
@@ -1198,13 +1164,6 @@ main.go-in{animation:goin .34s cubic-bezier(.22,.9,.24,1)}main.go-out{animation:
 @media(prefers-reduced-motion:reduce){.obar i,.oring .ofill,main.go-in,main.go-out{animation:none}}
 
 /* ---------- Progrès : ce qui te coûte des points ---------- */
-.isec{display:flex;flex-direction:column}
-.isec h2{margin:6px 0 4px;font-size:17px;font-weight:650;letter-spacing:-.01em}
-.irow{display:flex;gap:12px;padding:14px 0;border-top:1px solid var(--line);color:var(--c-ink);text-decoration:none}
-.isec h2+.irow{border-top:0}
-.irow span{display:flex;flex-direction:column;gap:3px}.irow b{font-size:16px;font-weight:600;line-height:1.3}.irow small{color:var(--c-mute);font-size:13px}
-.irow em{font-style:normal;font-weight:600;font-size:14px;color:var(--accent-text);margin-top:4px}
-.idot{flex:none;width:10px;height:10px;border-radius:3px;margin-top:6px}.idot.bad{background:var(--bad)}.idot.warn{background:var(--mist)}.idot.good{background:var(--ok)}
 
 /* ---------- Pour toi : le plan de la semaine ---------- */
 .wsteps{display:flex;flex-direction:column;gap:6px;margin-top:10px}
@@ -1243,7 +1202,7 @@ p.pgs{margin:0;font-size:13px}
 :root{--t-page:28px;--t-sec:18px;--t-row:16px;--t-sub:14px;--t-cap:12px;--rad:12px}
 /* titres */
 .hello h1,.pagehead h1{font:700 var(--t-page)/1.1 var(--f-text);letter-spacing:-.02em}
-.grp>h2,.isec h2,.oh{font-size:var(--t-sec);font-weight:650;color:var(--c-ink);letter-spacing:-.01em;margin-top:4px}
+.grp>h2,.oh{font-size:var(--t-sec);font-weight:650;color:var(--c-ink);letter-spacing:-.01em;margin-top:4px}
 .grp>h2 .dim{font-size:var(--t-sub)}
 /* l'en-tête : retour, un titre sur une ligne, une action */
 .htitle b{font-size:17px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1311,14 +1270,8 @@ body.fit .explnav.dock{bottom:0;padding-bottom:calc(12px + env(safe-area-inset-b
 #arenaEnd:empty{display:none}
 
 /* ---------- profil : face à tes adversaires ---------- */
-.skill .skt{font-size:13px;font-weight:600;color:var(--c-mute);margin:10px 2px 0}
-.skill .skw{font-size:15px;margin:0 2px 2px}
-.skr small .sure{font-weight:650;color:var(--c-ink)}
+
 /* barre autour de zéro : le trait du milieu est l'égalité ; la couleur n'apparaît que pour un écart fiable */
-.dvg{position:relative;display:block;height:6px;border-radius:3px;background:var(--c-pend);margin:6px 0 4px}
-.dvg::after{content:"";position:absolute;left:50%;top:-3px;width:2px;height:12px;margin-left:-1px;border-radius:1px;background:var(--c-mute)}
-.dvg b{position:absolute;top:0;height:100%;border-radius:3px;background:var(--c-mute);opacity:.55}
-.dvg.up b{background:var(--c-ok);opacity:1}.dvg.down b{background:var(--c-bad);opacity:1}
 
 /* ---------- ordinateur : le plateau prend la hauteur de l'écran, les pages prennent leur largeur ---------- */
 @media(min-width:900px),(orientation:landscape) and (min-width:600px){
@@ -1328,16 +1281,16 @@ body.fit .explnav.dock{bottom:0;padding-bottom:calc(12px + env(safe-area-inset-b
 @media(min-width:1100px){
   body:not(.focus) main,body:not(.focus) .top{max-width:1120px}
   /* les longues listes passent sur deux colonnes : des lignes moins étirées, moins de défilement */
-  .ol .ocard,.isec,.fchips,.grp>.card.list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px;align-items:start}
-  .isec>:first-child{grid-column:1/-1}
+  .ol .ocard,.fchips,.grp>.card.list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px;align-items:start}
+
   .fchips,.grp>.card.list{margin-left:0;margin-right:0}
   /* la première ligne de la colonne de droite n'a pas de filet au-dessus, comme celle de gauche */
-  .isec>:nth-child(3),.fchips>:nth-child(2),.grp>.card.list>:nth-child(2){border-top-color:transparent}
+  .fchips>:nth-child(2),.grp>.card.list>:nth-child(2){border-top-color:transparent}
   /* une liste d'une seule ligne garde toute la largeur */
   .grp>.card.list>:only-child{grid-column:1/-1}
   .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
   .tiles>.wide{grid-column:1/-1}
-  .radar{display:block;max-width:520px;margin:0 auto}
+
 }
 
 /* ---------- page d'un cours : le chemin d'abord, les actions dans un socle en bas ---------- */
@@ -1407,8 +1360,8 @@ main:has(.cdock){padding-bottom:calc(var(--tabs) + env(safe-area-inset-bottom))}
 /* ---------- finitions, suite : le même fini partout (listes en cartes, filets en retrait, titres de section alignés) ---------- */
 :root{--t-sec:16px}
 .ol .oh{font-size:var(--t-sec)}
-.grp{gap:10px}.grp>h2,.isec h2{padding:0}
-.pcard{border-radius:var(--rad-card)}
+.grp{gap:10px}.grp>h2{padding:0}
+
 .ico{border-radius:12px}
 .rowi .mini{border-radius:10px;box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 10%,transparent)}
 main .surf.card.list{margin:0;background:var(--surface);border-radius:var(--rad-card);overflow:hidden;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 7%,transparent)}
@@ -1424,18 +1377,13 @@ main .surf.card.list:has(>.egrow){--inset:82px}
 .fchips.surf .frow{position:relative;padding:10px 16px;border-top:0;color:var(--ink)}
 .fchips.surf .frow+.frow::before{content:"";position:absolute;left:16px;right:0;top:0;height:1px;background:var(--line)}
 /* les constats de Progrès */
-.isec{gap:10px}
-.icard{border-radius:var(--rad-card);overflow:hidden;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 7%,transparent)}
-.icard .irow{position:relative;padding:14px 16px;border-top:0;color:var(--ink)}
-.icard .irow+.irow::before{content:"";position:absolute;left:16px;right:0;top:0;height:1px;background:var(--line)}
-.icard .irow small{color:var(--mute)}
+
 /* les parties d'une ouverture */
 #glist.ocard .orow+.orow::before{left:16px}
 @media(min-width:1100px){
   .grp>.card.list,.fchips.surf{column-gap:0}
   .grp>.card.list>:nth-child(2)::before,.fchips.surf>:nth-child(2)::before{display:none}
-  .isec{display:flex;align-items:stretch}.isec>:first-child{grid-column:auto}
-  .icard{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.icard>:nth-child(2)::before{display:none}
+
 }
 /* une gouttière de 16 px pour toutes les cartes de liste (le texte de page reste à 20) : les lignes longues tiennent sur moins de lignes */
 .ocard{margin:0 calc(var(--pad) - 4px)}
@@ -1445,7 +1393,7 @@ main .surf.card.list:has(>.rowi>.mini){--inset:72px}
 main .surf.card.list:has(>.egrow){--inset:76px}
 .egrow .mini.cthumb{width:48px;height:48px}
 #glist.list .rowi{gap:10px}#glist.list .rowi>.chev{display:none}
-@media(min-width:900px){main .surf.card.list,.fchips.surf,.icard{margin:0}.ocard{margin:0 var(--pad)}}
+@media(min-width:900px){main .surf.card.list,.fchips.surf{margin:0}.ocard{margin:0 var(--pad)}}
 /* leçon : revenir sur les coups déjà joués (la flèche à gauche des pas, et le pas qu'on regarde) */
 .stepper{align-items:center}
 .stback{flex:none;display:grid;place-items:center;width:44px;height:32px;margin:-14px 2px -14px -12px;border:0;background:none;color:var(--c-mute)}
@@ -1789,8 +1737,8 @@ body.focus main>.empty{padding:16px var(--pad)}
 /* ---------- Ouvertures : une position, une courbe, un chiffre ---------- */
 .op-h{margin:26px 0 0;font:700 20px/1.2 var(--f-title);letter-spacing:-.02em}
 .op-row{position:relative;display:grid;grid-template-columns:52px minmax(0,1fr) 64px 48px;align-items:center;gap:12px;padding:11px 14px 11px 12px;color:var(--ink);text-decoration:none}
-.op-row+.op-row::before,.mrow+.mrow::before{content:"";position:absolute;left:76px;right:0;top:0;height:1px;background:var(--line)}
-.op-row:active,.mrow:active{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.op-row+.op-row::before{content:"";position:absolute;left:76px;right:0;top:0;height:1px;background:var(--line)}
+.op-row:active{background:color-mix(in srgb,var(--ink) 6%,transparent)}
 .op-row .mini{width:52px;height:52px;border-radius:10px}
 .op-t{display:flex;flex-direction:column;gap:1px;min-width:0}.op-t b{font-size:15px;font-weight:600;line-height:1.25;letter-spacing:-.01em}.op-t small{font-size:13px;color:var(--mute)}
 .op-cv{height:34px}.op-p{font:700 20px/1 var(--f-title);letter-spacing:-.02em;text-align:right;font-variant-numeric:tabular-nums}.op-p small{font-size:12px;font-weight:600;color:var(--mute);margin-left:1px}
@@ -1798,9 +1746,31 @@ body.focus main>.empty{padding:16px var(--pad)}
 .poster .fl-t{min-width:0;max-width:100%}.poster .fl-t b{overflow-wrap:anywhere}
 #rpBody{margin-top:12px}#rpBody>.foot,.grp>.foot{margin:10px 0 0}
 /* ---------- Progrès : ce que tu travailles ---------- */
-.mrow{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 44px 68px;align-items:center;gap:12px;padding:14px 14px 14px 16px;color:var(--ink);text-decoration:none}
-.mrow+.mrow::before{left:16px}
-.mr-t{display:flex;flex-direction:column;gap:2px;min-width:0}.mr-t b{font-size:15px;font-weight:600;letter-spacing:-.01em}.mr-t small,.mr-n small{font-size:13px;line-height:1.3;color:var(--mute)}
-.mr-b{display:flex;align-items:flex-end;gap:3px;height:34px}.mr-b i{flex:1;min-height:3px;border-radius:2px;background:color-mix(in srgb,var(--ink) 22%,transparent)}.mr-b i:last-child{background:var(--ink)}
-.mr-n{display:flex;flex-direction:column;align-items:flex-end;gap:2px;white-space:nowrap}.mr-n b{font:700 20px/1 var(--f-title);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+
 @media(min-width:900px){.op-row{grid-template-columns:52px minmax(0,1fr) 160px 56px}}
+
+/* ---------- la carte joueur (Progrès) : toi contre tes adversaires ---------- */
+.vs{padding:16px 0 14px;border-radius:var(--rad-card);background:#F7E11A;color:#0F1E36}
+.vsw{display:flex;flex-direction:column;gap:10px}
+.vs-top{display:flex;flex-direction:column;gap:2px;padding:0 18px}
+.vs-top b{font:700 20px/1.2 var(--f-title);letter-spacing:-.02em;overflow-wrap:anywhere}.vs-top span{font-size:13px;font-weight:500;white-space:nowrap}
+.vs-fig{position:relative;max-width:380px;margin:8px auto 10px}.vs-svg{display:block;width:100%;height:auto}
+.vs-max,.vs-ray{fill:none;stroke:currentColor;stroke-opacity:.16;stroke-width:1}
+.vs-me{fill:#0F1E36;stroke:#0F1E36;stroke-width:2;stroke-linejoin:round}
+.vs-op{fill:none;stroke:#0F1E36;stroke-width:2;stroke-dasharray:4 4;stroke-linejoin:round}
+.vs-op.in{stroke:#F7E11A}
+.vs-dot{fill:#0F1E36;stroke:#F7E11A;stroke-width:2}.vs-dot.on{fill:#fff;stroke:#0F1E36;stroke-width:3}
+.vs-l{font:600 14px var(--f-text);fill:currentColor}.vs-l.on{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}.vs-w{font:500 12.5px var(--f-text);fill:currentColor;fill-opacity:.78}
+.vs-hit{position:absolute;width:32.5%;height:46px;border:0;border-radius:12px;background:none;cursor:pointer}
+.vs-hit:focus-visible{outline:2px solid #0F1E36}
+.vs-s{padding:0 18px;font-size:16px;line-height:1.35;font-weight:600}
+.vs-k{display:flex;align-items:center;gap:8px;margin-top:6px;padding:0 18px;font-size:13px;font-weight:500}.vs-k i{flex:none;width:20px;border-top:2px dashed currentColor}
+.vs-d{display:flex;flex-direction:column;gap:10px}
+.vs-h{display:flex;align-items:center;justify-content:space-between;gap:12px}.vs-h h2{font:700 20px/1.2 var(--f-title);letter-spacing:-.02em}
+.vs-v{flex:none;font-size:13px;font-weight:600;color:var(--mute)}.vs-v.mieux{color:var(--ok)}.vs-v.moins{color:var(--bad)}
+.vs-n{font-size:14px;line-height:1.35;color:var(--mute)}
+.vs-two{display:flex;gap:28px}.vs-two div{display:flex;flex-direction:column;gap:2px}.vs-two b{font:700 28px/1 var(--f-title);letter-spacing:-.02em;font-variant-numeric:tabular-nums}.vs-two span{font-size:13px;color:var(--mute)}.vs-old{margin-left:auto;align-items:flex-end;justify-content:flex-end}.vs-old b{font-size:18px;color:var(--mute)}
+.wls{display:flex;flex-direction:column;gap:12px;margin-top:6px}.wl{display:grid;grid-template-columns:1fr auto;gap:4px 8px;font-size:13px}.wl .wdl-bar{grid-column:1/-1;grid-row:2;margin:0!important;height:6px}.wl b{font-weight:600}
+
+@media (min-width:700px){.vs-top,.vs-s,.vs-k{padding:0 24px}.tiles .tile.t2 .heat{max-width:220px}}
+@media (min-width:1000px){.vsw{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px}.vsw .vs-d{padding:24px}.vs-d .btn{margin-top:auto}}

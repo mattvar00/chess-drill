@@ -14,7 +14,6 @@ import { $, esc, icon } from '../ui/dom';
 import { confetti } from '../ui/fx';
 import { SFX } from '../ui/sound';
 import { store } from './store';
-import { thrown } from './insights';
 
 const MOVES = 10, DEPTH = 12, TIME = 900;
 const pov = (r: EngineResult, side: Color) => { const s = r.mate != null ? (r.mate > 0 ? 2000 - r.mate : -2000 - r.mate) : r.cp ?? 0; return side === 'w' ? s : -s; };
@@ -27,6 +26,8 @@ function startPly(g: Game): number | null {
   let s: number | null = null; for (let i = 0; i < Math.min(w.length, g.sans.length); i++) if (mine(i) && w[i] >= 75) s = i;
   return s;
 }
+/** Parties où tes chances ont atteint 75 % sans que tu gagnes : les positions gagnantes laissées filer. */
+export const thrown = (list: Game[]) => list.filter(g => g.res !== 'W' && (myWp(g) ?? []).some(w => w >= 75));
 /** Où reprendre une partie que tu gagnais sans l'avoir gagnée ; null pour les autres. */
 export const winLost = (g: Game): number | null => (thrown([g]).length ? startPly(g) : null);
 /** La position où reprendre une partie. */

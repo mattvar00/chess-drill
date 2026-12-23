@@ -19,9 +19,8 @@ import { sync } from './app/api';
 import { DEBRIEF, refreshGames } from './app/quick';
 import { viewDebrief, viewReel } from './app/debrief';
 import { applyLook, restoreLook } from './app/theme';
-import { errorsOf, gameUrl, mountReview, retryFault, reviewTitle, viewGames, viewProfile } from './app/games';
+import { errorsOf, gameUrl, mountReview, retryFault, reviewTitle, viewGames } from './app/games';
 import { LESSONS, endDue, endgameStart, lessonDrill, mountDrill, turnDrill, viewCourse, viewEndgame, viewEndgames } from './app/endgame';
-import { gameStructure } from './core/structures';
 import { isCalm } from './core/calm';
 import { mountFreeExplorer, mountTool, setTool } from './app/explorer';
 import { courseNow, viewLessonEnd } from './app/path';
@@ -178,9 +177,9 @@ function routeTo() {
     else if (p[0] === 'wood') { const v = q.get('v'), by = v === 'type' ? 'Par type de faute' : ''; shell(by || 'Exercices', '', by ? WOOD : q.get('r') ? backOf(q, WOOD) : null, WOOD); viewWood(view, q); }
     else if (p[0] === 'explorer') { const back = backOf(q, TRAIN); shell('Explorer une position', q.get('fen') ? 'Le moteur montre le meilleur coup' : '', back, TRAIN, '', 'board');
       cleanup = mountFreeExplorer(view, back, false, q.get('fen') ?? undefined, q.get('o') === 'b' ? 'b' : 'w'); }
-    else if (p[0] === 'progres' || p[0] === 'parties') { const v = q.get('v'), tab = p[0] === 'parties' || v === 'parties' ? 'parties' : v === 'chiffres' ? 'chiffres' : 'bilan';
-      if (tab === 'parties') shell('Toutes tes parties', '', '#/', '#/'); else if (tab === 'chiffres') shell('Tous tes chiffres', '', PROG, PROG); else shell('Progrès', '', null, PROG); viewGames(view, tab); }
-    else if (p[0] === 'profil') { shell('Ta carte joueur', '', PROG, PROG); viewProfile(view); }
+    else if (p[0] === 'progres' || p[0] === 'parties') { const v = q.get('v'), tab = p[0] === 'parties' || v === 'parties' ? 'parties' : 'bilan';
+      if (tab === 'parties') shell('Toutes tes parties', '', '#/', '#/'); else shell('Progrès', '', null, PROG); viewGames(view, tab); }
+    else if (p[0] === 'profil') location.replace(PROG);
     else if (p[0] === 'reglages') { shell('Réglages', '', '#/', '#/reglages'); viewSettings(view); }
     else { shell('Chess Drill', '', null, '#/'); viewHome(view, Math.max(0, Math.floor(+(q.get('j') ?? 0)) || 0)); }
   }
@@ -191,7 +190,7 @@ function routeTo() {
 function warm() {
   const list = [...store.games].sort((a, b) => b.t - a.t), quiet = [...store.faults]; let i = 0;
   // par tranches courtes, pour ne jamais bloquer un appui
-  const step = () => { const t = performance.now(); while (i < list.length && performance.now() - t < 14) { const g = list[i++]; gameStructure(g.sans); if (i <= 80) endgameStart(g); } while (quiet.length && performance.now() - t < 14) isCalm(quiet.pop()!); if (i < list.length || quiet.length) setTimeout(step, 10); };
+  const step = () => { const t = performance.now(); while (i < list.length && performance.now() - t < 14) { const g = list[i++]; if (i <= 80) endgameStart(g); } while (quiet.length && performance.now() - t < 14) isCalm(quiet.pop()!); if (i < list.length || quiet.length) setTimeout(step, 10); };
   setTimeout(step, 250);
 }
 

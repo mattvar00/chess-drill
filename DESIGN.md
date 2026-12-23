@@ -20,7 +20,7 @@ Je joue un coup moins de 10 secondes après avoir ouvert l'app.
 - **Parties** : le film de ma dernière partie.
 - **Ouvertures** : « À toi de jouer », les positions où mes ouvertures dérapent.
 - **Exercices** : « À lui de jouer », puis une finale.
-- **Progrès** : mon Elo, puis une mesure par exercice, qui ouvre cet exercice.
+- **Progrès** : ma carte joueur. Je touche un axe du radar, il s'explique et ouvre son exercice.
 
 La page d'une ouverture, dans cet ordre : le film de mon dernier dérapage, où j'en suis à la sortie, « À toi de jouer » dans cette ouverture, les autres dérapages en film, puis trois lignes : ses lignes (méthode Chessreps), la jouer (Arena), mes parties.
 
@@ -55,8 +55,11 @@ Une ouverture douteuse s'apprend par sa réfutation, pour la punir plus fort.
 
 ## Progrès
 
-- Une mesure n'est comparée que sur 100 parties : sur 25 ou 50, elle bouge du simple au triple par hasard.
-- Un chiffre qui n'explique rien n'est pas affiché (la vitesse de mes coups, le score par ouverture).
+- **La carte joueur ouvre l'onglet.** Le radar me compare à mes adversaires, dans les mêmes parties : ils ont mon Elo, donc aucun barème inventé. Le trait pointillé, c'est eux ; au-delà, je fais mieux.
+- Six axes : trois phases (ouverture, milieu, finale), trois situations (conclure, défendre, punir). Chacun ouvre un exercice.
+- **Le hasard ne se dessine pas.** Un écart est réduit d'autant plus qu'il peut venir du hasard ; « Mieux » et « Moins bien » demandent un écart d'au moins deux fois son erreur, sur 200 parties. Sinon l'écran le dit.
+- Défendre se mesure après le 12e coup : avant, mes adversaires sont plus souvent un peu moins bien dans des positions faciles, et la comparaison est fausse.
+- Dessous : mon Elo, mes victoires, mes quatre semaines, toutes mes parties. Rien d'autre : un chiffre qui n'explique rien n'est pas affiché (la vitesse de mes coups, l'heure de la journée, le score par ouverture).
 
 ## À lui de jouer
 
@@ -93,6 +96,6 @@ Une ouverture douteuse s'apprend par sa réfutation, pour la punir plus fort.
 ## Soustraction réversible
 
 - Woodpecker et « rejouer une faute » vivent sous « Tes autres fautes », dans l'onglet Exercices.
-- Le secondaire passe dans Réglages, section « Fonctions optionnelles » : 4 à 5 interrupteurs au plus, éteints par défaut (carte joueur / radar, bilan détaillé de Progrès, Finales si je le décide).
+- Le secondaire passe dans Réglages, section « Fonctions optionnelles » : 4 à 5 interrupteurs au plus, éteints par défaut (Finales si je le décide).
 - Arena est courte : 12 coups, puis un verdict en pourcentage. L'adversaire entre toujours dans l'ouverture choisie. Elle se lance aussi depuis une partie dont l'ouverture a mal tourné (35 % ou moins au 12e coup) : l'adversaire en rejoue alors les coups. Sur l'accueil, cette ligne prend la place d'« Apprendre une ligne » s'il y en a déjà trois.
 - Le code mort se supprime (chemin pion → dame).

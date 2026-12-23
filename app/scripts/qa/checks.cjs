@@ -24,7 +24,7 @@ exports.check = page => page.evaluate(() => {
   // la barre du haut ne déborde pas : titre et sous-titre tiennent dans sa hauteur
   { const ht = document.querySelector('.top:not([hidden]) .htitle'); if (ht && ht.getBoundingClientRect().height > top.clientHeight + 1) out.push('barre du haut trop pleine (' + Math.round(ht.getBoundingClientRect().height) + ' > ' + top.clientHeight + ') : ' + label(ht)); }
   // un bouton doit montrer quelque chose : un texte ou une icône
-  for (const a of document.querySelectorAll('.top button, .top a, main button, main a.btn, main a.iconbtn')) { if (!vis(a)) continue; const r = a.getBoundingClientRect(); if (r.width < 8) continue;
+  for (const a of document.querySelectorAll('.top button, .top a, main button, main a.btn, main a.iconbtn')) { if (!vis(a) || a.matches('.vs-hit')) continue;   /* les axes du radar : leur texte est dans le dessin */ const r = a.getBoundingClientRect(); if (r.width < 8) continue;
     const txt = [...a.childNodes].some(n => (n.nodeType === 3 && n.textContent.trim()) || (n.nodeType === 1 && vis(n) && n.getBoundingClientRect().width > 4 && (n.tagName === 'svg' || n.tagName === 'IMG' || n.innerText?.trim() || n.querySelector?.('svg, img'))));
     if (!txt) out.push('bouton vide : ' + label(a)); }
   // l'échiquier entier dans l'écran, et les boutons de l'exercice aussi

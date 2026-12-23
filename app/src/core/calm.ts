@@ -15,7 +15,7 @@ export const CLEAR = 12;
 /** Une séance. */
 export const SET = 5;
 /** Là, le tort est d'avoir manqué son propre coup, pas d'avoir laissé jouer l'adversaire. */
-const MISSED = new Set(['Capture gagnante ratée', 'Tactique ratée', 'Échec gagnant raté', 'Pièce à prendre', 'Mat raté', 'Mauvaise reprise']);
+export const MISSED = new Set(['Capture gagnante ratée', 'Tactique ratée', 'Échec gagnant raté', 'Pièce à prendre', 'Mat raté', 'Mauvaise reprise']);
 /** Dans `state.fault`, à part de « retrouver le bon coup » : ce n'est pas la même question. */
 export const calmKey = (id: string) => 'calme:' + id;
 

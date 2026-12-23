@@ -2,11 +2,9 @@
 import { Chess, fenKey, tryMove, uciOf, type Move } from '../core/chess';
 import type { Fault } from '../core/analysis';
 import { schedulePos } from '../core/schedule';
-import { fmtTime, hangFaults, matPhrase, priorityFaults, themeCounts, themeHint, themeLabel } from '../core/wood';
-import { SET, afterFault, calmFaults, calmLeft, calmSet } from '../core/calm';
+import { fmtTime, matPhrase, priorityFaults, themeCounts, themeHint, themeLabel } from '../core/wood';
+import { MISSED, SET, afterFault, calmFaults, calmLeft, calmSet } from '../core/calm';
 import { refBranch } from '../core/drill';
-import { STRUCT } from '../core/structures';
-import { structureStats } from '../core/stats';
 import { BR } from './store';
 import { shortName } from './path';
 import { balance, puzzleLine, type PuzzleLine } from '../core/puzzle';
@@ -39,14 +37,13 @@ function sysOfFault(): (f: Fault) => string | null {
     const g = games.get(f.game), id = g ? refBranch(g, BR) : null; return id && BR[id].sys.statut !== 'plan' ? BR[id].sys.id : null; };
 }
 const sysName = (id: string) => shortName(Object.values(BR).find(r => r.sys.id === id)?.sys.titre ?? id);
-/** Un sous-ensemble du stock, choisi depuis une autre page : une ouverture (`o`), un type de faute (`t`) ou une structure de pions (`s`). */
+/** Un sous-ensemble du stock, choisi depuis une autre page : une ouverture (`o`), un type de faute (`t`) ou une situation de la carte joueur (`m`). */
 function filtered(q: URLSearchParams): { label: string; faults: Fault[] } | null {
   const all = store.faults;
   if (q.get('o')) { const os = q.get('o')!.split(','), of = sysOfFault(); return { label: `Fautes : ${sysName(os[0]).split(' : ')[0]}`, faults: all.filter(f => os.includes(of(f) ?? '')) }; }
-  if (q.get('g') === 'prise') return { label: 'Pièces en prise', faults: hangFaults(all) };
+  if (q.get('m') === 'punir') return { label: 'Punir ses erreurs', faults: all.filter(f => MISSED.has(f.theme)) };
+  if (q.get('m') === 'defendre') return { label: 'Défendre', faults: all.filter(f => f.ply >= 24 && f.played.wp_before >= 20 && f.played.wp_before <= 45) };
   if (q.get('t')) { const t = q.get('t')!; return { label: themeLabel(t), faults: all.filter(f => f.theme === t) }; }
-  if (q.get('s')) { const s = q.get('s')!, S = STRUCT[s], ids = new Set((structureStats(store.games.filter(g => g.st && g.wp)) [s]?.games ?? []).map(g => g.id));
-    return S ? { label: `Fautes : ${S.name}`, faults: all.filter(f => ids.has(f.game)) } : null; }
   return null;
 }
 /** Un cycle : les positions les plus utiles d'abord, au plus 10. */

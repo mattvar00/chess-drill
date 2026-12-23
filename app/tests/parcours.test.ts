@@ -5,7 +5,6 @@ import { lineName, tell } from '../src/core/names';
 import { caseOf, chaptersOf, knownLines, trunkOf, unitOf, type Unit } from '../src/core/path';
 import { Chess } from '../src/core/chess';
 import { newBranchState } from '../src/core/schedule';
-import { MIN_GAMES, playerCard, profile } from '../src/core/stats';
 import { themeCounts, themeLabel } from '../src/core/wood';
 import type { Fault } from '../src/core/analysis';
 
@@ -33,15 +32,6 @@ describe('chemin : une seule mesure', () => {
     const u = unitOf(bloc, sys, st);
     expect(caseOf(u)).toEqual({ k: 3, n: 6 });
     expect(knownLines(u, st)).toBe(6);
-  });
-});
-
-describe('carte joueur', () => {
-  it('ne donne pas de note sur trop peu de parties', () => {
-    const pr = profile([]);
-    pr.n = 3; pr.opening.coverage = 0;
-    expect(playerCard(pr).scores.ouverture).toBeNull();
-    pr.n = MIN_GAMES; expect(playerCard(pr).scores.ouverture).toBe(0);
   });
 });
 

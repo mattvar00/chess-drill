@@ -31,12 +31,15 @@ const only = process.argv[2] ? +process.argv[2] : null;
     // ---- avec ta progression : tous les écrans
     { const { browser, page, errs } = await L.open(w, h); await L.inject(page);
       const gid = await page.evaluate(async () => { const db = await new Promise(r => { const q = indexedDB.open('chess-drill'); q.onsuccess = () => r(q.result); }); const all = await new Promise(r => { const q = db.transaction('games').objectStore('games').getAll(); q.onsuccess = () => r(q.result); }); all.sort((a, b) => b.t - a.t); return all[2].id; });
-      for (const r of ['#/', '#/rep', '#/o/B11', '#/o/B2', '#/o/C5', '#/o/C5?v=parties', '#/o/B2?v=lignes', '#/accrocs?o=B2', '#/progres?v=chiffres', '#/seance?rv=all', '#/seance?a=B12', '#/l/B12s2', '#/rep/chercher', '#/rep/chercher?m=e4,c5,Nf3,Nc6,d4,cxd4', '#/explorer', '#/wood', '#/progres', '#/parties', '#/partie/' + gid, '#/finales', '#/reglages']) { await L.go(page, r, 1300); await note(page, r.replace(gid, '<partie>')); }
+      for (const r of ['#/', '#/rep', '#/o/B11', '#/o/B2', '#/o/C5', '#/o/C5?v=parties', '#/o/B2?v=lignes', '#/accrocs?o=B2', '#/wood?m=punir', '#/wood?m=defendre', '#/seance?rv=all', '#/seance?a=B12', '#/l/B12s2', '#/rep/chercher', '#/rep/chercher?m=e4,c5,Nf3,Nc6,d4,cxd4', '#/explorer', '#/wood', '#/progres', '#/parties', '#/partie/' + gid, '#/finales', '#/reglages']) { await L.go(page, r, 1300); await note(page, r.replace(gid, '<partie>')); }
       // la liste des ouvertures : les deux camps, « Plus rares » replié puis ouvert, et chaque page d'ouverture qu'elle liste
       await L.go(page, '#/rep', 1200); for (const side of ['w', 'b']) { if (!await tap(page, '#rpSide [data-side="' + side + '"]')) continue; await note(page, 'ouvertures, ' + (side === 'w' ? 'Blancs' : 'Noirs'));
         if (await tap(page, '.rp-rare summary')) await note(page, 'ouvertures, ' + (side === 'w' ? 'Blancs' : 'Noirs') + ', plus rares'); }
       const pages = [...new Set(await page.$$eval('.rp a[href^="#/o/"]', e => e.map(a => a.getAttribute('href'))))];
       for (const r of pages) { await L.go(page, r, 700); await note(page, 'page ' + r); }
+      // la carte joueur : chaque axe du radar, puis l'exercice qu'il ouvre
+      { await L.go(page, '#/progres', 900); for (const a of ['ouverture', 'milieu', 'finale', 'conclure', 'defendre', 'punir']) { if (!await tap(page, `[data-ax=${a}]`)) { flag('carte joueur → axe absent : ' + a); continue; } await note(page, 'carte joueur, ' + a); }
+        await tap(page, '[data-ax=conclure]'); if (await tap(page, '.vs-d .btn', 1200)) await note(page, 'carte joueur → finir une partie'); else flag('carte joueur → pas de bouton'); }
       // la page d'accueil, carte par carte
       await L.go(page, '#/', 1200); const cards = await page.$$eval('.fcard', e => e.length); for (let i = 0; i < cards; i++) { await page.evaluate(i => document.querySelectorAll('.fcard')[i].scrollIntoView(), i); await page.waitForTimeout(350); await note(page, 'accueil, carte ' + (i + 1)); }
       // « À toi de jouer » : la même séance, sur les ouvertures
