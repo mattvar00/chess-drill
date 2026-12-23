@@ -9,6 +9,8 @@ L'ouverture est la porte d'entrée de tout.
 
 Les ouvertures de l'app sont celles qu'on me joue vraiment.
 
+Quatre choses, pas une de plus : **apprendre mes ouvertures** (le cœur), **revivre mes parties**, **jouer des coups à mon niveau**, **me connaître et progresser** vers 2000. Un effet ou un ajout qui n'en sert aucune n'entre pas.
+
 ## Critère
 
 Je joue un coup moins de 10 secondes après avoir ouvert l'app.
@@ -21,7 +23,7 @@ Je joue un coup moins de 10 secondes après avoir ouvert l'app.
 - **Ouvertures** : « À toi de jouer », les positions où mes ouvertures dérapent.
 - **Progrès** : ma carte joueur. Je touche un axe du radar, il s'explique et ouvre cinq positions.
 
-La page d'une ouverture, dans cet ordre : le film de mon dernier dérapage, où j'en suis à la sortie, cinq positions à jouer dans cette ouverture, les autres dérapages en film, puis trois lignes : ses lignes (méthode Chessreps), la jouer (Arena), mes parties.
+La page d'une ouverture : **l'échiquier est le menu.** Il s'ouvre sur la position où elle se sépare ; des flèches montrent ce que mes adversaires y ont joué contre moi, larges quand c'est fréquent, jaunes à apprendre, vertes si je les sais, blanches hors du cours. Je touche une flèche, l'échiquier y va, « Apprendre » suit. Dessous : mes parties dans cette ouverture (positions à rejouer, liste, toutes les lignes). Remplace le film du dérapage, le chiffre à la sortie et la grille de courbes en tête de page.
 
 Trois onglets, un rôle chacun : **Parties** (ma journée, l'accueil), **Ouvertures** (apprendre), **Progrès** (où j'en suis). S'exercer n'est pas un endroit : on joue depuis chacun des trois.
 Un seul choix en haut d'un écran avant le contenu. Ce qui est secondaire est une ligne, pas une barre de plus.

@@ -122,7 +122,7 @@ function routeTo() {
       else { const fam = familySystems(p[1]); if (!fam.length) { redirect('#/rep'); return; }
         // la page d'une ouverture montre tes parties d'abord ; ses lignes et la liste de tes parties sont des sous-pages
         if (v === 'lignes') { shell(famTitle(fam[0].titre), 'Tes lignes', `#/o/${fam[0].id}`, TRAIN); viewOpening(view, fam); }
-        else { shell(famTitle(fam[0].titre), '', oFrom, TRAIN); viewOpeningHome(view, fam[0].id); } } }
+        else { shell(famTitle(fam[0].titre), '', oFrom, TRAIN); cleanup = viewOpeningHome(view, fam[0].id); } } }
     else if (p[0] === 'seance') {
       // apprendre la ligne suivante d'une ouverture (a), réviser (rv : une ouverture ou « all »), ou jouer une ligne choisie (c, l)
       const only = q.get('c') || undefined, line = q.get('l') || undefined, review = q.get('rv') || undefined, learn = q.get('a') || q.get('o') || undefined;

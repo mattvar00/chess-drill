@@ -29,6 +29,8 @@ const setLS = (k: string, v: string) => { try { localStorage.setItem(k, v); } ca
 const LAST = 'cd_open_last', LASTV = 'cd_open_var_';
 /** Où en est une ligne. Une ligne déjà apprise dans l'ancien cours compte comme apprise, même si une de ses positions n'a pas d'état à elle. */
 const statusL = (l: OpeningLine): LineStatus => { const s = statusOfLine(l.ids, st); return s === 'new' && store.state.br[l.line]?.clean ? 'done' : s; };
+/** Où en est une ligne du cours, par son identifiant (page d'une ouverture). */
+export const lineStatus = (l: OpeningLine): LineStatus => statusL(l);
 const nextNew = (lines: OpeningLine[]) => lines.find(l => statusL(l) === 'new');
 /** La ligne à apprendre dans une ouverture : dans la variante où tu es s'il lui en reste, sinon dans la première qui en a. */
 function nextIn(ids: string[]): { v: Variant; vi: number; l: OpeningLine } | null {

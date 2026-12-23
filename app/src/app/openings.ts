@@ -22,6 +22,7 @@ import { arenaUrl } from './arena';
 import { bindPath, courseBoard, courseDock, pathBlock, setCurrentCourse, shortName, unitFor } from './path';
 import { gameUrl } from './games';
 import { redirect } from './nav';
+import { mountLiving } from './living';
 
 /** Les parties de chaque cours (une partie appartient au cours de la ligne qu'elle a suivie le plus longtemps). */
 function gamesBySys(): Map<string, Game[]> {
@@ -97,27 +98,20 @@ export function viewOpeningList(root: HTMLElement) {
   draw();
 }
 /**
- * La page d'une ouverture, comme une journée de parties : le film de ton dernier dérapage, une phrase, cinq positions à jouer, les autres
- * dérapages à toucher, puis le reste en trois lignes (tes lignes, jouer, tes parties).
+ * La page d'une ouverture : l'échiquier est le menu. Il s'ouvre sur la position où l'ouverture se sépare, et montre ce que tes adversaires
+ * y ont joué contre toi, avec des flèches aussi larges que c'est fréquent. On en touche une : l'échiquier y va, et « Apprendre » suit.
+ * Dessous, ce que tes parties en disent : les positions où ça dérape, tes parties, toutes les lignes.
  */
-export function viewOpeningHome(root: HTMLElement, sysId: string): void {
-  const fam = familyOf(sysId)!, id = fam.list[0].id, by = gamesBySys(), games = fam.list.flatMap(x => by.get(x.id) ?? []).sort((a, b) => b.t - a.t), reel = slipReel(id), w = meanCurve(games), pool = slipsIn(id), set = pick({ sys: id }, 1), late = usualSlip(pool), from = `#/o/${id}`, here = encodeURIComponent(from), t = trunkRow(fam.list.map(x => x.id)), slip = slipPlan(fam.list.map(x => x.id));
-  const film = (gid: string) => `#/accrocs?o=${id}&g=${encodeURIComponent(gid)}`, r0 = reel[0], n = (f: Fault) => `${f.move_no}${f.move_no === 1 ? 'er' : 'ᵉ'} coup`;
+export function viewOpeningHome(root: HTMLElement, sysId: string): () => void {
+  const fam = familyOf(sysId)!, id = fam.list[0].id, by = gamesBySys(), games = fam.list.flatMap(x => by.get(x.id) ?? []).sort((a, b) => b.t - a.t), w = meanCurve(games), set = pick({ sys: id }, 1), from = `#/o/${id}`, here = encodeURIComponent(from), t = trunkRow(fam.list.map(x => x.id)), play = arenaUrl(id);
   const row = (href: string, ic: string, a: string, b: string) => `<a class="rowi" href="${href}"><span class="ico">${icon(ic)}</span><span class="body"><b>${a}</b><small>${b}</small></span>${icon('chev', 'chev')}</a>`;
-  root.innerHTML = `${CURVE_INK}<section class="dy ohome">
-      ${r0 ? `<a class="poster" href="${film(r0.g.id)}" aria-label="Le film en grand : contre ${esc(r0.g.opp)}, ${n(r0.f)}"><b class="po-h">Contre ${esc(r0.g.opp)}, ${n(r0.f)}</b><span class="fl-stage" id="slip"></span></a>` : ''}
-      <p class="dy-w">${w ? `Tu en sors à ${Math.round(w[w.length - 1])} %.` : 'Pas encore de partie.'}</p>
-      ${w ? `<p class="dy-w2">En moyenne après douze coups, sur ${plural(games.length, 'partie')}.${late != null ? ` Quand ça dérape, c'est plutôt vers le ${Math.floor(late / 2) + 1}ᵉ coup.` : ''}</p>` : ''}
-      ${set.length ? `<a class="btn pri block" href="${loopUrl({ sys: id }, from)}">Jouer 5 positions</a>` : ''}
-      ${reel.length > 1 ? `<div class="cvgrid">${reel.slice(0, 8).map((x, i) => `<a class="cvt r-${x.g.res}" style="--i:${i}" href="${film(x.g.id)}" aria-label="Contre ${esc(x.g.opp)}, ${n(x.f)}">${curveOf(myWp(x.g)!.slice(0, 31), x.f.ply + 1)}<span>${x.f.move_no}ᵉ</span></a>`).join('')}</div>
-      <p class="dy-k">Tes derniers dérapages, et leur coup. Touche une courbe pour voir le film.</p>` : ''}
-    </section>
-    <section class="grp"><div class="surf card list">
-      ${t ? row(`#/o/${id}?v=lignes`, 'book', 'Tes lignes', slip ? `${esc(slip.played)} contre ${esc(slip.opp)}, ton cours joue ${esc(slip.course)}` : `${t.done} apprises sur ${t.total}`) : ''}
-      ${row(`${arenaUrl(id)}${arenaUrl(id).includes('?') ? '&' : '?'}r=${here}`, 'rook', 'Jouer cette ouverture', 'Douze coups contre un joueur de ton niveau')}
-      ${games.length ? row(`#/o/${id}?v=parties`, 'restart', 'Tes parties', plural(games.length, 'partie')) : ''}
+  root.innerHTML = `<section class="living" id="living"></section>
+    <section class="grp lv-more"><h2 class="op-h">Dans tes parties</h2><div class="surf card list">
+      ${set.length ? row(loopUrl({ sys: id }, from), 'target', 'Rejouer 5 positions', 'Où tu t\'es trompé dans cette ouverture') : ''}
+      ${games.length ? row(`#/o/${id}?v=parties`, 'restart', 'Tes parties', `${games.length}${w ? `, ${Math.round(w[w.length - 1])} % de chances de gagner après 12 coups` : ''}`) : ''}
+      ${t ? row(`#/o/${id}?v=lignes`, 'book', 'Toutes les lignes', `${t.done} apprises sur ${t.total}`) : ''}
     </div></section>`;
-  const el = root.querySelector<HTMLElement>('#slip'); if (el && r0) playInline(el, `${r0.g.id}:${r0.m.ply}`, r0);
+  return mountLiving($('#living', root), { ids: fam.list.map(x => x.id), side: fam.b.side, games, play: `${play}${play.includes('?') ? '&' : '?'}r=${here}`, back: here });
 }
 
 /* ---------- la page d'une ouverture ---------- */
