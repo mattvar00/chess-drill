@@ -10,7 +10,7 @@ import type { PosState, System } from '../core/types';
 import { Board, miniFen } from '../ui/board';
 import { $, esc, icon, plural } from '../ui/dom';
 import { coachUnderBoard, coachSay, type Mood } from '../ui/coach';
-import { lineTitle } from '../core/names';
+import { lineTitle, plainName } from '../core/names';
 import { SFX } from '../ui/sound';
 import { BR, REP, markActive, played, save, store } from './store';
 import { slipOf, withGames, type Meet } from '../core/played';
@@ -103,9 +103,9 @@ const PILL = { new: ['À apprendre', 'new'], done: ['Apprise', 'ok'], due: ['À 
 export function viewOpening(root: HTMLElement, systems: System[]) {
   const ids = systems.map(s => s.id), p = progress(ids), V = variantsOf(ids), here = encodeURIComponent(`#/o/${ids[0]}?v=lignes`), open = nextIn(ids)?.vi ?? -1;
   const MARK = { new: '', done: icon('check'), due: icon('refresh') } as const;
-  const row = (l: OpeningLine) => { const s = statusL(l), [label, cls] = PILL[s];
+  const row = (l: OpeningLine) => { const n = plainName(BR[l.line].br.titre), s = statusL(l), [label, cls] = PILL[s];
     return `<a class="ov-line" href="#/seance?l=${l.line}&r=${here}"><span class="ov-m s-${cls}" aria-hidden="true">${MARK[s]}</span>
-      <span class="ov-t"><b>${esc(lineTitle(BR[l.line].br.titre))}</b></span>${s === 'new' ? `<span class="sr">${label}</span>` : `<span class="ov-s s-${cls}">${label}</span>`}</a>`; };
+      <span class="ov-t"><b>${esc(n.title)}</b>${n.detail && /\d/.test(n.detail) ? `<small>${esc(n.detail)}</small>` : ''}</span>${s === 'new' ? `<span class="sr">${label}</span>` : `<span class="ov-s s-${cls}">${label}</span>`}</a>`; };
   // une variante = une ligne de la même grammaire que la liste : à gauche ce que tu rencontres, au milieu son nom, à droite tes lignes apprises
   const share = (f: number | undefined) => (f == null ? '<b>–</b>' : `<b>${f < 0.01 ? '< 1' : Math.round(100 * f)}<i> %</i></b>`);
   const vrow = (v: Variant, vi: number) => { const done = v.lines.filter(l => statusL(l) !== 'new').length, more = done < v.lines.length;

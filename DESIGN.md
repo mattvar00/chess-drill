@@ -93,6 +93,9 @@ Une ouverture douteuse s'apprend par sa réfutation, pour la punir plus fort.
 - Je joue moi-même depuis le coup 1.
 - Le coach explique chaque coup la première fois.
 - Un seul arbre par ouverture.
+- **Le cours suit ce que je joue, tant que c'est bon.** À une position, un seul coup enseigné : le mien s'il tient au moteur et en théorie, sinon la réponse la plus forte (contre 2.f4 : 2…d5). L'ancien choix reste dans les données, sous « Anciennes lignes », et l'app ne le liste pas.
+- Une ligne entre au cours si trois choses l'appuient : la théorie, le moteur (moins d'un demi-pion perdu) et la fréquence chez mes adversaires. Revu en entier le 24 décembre 2026.
+- Les réponses adverses se rangent de la plus jouée à la plus rare, et une ligne montre toujours ses coups sous son nom.
 
 ## Principes
 

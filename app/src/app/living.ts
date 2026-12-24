@@ -5,7 +5,7 @@
  * l'endroit où tu es. Rien n'est dessiné sur l'échiquier : une position se lit mieux nue.
  */
 import { Chess, fenKey, tryMove, uciOf, uciToObj, type Move } from '../core/chess';
-import { openingLines, type OpeningLine } from '../core/trunk';
+import { courseAt, openingLines, type OpeningLine } from '../core/trunk';
 import { chapParts, lineTitle } from '../core/names';
 import type { Color, Game } from '../core/types';
 import { Board } from '../ui/board';
@@ -15,7 +15,7 @@ import { lineStatus } from './trunk';
 
 interface Reply { uci: string; san: string; /** Tes parties où il a joué ce coup. */ n: number; lines: OpeningLine[] }
 interface Spot { fen: string; n: number; next: Map<string, { san: string; n: number; lines: OpeningLine[] }> }
-export interface LivingOpts { ids: string[]; side: Color; games: Game[]; play: string; back: string; /** Le nom de l'ouverture. */ title: string }
+export interface LivingOpts { ids: string[]; side: Color; games: Game[]; play: string; back: string; /** Le nom de l'ouverture. */ title: string; /** Le nom et la page de l'ouverture qui contient un cours. */ other: (sys: string) => { name: string; url: string } | null }
 /** Jusqu'où on suit une partie : au-delà, chaque partie est seule. */
 const DEEP = 26, SHOW = 4;
 
@@ -59,13 +59,16 @@ export function mountLiving(root: HTMLElement, o: LivingOpts): () => void {
     const all = new Set(replies(game()).flatMap(x => x.lines.map(l => BR[l.line].br.ch ?? ''))); if (all.size === 1) return ''; const c = chapParts([...ch][0]).idea.replace(/^…\S+, /, '').replace(/ : \d+[.…]\S+$/, ''); return c.charAt(0).toUpperCase() + c.slice(1); };
   const known = (ls: OpeningLine[]) => ls.filter(l => lineStatus(l) !== 'new').length;
 
+  /** Une réponse absente de ce cours peut être une autre de tes ouvertures : on la nomme, et la toucher y mène. */
+  const elsewhere = (g: Chess, uci: string) => { const x = new Chess(g.fen()); if (!tryMove(x, uciToObj(uci))) return null; const s = courseAt(o.side, x.fen()); return s && !o.ids.includes(s) ? o.other(s) : null; };
+
   function draw() {
     const g = game(), R = replies(g), n = R.reduce((a, r) => a + r.n, 0), here = R.flatMap(r => r.lines), shown = R.filter((r, i) => r.lines.length || (r.n > 1 && i < SHOW) || R.length === 1), last = moves.length ? g.history({ verbose: true }).slice(-1)[0] : null;
     const back = stops.length > 1 ? `<button type="button" class="iconbtn lv-back" id="lvb" aria-label="Revenir au coup d'avant">${icon('back')}</button>` : '';
     $('#lvh', root).innerHTML = `${back}<h2>${last ? `Après ${esc(num(moves.length - 1, last.san))}` : 'Au premier coup'}${R.length ? ', il joue' : ''}</h2>${n ? `<small>${plural(n, 'partie')}</small>` : ''}`;
-    $('#lvr', root).innerHTML = R.length ? shown.map(r => { const nm = clean(nameOf(r)), k = known(r.lines), t = r.lines.length;
+    $('#lvr', root).innerHTML = R.length ? shown.map(r => { const k = known(r.lines), t = r.lines.length, el = t ? null : elsewhere(g, r.uci), nm = el ? el.name : clean(nameOf(r));
       const did = !t ? '' : t === 1 ? k ? 'Apprise' : 'À apprendre' : k === t ? `${t} lignes apprises` : k ? `${k} sur ${t} lignes apprises` : `${t} lignes à apprendre`;
-      return `<button type="button" class="lv-r${t ? '' : ' out'}" data-u="${r.uci}"><b class="lv-m">${esc(num(moves.length, r.san))}</b><span class="lv-n">${nm ? `<span>${esc(nm)}</span>` : ''}<small>${did || 'Pas dans ton cours'}</small></span><span class="lv-c">${r.n ? `${r.n} fois` : 'jamais vu'}</span></button>`; }).join('')
+      return `<button type="button" class="lv-r${t || el ? '' : ' out'}" ${el ? `data-o="${el.url}"` : `data-u="${r.uci}"`}><b class="lv-m">${esc(num(moves.length, r.san))}</b><span class="lv-n">${nm ? `<span>${esc(nm)}</span>` : ''}<small>${did || (el ? 'Une autre de tes ouvertures' : 'Pas dans ton cours')}</small></span><span class="lv-c">${r.n ? `${r.n} fois` : 'jamais vu'}</span></button>`; }).join('')
       : `<p class="lv-end">${here.length ? '' : 'Fin de ce que ton cours prévoit ici.'}</p>`;
     // apprendre là où tu es : la première ligne pas encore sue parmi celles qui passent par ici, la plus rencontrée d'abord
     const lines = here.length ? here : linesHere(), l = lines.find(x => lineStatus(x) === 'new') ?? lines.find(x => lineStatus(x) === 'due') ?? lines[0], s = l && lineStatus(l);
@@ -81,7 +84,7 @@ export function mountLiving(root: HTMLElement, o: LivingOpts): () => void {
     later(calm() ? 0 : 380, () => { moves.push(m); show(true); later(calm() ? 0 : 180, done); });
   }
   const back = () => { if (busy || stops.length < 2) return; stops.pop(); moves = moves.slice(0, stops[stops.length - 1]); keep(); show(false); draw(); };
-  root.addEventListener('click', e => { const t = e.target as Element; if (t.closest('#lvb')) return back(); const x = t.closest<HTMLElement>('[data-u]'); if (x?.dataset.u) go(x.dataset.u); });
+  root.addEventListener('click', e => { const t = e.target as Element; if (t.closest('#lvb')) return back(); const w = t.closest<HTMLElement>('[data-o]'); if (w?.dataset.o) { location.hash = w.dataset.o; return; } const x = t.closest<HTMLElement>('[data-u]'); if (x?.dataset.u) go(x.dataset.u); });
   // l'ouverture se joue une fois sous tes yeux, puis la liste arrive
   if (calm() || saved) { show(false); draw(); }
   else { const all = moves; moves = []; busy = true; board.set(game(), o.side); let i = 0; const next = () => { if (i >= all.length) { moves = all; busy = false; draw(); return; } moves = all.slice(0, ++i); const g = game(), h = g.history({ verbose: true }); board.set(g, o.side, h[h.length - 1], true, true); later(125, next); }; later(180, next); $('#lvh', root).innerHTML = '<h2>&nbsp;</h2>'; }

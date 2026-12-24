@@ -17,6 +17,8 @@ const OK = 30, ALT = 15, MIN = 0.003;
 const ideas = JSON.parse(readFileSync(here + 'ideas.json', 'utf8'));
 // là où le cours a deux coups pour une même position, celui que la fiche retient
 const FORCE = { 'r1bqkbnr/pp1ppppp/8/1B6/3pP3/2P5/PP1P1PPP/RNBQK2R b KQkq -': 'a7a6',
+  // la Ragozine par la Nimzo : 5.e3, comme en partie (13 fois sur 21), à la place de 5.Qa4+
+  'rnbqk2r/ppp2ppp/4pn2/3p4/1bPP4/2N2N2/PP2PPPP/R1BQKB1R w KQkq -': 'e2e3',
   // Smith-Morra (1.e4 c5 2.d4 cxd4 3.c3) : 3…e5, le coup joué en partie, à la place de 3…Nf6
   'rnbqkbnr/pp1ppppp/8/8/3pP3/2P5/PP3PPP/RNBQKBNR b KQkq -': 'e7e5',
   // le cours suit tes coups : là où tu joues toujours un autre coup, aussi bon que celui du cours (parties d'oct. à déc. 2026)
@@ -39,7 +41,8 @@ cards.forEach((c, i) => { if (c.p < MIN) return; if (under(c.pre, c.side)) { con
   const f = FORCE[key(c.fen)]; if (f && f !== c.uci) { dropped.push({ side: c.side, pre: c.pre, old: c.uci }); const d = new Chess(c.fen); c = { ...c, uci: f, san: d.move({ from: f.slice(0, 2), to: f.slice(2, 4) }).san, reps: [] }; i = -1; }
   const hits = where[c.side].get(key(c.fen) + '|' + c.uci) ?? []; if (!hits.length) throw new Error('position hors du cours : ' + c.pre.join(' '));
   const e = eng[i]; const alts = [], ok = [];
-  if (e) for (const l of e.lines) { if (l.uci === c.uci) continue; const gap = Math.max(e.mine - l.cp, e.best - l.cp); if (gap <= OK) ok.push(l.uci); if (gap <= ALT && alts.length < 2) { const d = new Chess(c.fen); alts.push(d.move({ from: l.uci.slice(0, 2), to: l.uci.slice(2, 4), promotion: l.uci[4] }).san); } }
+  // le moteur note du point de vue des Blancs : pour les Noirs, un coup vaut moins quand son chiffre monte
+  if (e) for (const l of e.lines) { if (l.uci === c.uci) continue; const gap = c.side === 'w' ? e.best - l.cp : l.cp - e.best; if (gap <= OK) ok.push(l.uci); if (gap <= ALT && alts.length < 2) { const d = new Chess(c.fen); alts.push(d.move({ from: l.uci.slice(0, 2), to: l.uci.slice(2, 4), promotion: l.uci[4] }).san); } }
   const withNote = hits.filter(h => h.note), pick = (withNote.find(h => h.role !== 'erreur') ?? withNote[0] ?? hits[0]);
   const idea = cap(ideas[pick.line + ':' + pick.k] ?? pick.note.replace(/^\d*[.…]*\s*\S+(\s*[!?]+)?\s*:\s*/, ''));
   const card = { id: hash(c.side + key(c.fen)), side: c.side, fen: c.fen, pre: c.pre, uci: c.uci, san: c.san, p: +c.p.toFixed(4), idea, alts, ok, reps: c.reps, line: pick.line, k: pick.k, sysSet: [...new Set(hits.map(h => h.sys))], lag: e ? e.best - e.mine : 0 };
@@ -99,6 +102,8 @@ for (const c of out) { const q = Q[c.side + [...c.pre, c.uci].map(nz).join(',')]
 for (const c of out) if (c.via?.q) console.log('  écart :', c.pre.length, c.sys, c.via.san, c.via.f + ' %', c.via.q, c.via.top ? 'le plus joué' : '', '→', c.via.alt);
 console.log('prolongements :', made, '; transpositions :', joins, '; coups adverses moins bons :', nWeak, '; meilleurs mais moins joués :', nBest, '; dans l\'arbre :', out.filter(member).length, 'dont', out.filter(c => c.p >= 0.005).length, 'au seuil');
 // les coups « aussi bons » ne s'affichent pas encore : le moteur seul propose des coups que personne ne joue ; `ok` sert à ne pas compter faux un coup qui se vaut
+// revérifié au moteur le 24/12/2026 : ces réponses « aussi bonnes » perdent en fait 0,6 pion ou plus
+const NO = new Set(JSON.parse(readFileSync(here + 'ok-exclus.json', 'utf8'))); for (const c of out) c.ok = c.ok.filter(u => !NO.has(key(c.fen) + '|' + u));
 for (const c of out) { delete c.sysSet; delete c.lag; delete c.alts; c.last = c.pre[c.pre.length - 1] ?? ''; c.ply = c.pre.length; delete c.pre; }
 // ---------- toutes les lignes du cours, vues comme des suites de positions (identifiants) ----------
 // Sert à compter « lignes apprises » sans rejouer le cours dans le navigateur. `d` : rang de la première position hors de l'arbre.

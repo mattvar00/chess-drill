@@ -189,8 +189,8 @@ export function variantsOf(sys: string[]): Variant[] {
   const out = [...groups.entries()].map(([ch, lines]) => { const cut = ch.indexOf(' : '), nm = cut > 0 ? ch.slice(cut + 3) : ch;
     const outside = new Set<string>(); for (const [k, ls] of groups) if (k !== ch) for (const l of ls) for (const id of l.ids) outside.add(id);
     const es = lines.map(l => entry(l.ids, outside)), best = es.reduce((a, e) => (e.p > a.p ? e : a), { p: 0, known: false });
-    // dans la variante : d'abord la ligne la plus jouée, à l'endroit où elle quitte les autres lignes de la variante
-    const inner = lines.map((l, i) => { const o = new Set<string>(); lines.forEach((x, k) => { if (k !== i) for (const id of x.ids) o.add(id); }); return { l, i, p: entry(l.ids, o).p }; }).sort((a, b) => b.p - a.p || a.i - b.i).map(x => x.l);
+    // dans la variante : là où deux lignes se séparent, d'abord la réponse la plus jouée contre toi ; sans mesure, l'ordre du cours
+    const inner = lines.map((l, i) => ({ l, i })).sort((a, b) => { let k = 0; while (a.l.ids[k] && a.l.ids[k] === b.l.ids[k]) k++; return P(b.l.ids[k] ?? '') - P(a.l.ids[k] ?? '') || a.i - b.i; }).map(x => x.l);
     const v: Variant = { name: nm[0].toUpperCase() + nm.slice(1), moves: cut > 0 ? ch.slice(0, cut) : '', lines: inner };
     if (best.known && rootP && ch !== OTHER) v.f = Math.min(1, best.p / rootP);
     return { v, key: ch === OTHER ? -1 : best.p }; });
@@ -225,3 +225,5 @@ export function playable(l: OpeningLine): { path: TrunkCard[]; opp: (Via | undef
   const idx = INDEX_BY_ID.get(l.line), cl = idx ? courseLines(idx.s).find(x => x.id === l.line) : undefined;
   return cl ? { path: cl.path, opp: cl.opp } : null;
 }
+/** Le cours qui enseigne la position (à toi de jouer), s'il y en a un : une réponse absente d'une ouverture peut être le sujet d'une autre. */
+export function courseAt(side: Color, fen: string): string | null { const id = hashId(side + fenKey(fen)); return INDEX.find(l => !l.x && l.ids.includes(id))?.s ?? null; }

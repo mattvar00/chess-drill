@@ -22,7 +22,7 @@ describe('déviations', () => {
   it('la Sveshnikov principale reste dans le livre', () => { expect(analyseGame(book, idx, line('e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 Nf6 Nc3 e5 Ndb5 d6'), 'b').status).toBe('ok'); });
   it('Alapin 2…Nc6 3.d4 cxd4 4.cxd4 e6 est une déviation (il fallait …d5)', () => {
     const r = analyseGame(book, idx, line('e4 c5 c3 Nc6 d4 cxd4 cxd4 e6 d5'), 'b'); expect(r.status).toBe('dev'); expect(r.played).toBe('e6'); expect(r.expected!.map(e => e.san)).toContain('d5'); });
-  it('un coup adverse hors livre est un « trou »', () => { expect(analyseGame(book, idx, line('e4 c5 a3 Nc6'), 'b').status).toBe('gap'); });
+  it('un coup adverse hors livre est un « trou »', () => { expect(analyseGame(book, idx, line('e4 c5 a4 Nc6'), 'b').status).toBe('gap'); });
   it('transposition : Slave 3.Nc3 Nf6 4.Nf3 rejoint le livre', () => { const r = analyseGame(book, idx, line('d4 d5 c4 c6 Nc3 Nf6 Nf3 e6 e3 Nbd7'), 'w'); expect(['ok', 'out']).toContain(r.status); });
 });
 describe('PGN et pendule', () => {

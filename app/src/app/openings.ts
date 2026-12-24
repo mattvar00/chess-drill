@@ -99,7 +99,7 @@ export function viewOpeningList(root: HTMLElement) {
 }
 /**
  * La page d'une ouverture : l'échiquier est le menu. Il s'ouvre sur la position où l'ouverture se sépare, et montre ce que tes adversaires
- * y ont joué contre toi, avec des flèches aussi larges que c'est fréquent. On en touche une : l'échiquier y va, et « Apprendre » suit.
+ * y ont joué contre toi, le plus fréquent d'abord. On touche un coup : l'échiquier y va, et « Apprendre » suit.
  * Dessous, ce que tes parties en disent : les positions où ça dérape, tes parties, toutes les lignes.
  */
 export function viewOpeningHome(root: HTMLElement, sysId: string): () => void {
@@ -107,11 +107,11 @@ export function viewOpeningHome(root: HTMLElement, sysId: string): () => void {
   const row = (href: string, ic: string, a: string, b: string) => `<a class="rowi" href="${href}"><span class="ico">${icon(ic)}</span><span class="body"><b>${a}</b><small>${b}</small></span>${icon('chev', 'chev')}</a>`;
   root.innerHTML = `<section class="living" id="living"></section>
     <section class="grp lv-more"><h2 class="op-h">Dans tes parties</h2><div class="surf card list">
+      ${t ? row(`#/o/${id}?v=lignes`, 'book', 'Toutes les lignes', `${t.done} apprises sur ${t.total}`) : ''}
       ${set.length ? row(loopUrl({ sys: id }, from), 'target', 'Rejouer 5 positions', 'Où tu t\'es trompé dans cette ouverture') : ''}
       ${games.length ? row(`#/o/${id}?v=parties`, 'restart', `Tes ${games.length} parties`, w ? `${Math.round(w[w.length - 1])} % de chances de gagner après 12 coups` : '') : ''}
-      ${t ? row(`#/o/${id}?v=lignes`, 'book', 'Toutes les lignes', `${t.done} apprises sur ${t.total}`) : ''}
     </div></section>`;
-  return mountLiving($('#living', root), { ids: fam.list.map(x => x.id), side: fam.b.side, games, play: `${play}${play.includes('?') ? '&' : '?'}r=${here}`, back: here, title: famTitle(fam.list[0].titre) });
+  return mountLiving($('#living', root), { ids: fam.list.map(x => x.id), side: fam.b.side, games, play: `${play}${play.includes('?') ? '&' : '?'}r=${here}`, back: here, title: famTitle(fam.list[0].titre), other: s => { const f = familyOf(s); return f ? { name: famName(f.list[0]), url: openingUrl(f.list[0].id) } : null; } });
 }
 
 /* ---------- la page d'une ouverture ---------- */
