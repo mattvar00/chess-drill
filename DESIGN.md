@@ -23,7 +23,7 @@ Je joue un coup moins de 10 secondes après avoir ouvert l'app.
 - **Ouvertures** : « À toi de jouer », les positions où mes ouvertures dérapent.
 - **Progrès** : ma carte joueur. Je touche un axe du radar, il s'explique et ouvre cinq positions.
 
-La page d'une ouverture : **l'échiquier est le menu.** Il s'ouvre sur la position où elle se sépare ; des flèches montrent ce que mes adversaires y ont joué contre moi, larges quand c'est fréquent, jaunes à apprendre, vertes si je les sais, blanches hors du cours. Je touche une flèche, l'échiquier y va, « Apprendre » suit. Dessous : mes parties dans cette ouverture (positions à rejouer, liste, toutes les lignes). Remplace le film du dérapage, le chiffre à la sortie et la grille de courbes en tête de page.
+La page d'une ouverture : **l'échiquier est le menu.** Il s'ouvre sur la position où elle se sépare ; dessous, la liste de ce que mes adversaires y ont joué contre moi, le plus fréquent d'abord. Je touche un coup ou je le joue, l'échiquier y va, ma réponse suit, « Apprendre » suit aussi. **Rien n'est dessiné sur l'échiquier** : ni flèche, ni pièce fantôme, ni chiffre. Dessous : mes parties dans cette ouverture (positions à rejouer, liste, toutes les lignes). Remplace le film du dérapage, le chiffre à la sortie et la grille de courbes en tête de page.
 
 Trois onglets, un rôle chacun : **Parties** (ma journée, l'accueil), **Ouvertures** (apprendre), **Progrès** (où j'en suis). S'exercer n'est pas un endroit : on joue depuis chacun des trois.
 Un seul choix en haut d'un écran avant le contenu. Ce qui est secondaire est une ligne, pas une barre de plus.
@@ -100,7 +100,7 @@ Une ouverture douteuse s'apprend par sa réfutation, pour la punir plus fort.
 - **Liberté.** Enchaîner sans « reviens demain », revenir en arrière, explorer partout, retourner l'échiquier.
 - **L'échiquier ne bouge pas.** Partout où l'on joue sur téléphone : l'échiquier en haut, ce qu'on me dit juste dessous, les boutons sous le pouce. Rien à faire défiler pour lire ou agir.
 - **Un coach, un explorateur.** Le coach parle dans les leçons et les analyses, au même endroit. L'explorateur s'ouvre par le bouton de la barre du haut et prend la place de ce qui est sous l'échiquier.
-- **Trois objets, partout.** L'échiquier, tes chances en grand, la courbe. Un film et un exercice ont la même scène : dans un exercice, la courbe de la partie s'arrête au coup, puis va là où mène le coup joué. Trouver, c'est la voir remonter.
+- **Trois objets, partout.** L'échiquier, tes chances en grand, la courbe. Un film et un exercice ont la même scène : dans un exercice, la courbe de la partie s'arrête au coup, puis va là où mène le coup joué. Trouver, c'est la voir remonter. Pas de nombre pendant la question, ni dans « À lui de jouer » : trouver ne doit jamais ressembler à perdre.
 - **Rien n'apparaît de nulle part.** L'objet touché grandit jusqu'à sa place sur l'écran suivant et y retourne au retour ; le reste se fond. Aucun autre effet de passage.
 - **Silencieux par défaut.** Le son s'allume dans Réglages.
 - **Le jaune, c'est pour agir.** Bouton principal, onglet où je suis, coach. Les données, les icônes et les liens sont neutres ; vert et rouge disent seulement bien ou mal. (Seule exception : la carte joueur.)

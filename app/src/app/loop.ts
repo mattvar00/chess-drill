@@ -120,8 +120,8 @@ export function mountLoop(root: HTMLElement, scope: Scope, back: string, header:
     // le coup d'avant se joue sous tes yeux, puis c'est la question
     const ask = () => { game = new Chess(Q.fen); last = Q.intro; board.set(game, F.side, last, !!Q.intro); over = false; mine(true); };
     over = true; mine(false); clearTimeout(wait); game = new Chess(Q.from); last = null; board.set(game, F.side); if (Q.intro) wait = window.setTimeout(ask, 450); else ask();
-    // « à toi » part de ce que la partie est devenue, « à lui » de ce que tu avais encore : trouver le coup fait bouger tes chances
-    path(); if (P.k === 'toi') R.go('you', 0); R.say(`<i class="stm ${Q.fen.split(' ')[1]}"></i>${Q.title}`, `<span>${Q.why}</span>`);
+    // pendant la question, pas de nombre. Une fois trouvé : « à toi » part de ce que la partie est devenue et remonte ; « à lui », le nombre se tait, sinon trouver ressemblerait à perdre
+    path(); R.number(false); R.say(`<i class="stm ${Q.fen.split(' ')[1]}"></i>${Q.title}`, `<span>${Q.why}</span>`);
     actions.className = 'actions duo'; actions.innerHTML = `<button class="btn" id="bHint">${icon('bulb')}Indice</button><button class="btn" id="bSol">Solution</button>`;
     $('#bHint', actions).onclick = () => { if (over) return; hints++; board.hint(hints > 1 ? [Q.want.slice(0, 2), Q.want.slice(2, 4)] : [Q.want.slice(0, 2)]); };
     $('#bSol', actions).onclick = () => { if (!over) reveal(null); };
@@ -141,7 +141,7 @@ export function mountLoop(root: HTMLElement, scope: Scope, back: string, header:
     over = true; mine(false); game = new Chess(Q.fen); const n = game.moveNumber(), w = game.turn() === 'w', more = S.i < S.set.length, one = S.set.length === 1, known = !scope.ids && store.games.some(x => x.id === F.game);
     last = tryMove(game, uciToObj(uci ?? Q.want)); board.set(game, F.side, last, fresh); if (last && fresh) board.flash(last.to, 'good');
     const end = () => P.k === 'lui' ? 'you' as const : 'best' as const, tell = () => R.say(num(n, w, last?.san ?? ''), `${Q.after(uci && uci !== Q.want ? last : null)}${known ? `<a class="togame" href="${gameUrl(F.game, F.ply + 1, loopUrl(scope, back))}">Voir la partie</a>` : ''}`);
-    if (!fresh) path(); tell(); R.go(end(), fresh ? 1100 : 0); coach.onclick = e => { if ((e.target as HTMLElement).closest('.togame')) S.away = true; };
+    if (!fresh) path(); R.number(P.k === 'toi'); if (fresh && P.k === 'toi') R.go('you', 0); tell(); R.go(end(), fresh ? 1100 : 0); coach.onclick = e => { if ((e.target as HTMLElement).closest('.togame')) S.away = true; };
     actions.className = 'actions duo'; actions.innerHTML = `${one ? `<a class="btn pri" href="${back}">Terminer</a>` : `<button class="btn pri" id="bNext">${more ? 'Suivante' : 'Terminer'}</button>`}${Q.show.length ? '<button class="btn" id="bShow">Montre-moi</button>' : ''}`;
     const next = actions.querySelector<HTMLButtonElement>('#bNext'), show = actions.querySelector<HTMLButtonElement>('#bShow'); if (next) next.onclick = load; XS.available(true);
     if (show) show.onclick = () => { const rest = () => { stop(); show.textContent = 'Montre-moi'; XS.available(true); board.set(game, F.side, last); tell(); R.go(end(), 500); }; if (playing) return rest(); show.textContent = 'Arrêter'; XS.available(false); watch(Q.show, rest); };

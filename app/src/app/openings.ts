@@ -108,10 +108,10 @@ export function viewOpeningHome(root: HTMLElement, sysId: string): () => void {
   root.innerHTML = `<section class="living" id="living"></section>
     <section class="grp lv-more"><h2 class="op-h">Dans tes parties</h2><div class="surf card list">
       ${set.length ? row(loopUrl({ sys: id }, from), 'target', 'Rejouer 5 positions', 'Où tu t\'es trompé dans cette ouverture') : ''}
-      ${games.length ? row(`#/o/${id}?v=parties`, 'restart', 'Tes parties', `${games.length}${w ? `, ${Math.round(w[w.length - 1])} % de chances de gagner après 12 coups` : ''}`) : ''}
+      ${games.length ? row(`#/o/${id}?v=parties`, 'restart', `Tes ${games.length} parties`, w ? `${Math.round(w[w.length - 1])} % de chances de gagner après 12 coups` : '') : ''}
       ${t ? row(`#/o/${id}?v=lignes`, 'book', 'Toutes les lignes', `${t.done} apprises sur ${t.total}`) : ''}
     </div></section>`;
-  return mountLiving($('#living', root), { ids: fam.list.map(x => x.id), side: fam.b.side, games, play: `${play}${play.includes('?') ? '&' : '?'}r=${here}`, back: here });
+  return mountLiving($('#living', root), { ids: fam.list.map(x => x.id), side: fam.b.side, games, play: `${play}${play.includes('?') ? '&' : '?'}r=${here}`, back: here, title: famTitle(fam.list[0].titre) });
 }
 
 /* ---------- la page d'une ouverture ---------- */

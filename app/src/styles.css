@@ -1804,19 +1804,19 @@ body.fit .trainer>.coach.read{padding-bottom:8px}.read .fl-say{padding:0;min-hei
 /* une ouverture : l'échiquier est le menu */
 .living{display:flex;flex-direction:column}.lv-s{min-height:196px}.living .cdock{min-height:92px}
 .lv-b{position:relative;margin:0 calc(-1*var(--pad))}
-.lv-ar{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:7;overflow:visible}
-.lv-a{cursor:pointer;pointer-events:auto}.lv-a path{fill:var(--c-pri);stroke:#0B1524;stroke-width:5;stroke-linejoin:round}.lv-a .hit{fill:transparent;stroke:none}
-.lv-a.ok path:not(.hit){fill:#7FD6A0}.lv-a.out path:not(.hit){fill:#E8ECF4;opacity:.75}
-.lv-ar.in .lv-a{animation:lvin .32s calc(var(--i)*55ms) both cubic-bezier(.2,.9,.25,1)}
-@keyframes lvin{from{opacity:0;transform:scale(.55)}to{opacity:1;transform:none}}
 .lv-h{display:flex;align-items:center;gap:6px;min-height:44px;padding:4px 0 0}.lv-h h2{flex:1;margin:0;font-size:17px}.lv-h small{color:var(--mute);font-size:14px}.lv-back{margin-left:-10px}
 .lv-r{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:6px 0;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:left}
 .lv-m{flex:none;width:66px;font-weight:650;font-variant-numeric:tabular-nums}.lv-n{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;font-size:15px;line-height:1.25}
-.lv-w{display:block;height:4px;border-radius:2px;overflow:hidden}.lv-w i{display:block;height:100%;border-radius:2px;background:var(--c-pri)}.lv-r.ok .lv-w i{background:#7FD6A0}.lv-r.out .lv-w i{background:#E8ECF4;opacity:.6}
+.lv-n small{font-size:14px;color:var(--mute)}.lv-r .lv-n span+small{margin-top:-4px}
 .lv-b{--hl-l:#B4BFCE;--hl-d:#4A648F}
 .lv-c{flex:none;text-align:right;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}.lv-c small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
 .lv-r.out{color:var(--mute)}.lv-end{color:var(--mute);margin:4px 0 12px}.lv-more{margin-top:24px}
-/* une pièce est choisie : les flèches s'effacent, l'échiquier redevient un échiquier */
-.lv-b:has(.sq.sel) .lv-a{pointer-events:none;opacity:.22;animation:none}
 @media(min-width:600px){.lv-b{width:min(100% + 2*var(--pad),100dvh - 400px);margin-inline:auto}}
 @media(min-width:900px){.living{display:grid;grid-template-columns:min(56%,100dvh - 190px) 1fr;grid-template-rows:1fr auto;gap:0 32px}.lv-b{width:auto;margin:0;grid-row:1/3}.living .cdock{position:static;margin:0;padding:12px 0 0;background:none}}
+.lv-s>div:last-child>*{animation:lvrow .26s both cubic-bezier(.2,.8,.2,1)}.lv-s>div:last-child>:nth-child(2){animation-delay:40ms}.lv-s>div:last-child>:nth-child(n+3){animation-delay:80ms}
+@keyframes lvrow{from{opacity:0;transform:translateY(6px)}}
+.lv-r:active{background:var(--sf2,rgba(255,255,255,.04))}
+@media(prefers-reduced-motion:reduce){.lv-s>div:last-child>*{animation:none}}
+/* sur téléphone, la page d'une ouverture prend tout l'écran : la liste est le menu, il faut la voir */
+@media(max-width:899px){body:has(.living){--tabs:0px}body:has(.living) .tabs{display:none}}
+.read.ask .fl-n{display:none}
