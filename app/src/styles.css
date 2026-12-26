@@ -1156,10 +1156,7 @@ h1,h2,.pbn,.ftext h2,.cpick b{letter-spacing:-.015em}
 .otiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px var(--pad) 0}
 .otiles a{min-height:84px;padding:14px;border:1px solid var(--line);border-radius:16px;display:flex;flex-direction:column;justify-content:space-between;color:var(--c-ink);text-decoration:none;transition:background .2s}
 .otiles.two{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:14px}.otiles a:active{background:var(--surface)}.otiles b{font-size:22px;font-weight:650;letter-spacing:-.02em}.otiles span{font-size:13px;color:var(--c-mute)}
-/* les pages glissent : vers la gauche quand on avance, vers la droite quand on revient */
-main.go-in{animation:goin .34s cubic-bezier(.22,.9,.24,1)}main.go-out{animation:goout .34s cubic-bezier(.22,.9,.24,1)}
-@keyframes goin{from{opacity:0;transform:translateX(28px)}}@keyframes goout{from{opacity:0;transform:translateX(-28px)}}
-@media(prefers-reduced-motion:reduce){.obar i,.oring .ofill,main.go-in,main.go-out{animation:none}}
+@media(prefers-reduced-motion:reduce){.obar i,.oring .ofill{animation:none}}
 
 /* ---------- Progrès : ce qui te coûte des points ---------- */
 
@@ -1588,7 +1585,7 @@ main>.csegs,main>.frow1{margin:0}
 .cv i{position:absolute;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2px var(--surface)}
 .cv.off{background:repeating-linear-gradient(90deg,var(--line) 0 6px,transparent 6px 12px) center/100% 2px no-repeat;animation:dbp 1.1s ease-in-out infinite alternate}
 .cvgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.cvt{position:relative;display:flex;flex-direction:column;gap:6px;padding:10px 8px 8px;border-radius:14px;background:var(--surface);color:var(--ink);text-decoration:none;animation:cvin .4s calc(var(--i)*22ms) both cubic-bezier(.22,.9,.24,1)}
+.cvt{position:relative;display:flex;flex-direction:column;gap:6px;padding:10px 8px 8px;border-radius:14px;background:var(--surface);color:var(--ink);text-decoration:none}
 .cvt .cv{height:40px}.cvt>span:last-child{min-height:16px;font:650 13px/16px var(--f-text);font-variant-numeric:tabular-nums}
 .cvt>span:last-child{display:flex;align-items:center;gap:5px;color:var(--ink)}.cvt>span:last-child::before,.acc::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--mute)}.cvt.r-W>span:last-child::before,.acc.a-W::before{background:var(--ok)}.cvt.r-L>span:last-child::before,.acc.a-L::before{background:var(--bad)}.cvt:active{transform:scale(.96)}
 @keyframes cvin{from{opacity:0;transform:translateY(8px)}}
@@ -1772,13 +1769,48 @@ body.focus main>.empty{padding:16px var(--pad)}
 @media (min-width:700px){.vs-top,.vs-s,.vs-k{padding:0 24px}.tiles .tile.t2 .heat{max-width:220px}}
 @media (min-width:1000px){.vsw{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px}.vsw .vs-d{padding:24px}.vs-d .btn{margin-top:auto}}
 
-/* passer d'un écran à l'autre : l'échiquier, la courbe et le nombre vont de leur place à la suivante, le reste se fond */
-.vt #view{animation:none!important}
-::view-transition{pointer-events:none}
-::view-transition-old(root){animation-duration:.15s}::view-transition-new(root){animation-duration:.2s;animation-delay:.03s;animation-fill-mode:both}
-::view-transition-group(m-board),::view-transition-group(m-curve),::view-transition-group(m-pct){animation-duration:.42s;animation-timing-function:cubic-bezier(.3,.9,.25,1)}
-::view-transition-group(m-board){z-index:1}
-::view-transition-old(m-board),::view-transition-new(m-board),::view-transition-old(m-curve),::view-transition-new(m-curve){height:100%;width:100%;animation-duration:.24s}
+/* passer d'un écran à l'autre : voir app/morph.ts. Les barres restent en place, la page dit d'où elle vient, l'échiquier touché devient celui de l'écran. */
+:root{--e:cubic-bezier(.32,.72,0,1);--soft-spring:cubic-bezier(.25,1.12,.4,1)}
+.vt .top{view-transition-name:top}.vt .tabs{view-transition-name:tabs}
+::view-transition{pointer-events:none;background:var(--ground)}
+::view-transition-old(*),::view-transition-new(*){mix-blend-mode:normal}
+::view-transition-group(root),::view-transition-image-pair(root){isolation:auto}
+/* la nouvelle page se pose par-dessus l'ancienne, qui reste pleine dessous : l'écran ne passe jamais par le noir */
+::view-transition-old(root){animation:stay .4s both}::view-transition-new(root){animation:pgin .2s linear both}
+/* les barres : la même des deux côtés ne clignote pas, celle qui arrive ou part suit la page */
+::view-transition-group(top),::view-transition-group(tabs){z-index:3;animation-duration:.4s;animation-timing-function:var(--e)}
+::view-transition-old(top){animation:stay .4s both}::view-transition-new(top){animation:pgin .2s linear both}::view-transition-old(top):only-child{animation:pgout .16s linear both}
+::view-transition-old(tabs){display:none}::view-transition-new(tabs){animation:none}
+::view-transition-old(tabs):only-child{display:block;animation:down .3s var(--e) both}::view-transition-new(tabs):only-child{animation:up .4s var(--e) both}
+/* onglets : l'ancienne page s'efface vite, la nouvelle fait un petit pas du côté où l'on va. Deux textes ne se superposent pas. */
+[data-nav^=tab]::view-transition-old(root){animation:pgout .07s linear both}
+[data-nav=tab-r]::view-transition-new(root){animation:pgin .16s .05s linear both,stepr .34s .03s var(--e) both}
+[data-nav=tab-l]::view-transition-new(root){animation:pgin .16s .05s linear both,stepl .34s .03s var(--e) both}
+@media(max-width:899px){
+  /* ouvrir une page : elle entre par la droite et recouvre l'ancienne, qui recule un peu. Revenir : l'inverse. */
+  [data-nav=push]:not([data-hero])::view-transition-old(root){animation:back .42s var(--e) both}
+  [data-nav=push]:not([data-hero])::view-transition-new(root),[data-nav=push]:not([data-hero])::view-transition-new(top):only-child{animation:fromr .42s var(--e) both}
+  [data-nav=pop]:not([data-hero])::view-transition-new(root){animation:front .4s var(--e) both}
+  [data-nav=pop]:not([data-hero])::view-transition-old(root),[data-nav=pop]:not([data-hero])::view-transition-old(top):only-child{animation:tor .4s var(--e) both;z-index:1}
+  /* un exercice monte du bas, et y redescend quand on le quitte */
+  [data-nav=sheet]:not([data-hero])::view-transition-old(root){animation:sink .44s var(--e) both}
+  [data-nav=sheet]:not([data-hero])::view-transition-new(root),[data-nav=sheet]:not([data-hero])::view-transition-new(top){animation:up .44s var(--e) both}
+  [data-nav=sheet]:not([data-hero])::view-transition-old(top){animation:pgout .1s linear both}
+  [data-nav=unsheet]:not([data-hero])::view-transition-new(root){animation:rise .4s var(--e) both}
+  [data-nav=unsheet]:not([data-hero])::view-transition-old(root),[data-nav=unsheet]:not([data-hero])::view-transition-old(top){animation:down .38s var(--e) both;z-index:1}
+}
+@media(min-width:900px){[data-nav=push]::view-transition-new(root),[data-nav=sheet]::view-transition-new(root){animation:pgin .2s linear both,stepr .36s .02s var(--e) both}[data-nav=pop]::view-transition-new(root),[data-nav=unsheet]::view-transition-new(root){animation:pgin .2s linear both,stepl .36s .02s var(--e) both}}
+[data-hero]::view-transition-old(root),[data-hero]::view-transition-old(top){animation:pgout .1s linear both}[data-hero]::view-transition-new(root),[data-hero]::view-transition-new(top){animation:pgin .2s .08s linear both}
+::view-transition-group(m-board),::view-transition-group(m-curve),::view-transition-group(m-pct){animation-duration:.44s;animation-timing-function:var(--e);z-index:2}
+::view-transition-old(m-board),::view-transition-new(m-board),::view-transition-old(m-curve),::view-transition-new(m-curve){height:100%;width:100%;animation-duration:.22s}
+@keyframes stay{from,to{opacity:1}}@keyframes pgout{to{opacity:0}}@keyframes pgin{from{opacity:0}}@keyframes stepr{from{transform:translateX(22px)}}@keyframes stepl{from{transform:translateX(-22px)}}
+@keyframes fromr{from{transform:translateX(100%)}}@keyframes tor{to{transform:translateX(100%)}}@keyframes back{to{transform:translateX(-26%);opacity:.35}}
+@keyframes front{from{transform:translateX(-26%);opacity:.35}}@keyframes up{from{transform:translateY(100%)}}@keyframes down{to{transform:translateY(100%)}}@keyframes sink{to{transform:scale(.94);opacity:.3}}@keyframes rise{from{transform:scale(.94);opacity:.3}}
+/* le repère de l'onglet glisse d'une icône à l'autre */
+.tabi{display:none}
+@media(max-width:899px){.tabi{display:block;position:absolute;top:7px;left:calc(100%/6 - 28px);width:56px;height:30px;border-radius:15px;background:color-mix(in srgb,var(--mark-c) 15%,transparent);transform:translateX(calc(var(--at,0)*(100vw/3)));transition:transform .38s var(--e);z-index:0;pointer-events:none}
+  .tabs a{z-index:1;transition:color .2s}.tabs a:active .ic{transform:scale(.9)}.tabs .ic{transition:transform .18s var(--e)}}
+@media(prefers-reduced-motion:reduce){.tabi{transition:none}}
 /* sous un exercice : le nombre, la phrase, la courbe, comme dans un film */
 body.fit .trainer>.coach.read{padding-bottom:8px}.read .fl-say{padding:0;min-height:0;align-items:flex-start}.read .fl-n{min-width:96px;font-size:48px}.read .fl-n small{font-size:21px}
 .read .fl-t{min-width:0;flex:1}.read .fl-t p,.read .fl-t span{margin:3px 0 0;font-size:14px;line-height:1.4;color:var(--mute);max-width:none}.read .fl-t .punch{color:var(--ink);font-weight:500;font-size:15px}
@@ -1813,7 +1845,7 @@ body.fit .trainer>.coach.read{padding-bottom:8px}.read .fl-say{padding:0;min-hei
 .lv-r.out{color:var(--mute)}.lv-end{color:var(--mute);margin:4px 0 12px}.lv-more{margin-top:24px}
 @media(min-width:600px){.lv-b{width:min(100% + 2*var(--pad),100dvh - 400px);margin-inline:auto}}
 @media(min-width:900px){.living{display:grid;grid-template-columns:min(56%,100dvh - 190px) 1fr;grid-template-rows:1fr auto;gap:0 32px}.lv-b{width:auto;margin:0;grid-row:1/3}.living .cdock{position:static;margin:0;padding:12px 0 0;background:none}}
-.lv-s>div:last-child>*{animation:lvrow .26s both cubic-bezier(.2,.8,.2,1)}.lv-s>div:last-child>:nth-child(2){animation-delay:40ms}.lv-s>div:last-child>:nth-child(n+3){animation-delay:80ms}
+.moved>.lv-s>div:last-child>*{animation:lvrow .26s both cubic-bezier(.2,.8,.2,1)}.lv-s>div:last-child>:nth-child(2){animation-delay:40ms}.lv-s>div:last-child>:nth-child(n+3){animation-delay:80ms}
 @keyframes lvrow{from{opacity:0;transform:translateY(6px)}}
 .lv-r:active{background:var(--sf2,rgba(255,255,255,.04))}
 @media(prefers-reduced-motion:reduce){.lv-s>div:last-child>*{animation:none}}
@@ -1834,43 +1866,42 @@ body.fit .trainer>.coach.read{padding-bottom:8px}.read .fl-say{padding:0;min-hei
 
 /* ---------- les gestes : voir ui/motion.ts ---------- */
 .sq img.gone{z-index:4}
-.board .ring{position:absolute;aspect-ratio:1;border-radius:50%;border:5px solid #5FC58A;pointer-events:none;z-index:7;transform:translate(-50%,-50%) scale(.5);opacity:0}
+.board .ring{position:absolute;aspect-ratio:1;border-radius:50%;border:3px solid #5FC58A;pointer-events:none;z-index:7;transform:translate(-50%,-50%) scale(.5);opacity:0}
 /* les boutons ont une épaisseur : on les enfonce */
 .btn:not(.upd):not(.calm){transition:transform .09s ease-out,box-shadow .09s ease-out}
-.btn.pri:not(.upd):not(.calm){box-shadow:0 4px 0 color-mix(in srgb,var(--c-pri) 70%,#3a2c00)}
-.btn:not(.pri):not(.upd){box-shadow:inset 0 0 0 1px var(--line),0 3px 0 var(--line)}
-.btn.pri:not(.upd):not(.calm):active{transform:translateY(4px);box-shadow:0 0 0 transparent;filter:none}
-.btn:not(.pri):not(.upd):active{transform:translateY(3px);box-shadow:inset 0 0 0 1px var(--line),0 0 0 transparent;filter:none}
+.btn.pri:not(.upd):not(.calm){box-shadow:0 3px 0 color-mix(in srgb,var(--c-pri) 70%,#3a2c00)}
+.btn:not(.pri):not(.upd){box-shadow:inset 0 0 0 1px var(--line),0 2px 0 var(--line)}
+.btn.pri:not(.upd):not(.calm):active{transform:translateY(3px);box-shadow:0 0 0 transparent;filter:none}
+.btn:not(.pri):not(.upd):active{transform:translateY(2px);box-shadow:inset 0 0 0 1px var(--line),0 0 0 transparent;filter:none}
 /* ce qu'on touche répond sous le doigt */
-.rowi,.op-row,.cvt,.poster,.lv-r,.rp-mini,.surf.today{transition:transform .16s cubic-bezier(.3,1.6,.5,1)}
+.rowi,.op-row,.cvt,.poster,.lv-r,.rp-mini,.surf.today{transition:transform .16s var(--soft-spring)}
 .rowi:active,.op-row:active,.lv-r:active,.rp-mini:active{transform:scale(.985)}.cvt:active,.poster:active{transform:scale(.96)}
 /* où l'on en est dans une séance */
 .pips{display:inline-flex;gap:5px;align-items:center;padding-right:4px}.pips i{width:9px;height:9px;border-radius:50%;background:var(--c-pend)}
 .pips i.cur{background:var(--ink)}.pips i.ok{background:var(--ok)}.pips i.bad{background:var(--bad)}
 @media(prefers-reduced-motion:no-preference){
   .board .ring{animation:ring .62s .08s cubic-bezier(.2,.8,.2,1)}
-  .pips i.cur{animation:pipin .35s cubic-bezier(.3,1.6,.5,1)}.pips i.pop{animation:pippop .5s cubic-bezier(.3,1.6,.5,1)}
+  .pips i.cur{animation:pipin .35s var(--soft-spring)}.pips i.pop{animation:pippop .5s var(--soft-spring)}
   .stepper i.new{animation:stepin .34s cubic-bezier(.2,.8,.2,1);transform-origin:0 50%}
-  .tabs a[aria-current] .ic{animation:tabhop .42s cubic-bezier(.3,1.5,.5,1)}
-  .endcard h1{animation:endpop .5s .1s cubic-bezier(.3,1.5,.5,1) both}
+  .endcard h1{animation:endpop .5s .1s var(--soft-spring) both}
   .cbub{transform-origin:0 24px}
   /* les courbes se tracent de gauche à droite, le point arrive avec elles */
   .cv.wait svg,.chart.elo.wait svg{clip-path:inset(-20% 100% -20% 0)}.cv.wait i{opacity:0}
   .cv.go svg,.chart.elo.go svg{animation:trace .8s calc(var(--k,0)*55ms) cubic-bezier(.4,0,.2,1) both}.chart.elo.go svg{animation-duration:1.5s}
-  .cv.go i{animation:dotin .3s calc(var(--k,0)*55ms + .55s) cubic-bezier(.3,1.6,.5,1) both}
+  .cv.go i{animation:dotin .3s calc(var(--k,0)*55ms + .55s) var(--soft-spring) both}
   /* les barres poussent */
   .dy-b.wait i,.wls.wait .wdl-bar{transform:scaleX(0)}.dy-b i,.wls .wdl-bar{transform-origin:0 50%}
   .dy-b.go i{animation:grow .7s cubic-bezier(.2,.8,.2,1) both}.dy-b.go span+span i{animation-delay:.14s}
   .wls.go .wdl-bar{animation:grow .7s cubic-bezier(.2,.8,.2,1) both}.wls.go .wl:nth-child(2) .wdl-bar{animation-delay:.1s}.wls.go .wl:nth-child(3) .wdl-bar{animation-delay:.2s}
-  .heat.wait i{opacity:0}.heat.go i{animation:dotin .3s calc(var(--i)*16ms) cubic-bezier(.3,1.6,.5,1) both}
+  .heat.wait i{opacity:0}.heat.go i{animation:dotin .3s calc(var(--i)*16ms) var(--soft-spring) both}
   /* le radar s'ouvre depuis son centre */
   .vs-me{transform-origin:160px 132px}.vs-fig.wait .vs-me{transform:scale(0)}.vs-fig.wait .vs-dot,.vs-fig.wait .vs-op.in{opacity:0}
-  .vs-fig.go .vs-me{animation:bloom .8s cubic-bezier(.3,1.45,.5,1) both}.vs-fig.go .vs-dot,.vs-fig.go .vs-op.in{animation:vsfade .3s .6s both}
+  .vs-fig.go .vs-me{animation:bloom .8s var(--e) both}.vs-fig.go .vs-dot,.vs-fig.go .vs-op.in{animation:vsfade .3s .6s both}
 }
 @keyframes ring{0%{transform:translate(-50%,-50%) scale(.5);opacity:1}100%{transform:translate(-50%,-50%) scale(1.9);opacity:0;border-width:1px}}
-@keyframes pipin{from{transform:scale(.3)}}@keyframes pippop{0%{transform:scale(.4)}45%{transform:scale(1.7)}100%{transform:none}}
-@keyframes stepin{from{transform:scaleX(0)}}@keyframes tabhop{0%{transform:none}30%{transform:scale(1.12,.84)}60%{transform:translateY(-5px) scale(.96,1.06)}100%{transform:none}}
-@keyframes endpop{from{transform:scale(.7);opacity:0}}@keyframes trace{from{clip-path:inset(-20% 100% -20% 0)}to{clip-path:inset(-20% -5% -20% 0)}}
+@keyframes pipin{from{transform:scale(.3)}}@keyframes pippop{0%{transform:scale(.4)}45%{transform:scale(1.35)}100%{transform:none}}
+@keyframes stepin{from{transform:scaleX(0)}}
+@keyframes endpop{from{transform:scale(.94);opacity:0}}@keyframes trace{from{clip-path:inset(-20% 100% -20% 0)}to{clip-path:inset(-20% -5% -20% 0)}}
 @keyframes dotin{from{opacity:0;scale:.2}}@keyframes grow{from{transform:scaleX(0)}to{transform:none}}@keyframes bloom{from{transform:scale(0)}to{transform:none}}@keyframes vsfade{from{opacity:0}}
 
 /* ordinateur : la journée tient en deux colonnes, le film à gauche, ce qu'il en reste à droite */

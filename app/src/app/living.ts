@@ -10,6 +10,7 @@ import { chapParts, lineTitle } from '../core/names';
 import type { Color, Game } from '../core/types';
 import { Board } from '../ui/board';
 import { $, esc, icon, plural } from '../ui/dom';
+import { settled } from './morph';
 import { BR } from './store';
 import { lineStatus } from './trunk';
 
@@ -19,14 +20,29 @@ export interface LivingOpts { ids: string[]; side: Color; games: Game[]; play: s
 /** Jusqu'où on suit une partie : au-delà, chaque partie est seule. */
 const DEEP = 26, SHOW = 4;
 
-/** Toutes les positions du cours et de tes parties : ce qui s'y joue ensuite. Les transpositions se rejoignent, puisqu'on range par position. */
+/** Un coup déjà calculé ne se recalcule pas : le début des lignes et des parties est presque toujours le même. */
+interface Hop { uci: string; san: string; fen: string }
+const hops = new Map<string, Hop | null>(), START = new Chess().fen();
+const hopTo = (fen: string, m: string, uci: boolean): Hop | null => { const k = `${fen}|${m}`; let h = hops.get(k); if (h === undefined) { const c = new Chess(fen), x = tryMove(c, uci ? uciToObj(m) : m); hops.set(k, h = x && { uci: uciOf(x), san: x.san, fen: c.fen() }); } return h; };
+const atlases = new Map<string, Map<string, Spot>>();
+/** Toutes les positions du cours et de tes parties : ce qui s'y joue ensuite. Les transpositions se rejoignent, puisqu'on range par position. Gardé tant qu'aucune partie n'arrive. */
 function atlas(o: LivingOpts): Map<string, Spot> {
+  const id = `${o.ids.join()}:${o.games.length}:${o.games.reduce((a, g) => Math.max(a, g.t), 0)}`, kept = atlases.get(id); if (kept) return kept;
   const A = new Map<string, Spot>(), at = (fen: string) => { const k = fenKey(fen); let s = A.get(k); if (!s) A.set(k, s = { fen, n: 0, next: new Map() }); return s; };
-  const walk = (moves: (c: Chess) => Move | null, on: (s: Spot, m: Move) => void) => { const c = new Chess(); for (let i = 0; i < DEEP + 14; i++) { const s = at(c.fen()), m = moves(c); if (!m) return; on(s, m); } };
-  const step = (s: Spot, m: Move) => { const u = uciOf(m); let x = s.next.get(u); if (!x) s.next.set(u, x = { san: m.san, n: 0, lines: [] }); return x; };
-  for (const l of openingLines(o.ids)) { const mv = BR[l.line].br.moves; let i = 0; walk(c => i < mv.length ? tryMove(c, uciToObj(mv[i++].uci)) : null, (s, m) => { const x = step(s, m); if (!x.lines.includes(l)) x.lines.push(l); }); }
-  for (const g of o.games) { let i = 0; walk(c => i < Math.min(DEEP, g.sans.length) ? tryMove(c, g.sans[i++]) : null, (s, m) => { s.n++; step(s, m).n++; }); }
-  return A;
+  const step = (s: Spot, m: Hop) => { let x = s.next.get(m.uci); if (!x) s.next.set(m.uci, x = { san: m.san, n: 0, lines: [] }); return x; };
+  for (const l of openingLines(o.ids)) { let fen = START; for (const mv of BR[l.line].br.moves.slice(0, DEEP + 14)) { const h = hopTo(fen, mv.uci, true); if (!h) break; const x = step(at(fen), h); if (!x.lines.includes(l)) x.lines.push(l); fen = h.fen; } at(fen); }
+  // une partie se suit tant que le cours ou une autre partie y passe, puis encore un peu : au-delà, elle est seule
+  const seen = new Map<string, number>(), roads = o.games.map(g => { let p = ''; return g.sans.slice(0, DEEP).map(m => { p += ` ${m}`; seen.set(p, (seen.get(p) ?? 0) + 1); return p; }); });
+  o.games.forEach((g, j) => { let fen = START, alone = 0; for (let i = 0; i < roads[j].length && alone < 3; i++) { const s = at(fen), h = hopTo(fen, g.sans[i], false); if (!h) break; s.n++; const x = step(s, h); x.n++; alone = x.lines.length || seen.get(roads[j][i])! > 1 ? 0 : alone + 1; fen = h.fen; } at(fen); });
+  atlases.set(id, A); return A;
+}
+/** Pendant que tu regardes la liste, on calcule d'avance les coups des ouvertures affichées, par tranches de quelques millisecondes : la page s'ouvre alors tout de suite. */
+export function warmLiving(root: HTMLElement, list: { ids: string[]; games: Game[] }[]): void {
+  const idle = (f: () => void) => { if (typeof requestIdleCallback === 'function') requestIdleCallback(() => f(), { timeout: 1500 }); else setTimeout(f, 60); };
+  const work = (function* () { for (const { ids, games } of list) { for (const l of openingLines(ids)) { let fen = START; for (const mv of BR[l.line].br.moves) { const h = hopTo(fen, mv.uci, true); if (!h) break; fen = h.fen; yield; } }
+    for (const g of games) { let fen = START; for (const m of g.sans.slice(0, 16)) { const h = hopTo(fen, m, false); if (!h) break; fen = h.fen; yield; } } } })();
+  const mark = root.firstElementChild, slice = () => { if (!mark?.isConnected) return; const t = performance.now(); while (performance.now() - t < 6) if (work.next().done) return; idle(slice); };
+  settled(() => idle(slice));
 }
 /** Un nom qui ne fait que répéter l'ouverture ou le coup ne dit rien : on s'en passe. */
 const clean = (n: string) => { const q = /^\d+\S* \(.*'([^']+)'\)$/.exec(n); return q ? `Variante ${q[1]}` : n; };
@@ -78,15 +94,14 @@ export function mountLiving(root: HTMLElement, o: LivingOpts): () => void {
   const linesHere = () => { const g = game(moves.length - 1); return moves.length ? spot(g)?.next.get(moves[moves.length - 1])?.lines ?? [] : []; };
   const show = (anim: boolean) => { const g = game(), h = g.history({ verbose: true }); board.set(g, o.side, h[h.length - 1] ?? null, anim); };
   function go(u: string) {
-    if (busy) return; busy = true; moves.push(u); show(true);
+    if (busy) return; busy = true; root.classList.add('moved'); moves.push(u); show(true);
     const g = game(), m = mine(g), done = () => { busy = false; stops.push(moves.length); keep(); draw(); };
     if (!m || g.turn() !== o.side) { later(calm() ? 0 : 180, done); return; }
     later(calm() ? 0 : 380, () => { moves.push(m); show(true); later(calm() ? 0 : 180, done); });
   }
   const back = () => { if (busy || stops.length < 2) return; stops.pop(); moves = moves.slice(0, stops[stops.length - 1]); keep(); show(false); draw(); };
   root.addEventListener('click', e => { const t = e.target as Element; if (t.closest('#lvb')) return back(); const w = t.closest<HTMLElement>('[data-o]'); if (w?.dataset.o) { location.hash = w.dataset.o; return; } const x = t.closest<HTMLElement>('[data-u]'); if (x?.dataset.u) go(x.dataset.u); });
-  // l'ouverture se joue une fois sous tes yeux, puis la liste arrive
-  if (calm() || saved) { show(false); draw(); }
-  else { const all = moves; moves = []; busy = true; board.set(game(), o.side); let i = 0; const next = () => { if (i >= all.length) { moves = all; busy = false; draw(); return; } moves = all.slice(0, ++i); const g = game(), h = g.history({ verbose: true }); board.set(g, o.side, h[h.length - 1], true, true); later(125, next); }; later(180, next); $('#lvh', root).innerHTML = '<h2>&nbsp;</h2>'; }
+  // la page arrive entière : la position et la liste sont là dès la transition, rien ne se remplit après coup
+  show(false); draw();
   return () => { timers.forEach(clearTimeout); board.destroy(); };
 }

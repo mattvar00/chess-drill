@@ -32,11 +32,13 @@ const TRAIN = '#/rep', PROG = '#/progres', FIN = PROG;
 document.getElementById('app')!.innerHTML = `
   <header class="top" id="top" hidden><a class="back" id="back" aria-label="Retour">${icon('back')}</a><div class="htitle"><b id="title"></b><small id="subtitle"></small></div><span class="hright" id="hright"></span><button class="xtool" id="xtool" type="button" hidden>${icon('branch')}<span>Explorer</span></button></header>
   <main id="view" tabindex="-1"></main>
-  <nav class="tabs surf" id="tabs" aria-label="Sections">${TABS.map(([h, l, i]) => `<a href="${h}">${icon(i)}<span>${l}</span></a>`).join('')}</nav>`;
+  <nav class="tabs surf" id="tabs" aria-label="Sections">${TABS.map(([h, l, i]) => `<a href="${h}">${icon(i)}<span>${l}</span></a>`).join('')}<i class="tabi" aria-hidden="true"></i></nav>`;
 const view = $('#view'), back = $<HTMLAnchorElement>('#back');
 // Toucher l'onglet où l'on est déjà : retour en haut de la page (sur une sous-page, le lien ramène déjà à la page de l'onglet).
 $('#tabs').addEventListener('click', e => { const a = (e.target as HTMLElement).closest('a'); if (!a) return; const h = a.getAttribute('href')!;
-  if (h === (location.hash || '#/') || (h === '#/' && location.hash === '')) { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); } });
+  if (h === (location.hash || '#/') || (h === '#/' && location.hash === '')) { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); } else light(h); });
+/** L'onglet actif : le repère glisse jusqu'à lui. Appelé dès l'appui, pour répondre avant que la page soit prête. */
+function light(tab: string | null) { document.querySelectorAll<HTMLAnchorElement>('#tabs a').forEach((a, i) => { const on = a.getAttribute('href') === tab; if (on) { a.setAttribute('aria-current', 'page'); $('#tabs').style.setProperty('--at', String(i)); } else a.removeAttribute('aria-current'); }); }
 mountTool($<HTMLButtonElement>('#xtool'));
 let cleanup: (() => void) | null = null;
 /** D'où l'on a ouvert une ouverture (la liste, Pour toi ou Progrès) : c'est là que ramène son bouton retour. */
@@ -54,22 +56,13 @@ function shell(title: string, sub: string, backHref: string | null, tab: string 
   // revue et sessions : sur téléphone, tout tient dans l'écran (pas d'onglets en bas, la barre de navigation de l'écran les remplace)
   const fit = quit || kind === 'review';
   $('#tabs').hidden = !tab || quit; document.body.classList.toggle('focus', kind !== 'page'); document.body.classList.toggle('withtabs', !quit && !!tab); document.body.classList.toggle('fit', fit);
-  document.querySelectorAll<HTMLAnchorElement>('#tabs a').forEach(a => { if (a.getAttribute('href') === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  light(tab);
 }
 /** Retour : la page d'où l'on vient quand elle est passée dans l'adresse (`r`), sinon `dflt`. */
 const backOf = (q: URLSearchParams, dflt: string) => { const r = q.get('r'); return r && r.startsWith('#/') ? r : dflt; };
 /** La liste des plans d'où l'on vient (avec son retour vers la variante en cours), pour y revenir depuis un plan. */
-/** Profondeur d'une page dans l'onglet Ouvertures : la page glisse vers la gauche quand on avance, vers la droite quand on revient. */
-const DEPTH: Record<string, number> = { rep: 0, o: 1, accrocs: 2, partie: 2, l: 2, plan: 2, plans: 2, lecon: 2 };
-let lastDepth = -1;
-function slide() {
-  const k = location.hash.slice(2).split(/[/?]/)[0], d = DEPTH[k];
-  view.classList.remove('go-in', 'go-out');
-  if (d != null && lastDepth >= 0 && d !== lastDepth) { void view.offsetWidth; view.classList.add(d > lastDepth ? 'go-in' : 'go-out'); }
-  lastDepth = d ?? -1;
-}
 function route() {
-  cleanup?.(); cleanup = null; slide();
+  cleanup?.(); cleanup = null;
   try { routeTo(); } finally { prevSeg = location.hash.slice(2).split(/[/?]/)[0]; }
 }
 function routeTo() {

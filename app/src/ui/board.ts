@@ -62,9 +62,9 @@ export class Board {
     const end = () => { i.style.zIndex = ''; }; an.onfinish = end; an.oncancel = end;
   }
   /** Trouvé : la pièce saute de joie et un anneau part de sa case. */
-  cheer(sq: string) { this.flash(sq, 'good'); hop(this.img(sq), 34, 90); const e = this.sq(sq); if (!e || calm()) return; const r = document.createElement('b'); r.className = 'ring'; r.style.left = `${e.offsetLeft + e.offsetWidth / 2}px`; r.style.top = `${e.offsetTop + e.offsetHeight / 2}px`; r.style.width = `${e.offsetWidth}px`; this.el.appendChild(r); setTimeout(() => r.remove(), 700); }
+  cheer(sq: string) { this.flash(sq, 'good'); hop(this.img(sq), 18, 90); const e = this.sq(sq); if (!e || calm()) return; const r = document.createElement('b'); r.className = 'ring'; r.style.left = `${e.offsetLeft + e.offsetWidth / 2}px`; r.style.top = `${e.offsetTop + e.offsetHeight / 2}px`; r.style.width = `${e.offsetWidth}px`; this.el.appendChild(r); setTimeout(() => r.remove(), 700); }
   /** La ola : les pièces d'un camp sautent l'une après l'autre, d'une colonne à l'autre. Une ligne sue, ou « c'est ce camp qui joue » (`h` petit). */
-  ola(c: Color, h = 30, delay = 0) { this.el.querySelectorAll<HTMLElement>('.sq').forEach(e => { const sq = e.dataset.sq!; if (this.game.get(sq as never)?.color === c) { const f = sq.charCodeAt(0) - 97; hop(e.querySelector('img'), h, delay + (this.orient === 'w' ? f : 7 - f) * 55); } }); }
+  ola(c: Color, h = 16, delay = 0) { this.el.querySelectorAll<HTMLElement>('.sq').forEach(e => { const sq = e.dataset.sq!; if (this.game.get(sq as never)?.color === c) { const f = sq.charCodeAt(0) - 97; hop(e.querySelector('img'), h, delay + (this.orient === 'w' ? f : 7 - f) * 45); } }); }
   private demoing: { stop: () => void; move: [string, string] } | null = null; private again = 0;
   /**
    * Montre un coup sans rien dessiner sur l'échiquier : la pièce fait le trajet, revient, et recommence tant que tu n'as pas joué.

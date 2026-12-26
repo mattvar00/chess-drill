@@ -23,7 +23,7 @@ import { arenaUrl } from './arena';
 import { bindPath, courseBoard, courseDock, pathBlock, setCurrentCourse, shortName, unitFor } from './path';
 import { gameUrl } from './games';
 import { redirect } from './nav';
-import { mountLiving } from './living';
+import { mountLiving, warmLiving } from './living';
 
 /** Les parties de chaque cours (une partie appartient au cours de la ligne qu'elle a suivie le plus longtemps). */
 function gamesBySys(): Map<string, Game[]> {
@@ -96,6 +96,7 @@ export function viewOpeningList(root: HTMLElement) {
         <div class="surf rp-card">${rare.map(r => `<a class="rp-mini" href="#/o/${r.s.id}"><b>${esc(famName(r.s))}</b><small>${r.gs.length ? plural(r.gs.length, 'partie') : 'pas encore jouée'}</small>${icon('chev', 'chev')}</a>`).join('')}</div></details>` : ''}`;
     root.querySelectorAll<HTMLButtonElement>('#rpSide button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.side === side)));
     drawIn(root, `ouv:${side}:${store.games.length}`, '.op-cv');
+    warmLiving(root, main.map(r => ({ ids: familySystems(r.s.id).map(x => x.id), games: r.gs })));
   };
   root.innerHTML = `${CURVE_INK}${playCard({ axis: 'ouverture' }, '#/rep', 'Là où ça dérape', 'Cinq positions sorties de tes ouvertures. Trouve mieux que ce que tu as joué.')}<section class="rp"><h2 class="op-h">Tes ouvertures</h2><div class="seg rp-side" id="rpSide" role="group" aria-label="Camp"><button type="button" data-side="w">Avec les Blancs</button><button type="button" data-side="b">Avec les Noirs</button></div><div id="rpBody"></div></section>`;
   $('#rpSide', root).addEventListener('click', e => { const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-side]'); if (!b || b.dataset.side === side) return;

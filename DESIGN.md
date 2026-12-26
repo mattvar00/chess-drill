@@ -101,7 +101,9 @@ Une ouverture douteuse s'apprend par sa réfutation, pour la punir plus fort.
 
 - **Peu de notions, peu de texte.** Une bulle, jamais « 1/2 ». Noms officiels des variantes. Pas de codification, pas de pastilles, pas de notion de « sortie du cours ».
 - **Liberté.** Enchaîner sans « reviens demain », revenir en arrière, explorer partout, retourner l'échiquier.
-- **Vivant, mais utile.** Le style : entre la joie de Duolingo et la sobriété. Un mouvement répond à un geste, ou montre quoi faire ; rien ne tourne pour décorer. Tout est dans `ui/motion.ts` : ça part vite, ça dépasse un peu, ça se pose.
+- **Vivant, mais utile.** Le style : entre la joie de Duolingo et la sobriété. Un mouvement répond à un geste, ou montre quoi faire ; rien ne tourne pour décorer. Tout est dans `ui/motion.ts` : ça part vite et ça se pose en douceur.
+- **La navigation dit d'où l'on vient.** Un onglet fait un petit pas de son côté. Une page entre par la droite et repart par la droite. Un exercice monte du bas et y redescend. Si je touche un échiquier, c'est lui qui grandit et la page se fond autour. Les barres ne bougent jamais. Un seul mouvement à la fois : films et courbes attendent que l'écran soit posé (`settled`), et une page arrive déjà remplie.
+- **Pro avant drôle.** Une seule courbe de mouvement, sans rebond : le personnage et les pièces peuvent sourire, pas l'interface.
 - **La pièce montre le coup.** Une leçon ou un indice ne dessine pas de flèche : la pièce fait le trajet et revient, jusqu'à ce que je joue. Trouvé, elle saute. Refusé, elle y va et revient en faisant non. Une ligne sue : mes pièces font la ola.
 - **Rien n'est muet.** Toucher une pièce qui ne se joue pas, ou un échiquier fermé, donne toujours une réponse : quel camp joue, ou le bouton qui suit.
 - **Jamais figé.** Une page s'affiche avant de tout calculer : ce qui est à l'écran d'abord, le reste ensuite, par petits morceaux.

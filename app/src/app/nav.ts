@@ -3,13 +3,13 @@
  * L'app garde la pile des pages ouvertes. Un lien vers une page déjà derrière soi y remonte, au lieu d'en ouvrir une copie par-dessus
  * (sinon le retour du téléphone rentrait à nouveau dans la séance qu'on venait de quitter), et chaque page retrouve sa hauteur.
  */
-import { listen, morph, touch } from './morph';
+import { arrived, listen, morph, touch } from './morph';
 
 /** `via` : le lien touché pour partir de cette page ; c'est là que l'échiquier retourne quand on revient. */
 interface Entry { h: string; y: number; via?: string }
 const KEY = 'cd_nav', flat = (h: string) => { const x = h || '#/'; try { return decodeURIComponent(x); } catch { return x; } };
 /** `wantY` : la hauteur à retrouver. Vide quand la page se redessine sur place (une partie vient d'arriver) : on ne bouge pas. */
-let stack: Entry[] = [], at = 0, replacing = false, wantY: number | null = 0;
+let stack: Entry[] = [], at = 0, replacing = false, backward = false, wantY: number | null = 0;
 /** Entre le changement d'adresse et le dessin, la page quittée est encore là : elle n'a plus le droit de toucher à l'adresse. */
 let moving = false;
 const keep = () => { try { sessionStorage.setItem(KEY, JSON.stringify(stack)); } catch { /* stockage indisponible : la pile vit en mémoire */ } };
@@ -18,7 +18,7 @@ export function stepsBack(pile: { h: string }[], i: number, h: string): number {
 const leave = (via?: string) => { stack[at] = { h: location.hash, y: scrollY, via }; };
 
 /** Aller à une page de l'app : y remonter si elle est déjà derrière, sinon l'ouvrir. `up` : c'est un retour, la page quittée ne reste pas derrière. */
-export function go(h: string, up = false): void { leave(up ? undefined : h); const n = stepsBack(stack, at, h); if (n) history.go(-n); else if (up) redirect(h); else location.hash = h; }
+export function go(h: string, up = false): void { leave(up ? undefined : h); const n = stepsBack(stack, at, h); if (n) history.go(-n); else if (up) { redirect(h); backward = true; } else location.hash = h; }
 /** Remplacer la page en cours (anciennes adresses, page qui n'a plus lieu d'être). */
 export function redirect(h: string): void { if (flat(h) === flat(location.hash)) return; replacing = true; location.replace(h); }
 /** Noter où l'on en est dans la page (la carte du débrief, le coup de l'analyse) sans créer de page de plus. */
@@ -27,7 +27,7 @@ export function here(h: string): void { if (moving) return; try { history.replac
 /** À appeler à chaque changement d'adresse, avant de dessiner la page. */
 function arrive(): string | null {
   const n = (history.state as { n?: number } | null)?.n; let via: string | null = null; wantY = null;
-  if (typeof n === 'number') { if (n < at) via = stack[n]?.via ?? null; wantY = n < at ? stack[n]?.y ?? 0 : 0; at = n; }   // une page déjà connue : on y revient
+  if (typeof n === 'number') { backward = n < at; if (n < at) via = stack[n]?.via ?? null; wantY = n < at ? stack[n]?.y ?? 0 : 0; at = n; }   // une page déjà connue : on y revient
   else { if (!replacing) at++; stack.length = at; history.replaceState({ n: at }, ''); }
   replacing = false; wantY ??= 0; stack[at] = { h: location.hash, y: wantY }; keep(); return via;
 }
@@ -40,7 +40,7 @@ export function startNav(route: () => void): void {
   listen(); let y = 0; window.addEventListener('scroll', () => { y = scrollY; }, { passive: true });
   window.addEventListener('popstate', () => { if (stack[at]) stack[at].y = y; });   // le bouton du téléphone : on note la hauteur de la page quittée
   // « encore 5 », « rejouer » redessinent la même adresse : la pile ne bouge pas
-  window.addEventListener('hashchange', e => { if (e.oldURL === e.newURL) { wantY = 0; route(); return; } const via = arrive(), was = e.oldURL.slice(e.oldURL.indexOf('#')); moving = true; morph(() => { moving = false; route(); }, via ? [was, via] : []); });
+  window.addEventListener('hashchange', e => { if (e.oldURL === e.newURL) { wantY = 0; route(); return; } const from = at, via = arrive(), was = e.oldURL.slice(e.oldURL.indexOf('#')); moving = true; const up = backward; backward = false; morph(() => { moving = false; route(); }, via ? [was, via] : [], up, from, at); arrived(); });
   document.addEventListener('click', e => { const a = (e.target as HTMLElement).closest?.('a[href^="#/"]'); if (!a || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey) return;
     const h = a.getAttribute('href')!, back = document.querySelector<HTMLAnchorElement>('#back'), up = a === back || (!document.querySelector<HTMLElement>('#top')?.hidden && h === back?.getAttribute('href'));
     if (flat(h) === flat(location.hash)) return; e.preventDefault(); touch(a); go(h, up); });

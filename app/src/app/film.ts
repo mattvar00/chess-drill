@@ -6,6 +6,7 @@
  * Tout est une fonction du temps : `scenario` calcule une fois les trajectoires (pièces, chances, caméra, textes), `draw(t)` peint
  * l'instant `t`. Passer, revoir ou tester le film revient à choisir `t`.
  */
+import { isTurning, settled } from './morph';
 import { Chess, tryMove, type Move } from '../core/chess';
 import { replay } from '../core/analysis';
 import { momentOf, type Moment } from '../core/debrief';
@@ -159,7 +160,7 @@ export function playInline(el: HTMLElement, id: string, slip?: { g: Game; m: Mom
     const eye = new IntersectionObserver(e => { visible = e[e.length - 1].intersectionRatio >= .6; }, { threshold: [0, .6, 1] }); eye.observe(el);
     const loop = (now: number) => {
       if (!el.isConnected) { eye.disconnect(); return; }
-      if (visible) t += Math.min(60, prev ? now - prev : 0); prev = now; played.set(id, t);   // un onglet caché ne reçoit plus d'images : le film s'arrête de lui-même
+      if (visible && !isTurning()) t += Math.min(60, prev ? now - prev : 0); prev = now; played.set(id, t);   // un onglet caché ne reçoit plus d'images : le film s'arrête de lui-même
       if (t >= Math.min(stop, F.end)) { eye.disconnect(); markSeen(id); end(); return; }
       draw(Math.max(0, t)); requestAnimationFrame(loop);
     };
@@ -190,7 +191,7 @@ function player(el: HTMLElement, acts: HTMLElement, g: Game, F: Film, w: number[
   const paint = () => { draw(t); el.classList.toggle('over', t >= F.end); if (!done && t >= F.ask) open(); };
   const loop = (now: number) => { if (!on || !el.isConnected) { busy = false; return; } t = Math.min(limit(), t + Math.min(60, prev ? now - prev : 0)); prev = now; paint();
     if (t >= limit()) { busy = false; markSeen(key); played.set(key, F.end); return; } requestAnimationFrame(loop); };
-  const run = (v: boolean) => { on = v; if (!v || busy || board || t >= limit()) return; busy = true; prev = 0; requestAnimationFrame(loop); };
+  const run = (v: boolean) => { on = v; if (!v || busy || board || t >= limit()) return; busy = true; prev = 0; settled(() => requestAnimationFrame(loop)); };
   // l'appui qui trouve le coup ne doit pas relancer le film : on regarde où on en était quand le doigt s'est posé
   el.addEventListener('pointerdown', () => { touched = done; }, { capture: true });
   el.addEventListener('click', e => { if ((done && !touched) || ((e.target as HTMLElement).closest('.fl-play') && !done)) return; if (!done) { if (t < F.ask) { t = F.ask; paint(); } return; }

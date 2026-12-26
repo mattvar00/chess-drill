@@ -196,7 +196,7 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
   const showMove = () => board.demo(C.uci.slice(0, 2), C.uci.slice(2, 4));
   const timers = new Set<number>(), wait = (ms: number) => new Promise<void>(r => { const t = window.setTimeout(() => { timers.delete(t); r(); }, ms); timers.add(t); });
   const board = new Board($('#board', root), { movable: () => (XS.active() ? XS.active()!.movable() : phase === 'ask' || phase === 'fix' ? C.side : null), onMove: m => (XS.active() ? XS.active()!.onMove(m) : attempt(m)),
-    onDead: (_, side) => { if (XS.active()) return; if (side) board.ola(side, 14); else if (phase === 'done') nudge(actions.querySelector('.btn.pri')); } });
+    onDead: (_, side) => { if (XS.active()) return; if (side) board.ola(side, 9); else if (phase === 'done') nudge(actions.querySelector('.btn.pri')); } });
   /**
    * L'explorateur, par le bouton de la barre du haut, quand c'est à toi de jouer : la position du moment, l'avis du moteur, tes propres coups.
    * Pendant la leçon il montre aussi la suite de la ligne ; de mémoire il ne la montre pas, et la position compte comme vue avec de l'aide.
@@ -292,7 +292,7 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
   }
   /** La fin de la leçon : la même ligne, tout de suite, de mémoire. */
   function endLesson() {
-    phase = 'done'; steps(); board.ola(R.path[0].side, 22, 120); XS.available(true); say('ok', 'À toi, de mémoire', 'La même ligne, cette fois sans aide.');
+    phase = 'done'; steps(); board.ola(R.path[0].side, 12, 120); XS.available(true); say('ok', 'À toi, de mémoire', 'La même ligne, cette fois sans aide.');
     actions.className = 'actions'; actions.innerHTML = '<button class="btn pri" id="bMem">C\'est parti</button>';
   }
   /** La fin d'une ligne : sans faute elle est apprise, et tes pièces font la ola ; sinon on propose de la refaire. */
@@ -303,7 +303,7 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
     // la suite : en révision, la ligne suivante de la file ; sinon la prochaine ligne à apprendre de la même variante
     const nx = mode === 'review' ? si < runs.length - 1 : !!(R.v && nextNew(R.v.lines));
     say(faults ? '' : 'ok', faults ? plural(faults, 'faute') : mode === 'review' ? 'Sans faute' : !nx && R.v ? 'Variante apprise' : R.fresh ? 'Ligne apprise' : 'Sans faute', said.join('</p><p class="why">'));
-    if (!faults) { SFX.done(); board.ola(R.path[0].side, 34, 120); if (!nx && R.v) confetti(); }
+    if (!faults) { SFX.done(); board.ola(R.path[0].side, 18, 120); if (!nx && R.v) confetti(); }
     const go = `<button class="btn${faults ? '' : ' pri'}" id="bSeg">${nx ? 'Ligne suivante' : 'Terminer'}</button>`;
     actions.className = 'actions tduo'; actions.innerHTML = faults ? `${go}<button class="btn pri" id="bRedo">Refaire la ligne</button>` : `${seeLine(end.line)}${go}`;
   }
