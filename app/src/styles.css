@@ -242,7 +242,7 @@ body.focus main{display:block;padding:0 var(--pad)}
 .sq.dot::before{content:"";position:absolute;left:50%;top:50%;width:30%;height:30%;transform:translate(-50%,-50%);border-radius:50%;background:rgba(10,15,30,.24);z-index:2}
 .sq.cap::before{content:"";position:absolute;inset:4%;border:5px solid rgba(10,15,30,.24);border-radius:50%;z-index:2}
 .sq.bad{animation:bad .5s}.sq.good{animation:good .6s}
-@keyframes bad{30%{background:#E5675B}}@keyframes good{30%{background:#5FC58A}}
+@keyframes bad{28%{background:#E08D84}}@keyframes good{28%{background:#86CFA6}}
 .co{position:absolute;font-size:10px;font-weight:700;opacity:.85;pointer-events:none;z-index:4}
 .co.f{right:3px;bottom:1px}.co.r{left:3px;top:1px}.sq.l .co{color:var(--sq-d)}.sq.d .co{color:var(--sq-l)}
 .ghost{position:fixed;left:0;top:0;z-index:100;pointer-events:none;will-change:transform;filter:drop-shadow(0 6px 8px rgba(0,0,0,.4))}
@@ -1866,7 +1866,7 @@ body.fit .trainer>.coach.read{padding-bottom:8px}.read .fl-say{padding:0;min-hei
 
 /* ---------- les gestes : voir ui/motion.ts ---------- */
 .sq img.gone{z-index:4}
-.board .ring{position:absolute;aspect-ratio:1;border-radius:50%;border:3px solid #5FC58A;pointer-events:none;z-index:7;transform:translate(-50%,-50%) scale(.5);opacity:0}
+.board .ring{position:absolute;aspect-ratio:1;border-radius:50%;border:2px solid #5FC58A;pointer-events:none;z-index:7;transform:translate(-50%,-50%) scale(.5);opacity:0}
 /* les boutons ont une épaisseur : on les enfonce */
 .btn:not(.upd):not(.calm){transition:transform .09s ease-out,box-shadow .09s ease-out}
 .btn.pri:not(.upd):not(.calm){box-shadow:0 3px 0 color-mix(in srgb,var(--c-pri) 70%,#3a2c00)}
@@ -1898,7 +1898,10 @@ body.fit .trainer>.coach.read{padding-bottom:8px}.read .fl-say{padding:0;min-hei
   .vs-me{transform-origin:160px 132px}.vs-fig.wait .vs-me{transform:scale(0)}.vs-fig.wait .vs-dot,.vs-fig.wait .vs-op.in{opacity:0}
   .vs-fig.go .vs-me{animation:bloom .8s var(--e) both}.vs-fig.go .vs-dot,.vs-fig.go .vs-op.in{animation:vsfade .3s .6s both}
 }
-@keyframes ring{0%{transform:translate(-50%,-50%) scale(.5);opacity:1}100%{transform:translate(-50%,-50%) scale(1.9);opacity:0;border-width:1px}}
+@keyframes ring{0%{transform:translate(-50%,-50%) scale(.7);opacity:.75}100%{transform:translate(-50%,-50%) scale(1.4);opacity:0}}
+@keyframes chk{25%{background:#E08D84}}
+.sq.chk{animation:chk .8s ease-out}
+.spark{position:fixed;left:0;top:0;width:9px;height:9px;margin:-4.5px;border-radius:50%;background:#5FC58A;pointer-events:none;z-index:60}
 @keyframes pipin{from{transform:scale(.3)}}@keyframes pippop{0%{transform:scale(.4)}45%{transform:scale(1.35)}100%{transform:none}}
 @keyframes stepin{from{transform:scaleX(0)}}
 @keyframes endpop{from{transform:scale(.94);opacity:0}}@keyframes trace{from{clip-path:inset(-20% 100% -20% 0)}to{clip-path:inset(-20% -5% -20% 0)}}

@@ -120,7 +120,8 @@ Pour une ouverture traitée à fond (le Gambit Dame accepté d'abord ; les autre
 - **Vivant, mais utile.** Le style : entre la joie de Duolingo et la sobriété. Un mouvement répond à un geste, ou montre quoi faire ; rien ne tourne pour décorer. Tout est dans `ui/motion.ts` : ça part vite et ça se pose en douceur.
 - **La navigation dit d'où l'on vient.** Un onglet fait un petit pas de son côté. Une page entre par la droite et repart par la droite. Un exercice monte du bas et y redescend. Si je touche un échiquier, c'est lui qui grandit et la page se fond autour. Les barres ne bougent jamais. Un seul mouvement à la fois : films et courbes attendent que l'écran soit posé (`settled`), et une page arrive déjà remplie.
 - **Pro avant drôle.** Une seule courbe de mouvement, sans rebond : le personnage et les pièces peuvent sourire, pas l'interface.
-- **La pièce montre le coup.** Une leçon ou un indice ne dessine pas de flèche : la pièce fait le trajet et revient, jusqu'à ce que je joue. Trouvé, sa case s'éclaire. Refusé, elle y va et revient. Rien ne tremble, rien ne saute, pas de fête à la fin d'une ligne.
+- **La pièce montre le coup.** Une leçon ou un indice ne dessine pas de flèche : la pièce fait le trajet et revient, jusqu'à ce que je joue. Trouvé, sa case s'éclaire, elle se soulève à peine et une petite lumière va s'inscrire dans la ligne. Refusé, elle y va et revient. Une ligne sue : mes pièces respirent, l'une après l'autre.
+- **Vivant, mais subtil.** Tout bouge un peu, rien ne tremble : pas d'écrasement, pas de rebond, pas de rotation. L'ampleur se règle à un seul endroit (`setForce`, ui/motion.ts).
 - **Rien n'est muet.** Toucher une pièce qui ne se joue pas, ou un échiquier fermé, donne toujours une réponse : quel camp joue, ou le bouton qui suit.
 - **Jamais figé.** Une page s'affiche avant de tout calculer : ce qui est à l'écran d'abord, le reste ensuite, par petits morceaux.
 - **L'explication passe avant la courbe.** Si la place manque, c'est la courbe qui se tasse.
@@ -137,6 +138,7 @@ Pour une ouverture traitée à fond (le Gambit Dame accepté d'abord ; les autre
 ## Règles de travail
 
 - **Une entrée, une sortie.** Tout ajout dit ce qu'il remplace.
+- **Un essai jouable d'abord.** Un changement de sensation (animation, rythme, parcours) se teste dans un artifact fait avec le vrai code, avant la mise en ligne.
 - **Écran par écran.** On améliore ce qui existe, jamais de zéro.
 - **Avant / après sur mes vrais écrans** avant de mettre en ligne.
 - **Une semaine.** On laisse vivre un changement une semaine avant de le juger.
