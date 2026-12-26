@@ -49,7 +49,7 @@ cards.forEach((c, i) => { if (c.p < MIN && !c.keep) return; if (under(c.pre, c.s
   const withNote = hits.filter(h => h.note), pick = (withNote.find(h => h.role !== 'erreur') ?? withNote[0] ?? hits[0]);
   const idea = cap(ideas[pick.line + ':' + pick.k] ?? pick.note.replace(/^\d*[.…]*\s*\S+(\s*[!?]+)?\s*:\s*/, ''));
   const kept = hits.find(h => h.line === OWNER[hash(c.side + key(c.fen))]) ?? pick;
-  const card = { id: hash(c.side + key(c.fen)), side: c.side, fen: c.fen, pre: c.pre, uci: c.uci, san: c.san, p: +c.p.toFixed(5), idea, alts, ok, reps: c.reps, line: kept.line, k: kept.k, sysSet: [...new Set(hits.map(h => h.sys))], lag: e ? e.best - e.mine : 0, ...(c.keep ? { ext: 1 } : {}) };
+  const card = { id: hash(c.side + key(c.fen)), side: c.side, fen: c.fen, pre: c.pre, uci: c.uci, san: c.san, p: +c.p.toFixed(5), idea, alts, ok, reps: c.reps, line: kept.line, k: kept.k, sysSet: [...new Set(hits.map(h => h.sys))], lag: e ? e.best - e.mine : 0, ...(c.keep && c.p < 0.005 ? { ext: 1 } : {}) };
   out.push(card); byKey.set(c.side + c.pre.join(' '), card); });
 // l'ouverture d'une position : celle du cours quand il n'y en a qu'une ; sinon celle de la suite la plus fréquente
 const kids = c => out.filter(x => x.side === c.side && x.pre.length === c.pre.length + 2 && x.pre.slice(0, c.pre.length).join(' ') === c.pre.join(' ') && x.pre[c.pre.length] === c.uci);

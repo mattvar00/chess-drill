@@ -99,13 +99,15 @@ Une ouverture douteuse s'apprend par sa réfutation, pour la punir plus fort.
 
 ## Le fil
 
-Pour une ouverture traitée à fond (le Gambit Dame accepté d'abord ; les autres suivront si ça me plaît).
+Pour une ouverture traitée à fond (le Gambit Dame accepté, puis le Gambit Dame refusé).
 
 - **Des idées, pas des lignes à réciter.** L'ouverture est rangée en quelques idées (« Son fou quitte c8 : Qb3 »). La même idée sert contre plusieurs 3es coups ; chaque ligne en montre une. La page de l'ouverture reste rangée par coup adverse : l'échiquier est toujours le menu.
 - **L'app sait quoi faire ensuite.** Un seul bouton, « Continuer » : revoir ce qui est dû, apprendre la ligne suivante, reconnaître l'idée, passer à la suivante. On ne quitte pas l'ouverture.
 - **Reconnaître l'idée.** Après les lignes d'une idée, quelques positions où elle marche, et au moins une où elle échoue. L'app rappelle ce que j'y ai joué en partie.
 - **Je joue le début, puis il défile.** La première fois de la journée, j'arrive à la position moi-même, depuis le coup 1. Ensuite, le même début défile tout seul, assez lentement pour se lire, avec ses coups écrits ; toucher l'échiquier l'accélère.
 - Large et profond : une réponse à chaque coup courant (environ 10 % à cet endroit), et plus loin sur les plus joués.
+- **La théorie choisit le coup, la fréquence choisit l'ordre.** Mon coup est celui de la théorie ou la réfutation connue, vérifié au moteur, avec sa raison. Les parties réelles (Lichess, mon niveau) disent seulement par quoi commencer ; Maia ne sert qu'à deviner quand elles manquent. Une ligne rare vient après toutes les autres, repliée, hors du total.
+- **Pourquoi ici et pas là.** Quand un coup gagne dans une position et échoue dans sa voisine, les deux sont posées côte à côte (« Reconnaître l'idée »).
 
 ## Après la ligne
 

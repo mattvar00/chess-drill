@@ -159,12 +159,13 @@ export function stateById(id: string, own: Record<string, PosState> | undefined,
  * Une ligne d'une ouverture : une ligne du cours, avec son nom. `ids` : ses positions depuis le coup 1 ; `d` : le rang où
  * elle sort de l'arbre des positions fréquentes ; `end` : sa dernière position dans cet arbre (pour sa fréquence et sa vignette).
  */
-export interface OpeningLine { key: string; ids: string[]; line: string; d: number; end?: TrunkCard }
+export interface OpeningLine { key: string; ids: string[]; line: string; d: number; end?: TrunkCard; /** Rare : après les autres (un fil seulement). */ rare?: boolean }
 /** Une variante : un chapitre du cours, avec ses lignes. `name` : « La Méran » ; `moves` : « 5.e3 Nbd7 6.Bd3 » quand le cours le dit. */
 /** `f` : la part des parties de l'ouverture qui passent par cette variante (0 à 1) ; absente quand les statistiques ne la donnent pas. */
 export interface Variant { name: string; moves: string; lines: OpeningLine[]; f?: number; /** L'idée que la variante apprend, quand l'ouverture a un fil. */ idea?: Idea }
 const VAR_CACHE = new Map<string, Variant[]>(), CH = new Map<string, string>();
 for (const b of REPERTOIRE.blocs) for (const sy of b.systemes) for (const br of sy.branches) if (br.ch) CH.set(br.id, br.ch);
+const RARES = new Set(REPERTOIRE.blocs.flatMap(b => b.systemes.flatMap(s => (s.fil ? s.branches.filter(b => b.plus).map(b => b.id) : []))));
 const OTHER = 'Autres lignes';
 /**
  * Les variantes d'une ouverture (un ou plusieurs cours), de la plus jouée contre toi à la plus rare, et dans chacune ses
@@ -195,7 +196,7 @@ export function variantsOf(sys: string[]): Variant[] {
     if (best.known && rootP && ch !== OTHER) v.f = Math.min(1, best.p / rootP);
     return { v, key: ch === OTHER ? -1 : best.p }; });
   const fil = filOf(sys), at = (ch: string) => fil!.findIndex(x => x.ch === ch);
-  if (fil) { const keys = [...groups.keys()]; out.forEach((x, i) => { x.v.idea = fil[at(keys[i])]; x.v.lines = groups.get(keys[i])!; x.key = -at(keys[i]); if (at(keys[i]) < 0) x.key = -99; }); }   // le fil a son ordre, et chaque idée aussi
+  if (fil) { const keys = [...groups.keys()]; out.forEach((x, i) => { x.v.idea = fil[at(keys[i])]; x.v.lines = groups.get(keys[i])!.map(l => (RARES.has(l.line) ? { ...l, rare: true } : l)).sort((a, b) => +!!a.rare - +!!b.rare); x.key = -at(keys[i]); if (at(keys[i]) < 0) x.key = -99; }); }   // le fil a son ordre, et chaque idée aussi
   const res = out.map((x, i) => ({ ...x, i })).sort((a, b) => b.key - a.key || a.i - b.i).map(x => x.v);
   VAR_CACHE.set(ck, res); return res;
 }

@@ -47,7 +47,7 @@ export interface Branch { id: string; titre: string; moves: RepMove[]; notes: Re
   suite?: string;
   /** `pop` : nombre de parties Lichess de joueurs entre 1600 et 2000 qui passent par la variante, pour dire lesquelles comptent le plus. */
   pop?: number;
-  /** `plus` : variante rare, hors du chemin : elle se travaille après la dame (« Pour aller plus loin »). */
+  /** `plus` : ligne rare. Elle vient après toutes les autres, et ne compte pas dans le total de l'ouverture. */
   plus?: boolean;
   /** `nom` : le nom officiel de la variante, en français (d'après lichess-org/chess-openings, CC0). */
   nom?: string }
@@ -59,7 +59,7 @@ export interface System { id: string; titre: string; statut: string; resume: str
   /** Le fil : l'ouverture rangée par idées, dans l'ordre où on les apprend. Sans lui, ses variantes suivent la fréquence. */
   fil?: Idea[] }
 /** Une idée : le chapitre qui la montre, ce qu'il faut comprendre, et les positions où la reconnaître. `non` : le coup tentant, et pourquoi il échoue ici. */
-export interface Idea { ch: string; idee: string; essais: { m: string; non?: Record<string, string> }[] }
+export interface Idea { ch: string; /** Sur 100 parties de l'ouverture à ton niveau, combien passent par là. */ part?: number; idee: string; essais: { m: string; non?: Record<string, string> }[] }
 export interface Bloc { id: string; titre: string; sous: string; side: Color; systemes: System[] }
 export interface Repertoire { version: number; blocs: Bloc[]; faults: unknown[] }
 

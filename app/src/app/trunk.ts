@@ -119,15 +119,15 @@ const PILL = { new: ['À apprendre', 'new'], done: ['Apprise', 'ok'], due: ['À 
  * reconnaître. En bas, un seul bouton : l'app sait quoi faire ensuite (revoir, apprendre, reconnaître), sans changer d'ouverture.
  */
 function viewThread(root: HTMLElement, ids: string[]) {
-  const p = progress(ids), V = variantsOf(ids).filter(v => v.idea), self = `#/o/${ids[0]}?v=lignes`, here = encodeURIComponent(self), step = nextStep(ids, self), side = BR[V[0].lines[0].line].bloc.side;
+  const V = variantsOf(ids).filter(v => v.idea), base = V.flatMap(v => v.lines).filter(l => !l.rare), p = { ...progress(ids), done: base.filter(l => statusL(l) !== 'new').length, total: base.length }, self = `#/o/${ids[0]}?v=lignes`, here = encodeURIComponent(self), step = nextStep(ids, self), side = BR[V[0].lines[0].line].bloc.side;
   const on = step ? V.findIndex((v, i) => (nextNew(v.lines) || !essayDone(ids[0], i)) && step.sub.startsWith(v.name)) : -1, all = variantsOf(ids);
   const key = (v: Variant) => { const w = essaysOf(v, all, [])[0]; if (!w) return ''; const g = new Chess(); for (const m of w.sans!) tryMove(g, m); tryMove(g, uciToObj(w.card.uci)); return miniFen(g.fen(), side).replace(/class="mini( cthumb)?"/, 'class="mini cthumb"'); };
   const row = (l: OpeningLine) => { const s = statusL(l), [label, cls] = PILL[s];
-    return `<a class="ov-line" href="#/seance?l=${l.line}&r=${here}"><span class="ov-m s-${cls}" aria-hidden="true">${s === 'new' ? '' : icon(s === 'done' ? 'check' : 'refresh')}</span><span class="ov-t"><b>${esc(BR[l.line].br.titre)}</b></span><span class="${s === 'due' ? `ov-s s-${cls}` : 'sr'}">${label}</span></a>`; };
-  const idea = (v: Variant, i: number) => { const done = v.lines.filter(l => statusL(l) !== 'new').length, ok = essayDone(ids[0], i), full = done === v.lines.length && ok;
-    return `<details class="ov fil"${i === on ? ' open' : ''}><summary>${key(v)}<span class="rp-body"><b>${esc(v.name)}</b><small>${esc(v.moves)}</small><span class="fil-p"><span class="obar${full ? ' good' : ''}" aria-hidden="true"><i style="--w:${Math.round(100 * done / v.lines.length)}%"></i></span><small>${done} sur ${v.lines.length}</small></span></span><span class="ov-c" aria-hidden="true">${icon('chev')}</span></summary>
-      <div class="ov-lines"><p class="fil-i">${esc(v.idea!.idee)}</p>${v.lines.map(row).join('')}
-        <a class="ov-line fil-e" href="#/seance?e=${ids[0]}&v=${i}&r=${here}"><span class="ov-m s-${ok ? 'ok' : 'new'}" aria-hidden="true">${ok ? icon('check') : ''}</span><span class="ov-t"><b>Reconnaître l'idée</b><small>${plural(v.idea!.essais.length, 'position')} mélangées</small></span></a></div></details>`; };
+    return `<a class="ov-line" href="#/seance?l=${l.line}&r=${here}"><span class="ov-m s-${cls}" aria-hidden="true">${s === 'new' ? '' : icon(s === 'done' ? 'check' : 'refresh')}</span><span class="ov-t"><b>${esc(BR[l.line].br.titre).replace(/…(?=\S)/g, '…\u2060')}</b></span><span class="${s === 'due' ? `ov-s s-${cls}` : 'sr'}">${label}</span></a>`; };
+  const idea = (v: Variant, i: number) => { const L = v.lines.filter(l => !l.rare), X = v.lines.filter(l => l.rare), done = L.filter(l => statusL(l) !== 'new').length, ok = essayDone(ids[0], i), full = done === L.length && ok;
+    return `<details class="ov fil"${i === on ? ' open' : ''}><summary>${key(v)}<span class="rp-body"><b>${esc(v.name)}</b><small>${esc(v.moves)}${v.idea!.part ? `<span class="fil-n">${v.idea!.part} parties sur 100</span>` : ''}</small><span class="fil-p"><span class="obar${full ? ' good' : ''}" aria-hidden="true"><i style="--w:${Math.round(100 * done / L.length)}%"></i></span><small>${done} sur ${L.length}</small></span></span><span class="ov-c" aria-hidden="true">${icon('chev')}</span></summary>
+      <div class="ov-lines"><p class="fil-i">${esc(v.idea!.idee)}</p>${L.map(row).join('')}
+        <a class="ov-line fil-e" href="#/seance?e=${ids[0]}&v=${i}&r=${here}"><span class="ov-m s-${ok ? 'ok' : 'new'}" aria-hidden="true">${ok ? icon('check') : ''}</span><span class="ov-t"><b>Reconnaître l'idée</b><small>${plural(v.idea!.essais.length, 'position')} mélangées</small></span></a>${X.length ? `<details class="fil-x"><summary>${plural(X.length, 'ligne rare', 'lignes rares')}<span class="ov-c" aria-hidden="true">${icon('chev')}</span></summary>${X.map(row).join('')}</details>` : ''}</div></details>`; };
   const rv = p.review.length, pri = rv ? { href: `#/seance?rv=${ids[0]}&r=${here}`, label: 'Continuer', sub: `D'abord ${plural(rv, 'ligne')} à revoir` } : step ? { ...step, label: 'Continuer', sub: step.label === 'Reconnaître l\'idée' ? `Reconnaître : ${step.sub}` : step.sub } : null;
   root.innerHTML = `<div class="tlist ol op"><div class="surf op-sum"><div><small>Lignes apprises</small><b>${p.done} sur ${p.total}</b><span class="obar" aria-hidden="true"><i style="--w:${Math.round(100 * p.done / p.total)}%"></i></span></div></div>
     <h2 class="rp-h">${V.length} idées<small>chaque ligne en montre une</small></h2><div class="surf rp-card">${V.map(idea).join('')}</div></div>
@@ -184,7 +184,8 @@ function lineNav(lineId: string | undefined, ids: string[], href: (id: string) =
 interface Run { path: TrunkCard[]; opp: (Via | undefined)[]; fam: Family; v: Variant | null; rank: number; total: number; fresh: boolean; line?: string }
 function runOf(l: OpeningLine, fam: Family): Run | null {
   const p = playable(l), v = variantsOf(fam.ids).find(x => x.lines.includes(l)) ?? null; if (!p) return null;
-  return { ...p, fam, v, rank: v ? v.lines.indexOf(l) + 1 : 0, total: v ? v.lines.length : 0, fresh: statusL(l) === 'new', line: l.line };
+  const same = v ? v.lines.filter(x => !!x.rare === !!l.rare) : [];
+  return { ...p, fam, v, rank: same.indexOf(l) + 1, total: same.length, fresh: statusL(l) === 'new', line: l.line };
 }
 /* ---------- le fil : ce qui vient ensuite ---------- */
 
@@ -197,8 +198,9 @@ const essayDone = (sys: string, vi: number) => !!store.state.trunk?.[essayId(sys
  */
 function nextStep(ids: string[], back: string, from?: number): { href: string; label: string; sub: string } | null {
   const V = variantsOf(ids), last = getLS(LASTV + ids[0]), at = from ?? Math.max(0, V.findIndex(v => v.name === last)), r = `r=${encodeURIComponent(back)}`;
-  for (let k = 0; k < V.length; k++) { const vi = (at + k) % V.length, v = V[vi]; if (!v.idea) continue; const l = nextNew(v.lines), done = v.lines.filter(x => statusL(x) !== 'new').length;
-    if (l) return { href: `#/seance?l=${l.line}&${r}`, label: k ? 'Idée suivante' : 'Ligne suivante', sub: `${v.name}, ${done + 1} sur ${v.lines.length}` };
+  // les lignes rares attendent que toutes les autres soient sues
+  for (const rare of [false, true]) for (let k = 0; k < V.length; k++) { const vi = (at + k) % V.length, v = V[vi]; if (!v.idea) continue; const L = v.lines.filter(x => !!x.rare === rare), l = nextNew(L), done = L.filter(x => statusL(x) !== 'new').length;
+    if (l) return { href: `#/seance?l=${l.line}&${r}`, label: k ? 'Idée suivante' : 'Ligne suivante', sub: `${v.name}, ${rare ? 'rare ' : ''}${done + 1} sur ${L.length}` };
     if (!essayDone(ids[0], vi)) return { href: `#/seance?e=${ids[0]}&v=${vi}&${r}`, label: 'Reconnaître l\'idée', sub: v.name }; }
   return null;
 }

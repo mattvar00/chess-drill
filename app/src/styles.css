@@ -1530,6 +1530,8 @@ a.rp-go:active{background:var(--soft)}.rp-go.done{color:var(--ok)}
 .fil-p{display:flex;align-items:center;gap:10px;margin-top:5px}.fil-p .obar{flex:1;max-width:120px}.fil-p small{font-size:12px;color:var(--mute);white-space:nowrap}
 .fil-i{margin:0;padding:14px 16px 12px;font-size:15px;line-height:1.45;color:var(--ink)}
 .fil-e .ov-t small{font-size:13px;color:var(--mute)}
+.fil .rp-body>small{white-space:normal}.fil-n{display:block;color:var(--mute);font-variant-numeric:tabular-nums}
+.fil-x>summary{display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:0 10px 0 16px;font-size:14px;color:var(--mute);cursor:pointer;list-style:none;border-top:1px solid var(--line)}.fil-x>summary::-webkit-details-marker{display:none}.ov .fil-x:not([open]) .ov-c .ic{transform:rotate(90deg)}
 .ov-lines{display:flex;flex-direction:column;padding:0 0 8px;background:color-mix(in srgb,var(--ink) 3%,transparent);border-top:1px solid var(--line)}
 .ov-line{position:relative;display:flex;align-items:center;gap:12px;min-height:50px;padding:11px 14px 11px 16px;color:var(--ink)}
 .ov-line+.ov-line::before{content:"";position:absolute;left:50px;right:0;top:0;height:1px;background:var(--line)}
