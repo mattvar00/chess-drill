@@ -1,6 +1,6 @@
 // Contrôle complet : tous les écrans et leurs états, sur 6 tailles d'écran. N'affiche que les défauts ; sort en erreur s'il en reste.
 // Usage : `npm run qa` (toutes les tailles) ou `npm run qa -- 1` (une seule, par son rang).
-const L = require('./lib.cjs'), Q = require('./checks.cjs'), { Chess } = require('chess.js');
+const L = require('./lib.cjs'), Q = require('./checks.cjs'), { Chess } = require('chess.js'), REP = require('../../src/data/repertoire.json');
 const only = process.argv[2] ? +process.argv[2] : null;
 (async () => { let total = 0, states = 0; const seen = new Map(), T0 = Date.now();   // QA_TRACE=1 : chaque état est annoncé avec l'heure, pour voir où un contrôle s'attarde
   for (const [w, h, name] of Q.SIZES.filter((s, i) => only == null || i === only)) {
@@ -83,6 +83,16 @@ const only = process.argv[2] ? +process.argv[2] : null;
       // le film d'une partie : au départ, sur le moment, à la fin (les boutons sont là)
       for (const id of ['9000017', '9000006']) { await L.go(page, '#/film/' + id, 1000); const T = await page.evaluate(() => { const f = document.querySelector('#film')?.film; return f ? [300, f.hit + 400, f.end] : null; }); if (!T) { flag('film → il ne démarre pas'); continue; }
         for (const [k, t] of T.entries()) { await page.evaluate(t => document.querySelector('#film').film.draw(t), t); await page.waitForTimeout(400); await note(page, 'film, ' + ['départ', 'moment', 'fin'][k]); } if (!await page.$('#acts .btn')) flag('film → la fin n\'a pas de bouton'); }
+      // une ligne de mémoire, sans faute : les écarts qu'on te joue (une faute, la réponse, puis le bon coup), le bout de la ligne, et la suite contre ton niveau
+      for (const [id, side] of [['C5a1', 'w'], ['B6r4', 'b']]) { await L.go(page, '#/reglages', 200); await L.go(page, '#/seance?l=' + id + '&r=%23%2Frep', 1300); while (await Q.follow(page)) await page.waitForTimeout(100); await tap(page, '#bMem');
+        const br = REP.blocs.flatMap(b => b.systemes.flatMap(s => s.branches)).find(b => b.id === id); for (let k = side === 'w' ? 0 : 1; k < br.moves.length; k += 2) { await until(page, () => !!document.querySelector('#bHint'), 5000); await play(page, br.moves[k].uci.slice(0, 2), br.moves[k].uci.slice(2, 4)); await page.waitForTimeout(500); }
+        await note(page, 'ligne sue ' + id); if (!await page.$('#bSkip')) { flag('ligne sue ' + id + ' → pas d\'écart proposé'); continue; }
+        for (let j = 0; j < 3 && await tap(page, '#bIf', 300); j++) { if (await page.$('#actions a')) break; if (!await until(page, () => !!document.querySelector('#bHint') || !!document.querySelector('#actions a'), 5000)) flag('écart ' + id + ' → la question n\'arrive pas'); if (await page.$('#actions a')) break;
+          await note(page, 'écart ' + id + ', question'); await wrong(page, side); await note(page, 'écart ' + id + ', une faute'); await tap(page, '#bShow'); await note(page, 'écart ' + id + ', réponse'); await Q.follow(page); await page.waitForTimeout(500); await note(page, 'écart ' + id + ', fini'); }
+        await page.waitForTimeout(500); await note(page, 'bout de la ligne ' + id); if (!await tap(page, '#actions a', 400)) { flag('bout de la ligne ' + id + ' → pas de suite'); continue; }
+        await note(page, 'la suite ' + id + ', départ'); if (!await until(page, () => /Il joue/.test(document.querySelector('#coach')?.innerText || ''), 30000)) flag('la suite ' + id + ' → l\'adversaire ne répond pas'); await page.waitForTimeout(400); await note(page, 'la suite ' + id + ', en partie');
+        const c = new Chess(); for (const m of br.moves) c.move(m.san); c.move(await page.evaluate(() => /Il joue (\S+?)\.(\s|$)/.exec(document.querySelector('#coach').innerText)[1])); const m = c.moves({ verbose: true }).find(m => !m.promotion); await play(page, m.from, m.to);
+        await page.waitForTimeout(300); await until(page, () => /Il joue/.test(document.querySelector('#coach')?.innerText || ''), 30000); await tap(page, '#aStop', 200); if (!await until(page, () => !!document.querySelector('#aAgain'), 60000)) flag('la suite ' + id + ' → le bilan n\'arrive pas'); await page.waitForTimeout(400); await note(page, 'la suite ' + id + ', bilan'); }
       // la même ouverture que dans une vraie partie : l'adversaire en rejoue les coups, et la partie s'arrête d'elle-même au 12e coup avec un verdict
       { const sans = 'e4 c5 h3 Nc6 Nf3 e5 Bc4 Nf6 Ng5 d5 exd5 Nxd5'.split(' '), c = new Chess(); await L.go(page, '#/arena/B2?g=9000009', 1500); await note(page, 'refaire son ouverture, départ');
         for (let i = 0; i < 12; i++) { const m = c.move(sans[i]); if (i % 2) await play(page, m.from, m.to); else if (!await until(page, s => (document.querySelector('#coach')?.innerText || '').includes('Il joue ' + s + '.'), 15000, sans[i])) { flag('refaire son ouverture → il ne rejoue pas ' + sans[i]); break; } }

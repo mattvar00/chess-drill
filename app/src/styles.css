@@ -255,6 +255,8 @@ body.focus main{display:block;padding:0 var(--pad)}
 .stepper{display:flex;gap:4px;padding:14px var(--pad) 0;min-height:18px}
 .stepper:empty{display:none}
 .stepper i{flex:1;height:4px;border-radius:2px;background:var(--c-pend)}
+/* les écarts posés après la ligne : à part, au bout */
+.stepper i.q{flex:0 0 14px}.stepper i:not(.q)+i.q{margin-left:8px}
 .stepper i.ok{background:var(--c-ok)}.stepper i.bad{background:var(--c-bad)}.stepper i.cur{background:var(--g-cur)}
 .tside{flex:1;display:flex;flex-direction:column;gap:10px;padding-top:20px}
 .coach{display:flex;flex-direction:column;gap:10px;min-height:86px}
@@ -1410,7 +1412,7 @@ main .surf.card.list:has(>.egrow){--inset:76px}
 .cdock a.cgo{display:flex;justify-content:center;text-decoration:none}.cdock .cgo.calm{background:var(--soft);color:var(--ink)}.cdock .cgo.solo{align-items:center}
 .tsess #tx{margin:10px 0 0}.tsess #tx:empty{display:none}
 @media(max-width:899px){.tsess .stepper{padding:0 var(--pad)}}
-.actions.tduo{display:grid;grid-template-columns:1fr 1.6fr;gap:10px}.actions.tduo a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none}
+.actions.tduo{display:grid;grid-template-columns:1fr 1.6fr;gap:10px}.actions.tduo.even{grid-template-columns:1fr 1fr}.actions.tduo a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none}
 .mvb-freq{--k:#0B1626;min-width:58%}
 .tend{padding:18px var(--pad) 0}.tend .thero{align-items:center;padding:26px 14px}.tend .thero .tn{font-size:44px}
 .tend .tile .tn.tname{font-size:19px;line-height:1.2;letter-spacing:-.01em;margin:4px 0 2px}

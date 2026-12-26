@@ -19,7 +19,9 @@ import { coachUnderBoard, coachSay, type Mood } from '../ui/coach';
 import { $, esc, icon } from '../ui/dom';
 import { SFX } from '../ui/sound';
 import { loopUrl } from './loop';
-import { BOOK, BR, REP, addFaults, logEvents, save, store } from './store';
+import { BOOK, BR, REP, addFaults, logEvents, markActive, save, store } from './store';
+import { courseLines } from '../core/trunk';
+import { lineTitle } from '../core/names';
 import { evId, type Ev } from '../core/journal';
 import { maiaLoad, maiaMoves, pickMaia } from '../engine/maia';
 import { lineUrl } from './session';
@@ -36,6 +38,10 @@ const ARENA_MAX = 16;
 const ENTRY = 8;
 const MIN_GAMES = 10, OPP_DEPTH = 12, OPP_TIME = 700, REVIEW_DEPTH = 13, REVIEW_TIME = 400, KEEP = 60, SHOWN = 3;
 
+/** La suite d'une ligne : dix coups chacun, à partir de sa dernière position. */
+const SUITE_MOVES = 10;
+/** `next` : la page qui suit (la ligne d'après, ou la révision en cours). */
+export const suiteUrl = (line: string, back: string, next?: string) => `#/arena/${BR[line].sys.id}?${new URLSearchParams({ l: line, r: back, ...(next ? { s: next } : {}) }).toString()}`;
 export const arenaUrl = (sys: string, g?: string, back?: string) => { const q = new URLSearchParams({ ...(g ? { g } : {}), ...(back ? { r: back } : {}) }).toString(); return `#/arena/${sys}${q ? '?' + q : ''}`; };
 
 /** Tes chances (0-100) à la fin de l'ouverture d'une partie analysée. */
@@ -92,11 +98,14 @@ function entryBook(ids: string[], side: Color): Map<string, Set<string>> {
   return out;
 }
 
-export function mountArena(root: HTMLElement, sysId: string, from: Game | null, back: string, setHead: (title: string, sub: string) => void): () => void {
+export function mountArena(root: HTMLElement, sysId: string, from: Game | null, back: string, setHead: (title: string, sub: string) => void, suite?: { line: string; next?: string }): () => void {
   const S = sysOf(sysId);
   if (!S) { redirect('#/rep'); return () => { /* rien */ }; }
   const side: Color = S.side, fam = famOf(sysId), entry = entryBook([...new Set([sysId, ...fam.ids])], side);
-  const title = from ? nameOf(from, sysId) : fam.name;
+  // la suite d'une ligne : la partie commence là où la ligne s'arrête
+  const cl = suite ? courseLines(sysId).find(l => l.id === suite.line) : undefined, line = cl ? BR[cl.id].br : null;
+  const pre = cl && line ? line.moves.slice(0, cl.path.length * 2 - (side === 'w' ? 1 : 0)).map(m => m.uci) : [], off = pre.length;
+  const title = line ? lineTitle(line.titre) : from ? nameOf(from, sysId) : fam.name;
   let mode: ArenaMode = store.state.arena?.[0]?.mode ?? 'r';
 
   root.innerHTML = `<div class="trainer cours"><div class="tboard"><div id="board"></div></div>
@@ -110,24 +119,27 @@ export function mountArena(root: HTMLElement, sysId: string, from: Game | null, 
   const look = () => { const fen = game.fen(); looks.push(mainEngine().then(e => e.eval(fen, REVIEW_DEPTH, REVIEW_TIME, 1)).catch(() => null)); };
   const ucis: string[] = [];
   const board = new Board($('#board', root), { movable: () => (busy || over ? null : side), onMove: m => { void mine(m); } });
+  /** L'échiquier au départ : vide, ou au bout de la ligne. */
+  const lay = () => { game = new Chess(); last = null; ucis.length = 0; for (const u of pre) { last = tryMove(game, uciToObj(u)); ucis.push(u); } };
   const paint = (anim = false) => board.set(game, side, last, anim);
   const moveNo = () => Math.floor(game.history().length / 2) + 1;
-  const done = () => { const n = game.history().length; return game.isGameOver() || n >= ARENA_MAX * 2 || (n >= ARENA_MOVES * 2 && !BOOK[side][fenKey(game.fen())]); };
-  const sub = () => setHead(title, moveNo() <= ARENA_MOVES ? `Coup ${moveNo()} sur ${ARENA_MOVES}` : `Coup ${moveNo()}, toujours dans ton cours`);
+  const done = () => { const n = game.history().length; if (line) return game.isGameOver() || n >= off + SUITE_MOVES * 2; return game.isGameOver() || n >= ARENA_MAX * 2 || (n >= ARENA_MOVES * 2 && !BOOK[side][fenKey(game.fen())]); };
+  const sub = () => setHead(line ? 'La suite' : title, line ? `Coup ${Math.min(SUITE_MOVES, Math.floor((game.history().length - off) / 2) + 1)} sur ${SUITE_MOVES}` : moveNo() <= ARENA_MOVES ? `Coup ${moveNo()} sur ${ARENA_MOVES}` : `Coup ${moveNo()}, toujours dans ton cours`);
   /** Il joue comme dans ta vraie partie tant que tu y joues les mêmes coups. */
   const asBefore = () => { const h = game.history(), sans = from?.sans; return sans && h.length < sans.length && h.every((m, i) => m === sans[i]) ? sans[h.length] : null; };
-  const started = () => game.history().length > (side === 'w' ? 0 : 1);
+  const started = () => game.history().length > (line ? off + 1 : side === 'w' ? 0 : 1);
   const btns = () => {
     actions.className = 'actions';
     // avant ton premier coup, on peut changer d'adversaire ; ensuite, seulement arrêter
-    actions.innerHTML = over ? '' : started() || from ? `<button class="btn" id="aStop">${icon('close')}Arrêter là</button>` : `<button class="btn" id="aMode" aria-label="Changer d'adversaire">${icon('flip')}${mode === 'r' ? 'Il varie ses coups' : 'Il joue le coup le plus fréquent'}</button>`;
+    actions.innerHTML = over ? '' : started() || from || line ? `<button class="btn" id="aStop">${icon('close')}Arrêter là</button>` : `<button class="btn" id="aMode" aria-label="Changer d'adversaire">${icon('flip')}${mode === 'r' ? 'Il varie ses coups' : 'Il joue le coup le plus fréquent'}</button>`;
     actions.querySelector('#aStop')?.addEventListener('click', () => { if (!over && !busy) void finish(); });
     actions.querySelector('#aMode')?.addEventListener('click', () => { if (!busy) { mode = mode === 'r' ? 'p' : 'r'; restart(); } });
   };
   /** La partie est finie : les deux sorties, sur un rang, comme à la fin d'une ligne. Elles restent en bas de l'écran si le bilan défile. */
   const endBtns = () => {
     $('.trainer', root).classList.add('fin');
-    actions.className = 'actions tduo'; actions.innerHTML = `<a class="btn" href="${back}">Terminer</a><a class="btn pri" href="${location.hash}" id="aAgain">${icon('restart')}Rejouer</a>`;
+    actions.className = 'actions tduo'; const again = (pri: boolean) => `<a class="btn${pri ? ' pri' : ''}" href="${location.hash}" id="aAgain">${icon('restart')}Rejouer</a>`;
+    actions.innerHTML = suite?.next ? `${again(false)}<a class="btn pri" href="${esc(suite.next)}">Ligne suivante</a>` : `<a class="btn" href="${back}">Terminer</a>${again(true)}`;
     $('#aAgain', actions).addEventListener('click', e => { e.preventDefault(); restart(); });
   };
 
@@ -140,8 +152,9 @@ export function mountArena(root: HTMLElement, sysId: string, from: Game | null, 
   /** Son coup : celui d'un joueur de ton niveau si la base en a assez, sinon celui du moteur. */
   async function opponent() {
     busy = true; sub(); const my = round;
+    if (line && !started()) { await new Promise(r => setTimeout(r, 700)); if (dead || my !== round) return; }   // le temps de voir où la ligne s'arrête
     const same = asBefore(), h = same ? null : await humanMoves(ucis); if (dead || my !== round) return;
-    const inside = ucis.length < ENTRY ? entry.get(fenKey(game.fen())) : undefined;
+    const inside = !line && ucis.length < ENTRY ? entry.get(fenKey(game.fen())) : undefined;
     let u: string | null = null, note = '';
     if (same) { u = uciOf(tryMove(new Chess(game.fen()), same)!); note = `Comme ${esc(from!.opp)}.`; }
     else if (inside) {   // il entre dans l'ouverture : parmi les coups du cours, selon leur fréquence
@@ -178,63 +191,64 @@ export function mountArena(root: HTMLElement, sysId: string, from: Game | null, 
   async function finish() {
     over = true; busy = true; btns(); paint();
     const sans = game.history(), n = sans.length, t = Date.now();
-    say('talk', 'Fin de l\'ouverture.', 'Le moteur termine sa lecture…');
+    say('talk', line ? 'Dix coups joués.' : 'Fin de l\'ouverture.', 'Le moteur termine sa lecture…');
     const got = await Promise.all(looks); if (dead) return;
-    if (n < 2 || got.every(e => !e)) { say('oops', 'Fin de l\'ouverture', n < 2 ? 'Pas encore de coup à juger.' : 'Le moteur ne démarre pas : pas de verdict cette fois.'); busy = false; endBtns(); return; }
+    if (n < off + 2 || got.every(e => !e)) { say('oops', line ? 'Pas de verdict' : 'Fin de l\'ouverture', n < off + 2 ? 'Pas encore de coup à juger.' : 'Le moteur ne démarre pas : pas de verdict cette fois.'); busy = false; endBtns(); return; }
     const evs: EngineResult[] = []; got.forEach((e, i) => evs.push(e ?? evs[i - 1] ?? { cp: 0, mate: null, best: null, pv: [], alt: null }));
-    const wp = (i: number) => { const w = winPct(evs[i].cp, evs[i].mate); return side === 'w' ? w : 100 - w; };
-    const final = game.isCheckmate() ? (game.turn() === side ? 0 : 100) : wp(n), V = verdictOf(final);
+    const at = (i: number) => evs[i - off];   // la lecture commence là où la partie commence
+    const wp = (i: number) => { if (i === n && game.isGameOver()) return game.isCheckmate() ? (game.turn() === side ? 0 : 100) : 50; const w = winPct(at(i).cp, at(i).mate); return side === 'w' ? w : 100 - w; };
+    const final = wp(n), V = verdictOf(final);
     const isMine = (i: number) => (i % 2 === 0) === (side === 'w');
     // tes erreurs : les coups qui t'ont coûté le plus de chances
     const f = new Chess(), fens: string[] = [], moves: Move[] = [];
     for (const s of sans) { fens.push(f.fen()); moves.push(tryMove(f, s)!); }
-    const errs = sans.map((_, i) => i).filter(i => isMine(i) && wp(i) - wp(i + 1) >= FAULT_LOSS).sort((a, b) => (wp(b) - wp(b + 1)) - (wp(a) - wp(a + 1))).slice(0, SHOWN).sort((a, b) => a - b);
+    const errs = sans.map((_, i) => i).filter(i => i >= off && isMine(i) && wp(i) - wp(i + 1) >= FAULT_LOSS).sort((a, b) => (wp(b) - wp(b + 1)) - (wp(a) - wp(a + 1))).slice(0, SHOWN).sort((a, b) => a - b);
     const gid = `arena:${sysId}:${t}`, pseudo = { id: gid, sans, opp: 'Arena', t: Math.floor(t / 1000), res: (V.cls as 'W' | 'D' | 'L') };
-    const faults: Fault[] = errs.flatMap(i => { const ft = buildFault(pseudo, i, fens[i], moves[i], raw(evs[i]), raw(evs[i + 1]), side === 'w' ? winPct(evs[i].cp, evs[i].mate) : 100 - winPct(evs[i].cp, evs[i].mate), side === 'w' ? winPct(evs[i + 1].cp, evs[i + 1].mate) : 100 - winPct(evs[i + 1].cp, evs[i + 1].mate), i ? moves[i - 1] : null); return ft ? [{ ...ft, opening: S!.sys.titre }] : []; });
+    const faults: Fault[] = errs.flatMap(i => { const ft = buildFault(pseudo, i, fens[i], moves[i], raw(at(i)), raw(at(i + 1)), wp(i), wp(i + 1), i ? moves[i - 1] : null); return ft ? [{ ...ft, opening: S!.sys.titre }] : []; });
     if (faults.length) await addFaults(faults);
     // la sortie du cours
     const A = analyseGame(BOOK, BR, sans, side);
-    const dev = A.status === 'dev' ? A.ply ?? null : null;
+    const dev = A.status === 'dev' && (A.ply ?? 0) >= off ? A.ply ?? null : null;
     // le journal : chaque coup du cours que tu avais à trouver dans cette partie, jusqu'à la sortie
     { const g = new Chess(), evs: Ev[] = [];
       for (let i = 0; i < n; i++) { const e = BOOK[side][fenKey(g.fen())]; if (!e) break;
-        if (isMine(i) && e.user.size) { const ok = e.user.has(ucis[i]); evs.push({ id: evId(t), t, k: fenKey(g.fen()), uci: ok ? ucis[i] : [...e.user][0], r: ok ? 2 : 0, src: 'arena', ref: gid }); if (!ok) break; }
+        if (i >= off && isMine(i) && e.user.size) { const ok = e.user.has(ucis[i]); evs.push({ id: evId(t), t, k: fenKey(g.fen()), uci: ok ? ucis[i] : [...e.user][0], r: ok ? 2 : 0, src: 'arena', ref: gid }); if (!ok) break; }
         if (!tryMove(g, sans[i])) break; }
       void logEvents(evs); }
     const rec: ArenaRec = { t, sys: sysId, mode, w: Math.round(final), verdict: V.label, dev, errs: faults.length, moves: ucis.slice(), ...(from ? { g: from.id } : {}) };
-    store.state.arena = [rec, ...(store.state.arena ?? [])].slice(0, KEEP); save();
+    if (!line) { store.state.arena = [rec, ...(store.state.arena ?? [])].slice(0, KEEP); save(); } else markActive();
     if (dead) return;
     busy = false;
     const num = (i: number) => `${Math.floor(i / 2) + 1}${i % 2 ? '…' : '.'}`;
     // ce qui a compté, trois lignes au plus : la sortie du cours, puis tes coups les plus chers (une faute se rejoue en la touchant)
     const rows: string[] = [], bad = (s: string) => `<span class="cls c-${s}"><i>${s === 'blunder' ? '??' : s === 'mistake' ? '?' : '?!'}</i></span>`, pc = (w: number) => Math.round(w);
-    const line = (href: string, badge: string, head: string, small: string, right = '') => `<${href ? `a href="${href}"` : 'div'}>${badge}<span><b>${head}</b><small>${small}</small></span>${right}${href ? icon('chev', 'chev') : '<span></span>'}</${href ? 'a' : 'div'}>`, book = `<span class="cls c-book"><i>${icon('book')}</i></span>`;
-    if (A.status === 'dev') { const br = A.branches?.[0];
-      rows.push(line(br ? lineUrl(br, 'explore') : back, book, `${num(A.ply ?? 0)}${esc(A.played)}`, `Ton cours joue ${(A.expected ?? []).map(e => esc(e.san)).join(' ou ')}`)); }
-    else if (A.status === 'gap') rows.push(line('', book, `${num(A.ply ?? 0)}${esc(A.played)}`, 'Il sort de ton cours'));
-    const cost = (i: number) => wp(i) - wp(i + 1), top = sans.map((_, i) => i).filter(i => isMine(i) && cost(i) >= 5).sort((a, b) => cost(b) - cost(a)).slice(0, 3 - rows.length).sort((a, b) => a - b);
-    for (const i of top) { const ft = faults.find(f => f.ply === i), bm = evs[i].best ? tryMove(new Chess(fens[i]), uciToObj(evs[i].best!)) : null;
-      rows.push(line(ft ? loopUrl({ ids: [ft.id] }, back) : '', bad(cost(i) >= 20 ? 'blunder' : cost(i) >= 10 ? 'mistake' : 'inacc'), `${num(i)}${esc(sans[i])}`, bm ? `Il fallait ${esc(bm.san)}` : '', `<span class="chg">${pc(wp(i))} %${icon('arrow')}<b class="down">${pc(wp(i + 1))} %</b></span>`)); }
+    const rowOf = (href: string, badge: string, head: string, small: string, right = '') => `<${href ? `a href="${href}"` : 'div'}>${badge}<span><b>${head}</b><small>${small}</small></span>${right}${href ? icon('chev', 'chev') : '<span></span>'}</${href ? 'a' : 'div'}>`, book = `<span class="cls c-book"><i>${icon('book')}</i></span>`;
+    if (dev != null) { const br = A.branches?.[0];
+      rows.push(rowOf(br ? lineUrl(br, 'explore') : back, book, `${num(A.ply ?? 0)}${esc(A.played)}`, `Ton cours joue ${(A.expected ?? []).map(e => esc(e.san)).join(' ou ')}`)); }
+    else if (A.status === 'gap' && !line) rows.push(rowOf('', book, `${num(A.ply ?? 0)}${esc(A.played)}`, 'Il sort de ton cours'));
+    const cost = (i: number) => wp(i) - wp(i + 1), top = sans.map((_, i) => i).filter(i => i >= off && isMine(i) && cost(i) >= 5).sort((a, b) => cost(b) - cost(a)).slice(0, 3 - rows.length).sort((a, b) => a - b);
+    for (const i of top) { const ft = faults.find(f => f.ply === i), bm = at(i).best ? tryMove(new Chess(fens[i]), uciToObj(at(i).best!)) : null;
+      rows.push(rowOf(ft ? loopUrl({ ids: [ft.id] }, back) : '', bad(cost(i) >= 20 ? 'blunder' : cost(i) >= 10 ? 'mistake' : 'inacc'), `${num(i)}${esc(sans[i])}`, bm ? `Il fallait ${esc(bm.san)}` : '', `<span class="chg">${pc(wp(i))} %${icon('arrow')}<b class="down">${pc(wp(i + 1))} %</b></span>`)); }
     if (V.cls === 'W') SFX.done();
     // de quoi se comparer : la vraie partie qu'on vient de rejouer, sinon ta moyenne en partie dans cette ouverture, au même moment
     const past = store.games.filter(g => { const id = refBranch(g, BR); return !!id && fam.ids.includes(BR[id].sys.id) && inOpening(g, BR); }).map(g => openingWp(g, n)).filter((w): w is number => w != null);
-    const then = from ? openingWp(from, n) : null, cmp = then != null ? sans.every((m, i) => m === from!.sans[i]) ? `Les mêmes coups que contre ${esc(from!.opp)} : essaie autre chose.` : `Contre ${esc(from!.opp)}, tu étais à ${then} %.` : past.length >= 3 ? `En partie, tu sors de cette ouverture à ${Math.round(past.reduce((a, b) => a + b, 0) / past.length)} % en moyenne.` : '';
-    setHead(title, 'Fin de l\'ouverture');
+    const then = from ? openingWp(from, n) : null, cmp = line ? `Au bout de la ligne, tu étais à ${Math.round(wp(off))} %.` : then != null ? sans.every((m, i) => m === from!.sans[i]) ? `Les mêmes coups que contre ${esc(from!.opp)} : essaie autre chose.` : `Contre ${esc(from!.opp)}, tu étais à ${then} %.` : past.length >= 3 ? `En partie, tu sors de cette ouverture à ${Math.round(past.reduce((a, b) => a + b, 0) / past.length)} % en moyenne.` : '';
+    setHead(line ? 'La suite' : title, line ? title : 'Fin de l\'ouverture');
     say(V.cls === 'W' ? 'happy' : V.cls === 'D' ? 'talk' : 'oops', `${Math.round(final)} % pour toi : ${V.label.toLowerCase()}.`, `${game.isCheckmate() ? 'Mat sur l\'échiquier. ' : ''}${cmp}`);
     endBox.innerHTML = rows.length ? `<div class="an-k">${rows.join('')}</div>` : '';
     endBtns();
   }
   function restart() {
-    game = new Chess(); last = null; over = false; ucis.length = 0; round++; endBox.innerHTML = ''; $('.trainer', root).classList.remove('fin'); btns(); paint(); start();
+    lay(); over = false; round++; endBox.innerHTML = ''; $('.trainer', root).classList.remove('fin'); btns(); paint(); start();
   }
-  const intro = () => (from ? `Il joue comme ${esc(from.opp)}, tant que tu joues comme ce jour-là. Trouve mieux.` : `${ARENA_MOVES} coups contre ton niveau, sans aide. Le verdict tombe à la fin.`);
+  const intro = () => (line ? `${line.bilan ? `${esc(line.bilan)} ` : ''}Dix coups contre ton niveau, sans aide.` : from ? `Il joue comme ${esc(from.opp)}, tant que tu joues comme ce jour-là. Trouve mieux.` : `${ARENA_MOVES} coups contre ton niveau, sans aide. Le verdict tombe à la fin.`);
   function start() {
     sub(); looks = []; look();
-    say('idle', side === 'w' ? 'À toi de jouer.' : 'Il commence.', intro());
-    if (side === 'w') { busy = false; return; }
+    say('idle', line ? 'La partie continue.' : side === 'w' ? 'À toi de jouer.' : 'Il commence.', intro());
+    if (!line && side === 'w') { busy = false; return; }
     void opponent();
   }
-  paint(); btns(); start();
+  lay(); paint(); btns(); start();
   return () => { dead = true; board.destroy(); };
 }
 

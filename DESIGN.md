@@ -97,6 +97,12 @@ Une ouverture douteuse s'apprend par sa réfutation, pour la punir plus fort.
 - Une ligne entre au cours si trois choses l'appuient : la théorie, le moteur (moins d'un demi-pion perdu) et la fréquence chez mes adversaires. Revu en entier le 24 décembre 2026.
 - Les réponses adverses se rangent de la plus jouée à la plus rare, et une ligne montre toujours ses coups sous son nom.
 
+## Après la ligne
+
+- **Et s'il dévie ?** Une ligne sue sans faute est suivie de deux écarts au plus : les coups qu'on joue vraiment à cet endroit (au moins 5 % des joueurs de mon niveau, ou déjà vus dans mes parties), avec leur fréquence. L'échiquier revient au moment où il s'écarte, il joue, je réponds. Un écart déjà posé laisse la place aux autres. Découvrir une position ici ne la compte pas comme apprise. Pas en révision : elle doit rester courte.
+- **Jouer la suite.** Depuis la dernière position, dix coups contre mon niveau, sans aide, puis mes chances au départ et à l'arrivée. Mesuré en décembre 2026 : c'est après le 9e coup que je perds plus que mes adversaires, là où les lignes s'arrêtent. Remplace « Voir la ligne » à la fin d'une ligne.
+- **La révision ne souffle pas.** Les lignes viennent dans le désordre, et le nom n'apparaît qu'une fois que les coups joués ne laissent plus de doute.
+
 ## Principes
 
 - **Peu de notions, peu de texte.** Une bulle, jamais « 1/2 ». Noms officiels des variantes. Pas de codification, pas de pastilles, pas de notion de « sortie du cours ».

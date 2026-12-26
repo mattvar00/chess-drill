@@ -88,7 +88,7 @@ function routeTo() {
     // l'adresse peut nommer une vraie partie (`g`) : l'adversaire en rejoue les coups
     endSession(); const backTo = backOf(q, `#/o/${p[1]}`);
     shell('Jouer', '', backTo, TRAIN, '', 'session');
-    cleanup = mountArena(view, p[1], store.games.find(x => x.id === q.get('g')) ?? null, backTo, (t, sub) => { $('#title').textContent = t; $('#subtitle').textContent = sub; });
+    cleanup = mountArena(view, p[1], store.games.find(x => x.id === q.get('g')) ?? null, backTo, (t, sub) => { $('#title').textContent = t; $('#subtitle').textContent = sub; }, BR[q.get('l') ?? ''] ? { line: q.get('l')!, next: q.get('s')?.startsWith('#/') ? q.get('s')! : undefined } : undefined);
   } else if (p[0] === 'plan' || p[0] === 'plans' || p[0] === 'structure' || p[0] === 'structures') {
     redirect('#/rep'); return;   // les anciens plans vivent maintenant dans les cours, au chapitre « Le milieu de jeu »
   } else if (p[0] === 'jouer') {
