@@ -7,6 +7,8 @@ import { SFX, unlockAudio } from './sound';
 
 const PIECES = piecesJson as Record<string, string>;
 const FILES = 'abcdefgh';
+/** La durée d'un déplacement, en millisecondes. */
+const PACE = 150;
 export interface BoardOpts {
   /** Un coup légal a été joué sur le plateau (il n'est pas encore appliqué à la partie). */
   onMove(m: Move): void;
@@ -22,6 +24,11 @@ interface Drag { from: string; ghost: HTMLElement; img: HTMLElement; w: number; 
 let lastGesture = 0;
 if (typeof window !== 'undefined') for (const ev of ['pointerdown', 'keydown'] as const) window.addEventListener(ev, () => { lastGesture = performance.now(); }, { capture: true, passive: true });
 
+/** Comment on montre un coup : `point` (l'app), et deux autres manières gardées le temps de l'essai. */
+export type Way = 'point' | 'fleche' | 'coach';
+let way: Way = 'point', live: Board | null = null;
+export const setWay = (w: Way) => { way = w; live?.show(); };
+
 export class Board {
   /** Moment où l'échiquier est apparu : le coup qu'il joue tout seul en s'ouvrant (premier coup de l'adversaire) reste muet. */
   private born = performance.now();
@@ -33,7 +40,7 @@ export class Board {
 
   /** Affiche une position. `animate` : fait glisser la pièce du dernier coup et joue son bruit (`quiet` : sans le bruit). */
   set(game: Chess, orient: Color, last: Move | null = null, animate = false, quiet = false) {
-    delete this.el.dataset.demo; this.game = game; this.last = last; this.sel = null; this.legal = []; this.shown = []; this.pin = null;
+    delete this.el.dataset.demo; this.showing = null; this.game = game; this.last = last; this.sel = null; this.legal = []; this.shown = []; this.pin = null;
     if (this.built !== orient) { this.orient = orient; this.build(); }
     const taken = animate && last?.captured && !this.dropped ? this.sq(last.to)?.querySelector('img')?.cloneNode() as HTMLElement | undefined : undefined; if (taken) taken.className = '';
     this.render();
@@ -68,14 +75,20 @@ export class Board {
   /** Trouvé : sa case s'éclaire. */
   cheer(sq: string) { this.flash(sq, 'good'); }
   /**
-   * Montre un coup sans rien dessiner ni rien faire voyager : l'ombre de la pièce attend sur sa case d'arrivée, et les deux cases gardent un
-   * cadre. L'ombre reste tant que le coup n'est pas joué : rien à revoir, rien à attendre. Une pièce à prendre pâlit dessous.
+   * Montre un coup à jouer, avec les signes qu'on connaît déjà : sa case de départ a un cadre, et un point (un anneau si c'est une prise)
+   * marque la case où aller, comme quand on touche une pièce. Rien ne bouge, et ça reste jusqu'au coup. Toucher le point suffit pour jouer.
    */
-  demo(from: string, to: string) {
-    this.el.querySelectorAll('.shade').forEach(e => e.remove()); this.guide([from, to]); this.el.dataset.demo = from + to; this.shade(from, to);
-    const p = this.game.get(from as never), d = to.charCodeAt(0) - from.charCodeAt(0); if (p?.type === 'k' && Math.abs(d) === 2) this.shade((d > 0 ? 'h' : 'a') + from[1], (d > 0 ? 'f' : 'd') + from[1]);
+  demo(from: string, to: string, missed = false) {
+    this.el.dataset.demo = from + to; this.showing = { from, to, missed }; live = this; this.show();
   }
-  private shade(from: string, to: string) { const i = this.img(from), b = this.sq(to); if (!i || !b) return; this.img(to)?.classList.add('under'); const s = i.cloneNode() as HTMLElement; s.className = 'shade'; b.appendChild(s); }
+  private showing: { from: string; to: string; missed: boolean } | null = null;
+  /** Dessine le coup montré, à la manière choisie. */
+  show() {
+    const d = this.showing; if (!d) return; this.el.querySelectorAll('.goal,.goalx').forEach(e => e.classList.remove('goal', 'goalx')); this.el.querySelectorAll('.hint').forEach(e => e.classList.remove('hint')); this.shown = []; this.svg.innerHTML = '';
+    if (way === 'coach' && !d.missed) return;
+    if (way === 'fleche') { this.svg.innerHTML = softArrow(this.orient, d.from, d.to, this.game.get(d.from as never)?.type === 'n'); return; }
+    this.guide([d.from]); this.sq(d.to)?.classList.add(this.game.get(d.to as never) ? 'goalx' : 'goal');
+  }
   /** Montre un coup à jouer (découverte d'une variante) : ses deux cases restent en évidence jusqu'au prochain `set`, même si on touche une pièce. Ne redessine pas : l'animation en cours continue. */
   guide(squares: string[]) { this.shown = squares; for (const s of squares) this.sq(s)?.classList.add('hint'); }
   /** Pastille sur une case (« ? » sur un coup adverse), qui reste jusqu'au prochain `set` même si on touche une pièce. */
@@ -112,7 +125,7 @@ export class Board {
   private render() {
     this.el.querySelectorAll<HTMLElement>('.sq').forEach(e => {
       const sq = e.dataset.sq!; e.querySelectorAll('img, .mvb').forEach(i => i.remove());
-      e.classList.remove('sel', 'dot', 'cap', 'last', 'hint', 'hover', 'mk', 'has'); e.className = e.className.replace(/\bmk-\S+/g, '').trim();
+      e.classList.remove('sel', 'dot', 'cap', 'last', 'hint', 'hover', 'mk', 'has', 'goal', 'goalx'); e.className = e.className.replace(/\bmk-\S+/g, '').trim();
       const p = this.game.get(sq as never);
       if (p) { const img = document.createElement('img'); img.src = PIECES[p.color + p.type]; img.className = 'p' + p.color; img.alt = ''; img.draggable = false; e.appendChild(img); e.classList.add('has'); }
       if (this.last && (sq === this.last.from || sq === this.last.to)) e.classList.add('last');
@@ -122,14 +135,12 @@ export class Board {
     if (this.pin) this.sq(this.pin.sq)?.insertAdjacentHTML('beforeend', `<span class="mvb mvb-${this.pin.cls}" role="img" aria-label="${this.pin.label}">${this.pin.text}</span>`);
     if (this.sel) { this.sq(this.sel)?.classList.add('sel'); for (const m of this.legal) this.sq(m.to)?.classList.add(m.captured ? 'cap' : 'dot'); }
   }
-  /** La durée d'un déplacement, en millisecondes : plus longue quand on regarde une suite défiler. */
-  pace = 150;
   private slide(from: string, to: string) {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const a = this.sq(from), b = this.sq(to), img = b?.querySelector('img'); if (!a || !b || !img) return;
     const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect(), dx = ra.left - rb.left, dy = ra.top - rb.top; if (!dx && !dy) return;
     img.style.transition = 'none'; img.style.transform = `translate(${dx}px,${dy}px)`; img.style.zIndex = '5'; void img.offsetWidth;
-    img.style.transition = `transform ${this.pace}ms cubic-bezier(.25,.9,.35,1)`; img.style.transform = 'translate(0,0)'; setTimeout(() => { img.style.zIndex = ''; }, this.pace + 20);
+    img.style.transition = `transform ${PACE}ms cubic-bezier(.25,.9,.35,1)`; img.style.transform = 'translate(0,0)'; setTimeout(() => { img.style.zIndex = ''; }, PACE + 20);
   }
 
   private select(sq: string) { this.sel = sq; this.legal = this.game.moves({ square: sq as never, verbose: true }); }
@@ -147,6 +158,8 @@ export class Board {
     if (ev.pointerType === 'mouse' && ev.button !== 0) return;
     unlockAudio(); const side = this.o.movable(); if (!side) { this.o.onDead?.(sq, null); return; }
     if (this.sel && this.sel !== sq && this.legal.some(m => m.to === sq)) { ev.preventDefault(); this.carried = false; this.play(sq); return; }
+    // le coup montré : toucher sa case d'arrivée suffit
+    if (!this.sel && this.showing?.to === sq && (way !== 'coach' || this.showing.missed)) { this.select(this.showing.from); if (this.legal.some(m => m.to === sq)) { ev.preventDefault(); this.carried = false; this.play(sq); return; } }
     const p = this.game.get(sq as never);
     if (this.sel && (!p || p.color !== side) && ev.pointerType !== 'mouse') { const s2 = this.nearest(ev.clientX, ev.clientY, this.el.getBoundingClientRect()); if (s2) { ev.preventDefault(); this.carried = false; this.play(s2); return; } }
     if (p && p.color !== side && !this.sel) { this.o.onDead?.(sq, side); }
@@ -208,6 +221,13 @@ export function miniBoard(game: Chess, orient: Color): string {
   return `<span class="mini" aria-hidden="true">${h}</span>`;
 }
 
+/** Une flèche fine et une seule : du bord de la pièce au centre de la case. Un cavalier tourne à angle droit, comme il saute. */
+function softArrow(orient: Color, from: string, to: string, knight: boolean): string {
+  const c = (s: string): [number, number] => { const f = FILES.indexOf(s[0]), r = +s[1]; return orient === 'w' ? [(f + .5) * 100, (8 - r + .5) * 100] : [(7 - f + .5) * 100, (r - .5) * 100]; };
+  const [x1, y1] = c(from), [x2, y2] = c(to), tall = Math.abs(y2 - y1) > Math.abs(x2 - x1), k: [number, number] | null = knight ? (tall ? [x1, y2] : [x2, y1]) : null, [ax, ay] = k ?? [x1, y1];
+  const L = Math.hypot(x2 - ax, y2 - ay) || 1, ux = (x2 - ax) / L, uy = (y2 - ay) / L, [bx, by] = k ?? [x2, y2], M = Math.hypot(bx - x1, by - y1) || 1, sx = x1 + (bx - x1) / M * 40, sy = y1 + (by - y1) / M * 40, ex = x2 - ux * 26, ey = y2 - uy * 26;
+  return `<g class="arr-doux"><path d="M${sx} ${sy}${k ? `L${k[0]} ${k[1]}` : ''}L${ex} ${ey}"/><polygon points="${x2 + ux * 8},${y2 + uy * 8} ${ex - uy * 24},${ey + ux * 24} ${ex + uy * 24},${ey - ux * 24}"/></g>`;
+}
 /** Les flèches d'un échiquier vu du côté `orient`, dans un dessin de 800 × 800. */
 function arrowShapes(orient: Color, arrows: { from: string; to: string; cls: string }[]): string {
   const c = (s: string): [number, number] => { const f = FILES.indexOf(s[0]), r = +s[1]; return orient === 'w' ? [(f + 0.5) * 100, (8 - r + 0.5) * 100] : [(7 - f + 0.5) * 100, (r - 0.5) * 100]; };
