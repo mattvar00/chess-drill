@@ -5,7 +5,7 @@
  * l'endroit où tu es. Rien n'est dessiné sur l'échiquier : une position se lit mieux nue.
  */
 import { Chess, fenKey, tryMove, uciOf, uciToObj, type Move } from '../core/chess';
-import { courseAt, openingLines, type OpeningLine } from '../core/trunk';
+import { courseAt, filOf, openingLines, type OpeningLine } from '../core/trunk';
 import { chapParts, lineTitle } from '../core/names';
 import type { Color, Game } from '../core/types';
 import { Board } from '../ui/board';
@@ -72,7 +72,7 @@ export function mountLiving(root: HTMLElement, o: LivingOpts): () => void {
   const board = new Board($('#board', root), { movable: () => busy ? null : game().turn() === him ? him : null, onMove: m => go(uciOf(m)) });
   /** Le nom d'un coup : celui de sa variante s'il en ouvre une seule, sinon la ligne quand il n'en reste qu'une. */
   const nameOf = (r: Reply): string => { const ch = new Set(r.lines.map(l => BR[l.line].br.ch ?? '')); if (r.lines.length === 1) { const n = lineTitle(BR[r.lines[0].line].br.titre); return n === o.title ? '' : n; } if (ch.size !== 1) return '';
-    const all = new Set(replies(game()).flatMap(x => x.lines.map(l => BR[l.line].br.ch ?? ''))); if (all.size === 1) return ''; const c = chapParts([...ch][0]).idea.replace(/^…\S+, /, '').replace(/ : \d+[.…]\S+$/, ''); return c.charAt(0).toUpperCase() + c.slice(1); };
+    const all = new Set(replies(game()).flatMap(x => x.lines.map(l => BR[l.line].br.ch ?? ''))); if (all.size === 1) return ''; if (filOf(o.ids)) return [...ch][0].split(' : ')[1] ?? ''; const c = chapParts([...ch][0]).idea.replace(/^…\S+, /, '').replace(/ : \d+[.…]\S+$/, ''); return c.charAt(0).toUpperCase() + c.slice(1); };
   const known = (ls: OpeningLine[]) => ls.filter(l => lineStatus(l) !== 'new').length;
 
   /** Une réponse absente de ce cours peut être une autre de tes ouvertures : on la nomme, et la toucher y mène. */

@@ -97,6 +97,16 @@ Une ouverture douteuse s'apprend par sa réfutation, pour la punir plus fort.
 - Une ligne entre au cours si trois choses l'appuient : la théorie, le moteur (moins d'un demi-pion perdu) et la fréquence chez mes adversaires. Revu en entier le 24 décembre 2026.
 - Les réponses adverses se rangent de la plus jouée à la plus rare, et une ligne montre toujours ses coups sous son nom.
 
+## Le fil
+
+Pour une ouverture traitée à fond (le Gambit Dame accepté d'abord ; les autres suivront si ça me plaît).
+
+- **Des idées, pas des lignes à réciter.** L'ouverture est rangée en quelques idées (« Son fou quitte c8 : Qb3 »). La même idée sert contre plusieurs 3es coups ; chaque ligne en montre une. La page de l'ouverture reste rangée par coup adverse : l'échiquier est toujours le menu.
+- **L'app sait quoi faire ensuite.** Un seul bouton, « Continuer » : revoir ce qui est dû, apprendre la ligne suivante, reconnaître l'idée, passer à la suivante. On ne quitte pas l'ouverture.
+- **Reconnaître l'idée.** Après les lignes d'une idée, quelques positions où elle marche, et au moins une où elle échoue. L'app rappelle ce que j'y ai joué en partie.
+- **Ce que je tiens défile.** Dans le fil, les coups déjà sus se jouent tout seuls : je commence au premier coup fragile. Ailleurs, je joue depuis le coup 1.
+- Large et profond : une réponse à chaque coup courant (environ 10 % à cet endroit), et plus loin sur les plus joués.
+
 ## Après la ligne
 
 - **Et s'il dévie ?** Une ligne sue sans faute est suivie de deux écarts au plus : les coups qu'on joue vraiment à cet endroit (au moins 5 % des joueurs de mon niveau, ou déjà vus dans mes parties), avec leur fréquence. L'échiquier revient au moment où il s'écarte, il joue, je réponds. Un écart déjà posé laisse la place aux autres. Découvrir une position ici ne la compte pas comme apprise. Pas en révision : elle doit rester courte.
@@ -110,7 +120,7 @@ Une ouverture douteuse s'apprend par sa réfutation, pour la punir plus fort.
 - **Vivant, mais utile.** Le style : entre la joie de Duolingo et la sobriété. Un mouvement répond à un geste, ou montre quoi faire ; rien ne tourne pour décorer. Tout est dans `ui/motion.ts` : ça part vite et ça se pose en douceur.
 - **La navigation dit d'où l'on vient.** Un onglet fait un petit pas de son côté. Une page entre par la droite et repart par la droite. Un exercice monte du bas et y redescend. Si je touche un échiquier, c'est lui qui grandit et la page se fond autour. Les barres ne bougent jamais. Un seul mouvement à la fois : films et courbes attendent que l'écran soit posé (`settled`), et une page arrive déjà remplie.
 - **Pro avant drôle.** Une seule courbe de mouvement, sans rebond : le personnage et les pièces peuvent sourire, pas l'interface.
-- **La pièce montre le coup.** Une leçon ou un indice ne dessine pas de flèche : la pièce fait le trajet et revient, jusqu'à ce que je joue. Trouvé, elle saute. Refusé, elle y va et revient en faisant non. Une ligne sue : mes pièces font la ola.
+- **La pièce montre le coup.** Une leçon ou un indice ne dessine pas de flèche : la pièce fait le trajet et revient, jusqu'à ce que je joue. Trouvé, sa case s'éclaire. Refusé, elle y va et revient. Rien ne tremble, rien ne saute, pas de fête à la fin d'une ligne.
 - **Rien n'est muet.** Toucher une pièce qui ne se joue pas, ou un échiquier fermé, donne toujours une réponse : quel camp joue, ou le bouton qui suit.
 - **Jamais figé.** Une page s'affiche avant de tout calculer : ce qui est à l'écran d'abord, le reste ensuite, par petits morceaux.
 - **L'explication passe avant la courbe.** Si la place manque, c'est la courbe qui se tasse.

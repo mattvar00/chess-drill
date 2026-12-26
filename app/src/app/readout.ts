@@ -11,7 +11,7 @@ export interface Readout {
   start: (w: number[], from: number, to: number) => void;
   /** Suivre un des deux chemins : le nombre et la courbe y vont. */
   go: (path: 'you' | 'best' | 'fork', ms?: number) => void;
-  say: (head: string, text: string, cls?: string) => void; shake: () => void; stop: () => void;
+  say: (head: string, text: string, cls?: string) => void; stop: () => void;
   /** Montrer le nombre, ou le taire : pendant la question il donnerait la réponse. */
   number: (on: boolean) => void;
 }
@@ -31,7 +31,6 @@ export function mountReadout(el: HTMLElement): Readout {
     go(path, ms = 900) { cancelAnimationFrame(raf); const v0 = v, x0 = x, v1 = path === 'you' ? you : a, x1 = path === 'fork' ? FORK : END; if (path === 'best' && Math.abs(you - a) > 1) old.setAttribute('d', branch(you));
       if (calm() || !ms) { v = v1; x = x1; paint(); return; } const t0 = performance.now(), step = (t: number) => { const k = ease(Math.min(1, Math.max(0, (t - t0) / ms))); v = v0 + (v1 - v0) * k; x = x0 + (x1 - x0) * k; paint(); if (k < 1 && el.isConnected) raf = requestAnimationFrame(step); }; raf = requestAnimationFrame(step); },
     say(head, text, cls = '') { cue.innerHTML = `<b class="lead ${cls}">${head}</b>${text}`; cue.classList.remove('in'); void cue.offsetWidth; cue.classList.add('in'); },
-    shake() { if (!calm()) pct.animate([0, -6, 6, -4, 4, 0].map(d => ({ transform: `translateX(${d}px)` })), { duration: 320 }); },
     stop() { cancelAnimationFrame(raf); }, number(on) { el.classList.toggle('ask', !on); },
   };
 }

@@ -4,7 +4,7 @@
  */
 import data from '../data/trunk.json';
 import rep from '../data/repertoire.json';
-import type { BranchState, Color, PosState, Repertoire } from './types';
+import type { BranchState, Color, Idea, PosState, Repertoire } from './types';
 import { Chess, fenKey } from './chess';
 import { posDue, schedulePos, type PosResult } from './schedule';
 
@@ -120,7 +120,7 @@ export function courseLines(sysId: string): CourseLine[] {
     for (const br of sy.branches) { const g = new Chess(), path: TrunkCard[] = [], opp: (Via | undefined)[] = []; let prev: Via | undefined, ok = true;
       for (let k = 0; k < br.moves.length && ok; k++) { const m = br.moves[k];
         if ((k % 2 === 0) === (b.side === 'w')) { const fen = g.fen(), id = hashId(b.side + fenKey(fen)); let c = BY_ID.get(id) ?? DEEP.get(id);
-          if (!c) { c = { id, side: b.side, fen, uci: m.uci, san: m.san, p: 0, idea: ideaOf(br.notes?.[k]), ok: [], reps: [], line: br.id, k, sys: sysId, last: prev?.uci ?? '', ply: k, deep: 1 }; DEEP.set(id, c); }
+          if (!c) { c = { id, side: b.side, fen, uci: m.uci, san: m.san, p: 0, idea: ideaOf(br.notes?.[k]), ok: br.ok?.[k] ?? [], reps: [], line: br.id, k, sys: sysId, last: prev?.uci ?? '', ply: k, deep: 1 }; DEEP.set(id, c); }
           if (c.uci !== m.uci) break;   // le cours joue ici un autre coup que la fiche : la ligne s'arrête à ce qui est commun
           path.push(c); opp.push(prev && c.via && c.via.uci === prev.uci ? c.via : prev); }
         else prev = { uci: m.uci, san: m.san, f: 0 };
@@ -162,7 +162,7 @@ export function stateById(id: string, own: Record<string, PosState> | undefined,
 export interface OpeningLine { key: string; ids: string[]; line: string; d: number; end?: TrunkCard }
 /** Une variante : un chapitre du cours, avec ses lignes. `name` : « La Méran » ; `moves` : « 5.e3 Nbd7 6.Bd3 » quand le cours le dit. */
 /** `f` : la part des parties de l'ouverture qui passent par cette variante (0 à 1) ; absente quand les statistiques ne la donnent pas. */
-export interface Variant { name: string; moves: string; lines: OpeningLine[]; f?: number }
+export interface Variant { name: string; moves: string; lines: OpeningLine[]; f?: number; /** L'idée que la variante apprend, quand l'ouverture a un fil. */ idea?: Idea }
 const VAR_CACHE = new Map<string, Variant[]>(), CH = new Map<string, string>();
 for (const b of REPERTOIRE.blocs) for (const sy of b.systemes) for (const br of sy.branches) if (br.ch) CH.set(br.id, br.ch);
 const OTHER = 'Autres lignes';
@@ -194,9 +194,14 @@ export function variantsOf(sys: string[]): Variant[] {
     const v: Variant = { name: nm[0].toUpperCase() + nm.slice(1), moves: cut > 0 ? ch.slice(0, cut) : '', lines: inner };
     if (best.known && rootP && ch !== OTHER) v.f = Math.min(1, best.p / rootP);
     return { v, key: ch === OTHER ? -1 : best.p }; });
+  const fil = filOf(sys), at = (ch: string) => fil!.findIndex(x => x.ch === ch);
+  if (fil) { const keys = [...groups.keys()]; out.forEach((x, i) => { x.v.idea = fil[at(keys[i])]; x.v.lines = groups.get(keys[i])!; x.key = -at(keys[i]); if (at(keys[i]) < 0) x.key = -99; }); }   // le fil a son ordre, et chaque idée aussi
   const res = out.map((x, i) => ({ ...x, i })).sort((a, b) => b.key - a.key || a.i - b.i).map(x => x.v);
   VAR_CACHE.set(ck, res); return res;
 }
+/** Le fil d'une ouverture : ses idées, dans l'ordre. `null` si elle n'en a pas encore. */
+const FIL = new Map(REPERTOIRE.blocs.flatMap(b => b.systemes.flatMap(s => (s.fil ? [[s.id, s.fil] as const] : []))));
+export const filOf = (sys: string[]): Idea[] | null => FIL.get(sys[0]) ?? null;
 /** Toutes les lignes d'une ouverture, variante après variante. */
 export const openingLines = (sys: string[]): OpeningLine[] => variantsOf(sys).flatMap(v => v.lines);
 export type LineStatus = 'new' | 'due' | 'done';

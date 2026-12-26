@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { openingLines, playable } from '../src/core/trunk';
-import { whatIfs } from '../src/core/whatif';
+import { filOf, openingLines, playable, variantsOf } from '../src/core/trunk';
+import { essaysOf, whatIfs } from '../src/core/whatif';
 import { Chess, tryMove, uciToObj, fenKey } from '../src/core/chess';
 import rep from '../src/data/repertoire.json';
 
@@ -20,5 +20,14 @@ describe('Et s\'il joue autre chose ?', () => {
       expect(whatIfs(p.path, p.opp, [id], [], { [W[0].card.id]: 5 })[0].card.id).not.toBe(W[0].card.id);
       const last = W[W.length - 1], sans: string[] = []; for (let i = 0; i <= last.at; i++) { if (p.opp[i]) sans.push(p.opp[i]!.san); sans.push(p.path[i].san); } sans.push(last.san);
       expect(whatIfs(p.path, p.opp, [id], [sans, sans, ['a3']]).find(w => w.card.id === last.card.id)!.met).toBe(2); return; }
+  });
+  it('les positions à reconnaître sont toutes dans le cours, avec leur réponse, et le coup tentant n\'est jamais la réponse', () => {
+    for (const id of systems) { const F = filOf([id]); if (!F) continue; const V = variantsOf([id]); expect(V.slice(0, F.length).map(v => v.idea?.ch)).toEqual(F.map(f => f.ch));
+      for (const v of V) if (v.idea) { const W = essaysOf(v, V, []); expect(W.length, v.name).toBe(v.idea.essais.length);
+        for (const w of W) { const g = new Chess(); for (const m of w.sans!) expect(tryMove(g, m), w.sans!.join(' ')).toBeTruthy(); expect(tryMove(g, uciToObj(w.card.uci))).toBeTruthy(); for (const n of Object.keys(w.non ?? {})) { expect(n).not.toBe(w.card.san); expect(w.card.ok, n).not.toContain(n); } } } }
+  });
+  it('« en partie, tu avais joué » : la dernière fois que tu t\'es écarté du cours à cette position', () => {
+    const V = variantsOf(['C5']), sans = [...V[0].idea!.essais[1].m.split(' '), 'Bxf7+'], w = essaysOf(V[0], V, [{ sans, t: 1766534400 }])[1];
+    expect(w.mine).toMatch(/^7\.Bxf7\+, le 24 déc/); expect(w.card.san).toBe('Qb3');
   });
 });

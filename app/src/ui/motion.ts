@@ -9,15 +9,6 @@ export const calm = () => typeof matchMedia === 'function' && matchMedia('(prefe
 export const OUT = 'cubic-bezier(.2,.8,.2,1)';
 const run = (el: Element | null | undefined, k: Keyframe[], o: KeyframeAnimationOptions) => (!el || calm() || !el.animate ? null : el.animate(k, o));
 
-/** Un petit saut : la pièce se tasse à peine, monte, se pose. */
-export function hop(el: Element | null | undefined, h = 16, delay = 0): Animation | null {
-  return run(el, [
-    { transform: 'none', transformOrigin: '50% 90%', easing: 'ease-out' }, { transform: 'scale(1.04,.95)', transformOrigin: '50% 90%', offset: .18, easing: OUT },
-    { transform: `translateY(-${h}%) scale(.99,1.02)`, transformOrigin: '50% 90%', offset: .52, easing: 'cubic-bezier(.5,0,.9,.5)' },
-    { transform: 'scale(1.03,.96)', transformOrigin: '50% 90%', offset: .8, easing: 'ease-out' }, { transform: 'none', transformOrigin: '50% 90%' }], { duration: 480, delay });
-}
-/** Non : un petit mouvement de tête. */
-export const nope = (el: Element | null | undefined) => run(el, [0, -7, 6, -4, 3, 0].map(d => ({ transform: `translateX(${d}%)` })), { duration: 340, easing: 'ease-out' });
 /** Un bouton qui se rappelle à toi. */
 export const nudge = (el: Element | null | undefined) => run(el, [{ transform: 'none' }, { transform: 'scale(1.03)', offset: .4 }, { transform: 'none' }], { duration: 420, easing: OUT });
 

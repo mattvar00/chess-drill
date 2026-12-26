@@ -118,10 +118,10 @@ function routeTo() {
         else { shell(famTitle(fam[0].titre), '', oFrom, TRAIN); cleanup = viewOpeningHome(view, fam[0].id); } } }
     else if (p[0] === 'seance') {
       // apprendre la ligne suivante d'une ouverture (a), réviser (rv : une ouverture ou « all »), ou jouer une ligne choisie (c, l)
-      const only = q.get('c') || undefined, line = q.get('l') || undefined, review = q.get('rv') || undefined, learn = q.get('a') || q.get('o') || undefined;
-      const home = only || line || learn ? undefined : review ? '#/rep' : undefined, from = q.get('r') ? backOf(q, '#/rep') : home;
+      const essay = q.get('e') && REP.blocs.some(b => b.systemes.some(s => s.id === q.get('e') && s.fil)) ? q.get('e')! : undefined, only = q.get('c') || undefined, line = q.get('l') || undefined, review = q.get('rv') || undefined, learn = q.get('a') || q.get('o') || undefined;
+      const home = essay || only || line || learn ? undefined : review ? '#/rep' : undefined, from = q.get('r') ? backOf(q, '#/rep') : home;
       shell('Ouvertures', '', from ?? '#/rep', null, '', 'session');
-      cleanup = mountTrunkSession(view, (t, sub) => { $('#title').textContent = t; $('#subtitle').textContent = sub; document.title = `${t} · Chess Drill`; }, { only, line: line && BR[line] ? line : undefined, review, learn, variant: q.get('v') != null ? Number(q.get('v')) : undefined, back: from });
+      cleanup = mountTrunkSession(view, (t, sub) => { $('#title').textContent = t; $('#subtitle').textContent = sub; document.title = `${t} · Chess Drill`; }, { essay, only, line: line && BR[line] ? line : undefined, review, learn, variant: q.get('v') != null ? Number(q.get('v')) : undefined, back: from });
       // sans retour imposé, la croix ramène à la page de l'ouverture travaillée : la séance vient de la choisir
       if (!from) { const b = document.getElementById('back') as HTMLAnchorElement | null, f = getLastOpening(); if (b && f) b.href = `#/o/${f}`; } }
     else if (p[0] === 't' && p[1]) { redirect(`#/o/${p[1]}`); return; }

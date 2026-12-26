@@ -42,7 +42,7 @@ export interface RepMove { san: string; uci: string }
  * qu'elles traitent), un rôle (`role` : la théorie, ou une erreur classique de l'adversaire), une explication (`intro`) et les fautes de l'adversaire
  * (`marks` : demi-coup → « ? », « ?? » ou « ?! », affiché sur sa case), et tes fautes classiques à toi (`wrong` : demi-coup → mauvais coup → pourquoi il est mauvais).
  */
-export interface Branch { id: string; titre: string; moves: RepMove[]; notes: Record<string, string>; type?: 'punir' | 'bon'; ch?: string; role?: 'theorie' | 'erreur'; /** Suite de la variante au milieu de jeu : le plan, joué contre les réponses courantes à ton niveau. */ plan?: boolean; intro?: string; marks?: Record<string, string>; wrong?: Record<string, Record<string, string>>; bilan?: string;
+export interface Branch { id: string; titre: string; moves: RepMove[]; notes: Record<string, string>; type?: 'punir' | 'bon'; ch?: string; role?: 'theorie' | 'erreur'; /** Suite de la variante au milieu de jeu : le plan, joué contre les réponses courantes à ton niveau. */ plan?: boolean; intro?: string; marks?: Record<string, string>; wrong?: Record<string, Record<string, string>>; bilan?: string; /** Tes coups aussi bons que celui de la ligne (30 centièmes au plus), par demi-coup. */ ok?: Record<string, string[]>;
   /** `suite` : le plan une fois la variante jouée (« Et après »). */
   suite?: string;
   /** `pop` : nombre de parties Lichess de joueurs entre 1600 et 2000 qui passent par la variante, pour dire lesquelles comptent le plus. */
@@ -55,7 +55,11 @@ export interface System { id: string; titre: string; statut: string; resume: str
   /** Part des parties (à ton niveau) où l'adversaire choisit chaque réponse : nom du chapitre → fraction. */
   shares?: Record<string, number>;
   /** Le rang de l'ouverture dans la théorie : grande ligne (`g`), variante sérieuse (`s`), coup de côté (`c`). */
-  rang?: 'g' | 's' | 'c' }
+  rang?: 'g' | 's' | 'c';
+  /** Le fil : l'ouverture rangée par idées, dans l'ordre où on les apprend. Sans lui, ses variantes suivent la fréquence. */
+  fil?: Idea[] }
+/** Une idée : le chapitre qui la montre, ce qu'il faut comprendre, et les positions où la reconnaître. `non` : le coup tentant, et pourquoi il échoue ici. */
+export interface Idea { ch: string; idee: string; essais: { m: string; non?: Record<string, string> }[] }
 export interface Bloc { id: string; titre: string; sous: string; side: Color; systemes: System[] }
 export interface Repertoire { version: number; blocs: Bloc[]; faults: unknown[] }
 

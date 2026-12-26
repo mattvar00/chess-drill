@@ -5,6 +5,7 @@
  */
 import { drawIn } from '../ui/motion';
 import { registerFamilies, slipPlan, trunkRow } from './trunk';
+import { filOf } from '../core/trunk';
 import { refBranch } from '../core/drill';
 import { isEarly, meanCurve, usualFen, usualSlip } from '../core/early';
 import type { Fault } from '../core/analysis';
@@ -109,11 +110,11 @@ export function viewOpeningList(root: HTMLElement) {
  * Dessous, ce que tes parties en disent : les positions où ça dérape, tes parties, toutes les lignes.
  */
 export function viewOpeningHome(root: HTMLElement, sysId: string): () => void {
-  const fam = familyOf(sysId)!, id = fam.list[0].id, by = gamesBySys(), games = fam.list.flatMap(x => by.get(x.id) ?? []).sort((a, b) => b.t - a.t), w = meanCurve(games), set = pick({ sys: id }, 1), from = `#/o/${id}`, here = encodeURIComponent(from), t = trunkRow(fam.list.map(x => x.id)), play = arenaUrl(id);
+  const fam = familyOf(sysId)!, id = fam.list[0].id, by = gamesBySys(), games = fam.list.flatMap(x => by.get(x.id) ?? []).sort((a, b) => b.t - a.t), w = meanCurve(games), set = pick({ sys: id }, 1), from = `#/o/${id}`, here = encodeURIComponent(from), t = trunkRow(fam.list.map(x => x.id)), fil = filOf(fam.list.map(x => x.id)), play = arenaUrl(id);
   const row = (href: string, ic: string, a: string, b: string) => `<a class="rowi" href="${href}"><span class="ico">${icon(ic)}</span><span class="body"><b>${a}</b><small>${b}</small></span>${icon('chev', 'chev')}</a>`;
   root.innerHTML = `<section class="living" id="living"></section>
     <section class="grp lv-more"><h2 class="op-h">Dans tes parties</h2><div class="surf card list">
-      ${t ? row(`#/o/${id}?v=lignes`, 'book', 'Toutes les lignes', `${t.done} apprises sur ${t.total}`) : ''}
+      ${t ? row(`#/o/${id}?v=lignes`, 'book', fil ? `Le fil : ${fil.length} idées` : 'Toutes les lignes', `${t.done} ${fil ? 'lignes ' : ''}apprises sur ${t.total}`) : ''}
       ${set.length ? row(loopUrl({ sys: id }, from), 'target', 'Rejouer 5 positions', 'Où tu t\'es trompé dans cette ouverture') : ''}
       ${games.length ? row(`#/o/${id}?v=parties`, 'restart', `Tes ${games.length} parties`, w ? `${Math.round(w[w.length - 1])} % de chances de gagner après 12 coups` : '') : ''}
     </div></section>`;

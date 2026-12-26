@@ -2,7 +2,8 @@
  * « Et s'il joue autre chose ? » : les coups qu'on joue vraiment à la place de celui de la ligne, dans la même ouverture,
  * et auxquels le cours répond. La fréquence vient des parties de ton niveau, le compte de tes propres parties.
  */
-import { edgesOf, cardById, type TrunkCard, type Via } from './trunk';
+import { edgesOf, cardById, playable, type TrunkCard, type Variant, type Via } from './trunk';
+import { Chess, fenKey, tryMove, uciOf } from './chess';
 
 export interface WhatIf {
   /** Le rang, dans la ligne, de ton coup après lequel il s'écarte. */
@@ -15,6 +16,8 @@ export interface WhatIf {
   card: TrunkCard;
   /** Tes parties qui sont passées par là. */
   met: number;
+  /** Une position à reconnaître : ses coups depuis le début (le dernier est le sien), et les coups tentants qui échouent. */
+  sans?: string[]; non?: Record<string, string>; mine?: string;
 }
 /** Sous cette part, et jamais vu dans tes parties, un coup est une curiosité. */
 const RARE = 5;
@@ -38,4 +41,21 @@ export function whatIfs(path: TrunkCard[], opp: (Via | undefined)[], ids: string
     }
   });
   return out.sort((a, b) => (asked[a.card.id] ?? 0) - (asked[b.card.id] ?? 0) || b.score - a.score);
+}
+
+/** Une partie, pour y chercher une position : ses coups et sa date en secondes. */
+export interface Seen { sans: string[]; t: number }
+/**
+ * Les positions où reconnaître une idée. La réponse est celle du cours ; `mine` dit ce que tu y as joué en partie, la dernière fois
+ * que tu y as joué autre chose (« 7.Bxf7+, le 24 déc. »).
+ */
+export function essaysOf(v: Variant, all: Variant[], games: Seen[]): WhatIf[] {
+  if (!v.idea) return [];
+  const cards = new Map<string, TrunkCard>(); for (const x of [v, ...all]) for (const l of x.lines) for (const c of playable(l)?.path ?? []) { const k = fenKey(c.fen); if (!cards.has(k)) cards.set(k, c); }
+  return v.idea.essais.flatMap(e => { const g = new Chess(), sans = e.m.split(' '); let last: ReturnType<typeof tryMove> = null; for (const m of sans) { last = tryMove(g, m); if (!last) return []; }
+    const card = cards.get(fenKey(g.fen())); if (!card || !last) return [];
+    const key = bag(sans), n = sans.length, here = games.filter(x => x.sans.length > n && bag(x.sans.slice(0, n)) === key), bare = (s: string) => s.replace(/[+#]/g, '');
+    const off = here.filter(x => bare(x.sans[n]) !== bare(card.san)).sort((a, b) => b.t - a.t)[0];
+    return [{ at: 0, uci: uciOf(last), san: last.san, f: 0, weak: false, card, met: here.length, sans, non: e.non,
+      ...(off ? { mine: `${Math.floor(n / 2) + 1}.${off.sans[n]}, le ${new Date(off.t * 1000).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}` } : {}) }]; });
 }

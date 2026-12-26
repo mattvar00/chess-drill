@@ -27,17 +27,20 @@ const FORCE = { 'r1bqkbnr/pp1ppppp/8/1B6/3pP3/2P5/PP1P1PPP/RNBQK2R b KQkq -': 'a
   'r1bqkbnr/ppp2ppp/2n5/4P3/2Pp4/5N2/PP2PPPP/RNBQKB1R w KQkq -': 'a2a3',    // Albin : 5.a3 (4 sur 5), pas 5.g3
   'r1b1kbnr/ppppqppp/2n5/4P3/8/5N2/PPP1PPPP/RNBQKB1R w KQkq -': 'b1c3',     // Englund : 4.Nc3 (4 sur 4), pas 4.Bf4
   'r2qkbnr/ppp1pppp/2n5/8/2pPP1b1/5N2/PP3PPP/RNBQKB1R w KQkq -': 'f1c4' };  // Gambit Dame accepté, 3…Nc6 4.Nf3 Bg4 : 5.Bxc4 (3 sur 3), pas 5.d5
+// la ligne qui prête sa progression à une position ne change pas quand on ajoute ou range des lignes : sinon ce qui était appris redevient neuf
+const OWNER = JSON.parse(readFileSync(here + 'owner.json', 'utf8'));
 const cap = t => t ? t[0].toUpperCase() + t.slice(1) : t;
 const out = []; const byKey = new Map();
 const dropped = [];
 // une position rangée sous un coup remplacé reste dans l'arbre si le cours y arrive aussi par un autre ordre de coups (Smith-Morra 3…Nf6 = Alapin)
 const under = (pre, side) => dropped.some(d => side === d.side && pre.slice(0, d.pre.length + 1).join(' ') === [...d.pre, d.old].join(' '));
-const preSet = new Set(cards.filter(c => c.p >= MIN).map(c => c.side + c.pre.join(' '))), hasCard = (side, pre) => preSet.has(side + pre.join(' '));
+const preSet = new Set(cards.filter(c => c.p >= MIN || c.keep).map(c => c.side + c.pre.join(' '))), hasCard = (side, pre) => preSet.has(side + pre.join(' '));
 const otherWay = c => { for (const b of rep.blocs) { if (b.side !== c.side) continue; for (const s of b.systemes) for (const br of s.branches) { const g = new Chess(), path = [];
   for (const m of br.moves) { if (key(g.fen()) === key(c.fen)) { if (!under(path, c.side) && hasCard(c.side, path.slice(0, -2))) return path.slice(); break; } path.push(m.uci); g.move(m.san); } } } return null; };
 // … ou si elle descend d'une position ainsi gardée : elle la suit sous son nouveau chemin
 const moved = [], follow = c => { const m = moved.find(m => m.side === c.side && c.pre.length > m.from.length && c.pre.slice(0, m.from.length).join(' ') === m.from.join(' ')); return m ? [...m.to, ...c.pre.slice(m.from.length)] : null; };
-cards.forEach((c, i) => { if (c.p < MIN) return; if (under(c.pre, c.side)) { const alt = otherWay(c) ?? follow(c); if (!alt) return; moved.push({ side: c.side, from: c.pre, to: alt }); c = { ...c, pre: alt }; }
+// `keep` : sous le seuil, mais gardée avec sa part réelle, parce que l'ouverture est traitée à fond (Gambit Dame accepté, 26/12/2026)
+cards.forEach((c, i) => { if (c.p < MIN && !c.keep) return; if (under(c.pre, c.side)) { const alt = otherWay(c) ?? follow(c); if (!alt) return; moved.push({ side: c.side, from: c.pre, to: alt }); c = { ...c, pre: alt }; }
   const f = FORCE[key(c.fen)]; if (f && f !== c.uci) { dropped.push({ side: c.side, pre: c.pre, old: c.uci }); const d = new Chess(c.fen); c = { ...c, uci: f, san: d.move({ from: f.slice(0, 2), to: f.slice(2, 4) }).san, reps: [] }; i = -1; }
   const hits = where[c.side].get(key(c.fen) + '|' + c.uci) ?? []; if (!hits.length) throw new Error('position hors du cours : ' + c.pre.join(' '));
   const e = eng[i]; const alts = [], ok = [];
@@ -45,7 +48,8 @@ cards.forEach((c, i) => { if (c.p < MIN) return; if (under(c.pre, c.side)) { con
   if (e) for (const l of e.lines) { if (l.uci === c.uci) continue; const gap = c.side === 'w' ? e.best - l.cp : l.cp - e.best; if (gap <= OK) ok.push(l.uci); if (gap <= ALT && alts.length < 2) { const d = new Chess(c.fen); alts.push(d.move({ from: l.uci.slice(0, 2), to: l.uci.slice(2, 4), promotion: l.uci[4] }).san); } }
   const withNote = hits.filter(h => h.note), pick = (withNote.find(h => h.role !== 'erreur') ?? withNote[0] ?? hits[0]);
   const idea = cap(ideas[pick.line + ':' + pick.k] ?? pick.note.replace(/^\d*[.…]*\s*\S+(\s*[!?]+)?\s*:\s*/, ''));
-  const card = { id: hash(c.side + key(c.fen)), side: c.side, fen: c.fen, pre: c.pre, uci: c.uci, san: c.san, p: +c.p.toFixed(4), idea, alts, ok, reps: c.reps, line: pick.line, k: pick.k, sysSet: [...new Set(hits.map(h => h.sys))], lag: e ? e.best - e.mine : 0 };
+  const kept = hits.find(h => h.line === OWNER[hash(c.side + key(c.fen))]) ?? pick;
+  const card = { id: hash(c.side + key(c.fen)), side: c.side, fen: c.fen, pre: c.pre, uci: c.uci, san: c.san, p: +c.p.toFixed(5), idea, alts, ok, reps: c.reps, line: kept.line, k: kept.k, sysSet: [...new Set(hits.map(h => h.sys))], lag: e ? e.best - e.mine : 0, ...(c.keep ? { ext: 1 } : {}) };
   out.push(card); byKey.set(c.side + c.pre.join(' '), card); });
 // l'ouverture d'une position : celle du cours quand il n'y en a qu'une ; sinon celle de la suite la plus fréquente
 const kids = c => out.filter(x => x.side === c.side && x.pre.length === c.pre.length + 2 && x.pre.slice(0, c.pre.length).join(' ') === c.pre.join(' ') && x.pre[c.pre.length] === c.uci);
@@ -71,9 +75,10 @@ for (const e of ext) { const path = e.pre.split(','), side = path.length % 2 ? '
     if (was) { if (was.pre.map(nz).join(',') !== [...path, reply].join(',') || nz(was.uci) !== st.mine) break; if (was.p < 0.005) was.ext = 1; path.push(reply, st.mine); cur = was; continue; }
     const hits = where[side].get(key(fen) + '|' + st.mine) ?? []; if (!hits.length) break;
     const withNote = hits.filter(h => h.note), pick = (withNote.find(h => h.role !== 'erreur') ?? withNote[0] ?? hits[0]);
+    const kept = hits.find(h => h.line === OWNER[hash(side + key(fen))]) ?? pick;
     const pre = [...path, reply], k2 = side + pre.join(',') + ',' + st.mine, e2 = eng2[k2];
     const card = { id: hash(side + key(fen)), side, fen, pre, uci: st.mine, san: play(new Chess(fen), st.mine).san, p: +(cur.p * st.top[0][1] / 100).toFixed(4),
-      idea: cap(ideas[pick.line + ':' + pick.k] ?? pick.note.replace(/^\d*[.…]*\s*\S+(\s*[!?]+)?\s*:\s*/, '')), ok: e2?.ok ?? [], reps: [], line: pick.line, k: pick.k, sys: cur.sys, ext: 1 };
+      idea: cap(ideas[pick.line + ':' + pick.k] ?? pick.note.replace(/^\d*[.…]*\s*\S+(\s*[!?]+)?\s*:\s*/, '')), ok: e2?.ok ?? [], reps: [], line: kept.line, k: kept.k, sys: cur.sys, ext: 1 };
     out.push(card); byPos.set(side + key(fen), card); byKey.set(side + pre.join(' '), card); made++; extJobs.push({ side, pre, uci: st.mine, fen });
     path.push(reply, st.mine); cur = card; } }
 writeFileSync(here + 'ext-jobs.json', JSON.stringify(extJobs));

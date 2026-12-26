@@ -114,3 +114,10 @@ describe('une ouverture = une liste de lignes', () => {
     expect(owner).toBeTruthy(); expect(stateById(deepId, { [deepId]: reviewCard(undefined, false, now) }, {})!.lapses).toBe(1);
   });
 });
+
+describe('la progression survit au rangement du cours', () => {
+  it('chaque position garde la ligne qui lui prête sa progression (scripts/trunk/owner.json)', async () => {
+    const own = (await import('../scripts/trunk/owner.json')).default as Record<string, string>;
+    for (const c of tree()) if (own[c.id]) expect(c.line, c.san).toBe(own[c.id]);
+  });
+});

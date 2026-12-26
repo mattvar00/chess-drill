@@ -5,19 +5,18 @@
  * Une ligne se joue toujours en entier, depuis le coup 1.
  */
 import { Chess, tryMove, uciOf, uciToObj, type Move } from '../core/chess';
-import { cardById, courseLines, linesToReview, openingLines, pathTo, playable, reviewCard, shouldReschedule, stateById, statusOfLine, trunkOf, trunkOk, variantsOf, type LineStatus, type OpeningLine, type TrunkCard, type Variant, type Via } from '../core/trunk';
+import { cardById, cardStatus, courseLines, filOf, linesToReview, openingLines, pathTo, playable, reviewCard, shouldReschedule, stateById, statusOfLine, trunkOf, trunkOk, variantsOf, type LineStatus, type OpeningLine, type TrunkCard, type Variant, type Via } from '../core/trunk';
 import type { PosState, System } from '../core/types';
 import { Board, miniFen } from '../ui/board';
 import { $, esc, icon, plural } from '../ui/dom';
 import { coachUnderBoard, coachSay, type Mood } from '../ui/coach';
-import { confetti } from '../ui/fx';
 import { nudge } from '../ui/motion';
 import { suiteUrl } from './arena';
 import { lineTitle, plainName } from '../core/names';
 import { SFX } from '../ui/sound';
 import { BR, REP, markActive, played, save, store } from './store';
 import { slipOf, withGames, type Meet } from '../core/played';
-import { whatIfs, type WhatIf } from '../core/whatif';
+import { essaysOf, whatIfs, type WhatIf } from '../core/whatif';
 import { syncSoon } from './api';
 import { explorerSlot } from './explorer';
 import { go, redirect } from './nav';
@@ -107,7 +106,27 @@ const PILL = { new: ['À apprendre', 'new'], done: ['Apprise', 'ok'], due: ['À 
  * La page d'une ouverture : un chiffre, puis ses variantes (de la plus jouée contre toi à la plus rare) avec leurs lignes par leur nom.
  * On touche une ligne pour la jouer, le ▶ d'une variante pour y apprendre la ligne suivante. En bas : Apprendre, Réviser, Jouer.
  */
+/**
+ * Le fil : l'ouverture par idées. Une idée = la position qui la montre, ce qu'il faut comprendre, ses lignes, puis des positions où la
+ * reconnaître. En bas, un seul bouton : l'app sait quoi faire ensuite (revoir, apprendre, reconnaître), sans changer d'ouverture.
+ */
+function viewThread(root: HTMLElement, ids: string[]) {
+  const p = progress(ids), V = variantsOf(ids).filter(v => v.idea), self = `#/o/${ids[0]}?v=lignes`, here = encodeURIComponent(self), step = nextStep(ids, self), side = BR[V[0].lines[0].line].bloc.side;
+  const on = step ? V.findIndex((v, i) => (nextNew(v.lines) || !essayDone(ids[0], i)) && step.sub.startsWith(v.name)) : -1, all = variantsOf(ids);
+  const key = (v: Variant) => { const w = essaysOf(v, all, [])[0]; if (!w) return ''; const g = new Chess(); for (const m of w.sans!) tryMove(g, m); tryMove(g, uciToObj(w.card.uci)); return miniFen(g.fen(), side).replace(/class="mini( cthumb)?"/, 'class="mini cthumb"'); };
+  const row = (l: OpeningLine) => { const s = statusL(l), [label, cls] = PILL[s];
+    return `<a class="ov-line" href="#/seance?l=${l.line}&r=${here}"><span class="ov-m s-${cls}" aria-hidden="true">${s === 'new' ? '' : icon(s === 'done' ? 'check' : 'refresh')}</span><span class="ov-t"><b>${esc(BR[l.line].br.titre)}</b></span><span class="${s === 'due' ? `ov-s s-${cls}` : 'sr'}">${label}</span></a>`; };
+  const idea = (v: Variant, i: number) => { const done = v.lines.filter(l => statusL(l) !== 'new').length, ok = essayDone(ids[0], i), full = done === v.lines.length && ok;
+    return `<details class="ov fil"${i === on ? ' open' : ''}><summary>${key(v)}<span class="rp-body"><b>${esc(v.name)}</b><small>${esc(v.moves)}</small><span class="fil-p"><span class="obar${full ? ' good' : ''}" aria-hidden="true"><i style="--w:${Math.round(100 * done / v.lines.length)}%"></i></span><small>${done} sur ${v.lines.length}</small></span></span><span class="ov-c" aria-hidden="true">${icon('chev')}</span></summary>
+      <div class="ov-lines"><p class="fil-i">${esc(v.idea!.idee)}</p>${v.lines.map(row).join('')}
+        <a class="ov-line fil-e" href="#/seance?e=${ids[0]}&v=${i}&r=${here}"><span class="ov-m s-${ok ? 'ok' : 'new'}" aria-hidden="true">${ok ? icon('check') : ''}</span><span class="ov-t"><b>Reconnaître l'idée</b><small>${plural(v.idea!.essais.length, 'position')} mélangées</small></span></a></div></details>`; };
+  const rv = p.review.length, pri = rv ? { href: `#/seance?rv=${ids[0]}&r=${here}`, label: 'Continuer', sub: `D'abord ${plural(rv, 'ligne')} à revoir` } : step ? { ...step, label: 'Continuer', sub: step.label === 'Reconnaître l\'idée' ? `Reconnaître : ${step.sub}` : step.sub } : null;
+  root.innerHTML = `<div class="tlist ol op"><div class="surf op-sum"><div><small>Lignes apprises</small><b>${p.done} sur ${p.total}</b><span class="obar" aria-hidden="true"><i style="--w:${Math.round(100 * p.done / p.total)}%"></i></span></div></div>
+    <h2 class="rp-h">${V.length} idées<small>chaque ligne en montre une</small></h2><div class="surf rp-card">${V.map(idea).join('')}</div></div>
+    <div class="cdock">${pri ? `<a class="btn cside" href="#/arena/${ids[0]}?r=${here}">${icon('rook')}Jouer</a><a class="btn pri cgo" href="${pri.href}"><b>${pri.label}</b><small>${esc(pri.sub)}</small></a>` : `<a class="btn pri cgo" href="#/arena/${ids[0]}?r=${here}"><b>Jouer l'ouverture</b><small>Tout est appris</small></a>`}</div>`;
+}
 export function viewOpening(root: HTMLElement, systems: System[]) {
+  if (filOf(systems.map(s => s.id))) return viewThread(root, systems.map(s => s.id));
   const ids = systems.map(s => s.id), p = progress(ids), V = variantsOf(ids), here = encodeURIComponent(`#/o/${ids[0]}?v=lignes`), open = nextIn(ids)?.vi ?? -1;
   const MARK = { new: '', done: icon('check'), due: icon('refresh') } as const;
   const row = (l: OpeningLine) => { const n = plainName(BR[l.line].br.titre), s = statusL(l), [label, cls] = PILL[s];
@@ -159,14 +178,30 @@ function runOf(l: OpeningLine, fam: Family): Run | null {
   const p = playable(l), v = variantsOf(fam.ids).find(x => x.lines.includes(l)) ?? null; if (!p) return null;
   return { ...p, fam, v, rank: v ? v.lines.indexOf(l) + 1 : 0, total: v ? v.lines.length : 0, fresh: statusL(l) === 'new', line: l.line };
 }
-export interface SessionScope { learn?: string; variant?: number; review?: string; only?: string; line?: string; back?: string }
+/* ---------- le fil : ce qui vient ensuite ---------- */
+
+/** Les positions à reconnaître d'une idée sont un exercice : il se retient et revient comme une position du cours. */
+const essayId = (sys: string, vi: number) => `e:${sys}:${vi}`;
+const essayDone = (sys: string, vi: number) => !!store.state.trunk?.[essayId(sys, vi)]?.done;
+/**
+ * L'étape suivante d'une ouverture qui a un fil : la prochaine ligne de l'idée où tu es, puis ses positions à reconnaître, puis l'idée d'après.
+ * L'app choisit, et on ne quitte pas l'ouverture. `null` : tout est fait.
+ */
+function nextStep(ids: string[], back: string, from?: number): { href: string; label: string; sub: string } | null {
+  const V = variantsOf(ids), last = getLS(LASTV + ids[0]), at = from ?? Math.max(0, V.findIndex(v => v.name === last)), r = `r=${encodeURIComponent(back)}`;
+  for (let k = 0; k < V.length; k++) { const vi = (at + k) % V.length, v = V[vi]; if (!v.idea) continue; const l = nextNew(v.lines), done = v.lines.filter(x => statusL(x) !== 'new').length;
+    if (l) return { href: `#/seance?l=${l.line}&${r}`, label: k ? 'Idée suivante' : 'Ligne suivante', sub: `${v.name}, ${done + 1} sur ${v.lines.length}` };
+    if (!essayDone(ids[0], vi)) return { href: `#/seance?e=${ids[0]}&v=${vi}&${r}`, label: 'Reconnaître l\'idée', sub: v.name }; }
+  return null;
+}
+export interface SessionScope { /** Les positions à reconnaître d'une idée (`variant`) de cette ouverture. */ essay?: string; learn?: string; variant?: number; review?: string; only?: string; line?: string; back?: string }
 /**
  * Jouer des lignes. `learn` : la ligne suivante d'une ouverture (puis la suivante, tant que tu continues) ;
  * `review` : les lignes à revoir d'une ouverture, ou de toutes (`all`) ; `only` ou `line` : une ligne choisie dans la liste.
  * Chaque ligne se joue depuis le coup 1 ; `header` met à jour le titre et le sous-titre de la page.
  */
 export function mountTrunkSession(root: HTMLElement, header: (title: string, sub: string) => void, scope: SessionScope = {}): () => void {
-  const mode: 'learn' | 'review' | 'play' = scope.review ? 'review' : scope.only || scope.line ? 'play' : 'learn';
+  const mode: 'learn' | 'review' | 'play' | 'essay' = scope.essay ? 'essay' : scope.review ? 'review' : scope.only || scope.line ? 'play' : 'learn';
   /** L'ouverture où l'on est (pour enchaîner sur « Ligne suivante »), et les lignes à jouer maintenant. */
   let fam: Family | null = null, runs: Run[] = [];
   if (mode === 'review') {
@@ -176,6 +211,7 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
       runs = fams.flatMap(f => linesToReview(openingLines(f.ids), st).map(l => runOf(l, f))).filter((r): r is Run => !!r).slice(0, 12); }
     // dans le désordre : deux lignes voisines à la suite soufflent la réponse
     for (let i = runs.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [runs[i], runs[j]] = [runs[j], runs[i]]; }
+  } else if (mode === 'essay') { fam = famOf(scope.essay!); const v = variantsOf(fam.ids)[scope.variant ?? 0], r = v?.idea ? runOf(v.lines[0], fam) : null; if (r) runs = [r];
   } else if (mode === 'play') {
     const card = scope.only ? cardById(scope.only) : undefined, sys = card?.sys ?? (scope.line ? BR[scope.line]?.sys.id : undefined);
     if (sys) { fam = famOf(sys); const lines = openingLines(fam.ids), l = lines.find(x => x.key === (card ? `c:${card.id}` : `l:${scope.line}`));
@@ -200,12 +236,15 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
   let phase: 'auto' | 'ask' | 'fix' | 'done' = 'auto', tries = 0, hinted = 0, edge: Via | undefined, alive = true, swap = false, praise: { lead: string; idea: string } | null = null;
   /** Les écarts posés après la ligne, celui où l'on est (-1 : dans la ligne), et ce que tu y as répondu. */
   let ifs: WhatIf[] = [], iq = -1, ifRes: boolean[] = [];
+  /** Une ouverture qui a un fil : on y déroule tout seul les coups déjà sus, et la fin d'une ligne mène à l'étape suivante. */
+  const thread = () => !!R.v?.idea && mode !== 'review';
+  let skip = 0, intro = '';
   // la leçon : la première fois, la pièce montre chaque coup nouveau, et le coach dit pourquoi ; rien n'est noté, puis on rejoue de mémoire
   let guided = false, fresh = new Set<string>();
   const showMove = () => board.demo(C.uci.slice(0, 2), C.uci.slice(2, 4));
   const timers = new Set<number>(), wait = (ms: number) => new Promise<void>(r => { const t = window.setTimeout(() => { timers.delete(t); r(); }, ms); timers.add(t); });
   const board = new Board($('#board', root), { movable: () => (XS.active() ? XS.active()!.movable() : phase === 'ask' || phase === 'fix' ? C.side : null), onMove: m => (XS.active() ? XS.active()!.onMove(m) : attempt(m)),
-    onDead: (_, side) => { if (XS.active()) return; if (side) board.ola(side, 9); else if (phase === 'done') nudge(actions.querySelector('.btn.pri')); } });
+    onDead: (_, side) => { if (XS.active()) return; if (side) nudge(coach); else if (phase === 'done') nudge(actions.querySelector('.btn.pri')); } });
   /**
    * L'explorateur, par le bouton de la barre du haut, quand c'est à toi de jouer : la position du moment, l'avis du moteur, tes propres coups.
    * Pendant la leçon il montre aussi la suite de la ligne ; de mémoire il ne la montre pas, et la position compte comme vue avec de l'aide.
@@ -218,7 +257,7 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
   const MOOD: Record<string, Mood> = { you: 'talk', ok: 'happy', bad: 'oops', '': 'idle' };
   const say = (cls: string, lead: string, why: string) => { coach.innerHTML = coachSay(MOOD[cls] ?? 'idle', `<p class="lead ${cls}">${lead}</p>${why ? `<p class="why">${why}</p>` : ''}`); };
   /** Un trait par coup de la ligne : fait (juste ou raté), en cours, à venir. */
-  const steps = () => { stepper.innerHTML = R.path.map((_, k) => `<i class="${k < marks.length ? (marks[k] ? 'ok' : 'bad') + (k === marks.length - 1 && marks.length > shownMarks ? ' new' : '') : k === ki ? 'cur' : ''}"></i>`).join('') + ifs.map((_, j) => `<i class="q ${j < ifRes.length ? (ifRes[j] ? 'ok' : 'bad') : j === iq ? 'cur' : ''}"></i>`).join(''); shownMarks = marks.length; };
+  const steps = () => { stepper.innerHTML = (mode === 'essay' ? [] : R.path).map((_, k) => `<i class="${k < marks.length ? (marks[k] ? 'ok' : 'bad') + (k === marks.length - 1 && marks.length > shownMarks ? ' new' : '') : k === ki ? 'cur' : ''}"></i>`).join('') + ifs.map((_, j) => `<i class="q ${j < ifRes.length ? (ifRes[j] ? 'ok' : 'bad') : j === iq ? 'cur' : ''}"></i>`).join(''); shownMarks = marks.length; };
   /** Le numéro du dernier coup joué sur le plateau, façon « 3.Bc4 » ou « 3…e6 ». */
   const lastNum = () => (last ? numbered(game.history().length - 1, last.san) : '');
   const seeLine = (line: string) => `<a class="btn" href="#/l/${line}/explore?r=${encodeURIComponent(location.hash)}">Voir la ligne</a>`;
@@ -230,8 +269,13 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
     // une ligne déjà apprise dans l'ancien cours est affichée « Apprise » : pas de leçon, on la joue de mémoire
     guided = !memory && mode !== 'review' && fresh.size > 0 && !(R.line && store.state.br[R.line]?.clean);
     title(mode === 'review' ? -1 : 0);
-    board.set(game, R.path[0].side, null); actions.className = 'actions'; actions.innerHTML = ''; steps();
-    if (mode !== 'review') lineNav(R.line, R.fam.ids, id => `#/seance?l=${id}&r=${encodeURIComponent(back)}`);
+    board.set(game, R.path[0].side, null); actions.className = 'actions'; actions.innerHTML = '';
+    if (mode === 'essay') { const V = variantsOf(R.fam.ids); ifs = essaysOf(R.v!, V, store.games.filter(g => g.color === R.path[0].side)); if (!ifs.length) return finish(); return void askIf(0); }
+    // le début que tu tiens déjà défile : la ligne commence là où elle devient nouvelle, ou deux coups avant la fin si tu la sais
+    skip = 0; intro = '';
+    if (thread()) { const k = R.path.findIndex(c => cardStatus(st(c.id)) !== 'known'); skip = Math.max(0, Math.min(k < 0 ? R.path.length - 3 : k, R.path.length - 2)); marks = Array(skip).fill(true); shownMarks = skip; if (guided) intro = R.line ? BR[R.line].br.intro ?? '' : ''; }
+    steps();
+    if (mode === 'learn' || mode === 'play') lineNav(R.line, R.fam.ids, id => `#/seance?l=${id}&r=${encodeURIComponent(back)}`);
     void advance();
   }
   /**
@@ -241,6 +285,7 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
    */
   function title(at: number) {
     const whole = R.v && R.v.name !== 'Autres lignes' ? R.v.name : R.fam.name;
+    if (mode === 'essay') { header('Reconnaître l\'idée', R.v!.name); return; }
     if (mode !== 'review') { header(R.rank ? `${guided ? 'Leçon' : 'Ligne'} ${R.rank} sur ${R.total}` : guided ? 'Leçon' : 'Une ligne', whole); return; }
     let sub = at >= R.path.length ? whole : '';
     if (!sub && at >= 1) { const id = R.path[at - 1].id, fams = scope.review === 'all' || scope.review === 'slips' ? families().filter(f => openingLines(f.ids).some(l => l.ids.includes(id))) : [R.fam];
@@ -252,15 +297,16 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
     if (!alive) return;
     XS.available(false, 'L\'explorateur revient quand c\'est à toi de jouer.');
     if (ki >= R.path.length) return guided ? endLesson() : endRun();
-    C = R.path[ki]; edge = R.opp[ki];
-    if (edge) { await wait(320); if (!alive) return; last = tryMove(game, uciToObj(edge.uci)); board.set(game, C.side, last, true);
+    C = R.path[ki]; edge = R.opp[ki]; const flow = ki < skip;
+    if (edge) { await wait(flow ? 140 : 320); if (!alive) return; last = tryMove(game, uciToObj(edge.uci)); board.set(game, C.side, last, true);
       // un coup adverse moins bon porte sa marque sur sa case, comme dans les cours
       if (last && edge.q === 'weak') board.mark({ sq: last.to, text: '?', cls: 'mistake', label: 'Coup moins bon de ton adversaire' }); }
     // garde-fou : la position du plateau doit être celle de la fiche
     if (game.fen().split(' ').slice(0, 4).join(' ') !== C.fen.split(' ').slice(0, 4).join(' ')) { game = new Chess(C.fen); last = null; board.set(game, C.side, null); }
+    if (flow) { if (!ki) say('', esc(R.line ? plainName(BR[R.line].br.titre).title : 'La ligne'), ''); await wait(140); if (!alive) return; last = tryMove(game, uciToObj(C.uci)); board.set(game, C.side, last, true); ki++; return void advance(); }
     phase = 'ask'; tries = 0; hinted = 0; tx.innerHTML = ''; sess.dataset.card = C.id; steps(); XS.available(true); if (mode === 'review') title(ki);
-    const via = last ? esc(viaText(lastNum(), edge)) : 'Ton premier coup.';
-    if (guided && fresh.has(C.id)) { showMove(); say('you', `<i class="stm ${C.side}"></i>Joue ${esc(numbered(game.history().length, C.san))}`, `${C.idea ? `${esc(C.idea)}</p><p class="why">` : ''}${via}`); actions.className = 'actions'; actions.innerHTML = ''; return; }
+    const told = intro; intro = ''; const via = told ? esc(told) : last ? esc(viaText(lastNum(), edge)) : 'Ton premier coup.';
+    if (guided && fresh.has(C.id)) { showMove(); say('you', `<i class="stm ${C.side}"></i>Joue ${esc(numbered(game.history().length, C.san))}`, told ? via : `${C.idea ? `${esc(C.idea)}</p><p class="why">` : ''}${via}`); actions.className = 'actions'; actions.innerHTML = ''; return; }
     // après un coup nouveau trouvé seul : le coach dit en une phrase ce qu'il faisait, pendant que tu cherches le suivant
     if (praise) say('ok', esc(praise.lead), `${esc(praise.idea)}</p><p class="why">${via}`); else say('you', `<i class="stm ${C.side}"></i>À toi`, via);
     praise = null; actions.className = 'actions'; actions.innerHTML = `<button class="btn" id="bHint">${icon('bulb')}Indice</button>`;
@@ -291,7 +337,8 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
       if (uciOf(m) !== C.uci) { board.set(game, C.side, last); board.refuse(m); showMove(); return; }
       last = tryMove(game, m); board.set(game, C.side, last, true); if (iq >= 0) return ifDone(false); phase = 'done'; praise = null; return next(); }
     if (phase !== 'ask') return;
-    if (guided) {   // la leçon ne note rien : le bon coup fait avancer, la pièce te remontre
+    const tempt = iq >= 0 ? ifs[iq]?.non?.[m.san] : undefined; if (tempt) { board.set(game, C.side, last); board.refuse(m); tries++; record(false); say('bad', `${esc(numbered(game.history().length, m.san))} ne marche pas ici`, esc(tempt)); actions.className = 'actions tduo'; actions.innerHTML = `<button class="btn" id="bHint">${icon('bulb')}Indice</button><button class="btn" id="bShow">Réponse</button>`; return; }
+    if (guided && iq < 0) {   // la leçon ne note rien : le bon coup fait avancer, la pièce te remontre
       if (uciOf(m) !== C.uci) { board.set(game, C.side, last); board.refuse(m); showMove(); return; }
       last = tryMove(game, m); board.set(game, C.side, last, true); marks[ki] = true; phase = 'auto'; ki++; void advance(); return; }
     if (trunkOk(C, uciOf(m))) { last = tryMove(game, m); board.set(game, C.side, last, true); board.cheer(m.to); settle(tries === 0 && hinted < 2, m); return; }
@@ -315,48 +362,57 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
   }
   /** La fin de la leçon : la même ligne, tout de suite, de mémoire. */
   function endLesson() {
-    phase = 'done'; steps(); board.ola(R.path[0].side, 12, 120); XS.available(true); say('ok', 'À toi, de mémoire', 'La même ligne, cette fois sans aide.');
+    phase = 'done'; steps(); XS.available(true); say('ok', 'À toi, de mémoire', 'La même ligne, cette fois sans aide.');
     actions.className = 'actions'; actions.innerHTML = '<button class="btn pri" id="bMem">C\'est parti</button>';
   }
   /** Remet l'échiquier dans la ligne, juste après ton coup de rang `at`. */
-  function rewind(at: number) { game = new Chess(); last = null; for (let i = 0; i <= at; i++) { const o = R.opp[i]; if (o) tryMove(game, uciToObj(o.uci)); last = tryMove(game, uciToObj(R.path[i].uci)); } board.set(game, R.path[0].side, last, true); }
+  function rewind(at: number, sans?: string[]) { if (sans) { game = new Chess(); last = null; for (const m of sans.slice(0, -1)) last = tryMove(game, m); board.set(game, R.path[0].side, last, true); return; }
+    game = new Chess(); last = null; for (let i = 0; i <= at; i++) { const o = R.opp[i]; if (o) tryMove(game, uciToObj(o.uci)); last = tryMove(game, uciToObj(R.path[i].uci)); } board.set(game, R.path[0].side, last, true); }
   /** La ligne est sue : on revient à un moment où il joue souvent autre chose, il le joue, et c'est à toi de répondre. */
   async function askIf(j: number) {
     phase = 'auto'; iq = j; const w = ifs[j]; tries = 0; hinted = 0; steps(); actions.className = 'actions'; actions.innerHTML = ''; XS.available(false, 'L\'explorateur revient quand c\'est à toi de jouer.');
-    rewind(w.at); const n = numbered(game.history().length, w.san), met = w.met ? `Tu l'as déjà eu ${w.met === 1 ? 'une fois' : `${w.met} fois`}. ` : '';
-    say('you', `<i class="stm ${R.path[0].side}"></i>Et s'il joue ${esc(n)} ?`, `${met}${w.f ? `${w.f} % des joueurs de ton niveau le jouent ici.` : ''}${w.weak ? ' C\'est un coup moins bon, profites-en.' : ''}`);
+    rewind(w.at, w.sans); const n = numbered(game.history().length, w.san), met = w.met ? `Tu l'as déjà eu ${w.met === 1 ? 'une fois' : `${w.met} fois`}. ` : '';
+    if (w.sans) say('you', `<i class="stm ${R.path[0].side}"></i>Il joue ${esc(n)}`, 'Regarde ce qui a changé, et trouve le bon coup.');
+    else say('you', `<i class="stm ${R.path[0].side}"></i>Et s'il joue ${esc(n)} ?`, `${met}${w.f ? `${w.f} % des joueurs de ton niveau le jouent ici.` : ''}${w.weak ? ' C\'est un coup moins bon, profites-en.' : ''}`);
     await wait(900); if (!alive || iq !== j) return;
     last = tryMove(game, uciToObj(w.uci)); C = w.card; sess.dataset.card = C.id; edge = undefined; board.set(game, C.side, last, true);
-    setLS(ASKED, JSON.stringify({ ...asked(), [C.id]: Date.now() }));
+    if (!w.sans) setLS(ASKED, JSON.stringify({ ...asked(), [C.id]: Date.now() }));
     phase = 'ask'; XS.available(true); actions.innerHTML = `<button class="btn" id="bHint">${icon('bulb')}Indice</button>`;
   }
   /** Ta réponse à l'écart, et pourquoi. `other` : un autre coup que celui du cours, aussi bon. */
   function ifDone(ok: boolean, other = false) {
     phase = 'done'; XS.available(true); const n = numbered(game.history().length - 1, C.san);
-    say(ok ? 'ok' : '', other ? 'Ça se joue aussi' : ok ? `Bien, ${esc(n)} !` : esc(n), esc(other ? `Le cours joue ${n}. ${C.idea}` : C.idea));
+    say(ok ? 'ok' : '', other ? 'Ça se joue aussi' : ok ? `Bien, ${esc(n)} !` : esc(n), esc(other ? `Le cours joue ${n}. ${C.idea}` : C.idea) + (ifs[iq].mine ? `</p><p class="why">En partie, tu avais joué ${esc(ifs[iq].mine!.replace(/\.$/, ''))}.` : ''));
     actions.className = 'actions'; actions.innerHTML = `<button class="btn pri" id="bIf">Continuer</button>`;
   }
   /** Après le dernier écart : retour au bout de la ligne. */
-  function nextIf() { if (iq + 1 < ifs.length) return void askIf(iq + 1); iq = ifs.length; rewind(R.path.length - 1); steps(); endRun(); }
-  /** La fin d'une ligne : sans faute elle est apprise, et tes pièces font la ola ; sinon on propose de la refaire. */
+  function nextIf() { if (iq + 1 < ifs.length) return void askIf(iq + 1); if (mode === 'essay') return endEssay(); iq = ifs.length; rewind(R.path.length - 1); steps(); endRun(); }
+  /** Toutes les positions de l'idée sont passées : l'étape suivante du fil, ou recommencer. */
+  function endEssay() {
+    const good = ifRes.filter(Boolean).length, vi = scope.variant ?? 0, id = essayId(R.fam.ids[0], vi); iq = ifs.length; steps(); markActive();
+    (store.state.trunk ??= {})[id] = { ...reviewCard(store.state.trunk?.[id], good === ifs.length), done: true }; save(); syncSoon();
+    const nx = nextStep(R.fam.ids, back, vi); say(good === ifs.length ? 'ok' : '', `${good} sur ${ifs.length}`, good === ifs.length ? 'Tu sais quand l\'utiliser, et quand t\'en passer.' : esc(R.v!.idea!.idee));
+    actions.className = 'actions tduo even'; actions.innerHTML = `<button class="btn" id="bRedo">Recommencer</button>${nx ? `<a class="btn pri" href="${nx.href}">Continuer</a>` : `<a class="btn pri" href="${back}">Terminer</a>`}`;
+  }
+  /** La fin d'une ligne : sans faute elle est apprise ; sinon on propose de la refaire. */
   function endRun() {
     phase = 'done'; markActive(); steps(); XS.available(true);
     const end = R.path[R.path.length - 1], reps = end.reps, n = game.history().length, back2 = iq >= 0; if (mode === 'review') title(R.path.length);
     const said = [praise ? esc(praise.idea) : '', reps.length ? `Ensuite, le plus joué est ${esc(numbered(n, reps[0].san))}.` : ''].filter(Boolean); praise = null;
     // la suite : en révision, la ligne suivante de la file ; sinon la prochaine ligne à apprendre de la même variante
-    const nl = mode !== 'review' && R.v ? nextNew(R.v.lines) : undefined, nx = mode === 'review' ? si < runs.length - 1 : !!nl;
+    const nl = mode !== 'review' && R.v ? nextNew(R.v.lines) : undefined, step = thread() ? nextStep(R.fam.ids, back, variantsOf(R.fam.ids).indexOf(R.v!)) : null, nx = mode === 'review' ? si < runs.length - 1 : !!nl;
     if (back2) say('ok', 'La ligne s\'arrête ici', esc(R.line ? BR[R.line].br.bilan ?? '' : '') || said.join(' '));
     else say(faults ? '' : 'ok', faults ? plural(faults, 'faute') : mode === 'review' ? 'Sans faute' : !nx && R.v ? 'Variante apprise' : R.fresh ? 'Ligne apprise' : 'Sans faute', said.join('</p><p class="why">'));
-    if (!faults && !back2) { SFX.done(); board.ola(R.path[0].side, 18, 120); if (!nx && R.v) confetti(); }
+    if (!faults && !back2) { SFX.done(); }
     actions.className = 'actions tduo';
     // la ligne vient d'être sue : les coups qu'on te joue à la place, deux au plus, dans l'ordre de l'échiquier
     if (!faults && !back2 && mode !== 'review') { ifs = whatIfs(R.path, R.opp, R.fam.ids, store.games.filter(g => g.color === R.path[0].side).map(g => g.sans), asked()).slice(0, 2).sort((a, b) => a.at - b.at);
       if (ifs.length) { steps(); actions.innerHTML = `<button class="btn" id="bSkip">Passer</button><button class="btn pri" id="bIf">Et s'il dévie ?</button>`;
         if (!said.length) say('ok', $('.lead', coach).textContent ?? '', 'Maintenant, ce qu\'on te joue à la place.'); return; } }
-    const go = (pri: boolean) => `<button class="btn${pri ? ' pri' : ''}" id="bSeg">${nx ? 'Ligne suivante' : 'Terminer'}</button>`;
+    const go = (pri: boolean) => step ? `<a class="btn${pri ? ' pri' : ''}" href="${step.href}">${step.label}</a>` : `<button class="btn${pri ? ' pri' : ''}" id="bSeg">${nx ? 'Ligne suivante' : 'Terminer'}</button>`;
     // la partie continue : dix coups contre ton niveau depuis la fin de la ligne
-    const on = R.line ? suiteUrl(R.line, back, mode === 'review' ? (nx ? location.hash : undefined) : nl ? `#/seance?l=${nl.line}&r=${encodeURIComponent(back)}` : undefined) : '', suite = (pri: boolean) => (on ? `<a class="btn${pri ? ' pri' : ''}" href="${on}">Jouer la suite</a>` : '');
-    actions.innerHTML = faults ? `${go(false)}<button class="btn pri" id="bRedo">Refaire la ligne</button>` : !on ? go(true) : nx ? `${suite(false)}${go(true)}` : `${go(false)}${suite(true)}`;
+    const on = R.line ? suiteUrl(R.line, back, mode === 'review' ? (nx ? location.hash : undefined) : step ? step.href : nl ? `#/seance?l=${nl.line}&r=${encodeURIComponent(back)}` : undefined) : '', suite = (pri: boolean) => (on ? `<a class="btn${pri ? ' pri' : ''}" href="${on}">Jouer la suite</a>` : '');
+    actions.innerHTML = faults ? `${go(false)}<button class="btn pri" id="bRedo">Refaire la ligne</button>` : !on ? go(true) : nx || step ? `${suite(false)}${go(true)}` : `${go(false)}${suite(true)}`;
     if (!faults) actions.className = on ? 'actions tduo even' : 'actions';
   }
   /** Après une ligne : la suivante de la file (révision), ou la prochaine à apprendre de la même ouverture ; sinon on sort. */
@@ -369,13 +425,14 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
   /** L'écran de fin : pour une révision terminée, ou quand il n'y avait rien à faire. */
   function finish() {
     phase = 'done'; const total = res.size, good = [...res.values()].filter(Boolean).length, left = mode !== 'review' ? 0 : scope.review === 'slips' ? slips().length : scope.review === 'all' ? allReview().length : linesToReview(openingLines(famOf(scope.review!).ids), st).length;
+    const rf = mode === 'review' && scope.review !== 'all' && scope.review !== 'slips' ? famOf(scope.review!) : null, on = rf && filOf(rf.ids) ? nextStep(rf.ids, back) : null;
     let done = 0, all = 0; for (const f of families()) { const p = progress(f.ids); done += p.done; all += p.total; }
     header(total ? 'Révision terminée' : mode === 'review' ? 'Rien à réviser' : 'Tout est appris', total ? plural(runs.length, 'ligne') : '');
     root.innerHTML = `<div class="tend"><div class="tiles">
       ${total ? `<div class="surf tile padded thero"><h2>Coups trouvés du premier coup</h2><span class="tn">${good} sur ${total}</span></div>` : ''}
       <div class="surf tile t2 padded"><h2>Lignes apprises</h2><span class="tn">${done}</span><small>sur ${all}</small></div>
       <div class="surf tile t2 padded"><h2>À revoir</h2><span class="tn">${left}</span><small>${left > 1 ? 'lignes' : 'ligne'}</small></div>
-    </div></div><div class="tendact">${left ? `<a class="btn" href="${back}">Terminer</a><a class="btn pri" data-again href="${location.hash}">Continuer</a>` : `<a class="btn pri" href="${back}">Terminer</a>`}</div>`;
+    </div></div><div class="tendact">${left ? `<a class="btn" href="${back}">Terminer</a><a class="btn pri" data-again href="${location.hash}">Continuer</a>` : on ? `<a class="btn" href="${back}">Terminer</a><a class="btn pri" href="${on.href}">${on.label}</a>` : `<a class="btn pri" href="${back}">Terminer</a>`}</div>`;
   }
   const onClick = (e: Event) => {
     // « Continuer » la révision : la même adresse, donc on relance la page à la main
