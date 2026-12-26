@@ -1820,3 +1820,14 @@ body.fit .trainer>.coach.read{padding-bottom:8px}.read .fl-say{padding:0;min-hei
 /* sur téléphone, la page d'une ouverture prend tout l'écran : la liste est le menu, il faut la voir */
 @media(max-width:899px){body:has(.living){--tabs:0px}body:has(.living) .tabs{display:none}}
 .read.ask .fl-n{display:none}
+
+/* téléphone couché : l'échiquier à gauche sur toute la hauteur, le reste à droite */
+@media(orientation:landscape) and (max-height:500px){
+  .dbf .fcard,.film{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;column-gap:18px;row-gap:4px;height:100%}
+  .dbf .fcard>.fl-stage,.film>.fl-stage{display:contents}
+  .dbf .fl-view{grid-column:1;grid-row:1/-1;width:calc(100dvh - var(--top) - var(--tabs) - 44px);align-self:center}
+  .film .fl-view{grid-column:1;grid-row:1/-1;width:calc(100dvh - var(--top) - 20px);align-self:center}
+  .dbf .fkick,.dbf .fl-say,.dbf .fl-cv,.dbf .actions,.film .fl-say,.film .fl-cv,.film .fl-end{grid-column:2}
+  .dbf .fkick{grid-row:1}.dbf .fl-say,.film .fl-say{grid-row:2;min-height:0;padding:4px 0 0}.dbf .fl-cv,.film .fl-cv{grid-row:3;margin:6px 0;min-height:24px;max-height:none}.dbf .actions,.film .fl-end{grid-row:4;margin:0}
+  .dbf .fcard{padding:10px 14px}.dbf .fcard:not(:has(.fl-stage)){display:flex}
+}

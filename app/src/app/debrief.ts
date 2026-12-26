@@ -92,18 +92,21 @@ export function dayPage(root: HTMLElement, j: number, next: string, tools: strin
 
 /** Les cartes d'une journée, une par partie : on glisse de l'une à l'autre. */
 export function viewDebrief(root: HTMLElement, j = 0, at: string | null = null, onCount?: (i: number, n: number) => void): () => void {
-  const html = new Map<string, string>(); const films = new Map<string, (on: boolean) => void>(); let day: Game[] = [], first = true, gone = false, settle: ReturnType<typeof setTimeout> | undefined;
+  const html = new Map<string, string>(); const films = new Map<string, (on: boolean) => void>(); let day: Game[] = [], first = true, gone = false, settle: ReturnType<typeof setTimeout> | undefined, later: ReturnType<typeof setTimeout> | undefined;
   const feed = () => root.querySelector<HTMLElement>('#feed'), dayUrl = () => `#/debrief?${j ? `j=${j}&` : ''}g=`;
   const paint = () => {
     const next = playedDays()[j] ?? [], same = !first && next.length === day.length && next.every((g, i) => g.id === day[i].id); day = next;
     if (!day.length) { root.innerHTML = '<section class="empty"><p>Tes parties apparaîtront ici juste après les avoir jouées.</p></section>'; return; }
     if (!same) { const keep = first ? at : day[Math.round((feed()?.scrollTop ?? 0) / Math.max(1, feed()?.clientHeight ?? 1))]?.id;
       root.innerHTML = `${CURVE_INK}<div class="feed dbf" id="feed">${day.map(g => `<section class="fcard" data-k="${esc(g.id)}"></section>`).join('')}</div>`; html.clear(); films.clear();
-      day.forEach((g, i) => put(g, i)); const k = day.findIndex(g => g.id === keep); if (k > 0) feed()!.children[k].scrollIntoView({ block: 'start' });
-      const count = () => onCount?.(Math.min(day.length, Math.round(feed()!.scrollTop / Math.max(1, feed()!.clientHeight)) + 1), day.length); feed()!.addEventListener('scroll', () => { count(); clearTimeout(settle); settle = setTimeout(play, 160); }, { passive: true }); count(); first = false; play(); return; }
+      const k = Math.max(0, day.findIndex(g => g.id === keep)); day.forEach((g, i) => { feed()!.children[i].innerHTML = gameKick(g); }); put(day[k], k); if (k > 0) feed()!.children[k].scrollIntoView({ block: 'start' });
+      const count = () => onCount?.(Math.min(day.length, Math.round(feed()!.scrollTop / Math.max(1, feed()!.clientHeight)) + 1), day.length); feed()!.addEventListener('scroll', () => { count(); put(day[here0()], here0()); clearTimeout(settle); settle = setTimeout(() => { play(); near(); }, 160); }, { passive: true }); count(); first = false; play(); near(); return; }
     // seules les cartes qui ont changé sont redessinées : on peut lire pendant que l'analyse avance
-    day.forEach((g, i) => put(g, i));
+    day.forEach((g, i) => { if (html.has(g.id)) put(g, i); }); near();
   };
+  const here0 = () => Math.max(0, Math.min(day.length - 1, Math.round((feed()?.scrollTop ?? 0) / Math.max(1, feed()?.clientHeight ?? 1))));
+  /** Une carte coûte cher à préparer : celle à l'écran d'abord, puis ses voisines, une à la fois et sans bloquer l'appui suivant. Sur grand écran, toutes. */
+  function near(): void { clearTimeout(later); later = setTimeout(() => { if (gone || !feed()) return; const k = here0(), all = innerWidth >= 900, i = day.map((_, i) => i).sort((a, b) => Math.abs(a - k) - Math.abs(b - k)).find(i => !html.has(day[i].id) && (all || Math.abs(i - k) <= 1)); if (i != null) { put(day[i], i); near(); } }, 120); }
   const put = (g: Game, i: number) => { const key = `${g.st ? 1 : 0}${g.ev?.length ?? 0}${failed.engine}`; if (html.get(g.id) === key) return; html.set(g.id, key);
     const card = feed()!.children[i] as HTMLElement, back = dayUrl() + encodeURIComponent(g.id), film = g.st ? filmCard(card, g, gameKick(g), back) : null;
     if (film) films.set(g.id, film); else card.innerHTML = gameCard(g, back); if (!first) play(); };
@@ -112,16 +115,18 @@ export function viewDebrief(root: HTMLElement, j = 0, at: string | null = null, 
   window.addEventListener(DEBRIEF, paint); paint();
   // parties analysées la nuit : leurs évaluations se chargent une à une, pour l'explication complète
   void (async () => { for (const g of day) { if (gone) return; if (g.st && !g.ev?.length) { try { if ((await fullGame(g.id))?.ev?.length && !gone) paint(); } catch { return; } } } })();
-  return () => { gone = true; clearTimeout(settle); films.forEach(run => run(false)); window.removeEventListener(DEBRIEF, paint); };
+  return () => { gone = true; clearTimeout(settle); clearTimeout(later); films.forEach(run => run(false)); window.removeEventListener(DEBRIEF, paint); };
 }
 
 /** Des moments choisis, chacun en film, à faire défiler : les dérapages d'une ouverture se regardent comme une journée. */
 export function viewReel(root: HTMLElement, items: { g: Game; m: Moment }[], at: string | null, backOf: (id: string) => string, onCount: (i: number, n: number) => void): () => void {
   if (!items.length) { root.innerHTML = '<section class="empty"><p>Rien à montrer ici pour l\'instant.</p></section>'; return () => { /* rien à nettoyer */ }; }
   root.innerHTML = `${CURVE_INK}<div class="feed dbf" id="feed">${items.map(() => '<section class="fcard"></section>').join('')}</div>`;
-  const F = root.querySelector<HTMLElement>('#feed')!, runs = items.map(({ g, m }, i) => filmCard(F.children[i] as HTMLElement, g, gameKick(g), backOf(g.id), m)); let settle: ReturnType<typeof setTimeout> | undefined;
-  const k = () => Math.round(F.scrollTop / Math.max(1, F.clientHeight)), play = () => { const x = items[k()]; if (x) here(backOf(x.g.id)); runs.forEach((run, i) => run?.(i === k())); }, count = () => onCount(Math.min(items.length, k() + 1), items.length);
+  const F = root.querySelector<HTMLElement>('#feed')!, runs: (((on: boolean) => void) | null | undefined)[] = []; let settle: ReturnType<typeof setTimeout> | undefined, later: ReturnType<typeof setTimeout> | undefined;
+  const k = () => Math.max(0, Math.min(items.length - 1, Math.round(F.scrollTop / Math.max(1, F.clientHeight)))), put = (i: number) => { if (runs[i] === undefined) runs[i] = filmCard(F.children[i] as HTMLElement, items[i].g, gameKick(items[i].g), backOf(items[i].g.id), items[i].m); };
+  const near = () => { clearTimeout(later); later = setTimeout(() => { const c = k(), all = innerWidth >= 900, i = items.map((_, i) => i).sort((a, b) => Math.abs(a - c) - Math.abs(b - c)).find(i => runs[i] === undefined && (all || Math.abs(i - c) <= 1)); if (i != null && F.isConnected) { put(i); near(); } }, 120); };
+  const play = () => { put(k()); here(backOf(items[k()].g.id)); runs.forEach((run, i) => run?.(i === k())); near(); }, count = () => onCount(k() + 1, items.length);
   const i0 = items.findIndex(x => x.g.id === at); if (i0 > 0) F.children[i0].scrollIntoView({ block: 'start' });
-  F.addEventListener('scroll', () => { count(); clearTimeout(settle); settle = setTimeout(play, 160); }, { passive: true }); count(); play();
-  return () => { clearTimeout(settle); runs.forEach(run => run?.(false)); };
+  F.addEventListener('scroll', () => { count(); put(k()); clearTimeout(settle); settle = setTimeout(play, 160); }, { passive: true }); count(); play();
+  return () => { clearTimeout(settle); clearTimeout(later); runs.forEach(run => run?.(false)); };
 }

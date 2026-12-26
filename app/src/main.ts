@@ -173,7 +173,10 @@ async function boot() {
   sync().then(r => { if (r.games) warm(); if ((r.games || r.lines) && /^(#\/?)?(rep|parties|progres)?$/.test(location.hash)) route(); }).catch(() => { /* hors ligne : l'app reste utilisable */ });
   // Tes dernières parties Chess.com, puis leur analyse sur l'appareil, sans attendre la nuit : à l'ouverture et quand tu reviens dans l'app.
   const listed = () => /^(#\/?)?(progres|parties|finales)?$/.test(location.hash);
-  window.addEventListener(DEBRIEF, () => { if (/^(#\/?)?$/.test(location.hash)) viewHome(view); });
+  // jamais pendant un appui : redessiner la page entre le doigt posé et le doigt levé ferait perdre le geste
+  let held = 0, due: ReturnType<typeof setTimeout> | undefined; for (const e of ['pointerdown', 'pointerup', 'pointercancel', 'touchmove']) window.addEventListener(e, () => { held = performance.now(); }, { capture: true, passive: true });
+  const calmly = (f: () => void) => { clearTimeout(due); due = setTimeout(() => performance.now() - held < 700 ? calmly(f) : f(), 60); };
+  window.addEventListener(DEBRIEF, () => calmly(() => { if (/^(#\/?)?(\?.*)?$/.test(location.hash) && !document.documentElement.classList.contains('vt')) viewHome(view, Math.max(0, Math.floor(+(new URLSearchParams(location.hash.split('?')[1]).get('j') ?? 0)) || 0)); }));
   void refreshGames().then(n => { if (n > 0 && listed()) route(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) void refreshGames(); });
   if (import.meta.env.PROD && 'serviceWorker' in navigator) void navigator.serviceWorker.register('./sw.js');

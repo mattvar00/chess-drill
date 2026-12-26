@@ -195,7 +195,12 @@ export function myErrors(g: Game): number[] {
 }
 
 /** Un coup de la partie comme exercice, même s'il n'est pas dans le stock des fautes. */
+const retried = new WeakMap<object, Map<number, Fault | null>>();   // relire une partie coûte des dizaines de millisecondes : une fois par jeu d'évaluations
 export function retryFault(id: string, ply: number): Fault | null {
+  const g = store.games.find(x => x.id === id), ev = g?.ev; if (!ev) return retryOf(id, ply);
+  const m = retried.get(ev) ?? new Map<number, Fault | null>(); retried.set(ev, m); if (!m.has(ply)) m.set(ply, retryOf(id, ply)); return m.get(ply)!;
+}
+function retryOf(id: string, ply: number): Fault | null {
   const g = store.games.find(x => x.id === id); const ev = g?.ev; if (!g || !ev?.[ply] || !ev[ply + 1]) return store.faults.find(f => f.id === `${id}:${ply}`) ?? null;   // sans évaluations sur l'appareil, la faute enregistrée suffit
   const A = reviewGame({ ...g, ev }), r = A.R[ply]; if (!r) return null;
   const raw = (x: typeof ev[number]) => ({ cp: x.c, mate: x.m, best: x.b, pv: x.p?.length ? x.p : [x.b].filter((u): u is string => !!u) });

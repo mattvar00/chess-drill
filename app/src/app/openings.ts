@@ -73,6 +73,8 @@ const SIDE_KEY = 'cd_rep_side';
  * Une ouverture se reconnaît à sa position habituelle et à la courbe moyenne de tes chances sur ses douze premiers coups.
  * Le score en victoires n'y est pas : sur vingt ou quarante parties, il change au hasard (voir core/early.ts).
  */
+/** La position habituelle d'une ouverture, relue seulement quand une partie s'y ajoute. */
+const USUAL = 'cd_usual', usual = new Map<string, string | null>((() => { try { return JSON.parse(localStorage.getItem(USUAL) ?? '[]') as [string, string | null][]; } catch { return []; } })());
 export function viewOpeningList(root: HTMLElement) {
   const by = gamesBySys(); type Row = { b: Bloc; s: System; gs: Game[] }; const rows: Row[] = [];
   for (const b of REP.blocs.filter(b => b.id !== 'plans')) { const fams = new Map<string, Row>();
@@ -80,7 +82,8 @@ export function viewOpeningList(root: HTMLElement) {
       const f = fams.get(famName(s)); if (f) f.gs.push(...gs); else fams.set(famName(s), { b, s, gs: [...gs] }); }
     rows.push(...fams.values()); }
   let side: 'w' | 'b' = 'w'; try { if (localStorage.getItem(SIDE_KEY) === 'b') side = 'b'; } catch { /* pas de stockage */ }
-  const thumb = (r: Row) => { const f = usualFen(r.gs.sort((a, b) => b.t - a.t)); return (f ? miniFen(f, r.b.side) : courseBoard(unitFor(r.b, r.s))).replace(/class="mini( cthumb)?"/, 'class="mini cthumb"'); };
+  const thumb = (r: Row) => { r.gs.sort((a, b) => b.t - a.t); const key = `${r.s.id}:${r.gs.length}:${r.gs[0]?.id}`, known = usual.has(key), f = known ? usual.get(key)! : usualFen(r.gs);
+    if (!known) { for (const k of [...usual.keys()]) if (k.startsWith(r.s.id + ':')) usual.delete(k); usual.set(key, f); try { localStorage.setItem(USUAL, JSON.stringify([...usual])); } catch { /* relu la prochaine fois */ } } return (f ? miniFen(f, r.b.side) : courseBoard(unitFor(r.b, r.s))).replace(/class="mini( cthumb)?"/, 'class="mini cthumb"'); };
   const draw = () => {
     const mine = rows.filter(r => r.b.side === side).sort((a, c) => c.gs.length - a.gs.length), total = mine.reduce((a, r) => a + r.gs.length, 0), few = Math.max(5, Math.ceil(total / 30));
     const main = mine.filter(r => r.gs.length >= few), rare = mine.filter(r => r.gs.length < few);
