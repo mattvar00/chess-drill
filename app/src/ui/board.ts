@@ -69,21 +69,22 @@ export class Board {
   square(sq: string) { return this.sq(sq); }
   /** Trouvé : sa case s'éclaire, un anneau fin en part, la pièce se soulève à peine. */
   cheer(sq: string) { this.flash(sq, 'good'); lift(this.img(sq), 6, 60); const e = this.sq(sq); if (!e || calm()) return; const r = document.createElement('b'); r.className = 'ring'; r.style.left = `${e.offsetLeft + e.offsetWidth / 2}px`; r.style.top = `${e.offsetTop + e.offsetHeight / 2}px`; r.style.width = `${e.offsetWidth}px`; this.el.appendChild(r); setTimeout(() => r.remove(), 700); }
-  private demoing: { stop: () => void; move: [string, string] } | null = null; private again = 0;
+  private demoing: (() => void) | null = null; private again = 0;
   /**
-   * Montre un coup sans rien dessiner sur l'échiquier : la pièce fait le trajet, revient, et recommence tant que tu n'as pas joué.
-   * Ses deux cases restent éclairées. Touche la pièce, ou n'importe quelle case, et elle rentre.
+   * Montre un coup sans rien dessiner sur l'échiquier : la pièce fait le trajet une fois, sans se presser, et rentre. Ses deux cases
+   * gardent un cadre. Pas de boucle : si tu hésites longtemps, la pièce se soulève une fois, et c'est tout (« Revoir » la relance).
    */
   demo(from: string, to: string) {
     this.endDemo(); this.guide([from, to]); this.el.dataset.demo = from + to; const a = this.sq(from), b = this.sq(to), i = this.img(from); if (!a || !b || !i || calm()) return;
-    const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect(), dx = rb.left - ra.left, dy = rb.top - ra.top, lift = `translate(0,-8%) scale(1.06)`, there = `translate(${dx}px,${dy}px)`;
+    const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect(), there = `translate(${rb.left - ra.left}px,${rb.top - ra.top}px)`, soft = 'cubic-bezier(.4,0,.2,1)';
     i.style.zIndex = '5';
-    const an = i.animate([{ transform: 'none', easing: OUT }, { transform: lift, offset: .1, easing: 'cubic-bezier(.45,0,.2,1)' }, { transform: `${there} scale(1.06)`, offset: .36, easing: OUT }, { transform: there, offset: .42 }, { transform: there, offset: .62, easing: 'cubic-bezier(.45,0,.2,1)' }, { transform: 'none', offset: .8 }, { transform: 'none' }], { duration: 2300, delay: 260, iterations: Infinity });
-    this.demoing = { stop: () => { an.cancel(); i.style.zIndex = ''; }, move: [from, to] };
+    const an = i.animate([{ transform: 'none', easing: soft }, { transform: there, offset: .4 }, { transform: there, offset: .6, easing: soft }, { transform: 'none' }], { duration: 1500, delay: 380 });
+    an.onfinish = () => { i.style.zIndex = ''; }; this.again = window.setTimeout(() => { if (i.isConnected && !this.drag && !this.sel) lift(i, 7, 0, 520); }, 9000);
+    this.demoing = () => { an.cancel(); i.style.zIndex = ''; };
   }
-  private endDemo() { delete this.el.dataset.demo; clearTimeout(this.again); this.demoing?.stop(); this.demoing = null; }
-  /** Tu as touché l'échiquier : la démonstration se tait, et reprend si tu ne joues rien. */
-  private hush() { const m = this.demoing?.move; if (!m) return; this.endDemo(); const g = this.game, retry = () => { if (this.game !== g || !this.el.isConnected) return; if (this.drag || this.sel) { this.again = window.setTimeout(retry, 1500); return; } this.demo(...m); }; this.again = window.setTimeout(retry, 2500); }
+  private endDemo() { delete this.el.dataset.demo; clearTimeout(this.again); this.demoing?.(); this.demoing = null; }
+  /** Tu as touché l'échiquier : la démonstration se tait. Le cadre des deux cases reste. */
+  private hush() { if (this.demoing) this.endDemo(); }
   /** Montre un coup à jouer (découverte d'une variante) : ses deux cases restent en évidence jusqu'au prochain `set`, même si on touche une pièce. Ne redessine pas : l'animation en cours continue. */
   guide(squares: string[]) { this.shown = squares; for (const s of squares) this.sq(s)?.classList.add('hint'); }
   /** Pastille sur une case (« ? » sur un coup adverse), qui reste jusqu'au prochain `set` même si on touche une pièce. */
@@ -130,12 +131,14 @@ export class Board {
     if (this.pin) this.sq(this.pin.sq)?.insertAdjacentHTML('beforeend', `<span class="mvb mvb-${this.pin.cls}" role="img" aria-label="${this.pin.label}">${this.pin.text}</span>`);
     if (this.sel) { this.sq(this.sel)?.classList.add('sel'); for (const m of this.legal) this.sq(m.to)?.classList.add(m.captured ? 'cap' : 'dot'); }
   }
+  /** La durée d'un déplacement, en millisecondes : plus longue quand on regarde une suite défiler. */
+  pace = 170;
   private slide(from: string, to: string) {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const a = this.sq(from), b = this.sq(to), img = b?.querySelector('img'); if (!a || !b || !img) return;
     const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect(), dx = ra.left - rb.left, dy = ra.top - rb.top; if (!dx && !dy) return;
     img.style.transition = 'none'; img.style.transform = `translate(${dx}px,${dy}px)`; img.style.zIndex = '5'; void img.offsetWidth;
-    img.style.transition = 'transform 170ms cubic-bezier(.25,.9,.35,1)'; img.style.transform = 'translate(0,0)'; setTimeout(() => { img.style.zIndex = ''; }, 190);
+    img.style.transition = `transform ${this.pace}ms cubic-bezier(.25,.9,.35,1)`; img.style.transform = 'translate(0,0)'; setTimeout(() => { img.style.zIndex = ''; }, this.pace + 20);
   }
 
   private select(sq: string) { this.sel = sq; this.legal = this.game.moves({ square: sq as never, verbose: true }); }

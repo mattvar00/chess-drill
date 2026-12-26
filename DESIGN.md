@@ -104,7 +104,7 @@ Pour une ouverture traitée à fond (le Gambit Dame accepté d'abord ; les autre
 - **Des idées, pas des lignes à réciter.** L'ouverture est rangée en quelques idées (« Son fou quitte c8 : Qb3 »). La même idée sert contre plusieurs 3es coups ; chaque ligne en montre une. La page de l'ouverture reste rangée par coup adverse : l'échiquier est toujours le menu.
 - **L'app sait quoi faire ensuite.** Un seul bouton, « Continuer » : revoir ce qui est dû, apprendre la ligne suivante, reconnaître l'idée, passer à la suivante. On ne quitte pas l'ouverture.
 - **Reconnaître l'idée.** Après les lignes d'une idée, quelques positions où elle marche, et au moins une où elle échoue. L'app rappelle ce que j'y ai joué en partie.
-- **Ce que je tiens défile.** Dans le fil, les coups déjà sus se jouent tout seuls : je commence au premier coup fragile. Ailleurs, je joue depuis le coup 1.
+- **Je joue le début, puis il défile.** La première fois de la journée, j'arrive à la position moi-même, depuis le coup 1. Ensuite, le même début défile tout seul, assez lentement pour se lire, avec ses coups écrits ; toucher l'échiquier l'accélère.
 - Large et profond : une réponse à chaque coup courant (environ 10 % à cet endroit), et plus loin sur les plus joués.
 
 ## Après la ligne
@@ -120,7 +120,7 @@ Pour une ouverture traitée à fond (le Gambit Dame accepté d'abord ; les autre
 - **Vivant, mais utile.** Le style : entre la joie de Duolingo et la sobriété. Un mouvement répond à un geste, ou montre quoi faire ; rien ne tourne pour décorer. Tout est dans `ui/motion.ts` : ça part vite et ça se pose en douceur.
 - **La navigation dit d'où l'on vient.** Un onglet fait un petit pas de son côté. Une page entre par la droite et repart par la droite. Un exercice monte du bas et y redescend. Si je touche un échiquier, c'est lui qui grandit et la page se fond autour. Les barres ne bougent jamais. Un seul mouvement à la fois : films et courbes attendent que l'écran soit posé (`settled`), et une page arrive déjà remplie.
 - **Pro avant drôle.** Une seule courbe de mouvement, sans rebond : le personnage et les pièces peuvent sourire, pas l'interface.
-- **La pièce montre le coup.** Une leçon ou un indice ne dessine pas de flèche : la pièce fait le trajet et revient, jusqu'à ce que je joue. Trouvé, sa case s'éclaire, elle se soulève à peine et une petite lumière va s'inscrire dans la ligne. Refusé, elle y va et revient. Une ligne sue : mes pièces respirent, l'une après l'autre.
+- **La pièce montre le coup.** Une leçon ou un indice ne dessine pas de flèche : la pièce fait le trajet une fois et revient ; ses deux cases gardent un cadre. Jamais en boucle : « Revoir le coup » la relance. Trouvé, sa case s'éclaire, elle se soulève à peine et une petite lumière va s'inscrire dans la ligne. Refusé, elle y va et revient. Une ligne sue : mes pièces respirent, l'une après l'autre.
 - **Vivant, mais subtil.** Tout bouge un peu, rien ne tremble : pas d'écrasement, pas de rebond, pas de rotation. L'ampleur se règle à un seul endroit (`setForce`, ui/motion.ts).
 - **Rien n'est muet.** Toucher une pièce qui ne se joue pas, ou un échiquier fermé, donne toujours une réponse : quel camp joue, ou le bouton qui suit.
 - **Jamais figé.** Une page s'affiche avant de tout calculer : ce qui est à l'écran d'abord, le reste ensuite, par petits morceaux.

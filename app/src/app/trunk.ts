@@ -31,6 +31,14 @@ const setLS = (k: string, v: string) => { try { localStorage.setItem(k, v); } ca
 /** Les écarts déjà posés (« Et s'il joue autre chose ? »), avec leur date : on pose d'abord les autres. */
 const ASKED = 'cd_ecarts';
 const asked = (): Record<string, number> => { try { return JSON.parse(getLS(ASKED) || '{}') as Record<string, number>; } catch { return {}; } };
+/**
+ * Les positions que tu as jouées toi-même aujourd'hui, dans une leçon ou de mémoire. Le début d'une ligne ne défile tout seul que si tu
+ * viens de le jouer à la main : la première fois, c'est toi qui y arrives, coup par coup.
+ */
+const HAND = 'cd_main', today = () => new Date().toDateString();
+const hand = new Set<string>((() => { try { const x = JSON.parse(getLS(HAND) || '{}') as { d?: string; ids?: string[] }; return x.d === today() ? x.ids ?? [] : []; } catch { return []; } })());
+let handDay = today();
+const byHand = (id: string) => { if (handDay !== today()) { hand.clear(); handDay = today(); } if (hand.has(id)) return; hand.add(id); setLS(HAND, JSON.stringify({ d: handDay, ids: [...hand] })); };
 /** La dernière ouverture travaillée, et dans chaque ouverture la dernière variante : c'est là que « Apprendre » reprend. */
 const LAST = 'cd_open_last', LASTV = 'cd_open_var_';
 /** Où en est une ligne. Une ligne déjà apprise dans l'ancien cours compte comme apprise, même si une de ses positions n'a pas d'état à elle. */
@@ -238,13 +246,15 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
   let ifs: WhatIf[] = [], iq = -1, ifRes: boolean[] = [];
   /** Une ouverture qui a un fil : on y déroule tout seul les coups déjà sus, et la fin d'une ligne mène à l'étape suivante. */
   const thread = () => !!R.v?.idea && mode !== 'review';
-  let skip = 0, intro = '';
+  let skip = 0, intro = '', hurry = false;
+  /** Le rythme d'un début qui défile : assez lent pour le lire, et l'échiquier touché va vite au but. */
+  const beat = () => wait(hurry ? 50 : !guided && mode !== 'essay' && fresh.size ? 220 : 330);   // de mémoire, juste après la leçon : tu viens d'y passer
   // la leçon : la première fois, la pièce montre chaque coup nouveau, et le coach dit pourquoi ; rien n'est noté, puis on rejoue de mémoire
   let guided = false, fresh = new Set<string>();
   const showMove = () => board.demo(C.uci.slice(0, 2), C.uci.slice(2, 4));
   const timers = new Set<number>(), wait = (ms: number) => new Promise<void>(r => { const t = window.setTimeout(() => { timers.delete(t); r(); }, ms); timers.add(t); });
   const board = new Board($('#board', root), { movable: () => (XS.active() ? XS.active()!.movable() : phase === 'ask' || phase === 'fix' ? C.side : null), onMove: m => (XS.active() ? XS.active()!.onMove(m) : attempt(m)),
-    onDead: (_, side) => { if (XS.active()) return; if (side) board.breathe(C.side); else if (phase === 'done') nudge(actions.querySelector('.btn.pri')); } });
+    onDead: (_, side) => { if (XS.active()) return; if (side) board.breathe(C.side); else if (phase === 'auto' && ki < skip) hurry = true; else if (phase === 'done') nudge(actions.querySelector('.btn.pri')); } });
   /**
    * L'explorateur, par le bouton de la barre du haut, quand c'est à toi de jouer : la position du moment, l'avis du moteur, tes propres coups.
    * Pendant la leçon il montre aussi la suite de la ligne ; de mémoire il ne la montre pas, et la position compte comme vue avec de l'aide.
@@ -271,9 +281,9 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
     title(mode === 'review' ? -1 : 0);
     board.set(game, R.path[0].side, null); actions.className = 'actions'; actions.innerHTML = '';
     if (mode === 'essay') { const V = variantsOf(R.fam.ids); ifs = essaysOf(R.v!, V, store.games.filter(g => g.color === R.path[0].side)); if (!ifs.length) return finish(); return void askIf(0); }
-    // le début que tu tiens déjà défile : la ligne commence là où elle devient nouvelle, ou deux coups avant la fin si tu la sais
-    skip = 0; intro = '';
-    if (thread()) { const k = R.path.findIndex(c => cardStatus(st(c.id)) !== 'known'); skip = Math.max(0, Math.min(k < 0 ? R.path.length - 3 : k, R.path.length - 2)); marks = Array(skip).fill(true); shownMarks = skip; if (guided) intro = R.line ? BR[R.line].br.intro ?? '' : ''; }
+    // le début que tu viens de jouer à la main défile : la ligne commence là où elle devient nouvelle, ou deux coups avant la fin si tu la sais
+    skip = 0; intro = ''; hurry = false; board.pace = 170;
+    if (thread()) { const k = R.path.findIndex(c => !hand.has(c.id) || cardStatus(st(c.id)) !== 'known'); skip = Math.max(0, Math.min(k < 0 ? R.path.length - 3 : k, R.path.length - 2)); marks = Array(skip).fill(true); shownMarks = skip; if (guided) intro = R.line ? BR[R.line].br.intro ?? '' : ''; }
     steps();
     if (mode === 'learn' || mode === 'play') lineNav(R.line, R.fam.ids, id => `#/seance?l=${id}&r=${encodeURIComponent(back)}`);
     void advance();
@@ -292,21 +302,23 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
       if (fams.length === 1) { const vs = variantsOf(R.fam.ids).filter(v => v.lines.some(l => l.ids.includes(id))); sub = vs.length === 1 ? whole : R.fam.name; } }
     header(`Révision ${si + 1} sur ${runs.length}`, sub || (R.path[0].side === 'w' ? 'Avec les Blancs' : 'Avec les Noirs'));
   }
+  /** Les coups qui défilent s'écrivent au fur et à mesure : on sait par où on passe. */
+  const roll = () => { const e = coach.querySelector('#roll'); if (e) e.textContent = game.history().map((m, i) => (i % 2 ? m : `${i / 2 + 1}.${m}`)).join(' '); };
   /** Le coup adverse (s'il y en a un), puis à toi. */
   async function advance(): Promise<void> {
     if (!alive) return;
     XS.available(false, 'L\'explorateur revient quand c\'est à toi de jouer.');
     if (ki >= R.path.length) return guided ? endLesson() : endRun();
     C = R.path[ki]; edge = R.opp[ki]; const flow = ki < skip;
-    if (edge) { await wait(flow ? 140 : 320); if (!alive) return; last = tryMove(game, uciToObj(edge.uci)); board.set(game, C.side, last, true);
+    if (edge) { if (flow) { board.pace = hurry ? 110 : 240; await beat(); } else { board.pace = 170; await wait(320); } if (!alive) return; last = tryMove(game, uciToObj(edge.uci)); board.set(game, C.side, last, true);
       // un coup adverse moins bon porte sa marque sur sa case, comme dans les cours
       if (last && edge.q === 'weak') board.mark({ sq: last.to, text: '?', cls: 'mistake', label: 'Coup moins bon de ton adversaire' }); }
     // garde-fou : la position du plateau doit être celle de la fiche
     if (game.fen().split(' ').slice(0, 4).join(' ') !== C.fen.split(' ').slice(0, 4).join(' ')) { game = new Chess(C.fen); last = null; board.set(game, C.side, null); }
-    if (flow) { if (!ki) say('', esc(R.line ? plainName(BR[R.line].br.titre).title : 'La ligne'), ''); await wait(140); if (!alive) return; last = tryMove(game, uciToObj(C.uci)); board.set(game, C.side, last, true); ki++; return void advance(); }
+    if (flow) { if (!ki) { say('', esc(R.line ? BR[R.line].br.titre : 'La ligne'), '<span id="roll"></span>'); } board.pace = hurry ? 110 : 240; await beat(); if (!alive) return; last = tryMove(game, uciToObj(C.uci)); board.set(game, C.side, last, true); ki++; roll(); return void advance(); }
     phase = 'ask'; tries = 0; hinted = 0; tx.innerHTML = ''; sess.dataset.card = C.id; steps(); XS.available(true); if (mode === 'review') title(ki);
     const told = intro; intro = ''; const via = told ? esc(told) : last ? esc(viaText(lastNum(), edge)) : 'Ton premier coup.';
-    if (guided && fresh.has(C.id)) { showMove(); say('you', `<i class="stm ${C.side}"></i>Joue ${esc(numbered(game.history().length, C.san))}`, told ? via : `${C.idea ? `${esc(C.idea)}</p><p class="why">` : ''}${via}`); actions.className = 'actions'; actions.innerHTML = ''; return; }
+    if (guided && fresh.has(C.id)) { showMove(); say('you', `<i class="stm ${C.side}"></i>Joue ${esc(numbered(game.history().length, C.san))}`, told ? via : `${C.idea ? `${esc(C.idea)}</p><p class="why">` : ''}${via}`); actions.className = 'actions'; actions.innerHTML = `<button class="btn" id="bSee">${icon('refresh')}Revoir le coup</button>`; return; }
     // après un coup nouveau trouvé seul : le coach dit en une phrase ce qu'il faisait, pendant que tu cherches le suivant
     if (praise) say('ok', esc(praise.lead), `${esc(praise.idea)}</p><p class="why">${via}`); else say('you', `<i class="stm ${C.side}"></i>À toi`, via);
     praise = null; actions.className = 'actions'; actions.innerHTML = `<button class="btn" id="bHint">${icon('bulb')}Indice</button>`;
@@ -340,8 +352,8 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
     const tempt = iq >= 0 ? ifs[iq]?.non?.[m.san] : undefined; if (tempt) { board.set(game, C.side, last); board.refuse(m); tries++; record(false); say('bad', `${esc(numbered(game.history().length, m.san))} ne marche pas ici`, esc(tempt)); actions.className = 'actions tduo'; actions.innerHTML = `<button class="btn" id="bHint">${icon('bulb')}Indice</button><button class="btn" id="bShow">Réponse</button>`; return; }
     if (guided && iq < 0) {   // la leçon ne note rien : le bon coup fait avancer, la pièce te remontre
       if (uciOf(m) !== C.uci) { board.set(game, C.side, last); board.refuse(m); showMove(); return; }
-      last = tryMove(game, m); board.set(game, C.side, last, true); marks[ki] = true; phase = 'auto'; ki++; void advance(); return; }
-    if (trunkOk(C, uciOf(m))) { last = tryMove(game, m); board.set(game, C.side, last, true); board.cheer(m.to); if (tries === 0 && hinted < 2) spark(board.square(m.to), stepper.children[iq >= 0 ? (mode === 'essay' ? 0 : R.path.length) + iq : ki]); settle(tries === 0 && hinted < 2, m); return; }
+      last = tryMove(game, m); board.set(game, C.side, last, true); byHand(C.id); marks[ki] = true; phase = 'auto'; ki++; void advance(); return; }
+    if (trunkOk(C, uciOf(m))) { last = tryMove(game, m); board.set(game, C.side, last, true); if (iq < 0) byHand(C.id); board.cheer(m.to); if (tries === 0 && hinted < 2) spark(board.square(m.to), stepper.children[iq >= 0 ? (mode === 'essay' ? 0 : R.path.length) + iq : ki]); settle(tries === 0 && hinted < 2, m); return; }
     tries++; board.set(game, C.side, last); board.refuse(m);
     if (tries >= 2) return reveal();
     const why = BR[C.line]?.br.wrong?.[C.k]?.[uciOf(m)];   // une faute que tout le monde fait ici : le coach dit pourquoi
@@ -352,7 +364,7 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
   function reveal() {
     tries = Math.max(tries, 1); SFX.bad?.(); record(false); phase = 'fix'; board.set(game, C.side, last); showMove();
     say('', `<i class="stm ${C.side}"></i>Joue ${esc(numbered(game.history().length, C.san))}`, esc(C.idea));
-    actions.className = 'actions'; actions.innerHTML = '';
+    actions.className = 'actions'; actions.innerHTML = `<button class="btn" id="bSee">${icon('refresh')}Revoir le coup</button>`;
   }
   function hint() { hinted++; const u = C.uci; board.hint(hinted >= 2 ? [u.slice(0, 2), u.slice(2, 4)] : [u.slice(0, 2)]); }
   function next() {
@@ -438,7 +450,7 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
     // « Continuer » la révision : la même adresse, donc on relance la page à la main
     if ((e.target as HTMLElement).closest('a[data-again]')) { e.preventDefault(); window.dispatchEvent(new HashChangeEvent('hashchange')); return; }
     const b = (e.target as HTMLElement).closest('button'); if (!b) return;
-    if (b.id === 'bHint') hint(); else if (b.id === 'bShow') reveal();
+    if (b.id === 'bSee') showMove(); else if (b.id === 'bHint') hint(); else if (b.id === 'bShow') reveal();
     else if (b.id === 'bSeg' && phase === 'done') { phase = 'auto'; goNext(); } else if (b.id === 'bRedo' && phase === 'done') { phase = 'auto'; startRun(true); } else if (b.id === 'bIf' && phase === 'done') nextIf(); else if (b.id === 'bSkip' && phase === 'done') { iq = ifs.length; ifs = []; steps(); endRun(); } else if (b.id === 'bMem' && phase === 'done') { phase = 'auto'; startRun(true); } };
   root.addEventListener('click', onClick);
   const onKey = (e: KeyboardEvent) => { if ((e.key === 'Enter' || e.key === 'ArrowRight') && phase === 'done') { const b = root.querySelector<HTMLElement>('#bMem,#bRedo,#bIf,#bSeg.pri,#actions a.pri'); if (b) { e.preventDefault(); b.click(); } } };
