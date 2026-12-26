@@ -10,6 +10,8 @@ import type { PosState, System } from '../core/types';
 import { Board, miniFen } from '../ui/board';
 import { $, esc, icon, plural } from '../ui/dom';
 import { coachUnderBoard, coachSay, type Mood } from '../ui/coach';
+import { confetti } from '../ui/fx';
+import { nudge } from '../ui/motion';
 import { lineTitle, plainName } from '../core/names';
 import { SFX } from '../ui/sound';
 import { BR, REP, markActive, played, save, store } from './store';
@@ -187,13 +189,14 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
   coachUnderBoard($('.tsess', root), $('#coach', root));
   const coach = $('#coach', root), actions = $('#actions', root), tx = $('#tx', root), stepper = $('#stepper', root), sess = $('.tsess', root);
   const res = new Map<string, boolean>();   // sur toute la séance : le premier essai de chaque position, pour le bilan
-  let si = 0, R: Run, ki = 0, C: TrunkCard, game = new Chess(), last: Move | null = null, marks: boolean[] = [], faults = 0;
+  let si = 0, R: Run, ki = 0, C: TrunkCard, game = new Chess(), last: Move | null = null, marks: boolean[] = [], shownMarks = 0, faults = 0;
   let phase: 'auto' | 'ask' | 'fix' | 'done' = 'auto', tries = 0, hinted = 0, edge: Via | undefined, alive = true, swap = false, praise: { lead: string; idea: string } | null = null;
-  // la leçon : la première fois, le coach montre chaque coup nouveau (flèche et raison) ; rien n'est noté, puis on rejoue de mémoire
+  // la leçon : la première fois, la pièce montre chaque coup nouveau, et le coach dit pourquoi ; rien n'est noté, puis on rejoue de mémoire
   let guided = false, fresh = new Set<string>();
-  const showMove = () => board.overlay({ arrows: [{ from: C.uci.slice(0, 2), to: C.uci.slice(2, 4), cls: 'plan' }] });
+  const showMove = () => board.demo(C.uci.slice(0, 2), C.uci.slice(2, 4));
   const timers = new Set<number>(), wait = (ms: number) => new Promise<void>(r => { const t = window.setTimeout(() => { timers.delete(t); r(); }, ms); timers.add(t); });
-  const board = new Board($('#board', root), { movable: () => (XS.active() ? XS.active()!.movable() : phase === 'ask' || phase === 'fix' ? C.side : null), onMove: m => (XS.active() ? XS.active()!.onMove(m) : attempt(m)) });
+  const board = new Board($('#board', root), { movable: () => (XS.active() ? XS.active()!.movable() : phase === 'ask' || phase === 'fix' ? C.side : null), onMove: m => (XS.active() ? XS.active()!.onMove(m) : attempt(m)),
+    onDead: (_, side) => { if (XS.active()) return; if (side) board.ola(side, 14); else if (phase === 'done') nudge(actions.querySelector('.btn.pri')); } });
   /**
    * L'explorateur, par le bouton de la barre du haut, quand c'est à toi de jouer : la position du moment, l'avis du moteur, tes propres coups.
    * Pendant la leçon il montre aussi la suite de la ligne ; de mémoire il ne la montre pas, et la position compte comme vue avec de l'aide.
@@ -206,7 +209,7 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
   const MOOD: Record<string, Mood> = { you: 'talk', ok: 'happy', bad: 'oops', '': 'idle' };
   const say = (cls: string, lead: string, why: string) => { coach.innerHTML = coachSay(MOOD[cls] ?? 'idle', `<p class="lead ${cls}">${lead}</p>${why ? `<p class="why">${why}</p>` : ''}`); };
   /** Un trait par coup de la ligne : fait (juste ou raté), en cours, à venir. */
-  const steps = () => { stepper.innerHTML = R.path.map((_, k) => `<i class="${k < marks.length ? (marks[k] ? 'ok' : 'bad') : k === ki ? 'cur' : ''}"></i>`).join(''); };
+  const steps = () => { stepper.innerHTML = R.path.map((_, k) => `<i class="${k < marks.length ? (marks[k] ? 'ok' : 'bad') + (k === marks.length - 1 && marks.length > shownMarks ? ' new' : '') : k === ki ? 'cur' : ''}"></i>`).join(''); shownMarks = marks.length; };
   /** Le numéro du dernier coup joué sur le plateau, façon « 3.Bc4 » ou « 3…e6 ». */
   const lastNum = () => (last ? numbered(game.history().length - 1, last.san) : '');
   const seeLine = (line: string) => `<a class="btn" href="#/l/${line}/explore?r=${encodeURIComponent(location.hash)}">Voir la ligne</a>`;
@@ -262,20 +265,20 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
   function attempt(m: Move) {
     // après la réponse montrée : c'est toi qui joues le coup, et la ligne repart
     if (phase === 'fix') {
-      if (uciOf(m) !== C.uci) { board.set(game, C.side, last); board.flash(m.to, 'bad'); showMove(); return; }
+      if (uciOf(m) !== C.uci) { board.set(game, C.side, last); board.refuse(m); showMove(); return; }
       last = tryMove(game, m); board.set(game, C.side, last, true); phase = 'done'; praise = null; return next(); }
     if (phase !== 'ask') return;
-    if (guided) {   // la leçon ne note rien : le bon coup fait avancer, un autre te remontre la flèche
-      if (uciOf(m) !== C.uci) { board.set(game, C.side, last); board.flash(m.to, 'bad'); showMove(); return; }
+    if (guided) {   // la leçon ne note rien : le bon coup fait avancer, la pièce te remontre
+      if (uciOf(m) !== C.uci) { board.set(game, C.side, last); board.refuse(m); showMove(); return; }
       last = tryMove(game, m); board.set(game, C.side, last, true); marks[ki] = true; phase = 'auto'; ki++; void advance(); return; }
-    if (trunkOk(C, uciOf(m))) { last = tryMove(game, m); board.set(game, C.side, last, true); board.flash(m.to, 'good'); settle(tries === 0 && hinted < 2, m); return; }
-    tries++; board.set(game, C.side, last); board.flash(m.to, 'bad');
+    if (trunkOk(C, uciOf(m))) { last = tryMove(game, m); board.set(game, C.side, last, true); board.cheer(m.to); settle(tries === 0 && hinted < 2, m); return; }
+    tries++; board.set(game, C.side, last); board.refuse(m);
     if (tries >= 2) return reveal();
     const why = BR[C.line]?.br.wrong?.[C.k]?.[uciOf(m)];   // une faute que tout le monde fait ici : le coach dit pourquoi
     say('bad', why ? 'Erreur classique' : 'Pas ce coup-là', why ? esc(why) : 'Essaie encore une fois.');
     actions.className = 'actions tduo'; actions.innerHTML = `<button class="btn" id="bHint">${icon('bulb')}Indice</button><button class="btn" id="bShow">Réponse</button>`;
   }
-  /** Deux essais ratés, ou « Réponse » : le coach montre le coup avec une flèche et c'est toi qui le joues. Compté faux. */
+  /** Deux essais ratés, ou « Réponse » : la pièce montre le coup et c'est toi qui le joues. Compté faux. */
   function reveal() {
     tries = Math.max(tries, 1); SFX.bad?.(); record(false); phase = 'fix'; board.set(game, C.side, last); showMove();
     say('', `<i class="stm ${C.side}"></i>Joue ${esc(numbered(game.history().length, C.san))}`, esc(C.idea));
@@ -289,19 +292,18 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
   }
   /** La fin de la leçon : la même ligne, tout de suite, de mémoire. */
   function endLesson() {
-    phase = 'done'; steps(); XS.available(true); say('ok', 'À toi, de mémoire', 'La même ligne, sans les flèches.');
+    phase = 'done'; steps(); board.ola(R.path[0].side, 22, 120); XS.available(true); say('ok', 'À toi, de mémoire', 'La même ligne, cette fois sans aide.');
     actions.className = 'actions'; actions.innerHTML = '<button class="btn pri" id="bMem">C\'est parti</button>';
   }
-  /** La fin d'une ligne : sans faute elle est apprise, sinon on propose de la refaire. Ce que les adversaires jouent ensuite s'affiche en flèches. */
+  /** La fin d'une ligne : sans faute elle est apprise, et tes pièces font la ola ; sinon on propose de la refaire. */
   function endRun() {
     phase = 'done'; markActive(); steps(); XS.available(true);
     const end = R.path[R.path.length - 1], reps = end.reps, n = game.history().length;
-    if (reps.length) board.overlay({ arrows: reps.map(r => ({ from: r.uci.slice(0, 2), to: r.uci.slice(2, 4), cls: 'plan' })), badges: reps.map(r => ({ sq: r.uci.slice(2, 4), text: `${r.p} %`, cls: 'freq', label: `${r.san}, ${r.p} % des parties` })) });
     const said = [praise ? esc(praise.idea) : '', reps.length ? `Ensuite, le plus joué est ${esc(numbered(n, reps[0].san))}.` : ''].filter(Boolean); praise = null;
     // la suite : en révision, la ligne suivante de la file ; sinon la prochaine ligne à apprendre de la même variante
     const nx = mode === 'review' ? si < runs.length - 1 : !!(R.v && nextNew(R.v.lines));
     say(faults ? '' : 'ok', faults ? plural(faults, 'faute') : mode === 'review' ? 'Sans faute' : !nx && R.v ? 'Variante apprise' : R.fresh ? 'Ligne apprise' : 'Sans faute', said.join('</p><p class="why">'));
-    if (!faults) SFX.done();
+    if (!faults) { SFX.done(); board.ola(R.path[0].side, 34, 120); if (!nx && R.v) confetti(); }
     const go = `<button class="btn${faults ? '' : ' pri'}" id="bSeg">${nx ? 'Ligne suivante' : 'Terminer'}</button>`;
     actions.className = 'actions tduo'; actions.innerHTML = faults ? `${go}<button class="btn pri" id="bRedo">Refaire la ligne</button>` : `${seeLine(end.line)}${go}`;
   }

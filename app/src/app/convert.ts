@@ -1,7 +1,7 @@
 /**
  * « Finis-la » : une partie que tu gagnais (au moins 75 % de chances) sans l'avoir gagnée.
  * Tu reprends la partie juste avant le coup qui a tout laissé filer, et tu joues 10 coups contre Stockfish en gardant l'avantage.
- * Un coup qui rend trop (plus d'un pion et demi) est repris ; au deuxième, la flèche montre le coup du moteur.
+ * Un coup qui rend trop (plus d'un pion et demi) est repris ; au deuxième, la pièce montre le coup du moteur.
  */
 import { Chess, tryMove, uciToObj, type Move } from '../core/chess';
 import { keyMoment, myWp } from '../core/stats';
@@ -66,8 +66,8 @@ export function mountConvert(root: HTMLElement, id: string, back: string): () =>
   function hint() {
     if (over) return; if (busy) { wantHint = true; say('talk', 'Indice', 'Le moteur réfléchit, l\'indice arrive.'); return; }
     if (!here?.best) return; miss++;
-    board.overlay({ arrows: [{ from: here.best.slice(0, 2), to: here.best.slice(2, 4), cls: 'best' }] });
-    say('talk', 'Indice', 'La flèche montre le coup du moteur.');
+    board.demo(here.best.slice(0, 2), here.best.slice(2, 4));
+    say('talk', 'Indice', 'La pièce montre le coup du moteur.');
   }
   async function play(m: Move) {
     if (busy || over) return; busy = true;
@@ -78,8 +78,8 @@ export function mountConvert(root: HTMLElement, id: string, back: string): () =>
     if (game.isCheckmate()) return finish(true, `${esc(made.san)}, mat !`);
     if (loss > 150) {
       errs++; game = new Chess(before); last = null; paint(); SFX.bad(); busy = false;
-      say('oops', `${esc(made.san)} rend l'avantage.`, errs >= 2 && here?.best ? 'Regarde la flèche : c\'est le coup du moteur.' : 'Reprends : cherche d\'abord ses menaces, puis le coup le plus sûr.');
-      if (errs >= 2 && here?.best) board.overlay({ arrows: [{ from: here.best.slice(0, 2), to: here.best.slice(2, 4), cls: 'best' }] });
+      say('oops', `${esc(made.san)} rend l'avantage.`, errs >= 2 && here?.best ? 'Regarde la pièce : elle montre le coup du moteur.' : 'Reprends : cherche d\'abord ses menaces, puis le coup le plus sûr.');
+      if (errs >= 2 && here?.best) board.demo(here.best.slice(0, 2), here.best.slice(2, 4));
       return;
     }
     n++;

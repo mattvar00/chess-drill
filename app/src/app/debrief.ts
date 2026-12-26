@@ -1,4 +1,5 @@
 /** Le débrief de ta dernière journée : une carte pour la journée, puis une carte par partie, sur son moment. */
+import { drawIn } from '../ui/motion';
 import { buildFault, replay } from '../core/analysis';
 import { dayFacts, dayWords, lostEarly, momentOf, playDays, range, WON, type Moment } from '../core/debrief';
 import type { Game } from '../core/types';
@@ -88,6 +89,7 @@ export function dayPage(root: HTMLElement, j: number, next: string, tools: strin
     ${next}
     <a class="quiet dy-all" href="#/progres?v=parties">Toutes tes parties</a>`;
   const fl = root.querySelector<HTMLElement>('[data-film]'); if (fl) playInline(fl, fl.dataset.film!);
+  drawIn(root, `jour:${day.map(g => g.id + (g.st ? 1 : 0)).join()}`, '.dy-b, .cvt .cv');
 }
 
 /** Les cartes d'une journée, une par partie : on glisse de l'une à l'autre. */

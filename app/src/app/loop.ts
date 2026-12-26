@@ -17,6 +17,8 @@ import { Board, miniFen } from '../ui/board';
 import { SFX } from '../ui/sound';
 import { coachUnderBoard } from '../ui/coach';
 import { $, esc, icon } from '../ui/dom';
+import { confetti } from '../ui/fx';
+import { countUp, nudge } from '../ui/motion';
 import { syncSoon } from './api';
 import { CURVE_INK, curveOf } from './debrief';
 import { mountReadout } from './readout';
@@ -108,17 +110,21 @@ export function mountLoop(root: HTMLElement, scope: Scope, back: string, header:
   const coach = $('#coach', root), actions = $('#actions', root), R = mountReadout(coach); coachUnderBoard($('.trainer', root), coach);
   const mine = (on: boolean) => $('#board', root).classList.toggle('mine', on);   // le cadre jaune : c'est à toi
   let P: Pos, F: Fault, Q: Ask, last: Move | null = null, game = new Chess(), tries = 0, hints = 0, over = true, wait = 0, playing = 0;
+  /** Où l'on en est : un point par position, vert ou rouge une fois répondue. */
+  const pips = (i: number, pop = -1) => `<span class="pips" role="img" aria-label="${i + 1} sur ${S.set.length}">${S.set.map((_, k) => `<i class="${S.out[k] ? (S.out[k] === 'fail' ? 'bad' : 'ok') : k === i ? 'cur' : ''}${k === pop ? ' pop' : ''}"></i>`).join('')}</span>`;
   const xa = () => XS.active();
-  const board = new Board($('#board', root), { movable: () => xa() ? xa()!.movable() : over ? null : game.turn(), onMove: m => xa() ? xa()!.onMove(m) : attempt(m) });
+  const board = new Board($('#board', root), { movable: () => xa() ? xa()!.movable() : over ? null : game.turn(), onMove: m => xa() ? xa()!.onMove(m) : attempt(m),
+    // rien ne reste muet : la mauvaise couleur, ou un échiquier fermé, se dit
+    onDead: (_, side) => { if (xa()) return; if (side) { board.ola(side, 16); R.say(`<i class="stm ${side}"></i>${P.k === 'lui' ? 'C\'est à lui de jouer' : 'À toi de jouer'}`, `<span>Bouge une pièce ${side === 'w' ? 'blanche' : 'noire'}.${P.k === 'lui' ? ' Trouve le coup qui te punit.' : ''}</span>`); } else if (!playing) nudge(actions.querySelector('.btn.pri')); } });
   const XS = explorerSlot(board, () => $('#ex', root), () => $('#xp', root), () => ({ fen: Q.fen, orient: F.side, lines: Q.lines }), () => board.set(game, F.side, last));
 
   /** La position `i` devient la question en cours ; faux si on ne sait pas la poser. */
-  const take = (i: number) => { P = S.set[i]; F = P.f; const q = P.k === 'lui' ? askLui(F) : askToi(F); if (q) { Q = q; header(Q.title, Q.sub, S.set.length > 1 ? `${i + 1} sur ${S.set.length}` : ''); } return !!q; };
+  const take = (i: number) => { P = S.set[i]; F = P.f; const q = P.k === 'lui' ? askLui(F) : askToi(F); if (q) { Q = q; header(Q.title, Q.sub, S.set.length > 1 ? pips(i) : ''); } return !!q; };
   function load() {
     stop(); if (S.i >= S.set.length) return finish(); if (!take(S.i)) { S.i++; return load(); }
     tries = hints = 0; XS.available(false, 'Trouve le coup, ou affiche la solution, pour explorer la position.');
     // le coup d'avant se joue sous tes yeux, puis c'est la question
-    const ask = () => { game = new Chess(Q.fen); last = Q.intro; board.set(game, F.side, last, !!Q.intro); over = false; mine(true); };
+    const ask = () => { game = new Chess(Q.fen); last = Q.intro; board.set(game, F.side, last, !!Q.intro); over = false; mine(true); if (P.k === 'lui') board.ola(game.turn(), 16, 260); };
     over = true; mine(false); clearTimeout(wait); game = new Chess(Q.from); last = null; board.set(game, F.side); if (Q.intro) wait = window.setTimeout(ask, 450); else ask();
     // pendant la question, pas de nombre. Une fois trouvé : « à toi » part de ce que la partie est devenue et remonte ; « à lui », le nombre se tait, sinon trouver ressemblerait à perdre
     path(); R.number(false); R.say(`<i class="stm ${Q.fen.split(' ')[1]}"></i>${Q.title}`, `<span>${Q.why}</span>`);
@@ -128,18 +134,18 @@ export function mountLoop(root: HTMLElement, scope: Scope, back: string, header:
   }
   function attempt(m: Move) {
     tries++; const u = uciOf(m); if (u === Q.want || Q.ok(u) || m.san.includes('#')) return reveal(u);
-    board.set(game, F.side, last); board.flash(m.to, 'bad'); const [a, b] = Q.miss(m); R.say(esc(a), `<span>${esc(b)}</span>`, 'bad'); R.shake();
+    board.set(game, F.side, last); board.refuse(m); const [a, b] = Q.miss(m); R.say(esc(a), `<span>${esc(b)}</span>`, 'bad'); R.shake();
   }
   /** La courbe de cette partie jusqu'au coup de la question. */
   const path = () => { const g = store.games.find(x => x.id === F.game), w = g && myWp(g); R.start(w ? w.slice(0, F.ply + 1) : [], F.played.wp_before, F.played.wp_after); };
   function reveal(uci: string | null) {
-    const clean = !!uci && tries === 1 && !hints; record(P, Q.fen, Q.want, !uci ? 'fail' : clean ? 'good' : 'ok', tries); if (clean) S.clean++; if (!uci) S.missed.push(P); S.out.push(!uci ? 'fail' : clean ? 'good' : 'ok'); S.i++;
+    const clean = !!uci && tries === 1 && !hints; record(P, Q.fen, Q.want, !uci ? 'fail' : clean ? 'good' : 'ok', tries); if (clean) S.clean++; if (!uci) S.missed.push(P); S.out.push(!uci ? 'fail' : clean ? 'good' : 'ok'); S.i++; if (S.set.length > 1) header(Q.title, Q.sub, pips(S.i - 1, S.i - 1));
     S.said = { uci, clean }; answer(uci, clean, true); if (S.set.length === 1) syncSoon();
   }
   /** La réponse, expliquée : ce que fait le bon coup, ce que coûtait le tien, et « Montre-moi » qui joue les deux sur l'échiquier. */
   function answer(uci: string | null, clean: boolean, fresh: boolean) {
     over = true; mine(false); game = new Chess(Q.fen); const n = game.moveNumber(), w = game.turn() === 'w', more = S.i < S.set.length, one = S.set.length === 1, known = !scope.ids && store.games.some(x => x.id === F.game);
-    last = tryMove(game, uciToObj(uci ?? Q.want)); board.set(game, F.side, last, fresh); if (last && fresh) board.flash(last.to, 'good');
+    last = tryMove(game, uciToObj(uci ?? Q.want)); board.set(game, F.side, last, fresh); if (last && fresh) { if (uci) board.cheer(last.to); else board.flash(last.to, 'good'); }
     const end = () => P.k === 'lui' ? 'you' as const : 'best' as const, tell = () => R.say(num(n, w, last?.san ?? ''), `${Q.after(uci && uci !== Q.want ? last : null)}${known ? `<a class="togame" href="${gameUrl(F.game, F.ply + 1, loopUrl(scope, back))}">Voir la partie</a>` : ''}`);
     if (!fresh) path(); R.number(P.k === 'toi'); if (fresh && P.k === 'toi') R.go('you', 0); tell(); R.go(end(), fresh ? 1100 : 0); coach.onclick = e => { if ((e.target as HTMLElement).closest('.togame')) S.away = true; };
     actions.className = 'actions duo'; actions.innerHTML = `${one ? `<a class="btn pri" href="${back}">Terminer</a>` : `<button class="btn pri" id="bNext">${more ? 'Suivante' : 'Terminer'}</button>`}${Q.show.length ? '<button class="btn" id="bShow">Montre-moi</button>' : ''}`;
@@ -161,10 +167,10 @@ export function mountLoop(root: HTMLElement, scope: Scope, back: string, header:
   }
   function finish() {
     const n = S.set.length, k = S.missed.length, tiles = S.out.map((r, i) => { const f = S.set[i]?.f, g = f && store.games.find(x => x.id === f.game), w = g && myWp(g); if (!f) return ''; const h = w ? w.slice(0, f.ply + 1) : [f.played.wp_before, f.played.wp_before], to = r !== 'fail' && S.set[i].k === 'toi' ? f.played.wp_before : f.played.wp_after, m = Math.max(3, Math.round(h.length * .3));
-      return `<span class="dyg" style="--i:${i}">${curveOf([...h, ...Array.from({ length: m }, (_, j) => f.played.wp_before + (to - f.played.wp_before) * Math.min(1, (j + 1) / 2))], h.length + m - 1)}<small class="${r}">${icon(r === 'fail' ? 'close' : 'check')}</small></span>`; }).join(''); live.delete(id); SFX.done(); syncSoon(); header('Terminé', '', ''); XS.destroy();
-    root.innerHTML = `<div class="endwrap"><section class="endcard">${CURVE_INK}<div class="dyc endc" aria-hidden="true">${tiles}</div><h1>${S.clean} sur ${n} du premier coup</h1><p>${k ? `${k > 1 ? 'Celles que tu as ratées reviendront' : 'Celle que tu as ratée reviendra'}, et la même idée dans une autre de tes parties.` : 'Rien de raté. Ces positions attendront un moment avant de revenir.'}</p>
+      return `<span class="dyg" style="--i:${i}">${curveOf([...h, ...Array.from({ length: m }, (_, j) => f.played.wp_before + (to - f.played.wp_before) * Math.min(1, (j + 1) / 2))], h.length + m - 1)}<small class="${r}">${icon(r === 'fail' ? 'close' : 'check')}</small></span>`; }).join(''); live.delete(id); SFX.done(); if (S.clean >= Math.max(3, n - 1)) confetti(); syncSoon(); header('Terminé', '', ''); XS.destroy();
+    root.innerHTML = `<div class="endwrap"><section class="endcard">${CURVE_INK}<div class="dyc endc" aria-hidden="true">${tiles}</div><h1><span id="cnt">${S.clean}</span> sur ${n} du premier coup</h1><p>${k ? `${k > 1 ? 'Celles que tu as ratées reviendront' : 'Celle que tu as ratée reviendra'}, et la même idée dans une autre de tes parties.` : 'Rien de raté. Ces positions attendront un moment avant de revenir.'}</p>
       <div class="row">${scope.ids ? '' : `<button class="btn pri" id="bAgain">Encore 5</button>`}<a class="btn${scope.ids ? ' pri' : ''}" href="${back}">Terminer</a></div></section></div>`;
-    const again = root.querySelector<HTMLButtonElement>('#bAgain'); if (again) again.onclick = () => window.dispatchEvent(new HashChangeEvent('hashchange'));
+    countUp($('#cnt', root), 0, S.clean, 700); const again = root.querySelector<HTMLButtonElement>('#bAgain'); if (again) again.onclick = () => window.dispatchEvent(new HashChangeEvent('hashchange'));
   }
   // de retour de la partie : on retrouve sa réponse, pas la question suivante
   if (S.away && S.said && S.i && take(S.i - 1)) { S.away = false; answer(S.said.uci, S.said.clean, false); } else { S.away = false; load(); }

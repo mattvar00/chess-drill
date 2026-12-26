@@ -36,11 +36,8 @@ exports.check = page => page.evaluate(() => {
   // exercice ou revue sur téléphone : rien ne se cache sous une zone à faire défiler (un bilan de fin, lui, peut être long)
   if (innerHeight >= 700 && document.body.classList.contains('fit')) for (const z of document.querySelectorAll('.trainer:not(.fin) .tside')) { const o = z.scrollHeight - z.clientHeight; if (/auto|scroll|hidden/.test(getComputedStyle(z).overflowY) && o > 3) out.push('contenu caché, à faire défiler : ' + o + ' px'); }
   return [...new Set(out)]; });
-/** Joue le coup montré par la flèche (leçon, réponse). */
-exports.follow = async page => { const pts = await page.evaluate(() => { const svg = document.querySelector('#board svg.arrows'); const el = svg && svg.querySelector('line, path, polyline, polygon'); if (!el) return null; const r = svg.getBoundingClientRect();
-    let n; if (el.tagName === 'line') n = ['x1', 'y1', 'x2', 'y2'].map(a => +el.getAttribute(a)); else { n = (el.getAttribute('d') || el.getAttribute('points')).match(/-?\d+(\.\d+)?/g).map(Number); }
-    const all = [...svg.querySelectorAll('line, path, polyline, polygon')].flatMap(x => x.tagName === 'line' ? ['x1', 'y1', 'x2', 'y2'].map(a => +x.getAttribute(a)) : (x.getAttribute('d') || x.getAttribute('points')).match(/-?\d+(\.\d+)?/g).map(Number));
-    const s = r.width / 800, sq = v => (Math.floor(Math.min(799, Math.max(0, v)) / 100) + 0.5) * 100; return [[r.left + sq(n[0]) * s, r.top + sq(n[1]) * s], [r.left + sq(all[all.length - 2]) * s, r.top + sq(all[all.length - 1]) * s]]; });
+/** Joue le coup que la pièce montre (leçon, réponse). */
+exports.follow = async page => { const pts = await page.evaluate(() => { const b = document.querySelector('#board[data-demo]'); if (!b) return null; return [b.dataset.demo.slice(0, 2), b.dataset.demo.slice(2, 4)].map(s => { const r = b.querySelector(`[data-sq="${s}"]`).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }); });
   if (!pts) return false; const t = page.touch; for (const p of pts) { if (t) await page.touchscreen.tap(p[0], p[1]); else await page.mouse.click(p[0], p[1]); await page.waitForTimeout(220); } await page.waitForTimeout(650); return true; };
 
 /** Où sont les repères de l'écran d'exercice (bulle, échiquier, zone des boutons) : pour vérifier que rien ne bouge d'un coup à l'autre. */

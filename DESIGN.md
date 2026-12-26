@@ -101,6 +101,11 @@ Une ouverture douteuse s'apprend par sa réfutation, pour la punir plus fort.
 
 - **Peu de notions, peu de texte.** Une bulle, jamais « 1/2 ». Noms officiels des variantes. Pas de codification, pas de pastilles, pas de notion de « sortie du cours ».
 - **Liberté.** Enchaîner sans « reviens demain », revenir en arrière, explorer partout, retourner l'échiquier.
+- **Vivant, mais utile.** Le style : entre la joie de Duolingo et la sobriété. Un mouvement répond à un geste, ou montre quoi faire ; rien ne tourne pour décorer. Tout est dans `ui/motion.ts` : ça part vite, ça dépasse un peu, ça se pose.
+- **La pièce montre le coup.** Une leçon ou un indice ne dessine pas de flèche : la pièce fait le trajet et revient, jusqu'à ce que je joue. Trouvé, elle saute. Refusé, elle y va et revient en faisant non. Une ligne sue : mes pièces font la ola.
+- **Rien n'est muet.** Toucher une pièce qui ne se joue pas, ou un échiquier fermé, donne toujours une réponse : quel camp joue, ou le bouton qui suit.
+- **Jamais figé.** Une page s'affiche avant de tout calculer : ce qui est à l'écran d'abord, le reste ensuite, par petits morceaux.
+- **L'explication passe avant la courbe.** Si la place manque, c'est la courbe qui se tasse.
 - **L'échiquier ne bouge pas.** Partout où l'on joue sur téléphone : l'échiquier en haut, ce qu'on me dit juste dessous, les boutons sous le pouce. Rien à faire défiler pour lire ou agir.
 - **Un coach, un explorateur.** Le coach parle dans les leçons et les analyses, au même endroit. L'explorateur s'ouvre par le bouton de la barre du haut et prend la place de ce qui est sous l'échiquier.
 - **Trois objets, partout.** L'échiquier, tes chances en grand, la courbe. Un film et un exercice ont la même scène : dans un exercice, la courbe de la partie s'arrête au coup, puis va là où mène le coup joué. Trouver, c'est la voir remonter. Pas de nombre pendant la question, ni dans « À lui de jouer » : trouver ne doit jamais ressembler à perdre.

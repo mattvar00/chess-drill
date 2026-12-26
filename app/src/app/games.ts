@@ -10,6 +10,7 @@ import { bindPlayerCard, playerCardHtml } from './player';
 import { loopUrl } from './loop';
 import { advantageChart, bindChart, eloChart, setAdvantageCursor } from '../ui/charts';
 import { $, esc, icon, plural } from '../ui/dom';
+import { countUp, drawIn } from '../ui/motion';
 import { BR, store } from './store';
 import { fullGame } from './api';
 import { refreshGames } from './quick';
@@ -59,7 +60,7 @@ function progressHtml(): string {
   const part = (l: Game[], r: string) => l.filter(g => g.res === r).length, line = (t: string, l: Game[]) => { const w = part(l, 'W'), n = part(l, 'D'), x = part(l, 'L'); return l.length ? `<div class="wl"><span>${t}</span><div class="wdl-bar" role="img" aria-label="${w} gagnées, ${n} nulles, ${x} perdues">${[['w', w], ['d', n], ['l', x]].map(([k, v]) => v ? `<i class="${k}" style="flex:${v}"></i>` : '').join('')}</div><b>${Math.round(100 * w / l.length)} %</b></div>` : ''; };
   const D = byDay(store.games.filter(g => !store.state.ignored[g.id]), 28), top = Math.max(1, ...D.map(x => x.n)), played = D.filter(x => x.n).length;
   const tiles = [now.length >= 10 ? `<section class="surf card tile t2"><span class="tl">Victoires</span><div class="wls">${line('Total', now)}${line('Blancs', now.filter(g => g.color === 'w'))}${line('Noirs', now.filter(g => g.color === 'b'))}</div></section>` : '',
-    played ? `<section class="surf card tile t2"><span class="tl">4 semaines</span><div class="heat" role="img" aria-label="Parties par jour sur 28 jours, jusqu'à ${top} en une journée">${D.map(x => `<i${x.n ? ` style="--v:${Math.max(0.25, x.n / top).toFixed(2)}"` : ''}></i>`).join('')}</div><small>${plural(played, 'jour joué', 'jours joués')}</small></section>` : ''].filter(Boolean);
+    played ? `<section class="surf card tile t2"><span class="tl">4 semaines</span><div class="heat" role="img" aria-label="Parties par jour sur 28 jours, jusqu'à ${top} en une journée">${D.map((x, i) => `<i style="--i:${i}${x.n ? `;--v:${Math.max(0.25, x.n / top).toFixed(2)}` : ''}"></i>`).join('')}</div><small>${plural(played, 'jour joué', 'jours joués')}</small></section>` : ''].filter(Boolean);
   return `${playerCardHtml(G)}<div class="tiles">${elo}${tiles.length === 1 ? tiles[0].replace('tile t2', 'tile t2 wide') : tiles.join('')}</div>
     <div class="surf card list"><a class="rowi" href="#/progres?v=parties"><span class="ico">${icon('restart')}</span><span class="body"><b>Toutes tes parties</b><small>${plural(store.games.length, 'partie')}</small></span>${icon('chev', 'chev')}</a></div>`;
 }
@@ -77,7 +78,8 @@ export function viewGames(root: HTMLElement, tab?: PTab) {
   const periods: (readonly [number, string])[] = [...PERIODS.filter(([d]) => ageDays > d), [0, 'Tout']];
   if (!periods.some(([d]) => d === period)) period = 0;
   if (cadence !== 'all' && !tcs.includes(cadence)) cadence = 'all';
-  if (ptab === 'bilan') { root.innerHTML = `${progHead()}${progressHtml()}`; bindPull(root); bindPlayerCard(root, rapids()); root.querySelectorAll<HTMLElement>('.chart.elo').forEach(el => bindChart(el)); return; }
+  if (ptab === 'bilan') { root.innerHTML = `${progHead()}${progressHtml()}`; bindPull(root); bindPlayerCard(root, rapids()); root.querySelectorAll<HTMLElement>('.chart.elo').forEach(el => bindChart(el));
+    drawIn(root, `progres:${store.games.length}`, '.vs-fig, .chart.elo, .wls, .heat, .elohead b', el => { if (el.matches('.elohead b')) countUp(el, Math.max(0, +el.textContent! - 60), +el.textContent!, 1100); }); return; }
   const list = inScope();
   const pickOne = (name: string, label: string, opts: readonly (readonly [string | number, string])[], cur: string | number) => `<label class="pickl"><span class="sr">${label}</span><select data-${name}>${opts.map(([v, l]) => `<option value="${v}"${v === cur ? ' selected' : ''}>${l}</option>`).join('')}</select>${icon('chev')}</label>`;
   const filters = `<div class="frow1">${periods.length > 1 ? pickOne('period', 'Période', periods.map(([v, l]) => [v, v ? l : 'Toute la période'] as const), period) : ''}${tcs.length > 1 ? pickOne('tc', 'Cadence', [['all', 'Toutes cadences'], ...tcs.map(x => [x, TC[x]] as const)], cadence) : ''}</div>`;

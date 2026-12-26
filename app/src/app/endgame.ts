@@ -393,14 +393,14 @@ export function mountDrill(root: HTMLElement, d: Drill): () => void {
     on('bAgain', restart); on('bHint', () => { void hint(); }); 
     on('bNext', () => go(d.next!)); on('bStop', () => go(d.back)); on('bCours', () => go(d.cours!)); };
   function restart() { game = new Chess(d.fen); trailM = []; over = false; won = false; busy = false; errs = 0; ok = 0; miss = 0; last = null; near = Infinity; idle = 0; helped = false; if (d.goal === 'w') void probe(d.fen).then(t => { if (t && near === Infinity && !ok) near = t.dtz; }); $('.trainer', root).classList.remove('fin'); paint(); btns(); say('idle', esc(d.intro), `À toi : ${d.goal === 'w' ? 'gagne' : 'tiens la nulle'}.${d.step ? ` <span class="dim">${d.step}</span>` : ''}`); }
-  /** Indice : 1er appui, l'idée et la pièce à jouer (entourée) ; 2e appui, la flèche du coup. Chaque appui compte comme une aide. */
+  /** Indice : 1er appui, l'idée et la pièce à jouer (entourée) ; 2e appui, la pièce montre le coup. Chaque appui compte comme une aide. */
   async function hint() {
     if (busy || over) return; hintLv = Math.min(hintLv + 1, 2); miss++;
     say('talk', hintLv === 1 ? 'Indice : le plan' : 'Indice : le coup', `${esc(d.idea)}${hintLv === 1 ? ' Touche encore Indice pour voir le coup.' : ''}`);
     const fen = game.fen(), tb = await probe(fen); if (dead || game.fen() !== fen) return;
     const m = tb?.moves.find(x => x.out === tb.out) ?? tb?.moves[0];
     if (!m) { say('oops', 'Pas de réseau', 'La table de finales ne répond pas. Réessaie dans un instant.'); return; }
-    board.overlay(hintLv === 1 ? { marks: [{ sq: m.uci.slice(0, 2), cls: 'key' }] } : { arrows: [{ from: m.uci.slice(0, 2), to: m.uci.slice(2, 4), cls: 'best' }], marks: [{ sq: m.uci.slice(0, 2), cls: 'key' }] });
+    if (hintLv === 1) board.overlay({ marks: [{ sq: m.uci.slice(0, 2), cls: 'key' }] }); else board.demo(m.uci.slice(0, 2), m.uci.slice(2, 4));
   }
   function finish(win: boolean, head: string, text: string) { over = true; won = win; if (win && d.nom) text = `${text} <b>Retiens : ${esc(d.nom)}.</b>`; $('.trainer', root).classList.add('fin'); if (win) { SFX.done(); if (!errs) confetti(24); d.done?.(!errs && !miss); markActive(); } say(win ? (errs ? 'happy' : 'party') : 'oops', head, text); btns(); }
   async function play(m: Move) {
@@ -415,7 +415,7 @@ export function mountDrill(root: HTMLElement, d: Drill): () => void {
       errs++; board.flash(m.to, 'bad'); await wait(450); if (dead) return;
       game = new Chess(before); last = null; paint(); busy = false;
       say('oops', `${frSan(made.san)} laisse filer ${goalWord}.`, errs >= 2 ? esc(d.idea) : 'Essaie autre chose.');
-      if (errs >= 3) { const t = await probe(before); const b = t?.moves.find(x => x.out === t.out); if (b && !dead) board.overlay({ arrows: [{ from: b.uci.slice(0, 2), to: b.uci.slice(2, 4), cls: 'best' }] }); }
+      if (errs >= 3) { const t = await probe(before); const b = t?.moves.find(x => x.out === t.out); if (b && !dead) board.demo(b.uci.slice(0, 2), b.uci.slice(2, 4)); }
       return;
     }
     trailM.push(made);

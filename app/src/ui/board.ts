@@ -2,6 +2,7 @@
 import { Chess, type Move } from '../core/chess';
 import type { Color } from '../core/types';
 import piecesJson from '../data/pieces.json';
+import { calm, hop, nope, OUT } from './motion';
 import { SFX, unlockAudio } from './sound';
 
 const PIECES = piecesJson as Record<string, string>;
@@ -11,6 +12,8 @@ export interface BoardOpts {
   onMove(m: Move): void;
   /** Couleur que l'utilisateur peut déplacer maintenant, ou null si le plateau est verrouillé. */
   movable(): Color | null;
+  /** Une pièce touchée alors qu'elle ne se joue pas : l'autre camp, ou l'échiquier est fermé (`side` vide). On dit pourquoi, au lieu de ne rien faire. */
+  onDead?(sq: string, side: Color | null): void;
 }
 /** Glisser en cours. `box` : le plateau mesuré au toucher, pour trouver la case sous le doigt sans interroger le DOM à chaque mouvement. */
 interface Drag { from: string; ghost: HTMLElement; img: HTMLElement; w: number; moved: boolean; wasSel: boolean; x0: number; y0: number; box: DOMRect; hover: string | null; x: number; y: number }
@@ -30,10 +33,14 @@ export class Board {
 
   /** Affiche une position. `animate` : fait glisser la pièce du dernier coup et joue son bruit (`quiet` : sans le bruit). */
   set(game: Chess, orient: Color, last: Move | null = null, animate = false, quiet = false) {
-    this.game = game; this.last = last; this.sel = null; this.legal = []; this.shown = []; this.pin = null;
+    this.endDemo(); this.game = game; this.last = last; this.sel = null; this.legal = []; this.shown = []; this.pin = null;
     if (this.built !== orient) { this.orient = orient; this.build(); }
+    const taken = animate && last?.captured && !this.dropped ? this.sq(last.to)?.querySelector('img')?.cloneNode() as HTMLElement | undefined : undefined;
     this.render();
     if (animate && last) {
+      if (taken) this.pop(last.to, taken);
+      if (this.dropped) hop(this.img(last.to), 0);
+      if (last.san.includes('#')) this.topple(last.color === 'w' ? 'b' : 'w'); else if (last.san.includes('+')) nope(this.img(this.king(last.color === 'w' ? 'b' : 'w')));
       if (!this.dropped) { this.slide(last.from, last.to);
         if (last.flags.includes('k') || last.flags.includes('q')) { const r = last.color === 'w' ? '1' : '8', k = last.flags.includes('k'); this.slide((k ? 'h' : 'a') + r, (k ? 'f' : 'd') + r); } }
       if (!quiet && lastGesture > this.born) SFX.forMove(last);
@@ -41,6 +48,38 @@ export class Board {
     this.dropped = false;
   }
   flash(sq: string, cls: 'good' | 'bad') { const e = this.sq(sq); if (!e) return; e.classList.remove(cls); void e.offsetWidth; e.classList.add(cls); if (cls === 'bad') SFX.bad(); }
+  private img(sq: string | null) { return sq ? this.sq(sq)?.querySelector('img') ?? null : null; }
+  private king(c: Color): string | null { for (const row of this.game.board()) for (const p of row) if (p && p.type === 'k' && p.color === c) return p.square; return null; }
+  /** La pièce prise s'envole au lieu de disparaître. */
+  private pop(sq: string, img: HTMLElement) { const e = this.sq(sq); if (!e || calm()) return; img.classList.add('gone'); e.appendChild(img); const a = img.animate([{ transform: 'none', opacity: 1 }, { transform: 'scale(1.25) rotate(14deg)', opacity: .9, offset: .35 }, { transform: 'scale(.3) rotate(38deg)', opacity: 0 }], { duration: 300, delay: 90, easing: 'ease-in', fill: 'both' }); a.onfinish = () => img.remove(); setTimeout(() => img.remove(), 600); }
+  /** Mat : le roi se couche. */
+  private topple(c: Color) { const k = this.img(this.king(c)); if (k && !calm()) k.animate([{ transform: 'none', transformOrigin: '50% 92%' }, { transform: 'rotate(-8deg)', transformOrigin: '50% 92%', offset: .3 }, { transform: 'rotate(84deg) translate(-8%,18%)', transformOrigin: '50% 92%', offset: .8 }, { transform: 'rotate(78deg) translate(-8%,18%)', transformOrigin: '50% 92%' }], { duration: 760, delay: 180, easing: 'ease-in', fill: 'forwards' }); }
+  /** Un coup refusé : la pièce y va, puis revient chez elle en faisant non. À appeler après `set`, quand la position est revenue. */
+  refuse(m: Move) {
+    this.flash(m.to, 'bad'); const a = this.sq(m.from), b = this.sq(m.to), i = this.img(m.from); if (!a || !b || !i || calm()) return;
+    const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect(), dx = rb.left - ra.left, dy = rb.top - ra.top; i.style.zIndex = '5';
+    const an = i.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: `translate(${dx}px,${dy}px) rotate(-7deg)`, offset: .14 }, { transform: `translate(${dx}px,${dy}px) rotate(7deg)`, offset: .28 }, { transform: `translate(${dx}px,${dy}px)`, offset: .4, easing: OUT }, { transform: 'none' }], { duration: 520 });
+    const end = () => { i.style.zIndex = ''; }; an.onfinish = end; an.oncancel = end;
+  }
+  /** Trouvé : la pièce saute de joie et un anneau part de sa case. */
+  cheer(sq: string) { this.flash(sq, 'good'); hop(this.img(sq), 34, 90); const e = this.sq(sq); if (!e || calm()) return; const r = document.createElement('b'); r.className = 'ring'; r.style.left = `${e.offsetLeft + e.offsetWidth / 2}px`; r.style.top = `${e.offsetTop + e.offsetHeight / 2}px`; r.style.width = `${e.offsetWidth}px`; this.el.appendChild(r); setTimeout(() => r.remove(), 700); }
+  /** La ola : les pièces d'un camp sautent l'une après l'autre, d'une colonne à l'autre. Une ligne sue, ou « c'est ce camp qui joue » (`h` petit). */
+  ola(c: Color, h = 30, delay = 0) { this.el.querySelectorAll<HTMLElement>('.sq').forEach(e => { const sq = e.dataset.sq!; if (this.game.get(sq as never)?.color === c) { const f = sq.charCodeAt(0) - 97; hop(e.querySelector('img'), h, delay + (this.orient === 'w' ? f : 7 - f) * 55); } }); }
+  private demoing: { stop: () => void; move: [string, string] } | null = null; private again = 0;
+  /**
+   * Montre un coup sans rien dessiner sur l'échiquier : la pièce fait le trajet, revient, et recommence tant que tu n'as pas joué.
+   * Ses deux cases restent éclairées. Touche la pièce, ou n'importe quelle case, et elle rentre.
+   */
+  demo(from: string, to: string) {
+    this.endDemo(); this.guide([from, to]); this.el.dataset.demo = from + to; const a = this.sq(from), b = this.sq(to), i = this.img(from); if (!a || !b || !i || calm()) return;
+    const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect(), dx = rb.left - ra.left, dy = rb.top - ra.top, lift = `translate(0,-8%) scale(1.06)`, there = `translate(${dx}px,${dy}px)`;
+    i.style.zIndex = '5';
+    const an = i.animate([{ transform: 'none', easing: OUT }, { transform: lift, offset: .1, easing: 'cubic-bezier(.45,0,.2,1)' }, { transform: `${there} scale(1.06)`, offset: .36, easing: OUT }, { transform: there, offset: .42 }, { transform: there, offset: .62, easing: 'cubic-bezier(.45,0,.2,1)' }, { transform: 'none', offset: .8 }, { transform: 'none' }], { duration: 2300, delay: 260, iterations: Infinity });
+    this.demoing = { stop: () => { an.cancel(); i.style.zIndex = ''; }, move: [from, to] };
+  }
+  private endDemo() { delete this.el.dataset.demo; clearTimeout(this.again); this.demoing?.stop(); this.demoing = null; }
+  /** Tu as touché l'échiquier : la démonstration se tait, et reprend si tu ne joues rien. */
+  private hush() { const m = this.demoing?.move; if (!m) return; this.endDemo(); const g = this.game, retry = () => { if (this.game !== g || !this.el.isConnected) return; if (this.drag || this.sel) { this.again = window.setTimeout(retry, 1500); return; } this.demo(...m); }; this.again = window.setTimeout(retry, 2500); }
   /** Montre un coup à jouer (découverte d'une variante) : ses deux cases restent en évidence jusqu'au prochain `set`, même si on touche une pièce. Ne redessine pas : l'animation en cours continue. */
   guide(squares: string[]) { this.shown = squares; for (const s of squares) this.sq(s)?.classList.add('hint'); }
   /** Pastille sur une case (« ? » sur un coup adverse), qui reste jusqu'au prochain `set` même si on touche une pièce. */
@@ -77,9 +116,9 @@ export class Board {
   private render() {
     this.el.querySelectorAll<HTMLElement>('.sq').forEach(e => {
       const sq = e.dataset.sq!; e.querySelectorAll('img, .mvb').forEach(i => i.remove());
-      e.classList.remove('sel', 'dot', 'cap', 'last', 'hint', 'hover', 'mk'); e.className = e.className.replace(/\bmk-\S+/g, '').trim();
+      e.classList.remove('sel', 'dot', 'cap', 'last', 'hint', 'hover', 'mk', 'has'); e.className = e.className.replace(/\bmk-\S+/g, '').trim();
       const p = this.game.get(sq as never);
-      if (p) { const img = document.createElement('img'); img.src = PIECES[p.color + p.type]; img.alt = ''; img.draggable = false; e.appendChild(img); }
+      if (p) { const img = document.createElement('img'); img.src = PIECES[p.color + p.type]; img.alt = ''; img.draggable = false; e.appendChild(img); e.classList.add('has'); }
       if (this.last && (sq === this.last.from || sq === this.last.to)) e.classList.add('last');
     });
     this.svg.innerHTML = '';
@@ -92,7 +131,7 @@ export class Board {
     const a = this.sq(from), b = this.sq(to), img = b?.querySelector('img'); if (!a || !b || !img) return;
     const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect(), dx = ra.left - rb.left, dy = ra.top - rb.top; if (!dx && !dy) return;
     img.style.transition = 'none'; img.style.transform = `translate(${dx}px,${dy}px)`; img.style.zIndex = '5'; void img.offsetWidth;
-    img.style.transition = 'transform 110ms ease-out'; img.style.transform = 'translate(0,0)'; setTimeout(() => { img.style.zIndex = ''; }, 130);
+    img.style.transition = 'transform 170ms cubic-bezier(.25,.9,.35,1)'; img.style.transform = 'translate(0,0)'; setTimeout(() => { img.style.zIndex = ''; }, 190);
   }
 
   private select(sq: string) { this.sel = sq; this.legal = this.game.moves({ square: sq as never, verbose: true }); }
@@ -108,10 +147,11 @@ export class Board {
   }
   private down(ev: PointerEvent, sq: string) {
     if (ev.pointerType === 'mouse' && ev.button !== 0) return;
-    unlockAudio(); const side = this.o.movable(); if (!side) return;
+    unlockAudio(); this.hush(); const side = this.o.movable(); if (!side) { this.o.onDead?.(sq, null); return; }
     if (this.sel && this.sel !== sq && this.legal.some(m => m.to === sq)) { ev.preventDefault(); this.play(sq); return; }
     const p = this.game.get(sq as never);
     if (this.sel && (!p || p.color !== side) && ev.pointerType !== 'mouse') { const s2 = this.nearest(ev.clientX, ev.clientY, this.el.getBoundingClientRect()); if (s2) { ev.preventDefault(); this.play(s2); return; } }
+    if (p && p.color !== side && !this.sel) { nope(this.img(sq)); this.o.onDead?.(sq, side); }
     if (!p || p.color !== side) { this.sel = null; this.legal = []; this.marks(); return; }
     ev.preventDefault(); const wasSel = this.sel === sq; this.select(sq); this.marks();
     const e = this.sq(sq)!, img = e.querySelector('img'); if (!img) return; const r = e.getBoundingClientRect();
@@ -159,7 +199,7 @@ export class Board {
   };
   private onCancel = () => { this.endDrag(); this.marks(); };
   /** À appeler quand l'écran est quitté en plein glisser. */
-  destroy() { this.endDrag(); }
+  destroy() { this.endDemo(); this.endDrag(); }
 }
 
 /** Petit échiquier fixe (aperçu d'une position). */

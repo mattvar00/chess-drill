@@ -181,9 +181,9 @@ function player(el: HTMLElement, acts: HTMLElement, g: Game, F: Film, w: number[
   const close = () => { board?.destroy(); view.querySelector('.fl-play')?.remove(); board = null; };
   /** L'échiquier de la question, posé sur la scène : même taille, mêmes pièces, et il se joue. */
   const open = () => { if (board || !q) return; markSeen(key); played.set(key, F.ask); const f = q.f, c = new Chess(f.fen), b = document.createElement('div'); b.className = 'fl-play'; view.appendChild(b); tries = 0;
-    board = new Board(b, { movable: () => done ? null : f.side, onMove: x => { tries++; const u = x.from + x.to + (x.promotion ?? '');
-      if (!fits(f, u) && !x.san.includes('#')) { board!.set(c, f.side, came); board!.flash(x.to, 'bad'); cue(u.slice(0, 4) === f.played.uci.slice(0, 4) ? `${esc(x.san)}, encore ?` : `Pas ${esc(x.san)}`, u.slice(0, 4) === f.played.uci.slice(0, 4) ? 'C\'est le coup de la partie.' : 'Échecs, prises, menaces.'); return; }
-      done = true; const l = tryMove(c, x.san); board!.set(c, f.side, l, true); board!.flash(x.to, 'good'); record(q, f.fen, f.best.uci, tries === 1 ? 'good' : 'ok', tries);
+    board = new Board(b, { movable: () => done ? null : f.side, onDead: (_, s) => { if (s) cue('À toi de jouer', `Tu as les ${s === 'w' ? 'Blancs' : 'Noirs'}.`); }, onMove: x => { tries++; const u = x.from + x.to + (x.promotion ?? '');
+      if (!fits(f, u) && !x.san.includes('#')) { board!.set(c, f.side, came); board!.refuse(x); cue(u.slice(0, 4) === f.played.uci.slice(0, 4) ? `${esc(x.san)}, encore ?` : `Pas ${esc(x.san)}`, u.slice(0, 4) === f.played.uci.slice(0, 4) ? 'C\'est le coup de la partie.' : 'Échecs, prises, menaces.'); return; }
+      done = true; const l = tryMove(c, x.san); board!.set(c, f.side, l, true); board!.cheer(x.to); record(q, f.fen, f.best.uci, tries === 1 ? 'good' : 'ok', tries);
       cue(`${esc(x.san)}${u === f.best.uci ? ' !' : ''}`, u === f.best.uci || x.san.includes('#') ? reasonOf(f)?.best ? `Trouvé : ${esc(reasonOf(f)!.best)}` : `Trouvé. Tu restais à ${Math.round(f.played.wp_before)} %.` : `Aussi bon que ${esc(f.best.san)}.`); t = F.end; el.classList.add('over'); buttons(); } });
     board.set(c, f.side, came); };
   const limit = () => done ? F.end : F.ask;

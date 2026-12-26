@@ -3,6 +3,7 @@
  * - la liste : cinq positions où tes ouvertures dérapent, puis tes ouvertures (position habituelle, courbe moyenne, chances à la sortie) ;
  * - la page d'une ouverture : le film du dernier dérapage, cinq positions à jouer, les autres films, puis ses lignes, une partie, tes parties.
  */
+import { drawIn } from '../ui/motion';
 import { registerFamilies, slipPlan, trunkRow } from './trunk';
 import { refBranch } from '../core/drill';
 import { isEarly, meanCurve, usualFen, usualSlip } from '../core/early';
@@ -94,6 +95,7 @@ export function viewOpeningList(root: HTMLElement) {
       ${rare.length ? `<details class="rp-rare"><summary><span>Plus rares</span><small>${plural(rare.length, 'ouverture')}</small>${icon('chev', 'chev')}</summary>
         <div class="surf rp-card">${rare.map(r => `<a class="rp-mini" href="#/o/${r.s.id}"><b>${esc(famName(r.s))}</b><small>${r.gs.length ? plural(r.gs.length, 'partie') : 'pas encore jouée'}</small>${icon('chev', 'chev')}</a>`).join('')}</div></details>` : ''}`;
     root.querySelectorAll<HTMLButtonElement>('#rpSide button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.side === side)));
+    drawIn(root, `ouv:${side}:${store.games.length}`, '.op-cv');
   };
   root.innerHTML = `${CURVE_INK}${playCard({ axis: 'ouverture' }, '#/rep', 'Là où ça dérape', 'Cinq positions sorties de tes ouvertures. Trouve mieux que ce que tu as joué.')}<section class="rp"><h2 class="op-h">Tes ouvertures</h2><div class="seg rp-side" id="rpSide" role="group" aria-label="Camp"><button type="button" data-side="w">Avec les Blancs</button><button type="button" data-side="b">Avec les Noirs</button></div><div id="rpBody"></div></section>`;
   $('#rpSide', root).addEventListener('click', e => { const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-side]'); if (!b || b.dataset.side === side) return;

@@ -233,7 +233,7 @@ body.focus main{display:block;padding:0 var(--pad)}
 
 /* ---------- échiquier ---------- */
 .board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));aspect-ratio:1;width:100%;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
-.sq{position:relative;min-width:0;min-height:0;overflow:hidden}
+.sq{position:relative;min-width:0;min-height:0}
 .sq.l{background:var(--sq-l)}.sq.d{background:var(--sq-d)}
 .sq.l.last,.sq.l.sel,.sq.l.hint{background:var(--hl-l)}.sq.d.last,.sq.d.sel,.sq.d.hint{background:var(--hl-d)}
 .sq img{position:absolute;inset:4%;width:92%;height:92%;z-index:3;pointer-events:none;-webkit-user-drag:none;object-fit:contain}
@@ -500,7 +500,7 @@ body.focus main{display:block;padding:0 var(--pad)}
 .spark{display:block;width:100%;height:36px}
 .heat{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
 .heat i{aspect-ratio:1;border-radius:3px;background:color-mix(in srgb,var(--ink) 9%,transparent)}
-.heat i[style]{background:color-mix(in srgb,var(--accent-text) calc(var(--v)*100%),transparent)}
+.heat i[style*="--v"]{background:color-mix(in srgb,var(--accent-text) calc(var(--v)*100%),transparent)}
 
 .cols{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px}
 .cols div{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;text-align:center}
@@ -1794,7 +1794,7 @@ body.fit .trainer>.coach.read{padding-bottom:8px}.read .fl-say{padding:0;min-hei
 .dyg small{display:grid;place-items:center;color:var(--mute)}.dyg small .ic{width:18px;height:18px}.dyg .good{color:var(--ok)}.dyg .fail{color:var(--bad)}.dyg .cv i{box-shadow:0 0 0 2px var(--ground)}
 @media(prefers-reduced-motion:reduce){.dyg{animation:none}}
 /* la question d'un film : l'échiquier jouable posé sur la scène. On touche une pièce puis sa case ; le doigt qui glisse fait défiler. */
-.fl-play{position:absolute;inset:0;z-index:4}.fl-play.board{touch-action:pan-y}.fl-play .co{display:none}
+.fl-play{position:absolute;inset:0;z-index:4}.fl-play.board{touch-action:pan-y}.fl-play .sq.has{touch-action:none}.fl-play .co{display:none}
 /* l'échiquier du film est à toi : un cadre jaune, tant que tu n'as pas répondu */
 .fl-play::after{content:'';position:absolute;inset:0;border:3px solid var(--act,#F7E11A);pointer-events:none;z-index:6}.over .fl-play::after{display:none}
 .fl-go{display:inline-flex;align-items:center;min-height:36px;margin-top:10px;padding:0 16px;border-radius:999px;background:#F7E11A;color:#0F1E36;font:600 14px/1 var(--f-text);font-style:normal}
@@ -1830,4 +1830,64 @@ body.fit .trainer>.coach.read{padding-bottom:8px}.read .fl-say{padding:0;min-hei
   .dbf .fkick,.dbf .fl-say,.dbf .fl-cv,.dbf .actions,.film .fl-say,.film .fl-cv,.film .fl-end{grid-column:2}
   .dbf .fkick{grid-row:1}.dbf .fl-say,.film .fl-say{grid-row:2;min-height:0;padding:4px 0 0}.dbf .fl-cv,.film .fl-cv{grid-row:3;margin:6px 0;min-height:24px;max-height:none}.dbf .actions,.film .fl-end{grid-row:4;margin:0}
   .dbf .fcard{padding:10px 14px}.dbf .fcard:not(:has(.fl-stage)){display:flex}
+}
+
+/* ---------- les gestes : voir ui/motion.ts ---------- */
+.sq img.gone{z-index:4}
+.board .ring{position:absolute;aspect-ratio:1;border-radius:50%;border:5px solid #5FC58A;pointer-events:none;z-index:7;transform:translate(-50%,-50%) scale(.5);opacity:0}
+/* les boutons ont une épaisseur : on les enfonce */
+.btn:not(.upd):not(.calm){transition:transform .09s ease-out,box-shadow .09s ease-out}
+.btn.pri:not(.upd):not(.calm){box-shadow:0 4px 0 color-mix(in srgb,var(--c-pri) 70%,#3a2c00)}
+.btn:not(.pri):not(.upd){box-shadow:inset 0 0 0 1px var(--line),0 3px 0 var(--line)}
+.btn.pri:not(.upd):not(.calm):active{transform:translateY(4px);box-shadow:0 0 0 transparent;filter:none}
+.btn:not(.pri):not(.upd):active{transform:translateY(3px);box-shadow:inset 0 0 0 1px var(--line),0 0 0 transparent;filter:none}
+/* ce qu'on touche répond sous le doigt */
+.rowi,.op-row,.cvt,.poster,.lv-r,.rp-mini,.surf.today{transition:transform .16s cubic-bezier(.3,1.6,.5,1)}
+.rowi:active,.op-row:active,.lv-r:active,.rp-mini:active{transform:scale(.985)}.cvt:active,.poster:active{transform:scale(.96)}
+/* où l'on en est dans une séance */
+.pips{display:inline-flex;gap:5px;align-items:center;padding-right:4px}.pips i{width:9px;height:9px;border-radius:50%;background:var(--c-pend)}
+.pips i.cur{background:var(--ink)}.pips i.ok{background:var(--ok)}.pips i.bad{background:var(--bad)}
+@media(prefers-reduced-motion:no-preference){
+  .board .ring{animation:ring .62s .08s cubic-bezier(.2,.8,.2,1)}
+  .pips i.cur{animation:pipin .35s cubic-bezier(.3,1.6,.5,1)}.pips i.pop{animation:pippop .5s cubic-bezier(.3,1.6,.5,1)}
+  .stepper i.new{animation:stepin .34s cubic-bezier(.2,.8,.2,1);transform-origin:0 50%}
+  .tabs a[aria-current] .ic{animation:tabhop .42s cubic-bezier(.3,1.5,.5,1)}
+  .endcard h1{animation:endpop .5s .1s cubic-bezier(.3,1.5,.5,1) both}
+  .cbub{transform-origin:0 24px}
+  /* les courbes se tracent de gauche à droite, le point arrive avec elles */
+  .cv.wait svg,.chart.elo.wait svg{clip-path:inset(-20% 100% -20% 0)}.cv.wait i{opacity:0}
+  .cv.go svg,.chart.elo.go svg{animation:trace .8s calc(var(--k,0)*55ms) cubic-bezier(.4,0,.2,1) both}.chart.elo.go svg{animation-duration:1.5s}
+  .cv.go i{animation:dotin .3s calc(var(--k,0)*55ms + .55s) cubic-bezier(.3,1.6,.5,1) both}
+  /* les barres poussent */
+  .dy-b.wait i,.wls.wait .wdl-bar{transform:scaleX(0)}.dy-b i,.wls .wdl-bar{transform-origin:0 50%}
+  .dy-b.go i{animation:grow .7s cubic-bezier(.2,.8,.2,1) both}.dy-b.go span+span i{animation-delay:.14s}
+  .wls.go .wdl-bar{animation:grow .7s cubic-bezier(.2,.8,.2,1) both}.wls.go .wl:nth-child(2) .wdl-bar{animation-delay:.1s}.wls.go .wl:nth-child(3) .wdl-bar{animation-delay:.2s}
+  .heat.wait i{opacity:0}.heat.go i{animation:dotin .3s calc(var(--i)*16ms) cubic-bezier(.3,1.6,.5,1) both}
+  /* le radar s'ouvre depuis son centre */
+  .vs-me{transform-origin:160px 132px}.vs-fig.wait .vs-me{transform:scale(0)}.vs-fig.wait .vs-dot,.vs-fig.wait .vs-op.in{opacity:0}
+  .vs-fig.go .vs-me{animation:bloom .8s cubic-bezier(.3,1.45,.5,1) both}.vs-fig.go .vs-dot,.vs-fig.go .vs-op.in{animation:vsfade .3s .6s both}
+}
+@keyframes ring{0%{transform:translate(-50%,-50%) scale(.5);opacity:1}100%{transform:translate(-50%,-50%) scale(1.9);opacity:0;border-width:1px}}
+@keyframes pipin{from{transform:scale(.3)}}@keyframes pippop{0%{transform:scale(.4)}45%{transform:scale(1.7)}100%{transform:none}}
+@keyframes stepin{from{transform:scaleX(0)}}@keyframes tabhop{0%{transform:none}30%{transform:scale(1.12,.84)}60%{transform:translateY(-5px) scale(.96,1.06)}100%{transform:none}}
+@keyframes endpop{from{transform:scale(.7);opacity:0}}@keyframes trace{from{clip-path:inset(-20% 100% -20% 0)}to{clip-path:inset(-20% -5% -20% 0)}}
+@keyframes dotin{from{opacity:0;scale:.2}}@keyframes grow{from{transform:scaleX(0)}to{transform:none}}@keyframes bloom{from{transform:scale(0)}to{transform:none}}@keyframes vsfade{from{opacity:0}}
+
+/* ordinateur : la journée tient en deux colonnes, le film à gauche, ce qu'il en reste à droite */
+@media(min-width:1100px){
+  main:has(>.dy){max-width:1060px}
+  .dy{display:grid;grid-template-columns:minmax(0,460px) minmax(0,1fr);column-gap:36px;row-gap:16px;align-content:start}
+  .dy>*{grid-column:2}.dy>.poster{grid-column:1;grid-row:1/20;align-self:start;max-width:none}
+  .dy:not(:has(>.poster))>*{grid-column:1/-1}
+  .poster .fl-stage{grid-template-columns:minmax(0,1fr);height:auto;grid-template-rows:auto auto 84px;padding:0 14px}
+  .poster .fl-view{width:100%}.poster .fl-say{flex-direction:row;align-items:center;padding:14px 0 0;min-height:86px}.poster .fl-t{min-height:0}.poster .fl-n{min-width:104px}
+  .poster .fl-cv{margin:4px -14px 8px}
+  .dy .cvgrid{grid-template-columns:repeat(5,1fr)}
+  .dy-next{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+}
+
+/* l'explication passe avant la courbe : si la place manque, c'est la courbe qui se tasse */
+@media(max-width:899px) and (orientation:portrait){
+  .read .fl-say{flex:0 1 auto}.read .fl-cv{flex:1 1 30px;min-height:26px;margin-top:6px}
+  .top:has(.pips) .htitle small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }

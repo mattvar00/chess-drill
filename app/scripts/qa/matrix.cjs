@@ -15,7 +15,7 @@ const only = process.argv[2] ? +process.argv[2] : null;
     const until = (page, fn, ms = 20000, arg) => page.waitForFunction(fn, arg, { timeout: ms, polling: 100 }).then(() => true, () => false);
     /** Pendant un exercice, la bulle, l'échiquier et la zone des boutons ne bougent pas d'un état à l'autre. */
     const still = (where, f0, f) => { states++; if (f !== f0) flag(where + ' → l\'écran bouge : ' + f0 + ' → ' + f); };
-    const ARROW = '#board svg.arrows line, #board svg.arrows path, #board svg.arrows polygon';
+    const ARROW = '#board[data-demo]';
     const coachText = page => page.evaluate(() => document.querySelector('#coach')?.innerText || '');
     // ---- rien d'appris : les leçons, coup par coup, sur les lignes aux textes les plus longs
     { const { browser, page, errs } = await L.open(w, h); await L.inject(page, { fresh: true });
@@ -67,7 +67,7 @@ const only = process.argv[2] ? +process.argv[2] : null;
       // l'analyse d'une partie : elle tient dans l'écran, un moment mène au coup, l'onglet ramène, les erreurs s'enchaînent
       { await L.go(page, '#/partie/9000017', 1300); await note(page, 'analyse d\'une partie'); await page.click('.an-k button:nth-child(3)'); await page.waitForTimeout(500); if (!/i=\d+/.test(page.url()) || await page.$eval('#cbc', e => e.hidden)) flag('analyse → un moment ne mène pas au coup');
         await page.click('[data-tab="a"]'); await page.waitForTimeout(200); if (await page.$eval('#anl', e => e.hidden)) flag('analyse → l\'onglet ne revient pas'); await page.click('.an-go .btn'); await page.waitForTimeout(1000); await note(page, 'analyse, rejouer ses erreurs');
-        if (!/1 sur/.test(await page.$eval('#hright', e => e.textContent))) flag('analyse → les erreurs ne s\'enchaînent pas'); }
+        if (!/1 sur/.test(await page.$eval('#hright', e => e.textContent + (e.querySelector('[aria-label]')?.getAttribute('aria-label') ?? '')))) flag('analyse → les erreurs ne s\'enchaînent pas'); }
       { await L.go(page, '#/partie/9000017?i=0', 1300); await note(page, 'revue, le bilan'); const n = await page.$$eval('.mc', l => l.length); if (n < 10) flag('revue → la partie ne s\'affiche pas');
         for (let i = 1; i < n; i++) { await page.evaluate(i => document.querySelector(`.mc[data-i="${i}"]`).click(), i); await page.waitForTimeout(40); await note(page, 'revue, un coup'); }
         await L.go(page, '#/jouer?f=9000017:38&r=%23%2Fprogres', 1300); await note(page, 'le bon coup, question'); await play(page, 'g1', 'f1'); await page.waitForTimeout(900); await note(page, 'le bon coup, mauvais essai');
