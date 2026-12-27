@@ -1735,16 +1735,12 @@ body.focus main>.empty{padding:16px var(--pad)}
 
 /* ---------- Ouvertures : une position, une courbe, un chiffre ---------- */
 .op-h{margin:26px 0 0;font:700 20px/1.2 var(--f-title);letter-spacing:-.02em}
-.op-row{position:relative;display:grid;grid-template-columns:52px minmax(0,1fr) 40px;align-items:center;gap:12px;padding:11px 14px 11px 12px;color:var(--ink);text-decoration:none}
-.op-row+.op-row::before{content:"";position:absolute;left:76px;right:0;top:0;height:1px;background:var(--line)}
+.op-row+.op-row::before{content:"";position:absolute;left:90px;right:0;top:0;height:1px;background:var(--line)}
+.op-row{position:relative;display:flex;align-items:center;gap:14px;padding:12px 16px 12px 12px;color:var(--ink);text-decoration:none}
 .op-row:active{background:color-mix(in srgb,var(--ink) 6%,transparent)}
-.op-row .mini{width:52px;height:52px;border-radius:10px}
-.op-t{display:flex;flex-direction:column;gap:1px;min-width:0}.op-t b{font-size:15px;font-weight:600;line-height:1.25;letter-spacing:-.01em}.op-t small{font-size:13px;color:var(--mute)}
-.op-p{display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-variant-numeric:tabular-nums}.op-p b{font:700 22px/1 var(--f-title);letter-spacing:-.02em}.op-p small{font-size:12px;color:var(--mute)}
+.op-row .mini{flex:none;width:64px;height:64px;border-radius:8px}
+.op-t{flex:1;display:flex;flex-direction:column;gap:1px;min-width:0}.op-t b{font-size:16px;font-weight:600;line-height:1.25;letter-spacing:-.01em}.op-t small{font-size:13px;color:var(--mute)}
 /* une case par idée, aussi large qu'elle est fréquente ; verte : sa ligne principale est sue */
-.strip{display:flex;gap:3px;height:8px;margin-top:7px}.strip i{flex:1 1 0;min-width:5px;border-radius:2.5px;background:var(--chev)}.strip .k,.strip-l .k{background:var(--ok)}
-.strip-l{display:flex;align-items:center;gap:7px;margin:0 0 10px;font-size:13px;color:var(--mute);white-space:nowrap}.strip-l i{width:18px;height:8px;border-radius:2.5px;background:var(--chev)}.strip-l i:nth-of-type(2){margin-left:12px}
-.strip-k{margin:2px 0 0;font-size:13px;line-height:1.4;color:var(--mute)}.op-sum .strip{height:10px;margin-top:8px}
 /* ce que tu tires d'une ligne : du vert plein (gagnant) au gris (égalité) */
 .gain{flex:none;padding:4px 9px;border-radius:9px;font-size:12px;font-weight:600;line-height:1.2;white-space:nowrap;color:var(--mute);background:color-mix(in srgb,var(--ink) 7%,transparent)}
 .g-win{background:var(--ok);color:#0B1626}.g-plus{background:color-mix(in srgb,var(--ok) 24%,transparent);color:var(--ok)}.g-edge{background:color-mix(in srgb,var(--ok) 10%,transparent);color:var(--ok)}.g-less{color:var(--inacc)}
@@ -1770,7 +1766,6 @@ body.focus main>.empty{padding:16px var(--pad)}
 .ov-t small.err{display:flex;align-items:center;gap:6px;color:var(--ink)}.err .cls i,.rp-body .cls i,.why .cls i,.lead .cls i{min-width:22px;height:18px;padding:0 4px;border-radius:6px;font-size:11px}.why .cls,.lead .cls,.rp-body .cls{display:inline-flex;vertical-align:1px}
 
 .fil-h{margin:0;padding:16px 16px 4px;font-size:13px;font-weight:600;color:var(--mute)}.fil-i+.fil-h{padding-top:4px}
-.op-t .strip{max-width:220px}
 .ohome .dy-w{margin-top:4px}.ohome .dy-w2{margin-top:-8px;color:var(--mute);font-size:15px}.ohome .btn.pri{margin:2px 0 4px}
 .poster .fl-t{min-width:0;max-width:100%}.poster .fl-t b{overflow-wrap:anywhere}
 #rpBody{margin-top:12px}#rpBody>.foot,.grp>.foot{margin:10px 0 0}
@@ -1944,3 +1939,12 @@ body.fit .trainer>.coach.read{padding-bottom:8px}.read .fl-say{padding:0;min-hei
 
 /* en jeu, le titre laisse la place au nom de la variante */
 @media(max-width:480px){body.fit .htitle b{font-size:16px}}
+
+/* la barre de ce que tu sais : la même partout */
+.op-t .obar,.fil-a .obar{width:100%;margin-top:8px}.op-t .obar i,.fil-a .obar i{background:var(--ok)}
+.fil-a{flex:1;min-width:0;display:flex;align-items:center;color:inherit;text-decoration:none}.fil-a>.mini{flex:none;width:64px;height:64px;border-radius:8px}.fil-a:active{opacity:.75}
+.ov.fil>summary{align-items:stretch;padding-left:12px}.ov.fil .fil-a>.rp-body{padding:13px 4px 13px 14px}.fil-a b{font-size:16px}
+.ov.fil>summary>.ov-c{width:48px}.ov.fil>summary>.ov-c .ic{width:18px;height:18px}
+.fil-m{display:flex;align-items:center;gap:8px;margin-top:2px}.fil-m small{font-size:13px;color:var(--mute);white-space:nowrap}.fil-m .gain{padding:2px 7px;font-size:12px}
+.op-t .obar i,.fil-a .obar i{animation:none}
+.op>.rp-h:first-child{margin-top:4px;padding-top:0}

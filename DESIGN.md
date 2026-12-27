@@ -60,7 +60,7 @@ Voir, jouer, retrouver. Un seul écran d'exercice pour toute l'app.
 - Il s'ouvre sur le film de ma dernière partie, joué tout seul dans sa carte, sans bouton, une seule fois par partie ; ensuite la carte reste sur la question, puis sur le bon coup une fois que j'ai répondu (la toucher l'ouvre en grand) : la partie défile, tout ralentit sur le coup qui a compté, puis on rembobine et c'est à moi. À la fin, un seul bouton jaune au plus : « Finis-la » si je gagnais. Les moments clés des autres parties s'ouvrent en touchant leur courbe.
 - Une partie se reconnaît à sa courbe de chances, un moment à sa scène rejouée (mon coup, sa réponse, le bon coup), une ouverture à son échiquier. On montre avant d'écrire.
 
-La page Ouvertures liste les ouvertures qu'on me joue, triées par fréquence. Sous chaque nom, une case par idée, large comme sa fréquence, verte quand j'en sais la ligne principale ; à droite, « 4 sur 6 ». Remplace « 7 sur 65 lignes », le « jusqu'au coup 7 » et la courbe des chances. Pas de score en victoires : sur 20 à 60 parties il change au hasard (mesuré).
+La page Ouvertures liste les ouvertures qu'on me joue, triées par fréquence : l'échiquier, le nom, mes parties, et une barre qui se remplit de vert quand j'apprends. Ni légende, ni score, ni bouton. La même barre sert sur chaque variante.
 Une ouverture douteuse s'apprend par sa réfutation, pour la punir plus fort.
 
 ## À toi de jouer (les ouvertures)
@@ -102,6 +102,7 @@ Une ouverture douteuse s'apprend par sa réfutation, pour la punir plus fort.
 Pour une ouverture traitée à fond (le Gambit Dame accepté, puis le Gambit Dame refusé).
 
 - **Des idées, pas des lignes à réciter.** L'ouverture est rangée en quelques idées (« Son fou quitte c8 : Qb3 »). La même idée sert contre plusieurs 3es coups ; chaque ligne en montre une. La page de l'ouverture reste rangée par coup adverse : l'échiquier est toujours le menu.
+- **Toucher une variante la lance.** Pas de bouton « jouer » en plus (refusé le 27 décembre 2026) : la rangée entière lance la leçon suivante, la flèche à droite montre les lignes. Sur une rangée : le nom, ce que j'en tire, la fréquence, la barre. Le reste se découvre en jouant.
 - **L'app sait quoi faire ensuite.** Un seul bouton, « Continuer » : revoir ce qui est dû, apprendre la ligne suivante, reconnaître l'idée, passer à la suivante. On ne quitte pas l'ouverture.
 - **Reconnaître l'idée.** Après les lignes d'une idée, quelques positions où elle marche, et au moins une où elle échoue. L'app rappelle ce que j'y ai joué en partie.
 - **Je rejoue tout, à chaque fois.** Chaque ligne se joue à la main depuis le coup 1, en leçon comme de mémoire : c'est la répétition qui imprime le début. Rien ne défile tout seul. Là où je sais déjà, il répond du tac au tac.
@@ -116,7 +117,7 @@ Pour une ouverture traitée à fond (le Gambit Dame accepté, puis le Gambit Dam
 
 ## Après la ligne
 
-- **Et s'il dévie ?** Une ligne sue sans faute est suivie de deux écarts au plus : les coups qu'on joue vraiment à cet endroit (au moins 5 % des joueurs de mon niveau, ou déjà vus dans mes parties), avec leur fréquence. L'échiquier revient au moment où il s'écarte, il joue, je réponds. L'écart reste dans la variante que j'apprends : « et s'il joue …c6 ? » au milieu du Gambit Dame refusé, c'est une autre leçon. Un écart déjà posé laisse la place aux autres. Découvrir une position ici ne la compte pas comme apprise. Pas en révision : elle doit rester courte.
+- **Et s'il dévie ?** Une ligne sue sans faute est suivie de deux vraies variantes au plus : les endroits, après mon 3e coup, où une autre ligne de la même idée se sépare de celle-ci. D'abord ce qu'on me joue le plus, puis le plus tard dans la ligne. Il dévie, je réponds, et la partie continue jusqu'à cinq de mes coups ; un coup que je n'ai jamais appris est montré, pas demandé. L'écart reste dans la variante que j'apprends : « et s'il joue …c6 ? » au milieu du Gambit Dame refusé, c'est une autre leçon. Un écart déjà posé laisse la place aux autres. Découvrir une position ici ne la compte pas comme apprise. Pas en révision : elle doit rester courte.
 - **Jouer la suite.** Depuis la dernière position, dix coups contre mon niveau, sans aide, puis mes chances au départ et à l'arrivée. Mesuré en décembre 2026 : c'est après le 9e coup que je perds plus que mes adversaires, là où les lignes s'arrêtent. Remplace « Voir la ligne » à la fin d'une ligne.
 - **La révision ne souffle pas.** Les lignes viennent dans le désordre, et le nom n'apparaît qu'une fois que les coups joués ne laissent plus de doute.
 

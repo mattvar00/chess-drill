@@ -3,7 +3,7 @@
  * - la liste : cinq positions où tes ouvertures dérapent, puis tes ouvertures (position habituelle, courbe moyenne, chances à la sortie) ;
  * - la page d'une ouverture : le film du dernier dérapage, cinq positions à jouer, les autres films, puis ses lignes, une partie, tes parties.
  */
-import { mainLines, registerFamilies, slipPlan, strip } from './trunk';
+import { mainLines, registerFamilies, knownBar, slipPlan } from './trunk';
 import { filOf } from '../core/trunk';
 import { refBranch } from '../core/drill';
 import { isEarly, meanCurve, usualFen, usualSlip } from '../core/early';
@@ -86,8 +86,8 @@ export function viewOpeningList(root: HTMLElement) {
     const mine = rows.filter(r => r.b.side === side).sort((a, c) => c.gs.length - a.gs.length), total = mine.reduce((a, r) => a + r.gs.length, 0), few = Math.max(5, Math.ceil(total / 30));
     const main = mine.filter(r => r.gs.length >= few), rare = mine.filter(r => r.gs.length < few);
     const row = (r: Row) => { const M = mainLines(familySystems(r.s.id).map(x => x.id));
-      return `<a class="op-row" href="#/o/${r.s.id}">${thumb(r)}<span class="op-t"><b>${esc(famName(r.s))}</b><small>${plural(r.gs.length, 'partie')}</small>${M.length ? strip(M) : ''}</span>${M.length ? `<span class="op-p"><b>${M.filter(m => m.ok).length}</b><small>sur ${M.length}</small></span>` : ''}</a>`; };
-    $('#rpBody', root).innerHTML = `<p class="strip-l"><i class="k"></i>ligne principale sue<i></i>à apprendre</p><div class="surf rp-card">${main.map(row).join('')}</div>
+      return `<a class="op-row" href="#/o/${r.s.id}">${thumb(r)}<span class="op-t"><b>${esc(famName(r.s))}</b><small>${plural(r.gs.length, 'partie')}</small>${M.length ? knownBar(M.filter(m => m.ok).length, M.length) : ''}</span></a>`; };
+    $('#rpBody', root).innerHTML = `<div class="surf rp-card">${main.map(row).join('')}</div>
       ${rare.length ? `<details class="rp-rare"><summary><span>Plus rares</span><small>${plural(rare.length, 'ouverture')}</small>${icon('chev', 'chev')}</summary>
         <div class="surf rp-card">${rare.map(r => `<a class="rp-mini" href="#/o/${r.s.id}"><b>${esc(famName(r.s))}</b><small>${r.gs.length ? plural(r.gs.length, 'partie') : 'pas encore jouée'}</small>${icon('chev', 'chev')}</a>`).join('')}</div></details>` : ''}`;
     root.querySelectorAll<HTMLButtonElement>('#rpSide button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.side === side)));

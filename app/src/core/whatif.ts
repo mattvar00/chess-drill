@@ -1,8 +1,8 @@
 /**
- * « Et s'il joue autre chose ? » : les coups qu'on joue vraiment à la place de celui de la ligne, dans la même ouverture,
- * et auxquels le cours répond. La fréquence vient des parties de ton niveau, le compte de tes propres parties.
+ * « Et s'il dévie ? » : les autres lignes de la même idée, là où elles se séparent de celle que tu viens de jouer.
+ * La fréquence vient des parties de ton niveau, le compte de tes propres parties.
  */
-import { edgesOf, cardById, playable, type TrunkCard, type Variant, type Via } from './trunk';
+import { playable, weightOf, type TrunkCard, type Variant, type Via } from './trunk';
 import { Chess, fenKey, tryMove, uciOf } from './chess';
 
 export interface WhatIf {
@@ -11,37 +11,37 @@ export interface WhatIf {
   uci: string; san: string;
   /** Part des parties de ton niveau où il joue ce coup, en %. */
   f: number;
-  weak: boolean;
   /** La position qui en sort, avec ta réponse du cours. */
   card: TrunkCard;
   /** Tes parties qui sont passées par là. */
   met: number;
+  /** La ligne sur laquelle la partie continue, et ses positions d'après (quatre au plus). */
+  line?: string; rest?: { card: TrunkCard; via: Via }[];
   /** Une position à reconnaître : ses coups depuis le début (le dernier est le sien), et les coups tentants qui échouent. */
   sans?: string[]; non?: Record<string, string>; mine?: string;
 }
-/** Sous cette part, et jamais vu dans tes parties, un coup est une curiosité. */
-const RARE = 5;
 /** Une position reconnue sans rejouer la partie : les mêmes coups blancs et les mêmes coups noirs, dans n'importe quel ordre. */
 const bag = (sans: string[]): string => { const m = sans.map(s => s.replace(/[+#]/g, '')); return [m.filter((_, i) => i % 2 === 0).sort().join(' '), m.filter((_, i) => i % 2).sort().join(' ')].join('|'); };
 
+/** Un écart tombe après ton 3e coup au moins : avant, c'est une autre ouverture, pas une surprise dans celle-ci. */
+const DEEP = 3;
 /**
- * Les écarts possibles d'une ligne, du plus utile au moins utile. Un écart déjà posé passe après ceux qui ne l'ont jamais été ;
- * `within` : les positions de la variante que tu apprends ; un écart qui en sort est une autre leçon, pas une question ici.
- * À égalité, on préfère tard dans la ligne, souvent joué, déjà rencontré, et une réponse différente de celle de la ligne.
+ * Les vraies variantes d'une ligne : les endroits où une autre ligne de la même idée s'en sépare, plus loin dans les coups. Il y joue
+ * autre chose, et la partie continue sur cette autre ligne (`rest`). D'abord ce qu'on te joue le plus et ce que tu as déjà rencontré,
+ * à égalité le plus tard dans la ligne ; un écart déjà posé passe après les autres.
  */
-export function whatIfs(path: TrunkCard[], opp: (Via | undefined)[], ids: string[], games: string[][], asked: Record<string, number> = {}, within?: Set<string>): WhatIf[] {
-  const out: (WhatIf & { score: number })[] = [], sans: string[] = [], seen = new Set(path.map(c => c.id));
-  path.forEach((c, at) => {
-    if (opp[at]) sans.push(opp[at]!.san); sans.push(c.san);
-    const next = path[at + 1], known = cardById(c.id); if (!next || !known) return;
-    for (const e of edgesOf(known)) {
-      if (seen.has(e.to.id) || !ids.includes(e.to.sys) || !e.to.idea || (within && !within.has(e.to.id)) || out.some(x => x.card.id === e.to.id)) continue;
-      const key = bag([...sans, e.san]), n = sans.length + 1, met = games.filter(g => g.length >= n && bag(g.slice(0, n)) === key).length;
-      if (e.f < RARE && !met) continue;
-      out.push({ at, uci: e.uci, san: e.san, f: e.f, weak: e.via?.q === 'weak', card: e.to, met, score: at / path.length + e.f / 100 + Math.min(met, 6) / 4 - (e.to.uci === next.uci ? 0.8 : 0) });
-    }
-  });
-  return out.sort((a, b) => (asked[a.card.id] ?? 0) - (asked[b.card.id] ?? 0) || b.score - a.score);
+export function whatIfs(line: string, v: Variant, all: Variant[], ids: string[], games: string[][], asked: Record<string, number> = {}): WhatIf[] {
+  const me = v.lines.find(l => l.line === line), A = me && playable(me); if (!me || !A) return [];
+  const others = new Set(all.filter(o => o !== v).flatMap(o => o.lines.flatMap(l => l.ids))), own = A.path.findIndex(c => !others.has(c.id)), from = Math.max(DEEP, own);
+  const G = new Map<string, { at: number; w: number; best: number; line: string }>();
+  if (own >= 0) for (const s of v.lines) { if (s === me) continue; let k = 0; while (k < A.path.length && s.ids[k] === A.path[k].id) k++;
+    if (k < from || k >= A.path.length || k >= s.ids.length) continue;
+    const w = s.rare ? 0 : weightOf(ids, s.line), g = G.get(s.ids[k]); if (!g) G.set(s.ids[k], { at: k - 1, w, best: w, line: s.line }); else { g.w += w; if (w > g.best) { g.best = w; g.line = s.line; } } }
+  const mine = weightOf(ids, line), out = [...G.entries()].flatMap(([id, g]) => { const s = v.lines.find(l => l.line === g.line)!, B = playable(s), k = g.at + 1, o = B?.opp[k]; if (!B || !o || o.uci === A.opp[k]?.uci || !B.path[k]?.idea) return [];
+    const sans: string[] = []; for (let i = 0; i <= g.at; i++) { if (A.opp[i]) sans.push(A.opp[i]!.san); sans.push(A.path[i].san); }
+    const key = bag([...sans, o.san]), n = sans.length + 1, met = games.filter(x => x.length >= n && bag(x.slice(0, n)) === key).length;
+    return [{ at: g.at, uci: o.uci, san: o.san, f: o.f, card: B.path[k], met, line: s.line, rest: B.path.slice(k + 1, k + 5).map((card, i) => ({ card, via: B.opp[k + 1 + i]! })), score: g.at / A.path.length + g.w / (g.w + mine + 1e-9) + Math.min(met, 6) / 4, id }]; });
+  return out.sort((a, b) => (asked[a.id] ?? 0) - (asked[b.id] ?? 0) || b.score - a.score).map(({ score, id, ...w }) => { void score; void id; return w; });
 }
 
 /** Une partie, pour y chercher une position : ses coups et sa date en secondes. */
@@ -57,6 +57,6 @@ export function essaysOf(v: Variant, all: Variant[], games: Seen[]): WhatIf[] {
     const card = cards.get(fenKey(g.fen())); if (!card || !last) return [];
     const key = bag(sans), n = sans.length, here = games.filter(x => x.sans.length > n && bag(x.sans.slice(0, n)) === key), bare = (s: string) => s.replace(/[+#]/g, '');
     const off = here.filter(x => bare(x.sans[n]) !== bare(card.san)).sort((a, b) => b.t - a.t)[0];
-    return [{ at: 0, uci: uciOf(last), san: last.san, f: 0, weak: false, card, met: here.length, sans, non: e.non,
+    return [{ at: 0, uci: uciOf(last), san: last.san, f: 0, card, met: here.length, sans, non: e.non,
       ...(off ? { mine: `${Math.floor(n / 2) + 1}.${off.sans[n]}, le ${new Date(off.t * 1000).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}` } : {}) }]; });
 }

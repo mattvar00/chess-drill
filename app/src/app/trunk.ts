@@ -5,7 +5,7 @@
  * Une ligne se joue toujours en entier, depuis le coup 1.
  */
 import { Chess, tryMove, uciOf, uciToObj, type Move } from '../core/chess';
-import { cardById, cardStatus, courseLines, filOf, linesToReview, openingLines, pathTo, playable, reviewCard, shouldReschedule, stateById, statusOfLine, trunkOf, trunkOk, valuesOf, variantsOf, weightOf, betterShare, type LineStatus, type OpeningLine, type TrunkCard, type Variant, type Via, evalAt, slipBetween, type LineValue, type Slip, type SlipKind } from '../core/trunk';
+import { cardById, cardStatus, courseLines, filOf, linesToReview, openingLines, pathTo, playable, reviewCard, shouldReschedule, stateById, statusOfLine, trunkOf, trunkOk, valuesOf, variantsOf, type LineStatus, type OpeningLine, type TrunkCard, type Variant, type Via, evalAt, slipBetween, type LineValue, type Slip, type SlipKind } from '../core/trunk';
 import type { PosState, System } from '../core/types';
 import { Board, miniFen } from '../ui/board';
 import { $, esc, icon, plural } from '../ui/dom';
@@ -104,11 +104,11 @@ const SLIP: Record<SlipKind, [string, string]> = { inacc: ['une imprécision', '
 const slipSign = (k: SlipKind) => `<span class="cls c-${k}"><i>${SLIP[k][1]}</i></span>`;
 const roleOf = (x: LineValue) => (x.role === 'punish' && x.slip?.k === 'inacc' ? 'Imprécision' : ROLE[x.role]);
 /** Où tu en es, idée par idée : la ligne principale de chacune est-elle sue ? (Une idée sans ligne principale compte par sa première réfutation.) */
-export function mainLines(ids: string[]): { ok: boolean; w: number }[] {
-  return variantsOf(ids).filter(v => v.idea).map(v => ({ ok: statusL(v.lines[0]) !== 'new', w: v.lines.reduce((a, l) => a + weightOf(ids, l.line), 0) }));
+export function mainLines(ids: string[]): { ok: boolean }[] {
+  return variantsOf(ids).filter(v => v.idea).map(v => ({ ok: statusL(v.lines[0]) !== 'new' }));
 }
-/** Une case par idée, aussi large qu'elle est fréquente, verte quand sa ligne principale est sue. */
-export const strip = (M: { ok: boolean; w: number }[]): string => `<span class="strip" aria-hidden="true">${M.map(m => `<i${m.ok ? ' class="k"' : ''} style="flex-grow:${Math.max(.06, m.w).toFixed(3)}"></i>`).join('')}</span>`;
+/** Ce que tu sais, en une barre qui se remplit de vert : la même sur la liste des ouvertures et sur chaque variante. */
+export const knownBar = (done: number, total: number): string => `<span class="obar" role="img" aria-label="${done} sur ${total}"><i style="--w:${total ? Math.round(100 * done / total) : 0}%"></i></span>`;
 /** « 1 partie sur 4 » : une part lue comme on la dit. */
 const oneIn = (part: number) => (part >= 67 ? 'Presque toujours' : part >= 40 ? '1 partie sur 2' : `1 partie sur ${Math.round(100 / part)}`);
 /* ---------- la page d'une ouverture : ses variantes, et dans chacune ses lignes ---------- */
@@ -124,23 +124,19 @@ const PILL = { new: ['À apprendre', 'new'], done: ['Apprise', 'ok'], due: ['À 
  */
 function viewThread(root: HTMLElement, ids: string[]) {
   const V = variantsOf(ids).filter(v => v.idea), base = V.flatMap(v => v.lines).filter(l => !l.rare), p = { ...progress(ids), done: base.filter(l => statusL(l) !== 'new').length, total: base.length }, self = `#/o/${ids[0]}?v=lignes`, here = encodeURIComponent(self), step = nextStep(ids, self), side = BR[V[0].lines[0].line].bloc.side;
-  const on = step ? V.findIndex((v, i) => (nextNew(v.lines) || !essayDone(ids[0], i)) && step.sub.startsWith(v.name)) : -1, all = variantsOf(ids);
+  const all = variantsOf(ids);
   const key = (v: Variant) => { const w = essaysOf(v, all, [])[0]; if (!w) return ''; const g = new Chess(); for (const m of w.sans!) tryMove(g, m); tryMove(g, uciToObj(w.card.uci)); return miniFen(g.fen(), side).replace(/class="mini( cthumb)?"/, 'class="mini cthumb"'); };
-  // une ligne déjà rencontrée : tes parties passées par la première position qu'elle ne partage avec aucune autre
-  const uses = new Map<string, number>(); for (const l of all.flatMap(v => v.lines)) for (const id of l.ids) uses.set(id, (uses.get(id) ?? 0) + 1);
-  const lived = (l: OpeningLine) => { const id = l.ids.find(x => uses.get(x) === 1); return id ? played().get(id)?.length ?? 0 : 0; };
-  const val = valuesOf(ids), M = mainLines(ids), better = Math.round(10 * betterShare(ids));
-  const row = (l: OpeningLine) => { const s = statusL(l), [label, cls] = PILL[s], x = val.get(l.line)!, n = lived(l), br = BR[l.line].br;
-    const sub = [s === 'due' ? 'À revoir' : '', n ? `Vue ${n} fois en partie` : ''].filter(Boolean).join(', '), err = x.slip ? `${slipSign(x.slip.k)} ${esc(numbered(x.slip.at, br.moves[x.slip.at].san))}` : '';
-    return `<a class="ov-line" href="#/seance?l=${l.line}&r=${here}"><span class="ov-m s-${cls}" aria-hidden="true">${s === 'new' ? '' : icon(s === 'done' ? 'check' : 'refresh')}</span><span class="ov-t"><b>${tight(esc(br.titre))}</b>${err ? `<small class="err">${err}</small>` : ''}${sub ? `<small>${tight(esc(sub))}</small>` : ''}</span><span class="gcol">${gainTag(x.gain)}<small>${pawns(x.e)}</small></span><span class="sr">${label}</span></a>`; };
-  const part = (name: string, L: OpeningLine[]) => (L.length ? `<h3 class="fil-h">${name}</h3>${L.map(row).join('')}` : '');
-  const idea = (v: Variant, i: number) => { const L = v.lines.filter(l => !l.rare), X = v.lines.filter(l => l.rare), of = (r: string) => L.filter(l => val.get(l.line)!.role === r), ok = essayDone(ids[0], i), P = of('punish'), done = L.filter(l => statusL(l) !== 'new').length;
-    return `<details class="ov fil"${i === on ? ' open' : ''}><summary>${key(v)}<span class="rp-body"><b>${tight(esc(v.name))}${v.slip ? ` ${slipSign(v.slip.k)}` : ''}</b><small>${tight(esc(v.moves))}</small><small class="fil-n">${[v.idea!.part ? oneIn(v.idea!.part) : '', done ? `${done} sur ${plural(L.length, 'ligne')}` : plural(L.length, 'ligne')].filter(Boolean).join(', ')}</small></span>${gainTag(val.get(L[0].line)!.gain)}<span class="ov-c" aria-hidden="true">${icon('chev')}</span></summary>
-      <div class="ov-lines"><p class="fil-i">${tight(esc(v.idea!.idee))}</p>${part('Ligne principale', of('main'))}${part('Quand il se trompe', P)}${part('Ses autres coups', of('side'))}
-        <h3 class="fil-h">Pour finir</h3><a class="ov-line fil-e" href="#/seance?e=${ids[0]}&v=${i}&r=${here}"><span class="ov-m s-${ok ? 'ok' : 'new'}" aria-hidden="true">${ok ? icon('check') : ''}</span><span class="ov-t"><b>Reconnaître l'idée</b><small>${plural(v.idea!.essais.length, 'position')} mélangées</small></span></a>${X.length ? `<details class="fil-x"><summary>${plural(X.length, 'ligne rare', 'lignes rares')}<span class="ov-c" aria-hidden="true">${icon('chev')}</span></summary>${X.map(row).join('')}</details>` : ''}</div></details>`; };
+  const val = valuesOf(ids), M = mainLines(ids);
+  const row = (l: OpeningLine) => { const s = statusL(l), [label, cls] = PILL[s], x = val.get(l.line)!, br = BR[l.line].br;
+    const sub = x.slip ? `${slipSign(x.slip.k)} ${esc(numbered(x.slip.at, br.moves[x.slip.at].san))}` : x.role === 'main' ? 'Ligne principale' : '';
+    return `<a class="ov-line" href="#/seance?l=${l.line}&r=${here}"><span class="ov-m s-${cls}" aria-hidden="true">${s === 'new' ? '' : icon(s === 'done' ? 'check' : 'refresh')}</span><span class="ov-t"><b>${tight(esc(br.titre))}</b>${sub ? `<small${x.slip ? ' class="err"' : ''}>${sub}</small>` : ''}</span>${gainTag(x.gain)}<span class="sr">${label}</span></a>`; };
+  // toucher la variante la lance ; la flèche à droite montre ses lignes
+  const idea = (v: Variant, i: number) => { const L = v.lines.filter(l => !l.rare), X = v.lines.filter(l => l.rare), ok = essayDone(ids[0], i), done = L.filter(l => statusL(l) !== 'new').length, next = nextNew(L);
+    const href = next || ok ? `#/seance?l=${(next ?? L[0]).line}&r=${here}` : `#/seance?e=${ids[0]}&v=${i}&r=${here}`;
+    return `<details class="ov fil"><summary aria-label="Les lignes : ${esc(v.name)}"><a class="fil-a" href="${href}">${key(v)}<span class="rp-body"><b>${tight(esc(v.name))}${v.slip ? ` ${slipSign(v.slip.k)}` : ''}</b><span class="fil-m">${gainTag(val.get(L[0].line)!.gain)}${v.idea!.part ? `<small>${oneIn(v.idea!.part)}</small>` : ''}</span>${knownBar(done, L.length)}</span></a><span class="ov-c" aria-hidden="true">${icon('chev')}</span></summary>
+      <div class="ov-lines"><p class="fil-i">${tight(esc(v.idea!.idee))}</p>${L.map(row).join('')}<a class="ov-line fil-e" href="#/seance?e=${ids[0]}&v=${i}&r=${here}"><span class="ov-m s-${ok ? 'ok' : 'new'}" aria-hidden="true">${ok ? icon('check') : ''}</span><span class="ov-t"><b>Reconnaître l'idée</b></span></a>${X.length ? `<details class="fil-x"><summary>${plural(X.length, 'ligne rare', 'lignes rares')}<span class="ov-c" aria-hidden="true">${icon('chev')}</span></summary>${X.map(row).join('')}</details>` : ''}</div></details>`; };
   const rv = p.review.length, pri = rv ? { href: `#/seance?rv=${ids[0]}&r=${here}`, label: 'Continuer', sub: `D'abord ${plural(rv, 'ligne')} à revoir` } : step ? { ...step, label: 'Continuer', sub: step.label === 'Reconnaître l\'idée' ? `Reconnaître : ${step.sub}` : step.sub } : null;
-  root.innerHTML = `<div class="tlist ol op"><div class="surf op-sum"><div><small>En suivant le cours</small><b>${better >= 10 ? 'Tu es mieux' : better ? `Mieux ${better} fois sur 10` : 'Tu égalises'}</b>${strip(M)}<p class="strip-k">${M.filter(m => m.ok).length} ligne${M.filter(m => m.ok).length > 1 ? 's' : ''} principale${M.filter(m => m.ok).length > 1 ? 's' : ''} sue${M.filter(m => m.ok).length > 1 ? 's' : ''} sur ${M.length}</p></div></div>
-    <h2 class="rp-h">${plural(V.length, 'idée')}<small>${p.done} lignes apprises sur ${p.total}</small></h2><div class="surf rp-card">${V.map(idea).join('')}</div><p class="onote">À droite, ce que Stockfish te donne à la fin de la ligne. Gagnant : +1,5 pion ou plus. Avantage : +0,5. Égalité : autour de zéro.</p></div>
+  root.innerHTML = `<div class="tlist ol op"><h2 class="rp-h">Variantes<small>${M.filter(m => m.ok).length} sur ${M.length}</small></h2><div class="surf rp-card">${V.map(idea).join('')}</div></div>
     <div class="cdock">${pri ? `<a class="btn cside" href="#/arena/${ids[0]}?r=${here}">${icon('rook')}Jouer</a><a class="btn pri cgo" href="${pri.href}"><b>${pri.label}</b><small>${esc(pri.sub)}</small></a>` : `<a class="btn pri cgo" href="#/arena/${ids[0]}?r=${here}"><b>Jouer l'ouverture</b><small>Tout est appris</small></a>`}</div>`;
 }
 export function viewOpening(root: HTMLElement, systems: System[]) {
@@ -208,7 +204,7 @@ function nextStep(ids: string[], back: string, from?: number): { href: string; l
   const V = variantsOf(ids), last = getLS(LASTV + ids[0]), at = from ?? Math.max(0, V.findIndex(v => v.name === last)), r = `r=${encodeURIComponent(back)}`;
   // les lignes rares attendent que toutes les autres soient sues
   for (const rare of [false, true]) for (let k = 0; k < V.length; k++) { const vi = (at + k) % V.length, v = V[vi]; if (!v.idea) continue; const L = v.lines.filter(x => !!x.rare === rare), l = nextNew(L), done = L.filter(x => statusL(x) !== 'new').length;
-    if (l) return { href: `#/seance?l=${l.line}&${r}`, label: k ? 'Idée suivante' : 'Ligne suivante', sub: `${v.name}, ${rare ? 'rare ' : ''}${done + 1} sur ${L.length}` };
+    if (l) return { href: `#/seance?l=${l.line}&${r}`, label: k ? 'Variante suivante' : 'Ligne suivante', sub: `${v.name}, ${rare ? 'rare ' : ''}${done + 1} sur ${L.length}` };
     if (!essayDone(ids[0], vi)) return { href: `#/seance?e=${ids[0]}&v=${vi}&${r}`, label: 'Reconnaître l\'idée', sub: v.name }; }
   return null;
 }
@@ -253,7 +249,7 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
   let si = 0, R: Run, ki = 0, C: TrunkCard, game = new Chess(), last: Move | null = null, marks: boolean[] = [], shownMarks = 0, faults = 0;
   let phase: 'auto' | 'ask' | 'fix' | 'done' = 'auto', tries = 0, hinted = 0, edge: Via | undefined, alive = true, swap = false, praise: { lead: string; idea: string } | null = null;
   /** Les écarts posés après la ligne, celui où l'on est (-1 : dans la ligne), et ce que tu y as répondu. */
-  let ifs: WhatIf[] = [], iq = -1, ifRes: boolean[] = [];
+  let ifs: WhatIf[] = [], iq = -1, ik = 0, ifRes: boolean[] = [];
   /** Une ouverture qui a un fil : la fin d'une ligne mène à l'étape suivante. */
   const thread = () => !!R.v?.idea && mode !== 'review';
   let intro = '';
@@ -308,7 +304,7 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
     if (mode === 'essay') { header('Reconnaître l\'idée', R.v!.name); return; }
     if (mode !== 'review') { const nm = R.line ? BR[R.line].br.nom : undefined, [big, ...rest] = (nm ?? R.fam.name).split(', '), full = rest.join(', '), under = !rest.length ? whole : full.length <= 24 ? full : rest[0], n = R.rank ? ` (${R.rank} sur ${R.total})` : '';
       // le nom d'abord : le compte ne vient que s'il tient sur la même ligne
-      header(big, under[0].toUpperCase() + under.slice(1) + (under.length + n.length <= 24 ? n : '')); return; }
+      header(big, (/^[a-h][1-8]/.test(under) ? under : under[0].toUpperCase() + under.slice(1)) + (under.length + n.length <= 24 ? n : '')); return; }
     let sub = at >= R.path.length ? whole : '';
     if (!sub && at >= 1) { const id = R.path[at - 1].id, fams = scope.review === 'all' || scope.review === 'slips' ? families().filter(f => openingLines(f.ids).some(l => l.ids.includes(id))) : [R.fam];
       if (fams.length === 1) { const vs = variantsOf(R.fam.ids).filter(v => v.lines.some(l => l.ids.includes(id))); sub = vs.length === 1 ? whole : R.fam.name; } }
@@ -350,7 +346,7 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
   /** Note la position (une fois par séance) et l'inscrit sur la frise. Renvoie vrai si la position était nouvelle. */
   function record(ok: boolean): boolean {
     // un écart ne compte que pour une position déjà apprise : le découvrir ici n'est pas l'avoir appris
-    if (iq >= 0) { const s0 = st(C.id); ifRes[iq] = ok; if (s0?.reps && shouldReschedule(s0, ok)) { (store.state.trunk ??= {})[C.id] = reviewCard(s0, ok); save(); syncSoon(); } steps(); return true; }
+    if (iq >= 0) { const s0 = st(C.id); ifRes[iq] = ok && ifRes[iq] !== false; if (s0?.reps && shouldReschedule(s0, ok)) { (store.state.trunk ??= {})[C.id] = reviewCard(s0, ok); save(); syncSoon(); } steps(); return true; }
     marks[ki] = ok; if (!ok) faults++;
     const s0 = st(C.id), wasNew = !s0 || !s0.reps;
     if (!res.has(C.id)) { res.set(C.id, ok); if (shouldReschedule(s0, ok)) { (store.state.trunk ??= {})[C.id] = reviewCard(s0, ok); save(); syncSoon(); } }
@@ -407,7 +403,7 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
     game = new Chess(); last = null; for (let i = 0; i <= at; i++) { const o = R.opp[i]; if (o) tryMove(game, uciToObj(o.uci)); last = tryMove(game, uciToObj(R.path[i].uci)); } board.set(game, R.path[0].side, last, true); gauge(R.path[at].id, 1); }
   /** La ligne est sue : on revient à un moment où il joue souvent autre chose, il le joue, et c'est à toi de répondre. */
   async function askIf(j: number) {
-    phase = 'auto'; iq = j; const w = ifs[j]; tries = 0; hinted = 0; steps(); actions.className = 'actions'; actions.innerHTML = ''; XS.available(false, 'L\'explorateur revient quand c\'est à toi de jouer.');
+    phase = 'auto'; iq = j; ik = 0; const w = ifs[j]; tries = 0; hinted = 0; steps(); actions.className = 'actions'; actions.innerHTML = ''; XS.available(false, 'L\'explorateur revient quand c\'est à toi de jouer.');
     rewind(w.at, w.sans); const n = numbered(game.history().length, w.san), bad = w.sans ? undefined : slipBetween(R.path[w.at]?.id, w.card.id), met = w.met ? `Tu l'as déjà eu ${w.met === 1 ? 'une fois' : `${w.met} fois`}. ` : '';
     if (w.sans) say('you', `<i class="stm ${R.path[0].side}"></i>Il joue ${esc(n)}`, 'Regarde ce qui a changé, et trouve le bon coup.');
     else say('you', `<i class="stm ${R.path[0].side}"></i>Et s'il joue ${esc(n)} ?`, `${met}${w.f ? `${w.f} % des joueurs de ton niveau le jouent ici.` : ''}${bad ? ` ${slipSign(bad.k)} C'est ${SLIP[bad.k][0]}, profites-en.` : ''}`);
@@ -418,8 +414,25 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
   }
   /** Ta réponse à l'écart, et pourquoi. `other` : un autre coup que celui du cours, aussi bon. */
   function ifDone(ok: boolean, other = false) {
+    if (ifs[iq].line) { if (other) { game.undo(); last = tryMove(game, uciToObj(C.uci)); board.set(game, C.side, last, true); } const m = numbered(game.history().length - 1, C.san); praise = { lead: other ? 'Ça se joue aussi' : ok ? `Bien, ${m} !` : m, idea: other ? `Le cours joue ${m}. ${C.idea}` : C.idea }; return void goOn(); }
     phase = 'done'; XS.available(true); const n = numbered(game.history().length - 1, C.san);
     say(ok ? 'ok' : '', other ? 'Ça se joue aussi' : ok ? `Bien, ${esc(n)} !` : esc(n), esc(other ? `Le cours joue ${n}. ${C.idea}` : C.idea) + (ifs[iq].mine ? `</p><p class="why">En partie, tu avais joué ${esc(ifs[iq].mine!.replace(/\.$/, ''))}.` : ''));
+    actions.className = 'actions'; actions.innerHTML = `<button class="btn pri" id="bIf">Continuer</button>`;
+  }
+  /** L'écart continue : il répond, et c'est encore à toi. Un coup que tu n'as jamais appris est montré par la flèche, pas demandé. */
+  async function goOn(): Promise<void> {
+    const w = ifs[iq], s = w.rest?.[ik]; if (!s) return ifEnd(); ik++; phase = 'auto'; XS.available(false, 'L\'explorateur revient quand c\'est à toi de jouer.'); actions.className = 'actions'; actions.innerHTML = '';
+    await wait(500); if (!alive) return;
+    const from = C.id; last = tryMove(game, uciToObj(s.via.uci)); C = s.card; sess.dataset.card = C.id; board.set(game, C.side, last, true); const sl = slipBetween(from, C.id); flag(sl); gauge(C.id, 0); edge = undefined; tries = 0; hinted = 0; phase = 'ask'; XS.available(true);
+    const told = praise, what = sl ? slipText(sl) : `Il joue ${esc(lastNum())}.`; praise = null;
+    if (!st(C.id)?.reps) { showMove(); say('you', `<i class="stm ${C.side}"></i>Joue ${esc(numbered(game.history().length, C.san))}`, `${C.idea ? `${esc(C.idea)}</p><p class="why">` : ''}${what}`); return; }
+    say(told ? 'ok' : 'you', told ? esc(told.lead) : `<i class="stm ${C.side}"></i>À toi`, told ? `${esc(told.idea)}</p><p class="why">${what}` : what); actions.innerHTML = `<button class="btn" id="bHint">${icon('bulb')}Indice</button>`;
+  }
+  /** Le bout de l'écart : ce que tu en tires et le plan, comme à la fin d'une ligne. */
+  function ifEnd() {
+    phase = 'done'; XS.available(true); const w = ifs[iq], br = w.line ? BR[w.line].br : undefined, f = br?.fin, x = w.line ? valuesOf(R.fam.ids).get(w.line) : undefined, whole = !!br && C.id === openingLines(R.fam.ids).find(l => l.line === w.line)?.ids.at(-1);
+    say('ok', `<span>${esc(numbered(w.sans ? 0 : R.path.slice(0, w.at + 1).length * 2 - (C.side === 'w' ? 1 : 0), w.san))}</span>${x ? gainTag(x.gain, x.e) : ''}`, whole && f ? `${esc(f.pourquoi)}</p><p class="why"><b class="plan-t">Ton plan.</b> ${esc(f.plan)}` : esc(praise?.idea || C.idea));
+    if (whole && f?.coups.length) board.plan(f.coups.map(u => ({ from: u.slice(0, 2), to: u.slice(2, 4) }))); praise = null;
     actions.className = 'actions'; actions.innerHTML = `<button class="btn pri" id="bIf">Continuer</button>`;
   }
   /** Après le dernier écart : retour au bout de la ligne. */
@@ -434,7 +447,7 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
   /** La fin d'une ligne : sans faute elle est apprise ; sinon on propose de la refaire. */
   function endRun() {
     phase = 'done'; markActive(); steps(); XS.available(true);
-    const end = R.path[R.path.length - 1], reps = end.reps, n = game.history().length, back2 = iq >= 0; if (mode === 'review') title(R.path.length);
+    const back2 = iq >= 0; if (mode === 'review') title(R.path.length);
     praise = null;
     // la suite : en révision, la ligne suivante de la file ; sinon la prochaine ligne à apprendre de la même variante
     const nl = mode !== 'review' && R.v ? nextNew(R.v.lines) : undefined, step = thread() ? nextStep(R.fam.ids, back, variantsOf(R.fam.ids).indexOf(R.v!)) : null, nx = mode === 'review' ? si < runs.length - 1 : !!nl;
@@ -442,7 +455,7 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
     if (!faults && !back2) { SFX.done(); }
     actions.className = 'actions tduo';
     // la ligne vient d'être sue : les coups qu'on te joue à la place, deux au plus, dans l'ordre de l'échiquier
-    if (!faults && !back2 && mode !== 'review') { ifs = whatIfs(R.path, R.opp, R.fam.ids, store.games.filter(g => g.color === R.path[0].side).map(g => g.sans), asked(), R.v ? new Set(R.v.lines.flatMap(l => l.ids)) : undefined).slice(0, 2).sort((a, b) => a.at - b.at);
+    if (!faults && !back2 && mode !== 'review') { ifs = (R.line && R.v ? whatIfs(R.line, R.v, variantsOf(R.fam.ids), R.fam.ids, store.games.filter(g => g.color === R.path[0].side).map(g => g.sans), asked()) : []).slice(0, 2).sort((a, b) => a.at - b.at);
       if (ifs.length) { steps(); actions.innerHTML = `<button class="btn" id="bSkip">Passer</button><button class="btn pri" id="bIf">Et s'il dévie ?</button>`; return; } }
     const go = (pri: boolean) => step ? `<a class="btn${pri ? ' pri' : ''}" href="${step.href}">${step.label}</a>` : `<button class="btn${pri ? ' pri' : ''}" id="bSeg">${nx ? 'Ligne suivante' : 'Terminer'}</button>`;
     // la partie continue : dix coups contre ton niveau depuis la fin de la ligne
