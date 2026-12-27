@@ -1,6 +1,6 @@
 """L'évaluation de toutes les positions du cours par Stockfish (blancs, centièmes de pion ; 3000 : mat), dans scripts/trunk/valeur.json.
 Ne mesure que ce qui manque, puis remesure plus longtemps autour des coups qui coûtent au moins 3,5 % de chances de gain : le verdict ?! ? ?? en dépend.
-Usage, après build.mjs : python3 scripts/trunk/valeur.py [secondes] && python3 scripts/trunk/roles.py"""
+Usage, après build.mjs : python3 scripts/trunk/valeur.py [secondes], puis miens.py, puis roles.py"""
 import json, sys, os, math, chess, chess.engine
 A = os.path.dirname(os.path.abspath(__file__)); D = A + '/../../src/data/'; OUT = A + '/valeur.json'; sec = float(sys.argv[1]) if len(sys.argv) > 1 else .5
 R = json.load(open(D + 'repertoire.json')); T = json.load(open(D + 'trunk.json')); X = {l['id'] for l in T['lines'] if l.get('x')}; V = json.load(open(OUT)) if os.path.exists(OUT) else {}

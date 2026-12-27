@@ -102,7 +102,7 @@ const ROLE = { main: 'Ligne principale', punish: 'Réfutation', side: 'Autre ré
 /** Les fautes adverses, avec les mots, les signes et les couleurs de l'analyse de tes parties. */
 const SLIP: Record<SlipKind, [string, string]> = { inacc: ['une imprécision', '?!'], mistake: ['une erreur', '?'], blunder: ['une gaffe', '??'] };
 const slipSign = (k: SlipKind) => `<span class="cls c-${k}"><i>${SLIP[k][1]}</i></span>`;
-const roleOf = (x: LineValue) => (x.role === 'punish' && x.slip?.k === 'inacc' ? 'Imprécision punie' : ROLE[x.role]);
+const roleOf = (x: LineValue) => (x.role === 'punish' && x.slip?.k === 'inacc' ? 'Imprécision' : ROLE[x.role]);
 /** Où tu en es, idée par idée : la ligne principale de chacune est-elle sue ? (Une idée sans ligne principale compte par sa première réfutation.) */
 export function mainLines(ids: string[]): { ok: boolean; w: number }[] {
   return variantsOf(ids).filter(v => v.idea).map(v => ({ ok: statusL(v.lines[0]) !== 'new', w: v.lines.reduce((a, l) => a + weightOf(ids, l.line), 0) }));
