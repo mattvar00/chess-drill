@@ -208,6 +208,47 @@ export const filOf = (sys: string[]): Idea[] | null => { const F = sys.flatMap(s
 export const openingLines = (sys: string[]): OpeningLine[] => variantsOf(sys).flatMap(v => v.lines);
 export type LineStatus = 'new' | 'due' | 'done';
 /**
+ * Jusqu'où tu sais, coup par coup : `cells[n]` est la part des parties où, au n-ième coup de la ligne, tu as déjà appris toutes tes
+ * réponses jusque-là (0 à 1). `upto` : le dernier coup que tu sais dans au moins une partie sur deux ; `last` : là où le cours s'arrête.
+ * Chaque ligne pèse la part des parties qui la suivent : à chaque embranchement, la fréquence Lichess de la réponse adverse. Une réponse
+ * absente du relevé y pèse moins de 8 % : on compte 4 ; sans aucun relevé à cet endroit, les réponses se partagent également.
+ * Les coups que le cours ne traite pas n'y sont pas, et les lignes rares non plus.
+ */
+export interface Depth { cells: number[]; upto: number; last: number }
+const LINE_W = new Map<string, Map<string, number>>();
+/** Dans combien d'ouvertures une position apparaît : avant que l'ouverture se sépare des autres, une réponse compte pour sa part de toutes les parties. */
+const IN_SYS = new Map<string, Set<string>>(); for (const l of INDEX) if (!l.x) for (const id of l.ids) { const s = IN_SYS.get(id); if (s) s.add(l.s); else IN_SYS.set(id, new Set([l.s])); }
+const LINE_MOVES = new Map(REPERTOIRE.blocs.flatMap(b => b.systemes.flatMap(s => s.branches.map(x => [x.id, { side: b.side, m: x.moves }] as const))));
+function lineWeights(sys: string[]) {
+  const ck = sys.join(','), hit = LINE_W.get(ck); if (hit) return hit;
+  const w = new Map<string, number>();
+  /** La fréquence (en %) de la réponse adverse qui mène à la k-ième position d'une ligne. */
+  const freq = (l: OpeningLine, k: number): number | undefined => { const c = k ? BY_ID.get(l.ids[k - 1]) : undefined, x = LINE_MOVES.get(l.line); if (!c || !x) return undefined;
+    const u = x.m[2 * k - (x.side === 'w' ? 1 : 0)]?.uci; return edgesOf(c).find(e => e.to.id === l.ids[k])?.f || c.reps.find(r => r.uci === u)?.p || undefined; };
+  const share = (ls: OpeningLine[], k: number, part: number) => {
+    const here = ls.filter(l => l.ids.length <= k), next = new Map<string, OpeningLine[]>();
+    for (const l of ls) if (l.ids.length > k) { const g = next.get(l.ids[k]); if (g) g.push(l); else next.set(l.ids[k], [l]); }
+    if (!next.size) { for (const l of here) w.set(l.line, part / here.length); return; }
+    const G = [...next.values()], outside = k > 0 && [...(IN_SYS.get(ls[0].ids[k - 1]) ?? [])].some(s => !sys.includes(s));
+    if (G.length === 1 && !here.length && !outside) { share(G[0], k + 1, part); return; }
+    const ps = G.map(g => freq(g[0], k)), some = ps.some(p => p);
+    const v = ps.map(p => p ?? (some || outside ? 4 : 1)), stop = here.length ? (some || outside ? 4 : 1) : 0, sum = outside ? 100 : v.reduce((a, b) => a + b, stop);
+    for (const l of here) w.set(l.line, part * stop / sum / here.length);
+    G.forEach((g, i) => share(g, k + 1, part * v[i] / sum));
+  };
+  share(openingLines(sys).filter(l => !l.rare), 0, 1);
+  const tot = [...w.values()].reduce((a, b) => a + b, 0) || 1; for (const [k, x] of w) w.set(k, x / tot);
+  LINE_W.set(ck, w); return w;
+}
+/** `lines` : toutes les lignes de l'ouverture, ou celles d'une idée. `known` : la position a-t-elle déjà été apprise. */
+export function depthOf(sys: string[], lines: OpeningLine[], known: (id: string) => boolean): Depth {
+  const w = lineWeights(sys), on: number[] = [], ok: number[] = []; let tot = 0;
+  for (const l of lines) { const x = w.get(l.line); if (!x || l.rare) continue; tot += x; let good = true; l.ids.forEach((id, k) => { good &&= known(id); on[k] = (on[k] ?? 0) + x; if (good) ok[k] = (ok[k] ?? 0) + x; }); }
+  const n = on.filter(x => x >= tot / 2).length, cells = on.slice(0, n).map((x, k) => (ok[k] ?? 0) / x);
+  let upto = 0; while (upto < n && cells[upto] >= .5) upto++;
+  return { cells, upto, last: n };
+}
+/**
  * Une révision ne se déclenche que sur les positions que tu rencontres vraiment : celles de l'arbre. Les positions plus
  * profondes d'une ligne se rejouent avec elle, mais ne la rendent jamais « à revoir » à elles seules.
  */

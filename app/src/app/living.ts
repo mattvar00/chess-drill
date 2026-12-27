@@ -4,6 +4,7 @@
  * On touche un coup, ou on le joue sur l'échiquier : il se joue, ta réponse du cours suit, et la liste change. « Apprendre » suit
  * l'endroit où tu es. Rien n'est dessiné sur l'échiquier : une position se lit mieux nue.
  */
+import { tight } from '../ui/coach';
 import { Chess, fenKey, tryMove, uciOf, uciToObj, type Move } from '../core/chess';
 import { courseAt, filOf, openingLines, type OpeningLine } from '../core/trunk';
 import { chapParts, lineTitle } from '../core/names';
@@ -84,7 +85,7 @@ export function mountLiving(root: HTMLElement, o: LivingOpts): () => void {
     $('#lvh', root).innerHTML = `${back}<h2>${last ? `Après ${esc(num(moves.length - 1, last.san))}` : 'Au premier coup'}${R.length ? ', il joue' : ''}</h2>${n ? `<small>${plural(n, 'partie')}</small>` : ''}`;
     $('#lvr', root).innerHTML = R.length ? shown.map(r => { const k = known(r.lines), t = r.lines.length, el = t ? null : elsewhere(g, r.uci), nm = el ? el.name : clean(nameOf(r));
       const did = !t ? '' : t === 1 ? k ? 'Apprise' : 'À apprendre' : k === t ? `${t} lignes apprises` : k ? `${k} sur ${t} lignes apprises` : `${t} lignes à apprendre`;
-      return `<button type="button" class="lv-r${t || el ? '' : ' out'}" ${el ? `data-o="${el.url}"` : `data-u="${r.uci}"`}><b class="lv-m">${esc(num(moves.length, r.san))}</b><span class="lv-n">${nm ? `<span>${esc(nm)}</span>` : ''}<small>${did || (el ? 'Une autre de tes ouvertures' : 'Pas dans ton cours')}</small></span><span class="lv-c">${r.n ? `${r.n} fois` : 'jamais vu'}</span></button>`; }).join('')
+      return `<button type="button" class="lv-r${t || el ? '' : ' out'}" ${el ? `data-o="${el.url}"` : `data-u="${r.uci}"`}><b class="lv-m">${esc(num(moves.length, r.san))}</b><span class="lv-n">${nm ? `<span>${tight(esc(nm))}</span>` : ''}<small>${did || (el ? 'Une autre de tes ouvertures' : 'Pas dans ton cours')}</small></span><span class="lv-c">${r.n ? `${r.n} fois` : 'jamais vu'}</span></button>`; }).join('')
       : `<p class="lv-end">${here.length ? '' : 'Fin de ce que ton cours prévoit ici.'}</p>`;
     // apprendre là où tu es : la première ligne pas encore sue parmi celles qui passent par ici, la plus rencontrée d'abord
     const lines = here.length ? here : linesHere(), l = lines.find(x => lineStatus(x) === 'new') ?? lines.find(x => lineStatus(x) === 'due') ?? lines[0], s = l && lineStatus(l);

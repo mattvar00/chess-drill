@@ -60,7 +60,7 @@ Voir, jouer, retrouver. Un seul écran d'exercice pour toute l'app.
 - Il s'ouvre sur le film de ma dernière partie, joué tout seul dans sa carte, sans bouton, une seule fois par partie ; ensuite la carte reste sur la question, puis sur le bon coup une fois que j'ai répondu (la toucher l'ouvre en grand) : la partie défile, tout ralentit sur le coup qui a compté, puis on rembobine et c'est à moi. À la fin, un seul bouton jaune au plus : « Finis-la » si je gagnais. Les moments clés des autres parties s'ouvrent en touchant leur courbe.
 - Une partie se reconnaît à sa courbe de chances, un moment à sa scène rejouée (mon coup, sa réponse, le bon coup), une ouverture à son échiquier. On montre avant d'écrire.
 
-La page Ouvertures liste les ouvertures qu'on me joue, triées par fréquence, avec la courbe moyenne de mes chances et où j'en suis après 12 coups. Pas de score en victoires : sur 20 à 60 parties il change au hasard (mesuré), les chances à la sortie se répètent.
+La page Ouvertures liste les ouvertures qu'on me joue, triées par fréquence, avec **jusqu'où je sais** : une case par coup, verte si je connais ma réponse, plus pâle si on m'y surprend souvent, et le dernier coup que je sais dans au moins une partie sur deux. Chaque ligne y pèse la part des parties qui la suivent. Une position compte si je l'ai apprise, ou bien jouée deux fois en partie. Remplace « 7 sur 65 lignes » et la courbe des chances, qui reste sur la page de l'ouverture. Pas de score en victoires : sur 20 à 60 parties il change au hasard (mesuré).
 Une ouverture douteuse s'apprend par sa réfutation, pour la punir plus fort.
 
 ## À toi de jouer (les ouvertures)
@@ -107,6 +107,7 @@ Pour une ouverture traitée à fond (le Gambit Dame accepté, puis le Gambit Dam
 - **Je rejoue tout, à chaque fois.** Chaque ligne se joue à la main depuis le coup 1, en leçon comme de mémoire : c'est la répétition qui imprime le début. Rien ne défile tout seul. Là où je sais déjà, il répond du tac au tac.
 - Large et profond : une réponse à chaque coup courant (environ 10 % à cet endroit), et plus loin sur les plus joués.
 - **La théorie choisit le coup, la fréquence choisit l'ordre.** Mon coup est celui de la théorie ou la réfutation connue, vérifié au moteur, avec sa raison. Les parties réelles (Lichess, mon niveau) disent seulement par quoi commencer ; Maia ne sert qu'à deviner quand elles manquent. Une ligne rare vient après toutes les autres, repliée, hors du total.
+- **La même bande partout** : la liste, l'ouverture, chaque idée. Une ligne déjà rencontrée dit « Vue 3 fois dans tes parties ».
 - **Pourquoi ici et pas là.** Quand un coup gagne dans une position et échoue dans sa voisine, les deux sont posées côte à côte (« Reconnaître l'idée »).
 
 ## Après la ligne

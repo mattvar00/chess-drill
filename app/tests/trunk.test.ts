@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { Chess } from 'chess.js';
 import rep from '../src/data/repertoire.json';
-import { variantsOf, openingLines, statusOfLine, linesToReview, playable, stateById, courseLines, tree, cardById, kidsOf, pathTo, edgesOf, linesOf, shouldReschedule, trunk, trunkOf, trunkOk, TRUNK_MIN, cardState, cardStatus, reviewCard } from '../src/core/trunk';
+import { variantsOf, openingLines, statusOfLine, linesToReview, playable, stateById, courseLines, tree, cardById, kidsOf, pathTo, edgesOf, linesOf, shouldReschedule, trunk, trunkOf, trunkOk, TRUNK_MIN, cardState, cardStatus, reviewCard, depthOf } from '../src/core/trunk';
 import type { PosState } from '../src/core/types';
 import type { Repertoire } from '../src/core/types';
 
@@ -119,5 +119,18 @@ describe('la progression survit au rangement du cours', () => {
   it('chaque position garde la ligne qui lui prête sa progression (scripts/trunk/owner.json)', async () => {
     const own = (await import('../scripts/trunk/owner.json')).default as Record<string, string>;
     for (const c of tree()) if (own[c.id]) expect(c.line, c.san).toBe(own[c.id]);
+  });
+});
+
+describe('jusqu\'où tu sais', () => {
+  const sys = ['B2', 'B8', 'B9'], L = openingLines(sys);
+  it('rien d\'appris : la bande est vide ; tout appris : elle est pleine', () => {
+    const none = depthOf(sys, L, () => false), all = depthOf(sys, L, () => true);
+    expect(none.upto).toBe(0); expect(none.cells.every(c => c === 0)).toBe(true);
+    expect(all.upto).toBe(all.last); expect(all.cells.every(c => Math.abs(c - 1) < 1e-9)).toBe(true);
+  });
+  it('la bande ne remonte jamais avant une ligne apprise, et une idée fréquente pèse plus qu\'une rare', () => {
+    const V = variantsOf(sys), first = new Set(V[0].lines.flatMap(l => l.ids)), rare = new Set(V[V.length - 1].lines.flatMap(l => l.ids)), at = (s: Set<string>) => depthOf(sys, L, id => s.has(id)).cells[6];
+    expect(at(first)).toBeGreaterThan(at(rare));
   });
 });

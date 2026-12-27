@@ -5,7 +5,7 @@
  * Une ligne se joue toujours en entier, depuis le coup 1.
  */
 import { Chess, tryMove, uciOf, uciToObj, type Move } from '../core/chess';
-import { cardById, cardStatus, courseLines, filOf, linesToReview, openingLines, pathTo, playable, reviewCard, shouldReschedule, stateById, statusOfLine, trunkOf, trunkOk, variantsOf, type LineStatus, type OpeningLine, type TrunkCard, type Variant, type Via } from '../core/trunk';
+import { cardById, cardStatus, courseLines, depthOf, filOf, linesToReview, openingLines, pathTo, playable, reviewCard, shouldReschedule, stateById, statusOfLine, trunkOf, trunkOk, variantsOf, type Depth, type LineStatus, type OpeningLine, type TrunkCard, type Variant, type Via } from '../core/trunk';
 import type { PosState, System } from '../core/types';
 import { Board, miniFen } from '../ui/board';
 import { $, esc, icon, plural } from '../ui/dom';
@@ -94,11 +94,24 @@ function dock(learn: { sys: string; where: string; rank: number; total: number }
 }
 /** Ce que « Apprendre » lancerait dans une ouverture : sa variante, et le rang de la ligne dans cette variante. `named` : on rappelle le nom de l'ouverture. */
 const learnOf = (f: Family | null, named = true) => { const n = f ? nextIn(f.ids) : null; return f && n ? { sys: f.ids[0], where: named ? (f.name.length + n.v.name.length > 30 ? f.name : `${f.name}, ${n.v.name}`) : n.v.name.length > 30 ? `Ligne ${n.v.lines.indexOf(n.l) + 1} sur ${n.v.lines.length}` : n.v.name, rank: n.v.lines.indexOf(n.l) + 1, total: n.v.lines.length } : null; };
-/** Sous le nom d'une ouverture, dans la liste : « 4 sur 21 lignes ». `null` : elle n'a pas de ligne. */
-export function trunkRow(sysIds: string[]): { text: string; w: number; next: boolean; done: number; total: number } | null {
-  const p = progress(sysIds); if (!p.total) return null;
-  return { text: `${p.done} sur ${plural(p.total, 'ligne')}`, w: Math.round(100 * p.done / p.total), next: !!p.next, done: p.done, total: p.total };
+/**
+ * Une position est à toi si tu l'as apprise ici, ou si tu y as déjà joué le bon coup deux fois en partie sans te tromper la dernière fois.
+ * Sert seulement à montrer jusqu'où tu sais : l'app te fera quand même apprendre la ligne.
+ */
+function mastered(ids: string[]): (id: string) => boolean {
+  const from = new Set(openingLines(ids).filter(l => statusL(l) !== 'new').flatMap(l => l.ids)), G = played();
+  return id => from.has(id) || !!st(id)?.reps || (e => !!e && e.length > 1 && e[e.length - 1].ok && e.filter(x => x.ok).length > 1)(G.get(id));
 }
+/**
+ * Jusqu'où tu sais, en une bande : une case par coup, verte si tu connais ta réponse, plus pâle si on t'y surprend souvent.
+ * Le même objet partout : la liste des ouvertures, la page d'une ouverture, chacune de ses idées.
+ */
+export function strip(d: Depth, big = false): string {
+  return `<span class="strip${big ? ' big' : ''}" role="img" aria-label="Tu sais jusqu'au coup ${d.upto}, le cours va jusqu'au coup ${d.last}">${d.cells.map((c, i) => `<i${c >= .5 ? ' class="k"' : ''} style="--g:${Math.round(100 * c)}%">${big ? `<em>${i + 1}</em>` : ''}</i>`).join('')}</span>`;
+}
+export const depthFor = (ids: string[], lines = openingLines(ids)): Depth => depthOf(ids, lines, mastered(ids));
+/** « 1 partie sur 4 » : une part lue comme on la dit. */
+const oneIn = (part: number) => (part >= 67 ? 'Presque toujours' : part >= 40 ? '1 partie sur 2' : `1 partie sur ${Math.round(100 / part)}`);
 /* ---------- la page d'une ouverture : ses variantes, et dans chacune ses lignes ---------- */
 
 const PILL = { new: ['À apprendre', 'new'], done: ['Apprise', 'ok'], due: ['À revoir', 'due'] } as const;
@@ -114,15 +127,19 @@ function viewThread(root: HTMLElement, ids: string[]) {
   const V = variantsOf(ids).filter(v => v.idea), base = V.flatMap(v => v.lines).filter(l => !l.rare), p = { ...progress(ids), done: base.filter(l => statusL(l) !== 'new').length, total: base.length }, self = `#/o/${ids[0]}?v=lignes`, here = encodeURIComponent(self), step = nextStep(ids, self), side = BR[V[0].lines[0].line].bloc.side;
   const on = step ? V.findIndex((v, i) => (nextNew(v.lines) || !essayDone(ids[0], i)) && step.sub.startsWith(v.name)) : -1, all = variantsOf(ids);
   const key = (v: Variant) => { const w = essaysOf(v, all, [])[0]; if (!w) return ''; const g = new Chess(); for (const m of w.sans!) tryMove(g, m); tryMove(g, uciToObj(w.card.uci)); return miniFen(g.fen(), side).replace(/class="mini( cthumb)?"/, 'class="mini cthumb"'); };
+  // une ligne déjà rencontrée : tes parties passées par la première position qu'elle ne partage avec aucune autre
+  const uses = new Map<string, number>(); for (const l of all.flatMap(v => v.lines)) for (const id of l.ids) uses.set(id, (uses.get(id) ?? 0) + 1);
+  const lived = (l: OpeningLine) => { const id = l.ids.find(x => uses.get(x) === 1); return id ? played().get(id)?.length ?? 0 : 0; };
+  const D = depthFor(ids);
   const row = (l: OpeningLine) => { const s = statusL(l), [label, cls] = PILL[s];
-    return `<a class="ov-line" href="#/seance?l=${l.line}&r=${here}"><span class="ov-m s-${cls}" aria-hidden="true">${s === 'new' ? '' : icon(s === 'done' ? 'check' : 'refresh')}</span><span class="ov-t"><b>${tight(esc(BR[l.line].br.titre))}</b></span><span class="${s === 'due' ? `ov-s s-${cls}` : 'sr'}">${label}</span></a>`; };
-  const idea = (v: Variant, i: number) => { const L = v.lines.filter(l => !l.rare), X = v.lines.filter(l => l.rare), done = L.filter(l => statusL(l) !== 'new').length, ok = essayDone(ids[0], i), full = done === L.length && ok;
-    return `<details class="ov fil"${i === on ? ' open' : ''}><summary>${key(v)}<span class="rp-body"><b>${tight(esc(v.name))}</b><small>${tight(esc(v.moves))}${v.idea!.part ? `<span class="fil-n">${v.idea!.part} parties sur 100</span>` : ''}</small><span class="fil-p"><span class="obar${full ? ' good' : ''}" aria-hidden="true"><i style="--w:${Math.round(100 * done / L.length)}%"></i></span><small>${done} sur ${L.length}</small></span></span><span class="ov-c" aria-hidden="true">${icon('chev')}</span></summary>
+    return `<a class="ov-line" href="#/seance?l=${l.line}&r=${here}"><span class="ov-m s-${cls}" aria-hidden="true">${s === 'new' ? '' : icon(s === 'done' ? 'check' : 'refresh')}</span><span class="ov-t"><b>${tight(esc(BR[l.line].br.titre))}</b>${lived(l) ? `<small>Vue ${lived(l)} fois dans tes parties</small>` : ''}</span><span class="${s === 'due' ? `ov-s s-${cls}` : 'sr'}">${label}</span></a>`; };
+  const idea = (v: Variant, i: number) => { const L = v.lines.filter(l => !l.rare), X = v.lines.filter(l => l.rare), d = depthFor(ids, L), ok = essayDone(ids[0], i);
+    return `<details class="ov fil"${i === on ? ' open' : ''}><summary>${key(v)}<span class="rp-body"><b>${tight(esc(v.name))}</b><small>${tight(esc(v.moves))}</small>${strip(d)}${v.idea!.part ? `<small class="fil-n">${oneIn(v.idea!.part)}</small>` : ''}</span><span class="op-p"><small>coup</small><b>${d.upto}</b></span><span class="ov-c" aria-hidden="true">${icon('chev')}</span></summary>
       <div class="ov-lines"><p class="fil-i">${tight(esc(v.idea!.idee))}</p>${L.map(row).join('')}
         <a class="ov-line fil-e" href="#/seance?e=${ids[0]}&v=${i}&r=${here}"><span class="ov-m s-${ok ? 'ok' : 'new'}" aria-hidden="true">${ok ? icon('check') : ''}</span><span class="ov-t"><b>Reconnaître l'idée</b><small>${plural(v.idea!.essais.length, 'position')} mélangées</small></span></a>${X.length ? `<details class="fil-x"><summary>${plural(X.length, 'ligne rare', 'lignes rares')}<span class="ov-c" aria-hidden="true">${icon('chev')}</span></summary>${X.map(row).join('')}</details>` : ''}</div></details>`; };
   const rv = p.review.length, pri = rv ? { href: `#/seance?rv=${ids[0]}&r=${here}`, label: 'Continuer', sub: `D'abord ${plural(rv, 'ligne')} à revoir` } : step ? { ...step, label: 'Continuer', sub: step.label === 'Reconnaître l\'idée' ? `Reconnaître : ${step.sub}` : step.sub } : null;
-  root.innerHTML = `<div class="tlist ol op"><div class="surf op-sum"><div><small>Lignes apprises</small><b>${p.done} sur ${p.total}</b><span class="obar" aria-hidden="true"><i style="--w:${Math.round(100 * p.done / p.total)}%"></i></span></div></div>
-    <h2 class="rp-h">${plural(V.length, 'idée')}<small>chaque ligne en montre une</small></h2><div class="surf rp-card">${V.map(idea).join('')}</div></div>
+  root.innerHTML = `<div class="tlist ol op"><div class="surf op-sum"><div><small>Tu sais quoi répondre</small><b>jusqu'au coup ${D.upto}</b>${strip(D, true)}<p class="strip-k">Une case, un coup. Vert : tu connais ta réponse. Plus c'est pâle, plus on peut te surprendre.</p></div></div>
+    <h2 class="rp-h">${plural(V.length, 'idée')}<small>${p.done} lignes apprises sur ${p.total}</small></h2><div class="surf rp-card">${V.map(idea).join('')}</div><p class="onote">Tes coups : les meilleurs, vérifiés par Stockfish. Les siens : les plus joués à ton niveau.</p></div>
     <div class="cdock">${pri ? `<a class="btn cside" href="#/arena/${ids[0]}?r=${here}">${icon('rook')}Jouer</a><a class="btn pri cgo" href="${pri.href}"><b>${pri.label}</b><small>${esc(pri.sub)}</small></a>` : `<a class="btn pri cgo" href="#/arena/${ids[0]}?r=${here}"><b>Jouer l'ouverture</b><small>Tout est appris</small></a>`}</div>`;
 }
 export function viewOpening(root: HTMLElement, systems: System[]) {
