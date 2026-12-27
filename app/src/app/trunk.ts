@@ -97,7 +97,7 @@ function dock(learn: { sys: string; where: string; rank: number; total: number }
 const learnOf = (f: Family | null, named = true) => { const n = f ? nextIn(f.ids) : null; return f && n ? { sys: f.ids[0], where: named ? (f.name.length + n.v.name.length > 30 ? f.name : `${f.name}, ${n.v.name}`) : n.v.name.length > 30 ? `Ligne ${n.v.lines.indexOf(n.l) + 1} sur ${n.v.lines.length}` : n.v.name, rank: n.v.lines.indexOf(n.l) + 1, total: n.v.lines.length } : null; };
 /** Ce que tu tires d'une ligne, en un mot. */
 const GAIN = { win: ['Gagnant', 'win'], plus: ['Avantage', 'plus'], edge: ['Petit plus', 'edge'], even: ['Égalité', 'even'], less: ['À défendre', 'less'] } as const;
-const gainTag = (g: keyof typeof GAIN, e?: number) => `<span class="gain g-${GAIN[g][1]}">${GAIN[g][0]}${e == null ? '' : ` ${pawns(e)}`}</span>`;
+const gainTag = (g: keyof typeof GAIN, e?: number) => `<span class="gain g-${GAIN[g][1]}">${e != null && e >= 3000 ? 'Mat' : `${GAIN[g][0]}${e == null ? '' : ` ${pawns(e)}`}`}</span>`;
 const ROLE = { main: 'Ligne principale', punish: 'Réfutation', side: 'Autre réponse' } as const;
 /** Les fautes adverses, avec les mots, les signes et les couleurs de l'analyse de tes parties. */
 const SLIP: Record<SlipKind, [string, string]> = { inacc: ['une imprécision', '?!'], mistake: ['une erreur', '?'], blunder: ['une gaffe', '??'] };
@@ -259,7 +259,7 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
   let intro = '';
   /** Ce que vaut la ligne : son rôle et ce que tu en tires. Le coach le dit au départ et à la fin, pas en révision (le nom soufflerait la réponse). */
   const value = () => (R.line && R.v?.idea ? valuesOf(R.fam.ids).get(R.line) : undefined);
-  const roleTags = (role: boolean) => { const x = value(); return x ? `<span class="ctags">${role ? `<span class="gain role">${roleOf(x)}</span>` : ''}${gainTag(x.gain, x.e)}</span>` : ''; };
+  const roleTags = () => { const x = value(); return x ? `<span class="ctags"><span class="gain role">${roleOf(x)}</span>${gainTag(x.gain, x.e)}</span>` : ''; };
   // la leçon : la première fois, l'échiquier montre chaque coup nouveau, et le coach dit pourquoi ; rien n'est noté, puis on rejoue de mémoire
   let guided = false, fresh = new Set<string>();
   const showMove = () => board.demo(C.uci.slice(0, 2), C.uci.slice(2, 4));
@@ -306,12 +306,17 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
   function title(at: number) {
     const whole = R.v && R.v.name !== 'Autres lignes' ? R.v.name : R.fam.name;
     if (mode === 'essay') { header('Reconnaître l\'idée', R.v!.name); return; }
-    if (mode !== 'review') { header(R.rank ? `${guided ? 'Leçon' : 'Ligne'} ${R.rank} sur ${R.total}` : guided ? 'Leçon' : 'Une ligne', whole); return; }
+    if (mode !== 'review') { const nm = R.line ? BR[R.line].br.nom : undefined, [big, ...rest] = (nm ?? R.fam.name).split(', ');
+      const under = rest.length ? rest.join(', ') : whole; header(big, `${under[0].toUpperCase() + under.slice(1)}${R.rank ? ` (${R.rank} sur ${R.total})` : ''}`); return; }
     let sub = at >= R.path.length ? whole : '';
     if (!sub && at >= 1) { const id = R.path[at - 1].id, fams = scope.review === 'all' || scope.review === 'slips' ? families().filter(f => openingLines(f.ids).some(l => l.ids.includes(id))) : [R.fam];
       if (fams.length === 1) { const vs = variantsOf(R.fam.ids).filter(v => v.lines.some(l => l.ids.includes(id))); sub = vs.length === 1 ? whole : R.fam.name; } }
     header(`Révision ${si + 1} sur ${runs.length}`, sub || (R.path[0].side === 'w' ? 'Avec les Blancs' : 'Avec les Noirs'));
   }
+  /** La fin de la ligne, dite par le coach : ce que tu as, pourquoi, et le plan, dont les coups se dessinent sur l'échiquier. */
+  const ending = (lead: string, cls: string) => { const br = R.line ? BR[R.line].br : undefined, f = br?.fin;
+    say(cls, `<span>${lead}</span>${value() ? gainTag(value()!.gain, value()!.e) : ''}`, `${esc(f?.pourquoi ?? br?.bilan ?? '')}${f ? `</p><p class="why"><b class="plan-t">Ton plan.</b> ${esc(f.plan)}` : ''}`);
+    if (f?.coups.length) board.plan(f.coups.map(u => ({ from: u.slice(0, 2), to: u.slice(2, 4) }))); };
   /** La faute qu'il vient de faire, sur le chemin de la ligne : ?!, ? ou ??, avec les seuils de l'analyse de tes parties. */
   const slip = () => (edge ? slipBetween(R.path[ki - 1]?.id, C.id) : undefined);
   /** La barre d'évaluation : la position où tu dois jouer, ou celle après ton coup. */
@@ -333,7 +338,7 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
     // garde-fou : la position du plateau doit être celle de la fiche
     if (game.fen().split(' ').slice(0, 4).join(' ') !== C.fen.split(' ').slice(0, 4).join(' ')) { game = new Chess(C.fen); last = null; board.set(game, C.side, null); }
     phase = 'ask'; tries = 0; hinted = 0; tx.innerHTML = ''; sess.dataset.card = C.id; steps(); XS.available(true); if (mode === 'review') title(ki);
-    const told = intro; intro = ''; const lost = slip(), start = !ki && mode !== 'review' ? roleTags(true) : '';
+    const told = intro; intro = ''; const lost = slip(), start = !ki && mode !== 'review' ? roleTags() : '';
     const via = start + (told ? esc(told) : lost ? slipText(lost, edge?.f) : last ? esc(viaText(lastNum(), edge)) : 'Ton premier coup.');
     if (guided && fresh.has(C.id)) { showMove(); say('you', `<i class="stm ${C.side}"></i>Joue ${esc(numbered(game.history().length, C.san))}`, told ? via : `${C.idea ? `${esc(C.idea)}</p><p class="why">` : ''}${via}`); actions.className = 'actions'; actions.innerHTML = ''; return; }
     // après un coup nouveau trouvé seul : le coach dit en une phrase ce qu'il faisait, pendant que tu cherches le suivant
@@ -393,8 +398,8 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
   }
   /** La fin de la leçon : la même ligne, tout de suite, de mémoire. */
   function endLesson() {
-    phase = 'done'; steps(); XS.available(true); say('ok', 'À toi, de mémoire', 'La même ligne, cette fois sans aide.');
-    actions.className = 'actions'; actions.innerHTML = '<button class="btn pri" id="bMem">C\'est parti</button>';
+    phase = 'done'; steps(); XS.available(true); ending('À l\'arrivée', 'ok');
+    actions.className = 'actions'; actions.innerHTML = '<button class="btn pri" id="bMem">Refaire de mémoire</button>';
   }
   /** Remet l'échiquier dans la ligne, juste après ton coup de rang `at`. */
   function rewind(at: number, sans?: string[]) { if (sans) { game = new Chess(); last = null; for (const m of sans.slice(0, -1)) last = tryMove(game, m); board.set(game, R.path[0].side, last, true); setEval(root, undefined); return; }
@@ -429,17 +434,15 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
   function endRun() {
     phase = 'done'; markActive(); steps(); XS.available(true);
     const end = R.path[R.path.length - 1], reps = end.reps, n = game.history().length, back2 = iq >= 0; if (mode === 'review') title(R.path.length);
-    const said = [praise ? esc(praise.idea) : '', reps.length ? `Ensuite, le plus joué est ${esc(numbered(n, reps[0].san))}.` : ''].filter(Boolean); praise = null;
+    praise = null;
     // la suite : en révision, la ligne suivante de la file ; sinon la prochaine ligne à apprendre de la même variante
     const nl = mode !== 'review' && R.v ? nextNew(R.v.lines) : undefined, step = thread() ? nextStep(R.fam.ids, back, variantsOf(R.fam.ids).indexOf(R.v!)) : null, nx = mode === 'review' ? si < runs.length - 1 : !!nl;
-    if (back2) say('ok', 'La ligne s\'arrête ici', roleTags(true) + (esc(R.line ? BR[R.line].br.bilan ?? '' : '') || said.join(' ')));
-    else say(faults ? '' : 'ok', faults ? plural(faults, 'faute') : mode === 'review' ? 'Sans faute' : !nx && R.v ? 'Variante apprise' : R.fresh ? 'Ligne apprise' : 'Sans faute', (mode === 'review' ? '' : roleTags(false)) + said.join('</p><p class="why">'));
+    ending(back2 ? 'La ligne s\'arrête ici' : faults ? plural(faults, 'faute') : mode === 'review' ? 'Sans faute' : !nx && R.v ? 'Variante apprise' : R.fresh ? 'Ligne apprise' : 'Sans faute', faults && !back2 ? '' : 'ok');
     if (!faults && !back2) { SFX.done(); }
     actions.className = 'actions tduo';
     // la ligne vient d'être sue : les coups qu'on te joue à la place, deux au plus, dans l'ordre de l'échiquier
-    if (!faults && !back2 && mode !== 'review') { ifs = whatIfs(R.path, R.opp, R.fam.ids, store.games.filter(g => g.color === R.path[0].side).map(g => g.sans), asked()).slice(0, 2).sort((a, b) => a.at - b.at);
-      if (ifs.length) { steps(); actions.innerHTML = `<button class="btn" id="bSkip">Passer</button><button class="btn pri" id="bIf">Et s'il dévie ?</button>`;
-        if (!said.length) say('ok', $('.lead', coach).textContent ?? '', 'Maintenant, ce qu\'on te joue à la place.'); return; } }
+    if (!faults && !back2 && mode !== 'review') { ifs = whatIfs(R.path, R.opp, R.fam.ids, store.games.filter(g => g.color === R.path[0].side).map(g => g.sans), asked(), R.v ? new Set(R.v.lines.flatMap(l => l.ids)) : undefined).slice(0, 2).sort((a, b) => a.at - b.at);
+      if (ifs.length) { steps(); actions.innerHTML = `<button class="btn" id="bSkip">Passer</button><button class="btn pri" id="bIf">Et s'il dévie ?</button>`; return; } }
     const go = (pri: boolean) => step ? `<a class="btn${pri ? ' pri' : ''}" href="${step.href}">${step.label}</a>` : `<button class="btn${pri ? ' pri' : ''}" id="bSeg">${nx ? 'Ligne suivante' : 'Terminer'}</button>`;
     // la partie continue : dix coups contre ton niveau depuis la fin de la ligne
     const on = R.line ? suiteUrl(R.line, back, mode === 'review' ? (nx ? location.hash : undefined) : step ? step.href : nl ? `#/seance?l=${nl.line}&r=${encodeURIComponent(back)}` : undefined) : '', suite = (pri: boolean) => (on ? `<a class="btn${pri ? ' pri' : ''}" href="${on}">Jouer la suite</a>` : '');

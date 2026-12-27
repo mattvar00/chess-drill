@@ -1,3 +1,4 @@
+import repData from '../src/data/repertoire.json';
 import lignes from '../src/data/lignes.json';
 import trunkData from '../src/data/trunk.json';
 import { winPct } from '../src/core/winpct';
@@ -144,6 +145,12 @@ describe('ce que vaut une ligne', () => {
   it('aucun coup du cours ne coûte cher tant que tu n\'es pas gagnant', () => {
     const w = (c: number) => winPct(c, null), bad = TD.lines.filter(l => !l.x).flatMap(l => l.ids.filter(id => { const a = evalAt(id, 0)!, b = evalAt(id, 1)!; return b < 130 && w(a) - w(b) >= 9; }).map(id => l.id));
     expect(bad).toEqual([]);
+  });
+  it('la fin d\'une ligne : un pourquoi, un plan, et des coups que ses pièces peuvent jouer', () => {
+    let n = 0; for (const b of (repData as unknown as { blocs: { side: string; systemes: { branches: { id: string; moves: { san: string }[]; fin?: { pourquoi: string; plan: string; coups: string[] } }[] }[] }[] }).blocs) for (const s of b.systemes) for (const x of s.branches) { if (!x.fin) continue; n++;
+      expect(x.fin.pourquoi.length, x.id).toBeLessThanOrEqual(115); expect(x.fin.plan.length, x.id).toBeLessThanOrEqual(120); expect(x.fin.coups.length, x.id).toBeLessThanOrEqual(3);
+      const g = new Chess(); for (const m of x.moves) g.move(m.san); if (x.fin.coups[0]) expect(g.get(x.fin.coups[0].slice(0, 2) as never)?.color, x.id).toBe(b.side); }
+    expect(n).toBeGreaterThanOrEqual(137);
   });
   it('une réfutation finit nettement mieux', () => {
     for (const f of fams) for (const x of valuesOf(f).values()) if (x.role === 'punish') expect(['win', 'plus']).toContain(x.gain);

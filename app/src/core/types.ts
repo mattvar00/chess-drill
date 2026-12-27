@@ -50,7 +50,9 @@ export interface Branch { id: string; titre: string; moves: RepMove[]; notes: Re
   /** `plus` : ligne rare. Elle vient après toutes les autres, et ne compte pas dans le total de l'ouverture. */
   plus?: boolean;
   /** `nom` : le nom officiel de la variante, en français (d'après lichess-org/chess-openings, CC0). */
-  nom?: string }
+  nom?: string;
+  /** La fin de la ligne : pourquoi la position est bonne (ou tenable), le plan, et ses premiers coups, dessinés sur l'échiquier. */
+  fin?: { pourquoi: string; plan: string; coups: string[] } }
 export interface System { id: string; titre: string; statut: string; resume: string; branches: Branch[];
   /** Part des parties (à ton niveau) où l'adversaire choisit chaque réponse : nom du chapitre → fraction. */
   shares?: Record<string, number>;

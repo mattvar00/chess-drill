@@ -79,6 +79,12 @@ export class Board {
   guide(squares: string[]) { this.shown = squares; for (const s of squares) this.sq(s)?.classList.add('hint'); }
   /** Pastille sur une case (« ? » sur un coup adverse), qui reste jusqu'au prochain `set` même si on touche une pièce. */
   mark(b: { sq: string; text: string; cls: string; label: string }) { this.pin = b; this.overlay({ badge: b }); }
+  /** Le plan : les prochains coups que tu veux jouer, numérotés dans l'ordre. Une même pièce peut en enchaîner deux. */
+  plan(moves: { from: string; to: string }[]) {
+    const n = new Map<string, string>(); for (const m of moves) if (this.game.get(m.from as never)?.type === 'n') n.set(m.from, 'n');
+    this.svg.innerHTML = moves.map(m => softArrow(this.orient, m.from, m.to, n.has(m.from))).join('');
+    if (moves.length > 1) moves.forEach((m, i) => this.sq(m.to)?.insertAdjacentHTML('beforeend', `<span class="plan-n" aria-hidden="true">${i + 1}</span>`));
+  }
   /** Met des cases en évidence (indice). */
   hint(squares: string[]) { this.sel = null; this.legal = []; this.render(); for (const s of squares) this.sq(s)?.classList.add('hint'); }
 
@@ -110,7 +116,7 @@ export class Board {
   }
   private render() {
     this.el.querySelectorAll<HTMLElement>('.sq').forEach(e => {
-      const sq = e.dataset.sq!; e.querySelectorAll('img, .mvb').forEach(i => i.remove());
+      const sq = e.dataset.sq!; e.querySelectorAll('img, .mvb, .plan-n').forEach(i => i.remove());
       e.classList.remove('sel', 'dot', 'cap', 'last', 'hint', 'hover', 'mk', 'has'); e.className = e.className.replace(/\bmk-\S+/g, '').trim();
       const p = this.game.get(sq as never);
       if (p) { const img = document.createElement('img'); img.src = PIECES[p.color + p.type]; img.className = 'p' + p.color; img.alt = ''; img.draggable = false; e.appendChild(img); e.classList.add('has'); }

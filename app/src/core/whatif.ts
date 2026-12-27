@@ -26,15 +26,16 @@ const bag = (sans: string[]): string => { const m = sans.map(s => s.replace(/[+#
 
 /**
  * Les écarts possibles d'une ligne, du plus utile au moins utile. Un écart déjà posé passe après ceux qui ne l'ont jamais été ;
- * à égalité, on préfère tard dans la ligne, souvent joué, déjà rencontré, et une réponse différente de celle de la ligne.
+ * `within` : les positions de la variante que tu apprends ; un écart qui en sort est une autre leçon, pas une question ici.
+ * À égalité, on préfère tard dans la ligne, souvent joué, déjà rencontré, et une réponse différente de celle de la ligne.
  */
-export function whatIfs(path: TrunkCard[], opp: (Via | undefined)[], ids: string[], games: string[][], asked: Record<string, number> = {}): WhatIf[] {
+export function whatIfs(path: TrunkCard[], opp: (Via | undefined)[], ids: string[], games: string[][], asked: Record<string, number> = {}, within?: Set<string>): WhatIf[] {
   const out: (WhatIf & { score: number })[] = [], sans: string[] = [], seen = new Set(path.map(c => c.id));
   path.forEach((c, at) => {
     if (opp[at]) sans.push(opp[at]!.san); sans.push(c.san);
     const next = path[at + 1], known = cardById(c.id); if (!next || !known) return;
     for (const e of edgesOf(known)) {
-      if (seen.has(e.to.id) || !ids.includes(e.to.sys) || !e.to.idea || out.some(x => x.card.id === e.to.id)) continue;
+      if (seen.has(e.to.id) || !ids.includes(e.to.sys) || !e.to.idea || (within && !within.has(e.to.id)) || out.some(x => x.card.id === e.to.id)) continue;
       const key = bag([...sans, e.san]), n = sans.length + 1, met = games.filter(g => g.length >= n && bag(g.slice(0, n)) === key).length;
       if (e.f < RARE && !met) continue;
       out.push({ at, uci: e.uci, san: e.san, f: e.f, weak: e.via?.q === 'weak', card: e.to, met, score: at / path.length + e.f / 100 + Math.min(met, 6) / 4 - (e.to.uci === next.uci ? 0.8 : 0) });

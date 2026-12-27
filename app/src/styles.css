@@ -1750,6 +1750,7 @@ body.focus main>.empty{padding:16px var(--pad)}
 .g-win{background:var(--ok);color:#0B1626}.g-plus{background:color-mix(in srgb,var(--ok) 24%,transparent);color:var(--ok)}.g-edge{background:color-mix(in srgb,var(--ok) 10%,transparent);color:var(--ok)}.g-less{color:var(--inacc)}
 .gcol{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:3px}.gcol small{padding-right:2px;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
 .ctags{display:flex;gap:6px;margin:0 0 5px}.cbub .gain{padding:2px 8px;font-size:12px;white-space:nowrap}.gain.role{color:var(--ink)}
+.plan-n{position:absolute;right:4%;top:4%;z-index:8;display:grid;place-items:center;width:34%;height:34%;border-radius:50%;background:var(--hl-l);color:#1B2430;font:700 clamp(9px,2.6vw,13px)/1 var(--f-text)}.lead:has(>.gain){display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.plan-t{color:var(--c-ink);font-weight:650}
 /* la barre d'évaluation : au-dessus de l'échiquier sur téléphone, à sa gauche sur ordinateur */
 .evb{--p:50;--mine:#FFFFFF;--his:#3B4654;--on-mine:#20262E;--on-his:#FFFFFF;position:relative;width:100%;height:16px;overflow:hidden;background:var(--his);font:700 11px/16px var(--f-text);font-variant-numeric:tabular-nums}
 .evb.s-b{--mine:#3B4654;--his:#FFFFFF;--on-mine:#FFFFFF;--on-his:#20262E}
