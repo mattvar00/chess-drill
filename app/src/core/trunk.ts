@@ -4,8 +4,10 @@
  */
 import data from '../data/trunk.json';
 import rep from '../data/repertoire.json';
+import values from '../data/lignes.json';
 import type { BranchState, Color, Idea, PosState, Repertoire } from './types';
 import { Chess, fenKey } from './chess';
+import { classify, winPct } from './winpct';
 import { posDue, schedulePos, type PosResult } from './schedule';
 
 export interface TrunkCard {
@@ -162,7 +164,7 @@ export function stateById(id: string, own: Record<string, PosState> | undefined,
 export interface OpeningLine { key: string; ids: string[]; line: string; d: number; end?: TrunkCard; /** Rare : après les autres (un fil seulement). */ rare?: boolean }
 /** Une variante : un chapitre du cours, avec ses lignes. `name` : « La Méran » ; `moves` : « 5.e3 Nbd7 6.Bd3 » quand le cours le dit. */
 /** `f` : la part des parties de l'ouverture qui passent par cette variante (0 à 1) ; absente quand les statistiques ne la donnent pas. */
-export interface Variant { name: string; moves: string; lines: OpeningLine[]; f?: number; /** L'idée que la variante apprend, quand l'ouverture a un fil. */ idea?: Idea }
+export interface Variant { name: string; moves: string; lines: OpeningLine[]; f?: number; /** L'idée que la variante apprend, quand l'ouverture a un fil. */ idea?: Idea; /** La faute adverse dont part toute l'idée. */ slip?: Slip }
 const VAR_CACHE = new Map<string, Variant[]>(), CH = new Map<string, string>();
 for (const b of REPERTOIRE.blocs) for (const sy of b.systemes) for (const br of sy.branches) if (br.ch) CH.set(br.id, br.ch);
 const RARES = new Set(REPERTOIRE.blocs.flatMap(b => b.systemes.flatMap(s => (s.fil ? s.branches.filter(b => b.plus).map(b => b.id) : []))));
@@ -198,7 +200,9 @@ export function variantsOf(sys: string[]): Variant[] {
   const fil = filOf(sys), at = (ch: string) => fil!.findIndex(x => x.ch === ch);
   if (fil) { const keys = [...groups.keys()]; out.forEach((x, i) => { x.v.idea = fil[at(keys[i])]; x.v.lines = groups.get(keys[i])!.map(l => (RARES.has(l.line) ? { ...l, rare: true } : l)).sort((a, b) => +!!a.rare - +!!b.rare); x.key = -at(keys[i]); if (at(keys[i]) < 0) x.key = -99; }); }   // le fil a son ordre, et chaque idée aussi
   const res = out.map((x, i) => ({ ...x, i })).sort((a, b) => b.key - a.key || a.i - b.i).map(x => x.v);
-  VAR_CACHE.set(ck, res); return res;
+  VAR_CACHE.set(ck, res);
+  if (fil) { const v = valuesOf(sys), RANK = { main: 0, punish: 1, side: 2 }; for (const x of res) x.lines.sort((a, b) => +!!a.rare - +!!b.rare || RANK[v.get(a.line)!.role] - RANK[v.get(b.line)!.role]); }
+  return res;
 }
 /** Le fil d'une ouverture : ses idées, dans l'ordre. `null` si elle n'en a pas encore. */
 const FIL = new Map(REPERTOIRE.blocs.flatMap(b => b.systemes.flatMap(s => (s.fil ? [[s.id, s.fil] as const] : []))));
@@ -207,14 +211,35 @@ export const filOf = (sys: string[]): Idea[] | null => { const F = sys.flatMap(s
 /** Toutes les lignes d'une ouverture, variante après variante. */
 export const openingLines = (sys: string[]): OpeningLine[] => variantsOf(sys).flatMap(v => v.lines);
 export type LineStatus = 'new' | 'due' | 'done';
+/* ---------- ce que vaut une ligne ---------- */
+
 /**
- * Jusqu'où tu sais, coup par coup : `cells[n]` est la part des parties où, au n-ième coup de la ligne, tu as déjà appris toutes tes
- * réponses jusque-là (0 à 1). `upto` : le dernier coup que tu sais dans au moins une partie sur deux ; `last` : là où le cours s'arrête.
- * Chaque ligne pèse la part des parties qui la suivent : à chaque embranchement, la fréquence Lichess de la réponse adverse. Une réponse
- * absente du relevé y pèse moins de 8 % : on compte 4 ; sans aucun relevé à cet endroit, les réponses se partagent également.
- * Les coups que le cours ne traite pas n'y sont pas, et les lignes rares non plus.
+ * Le rôle d'une ligne dans son idée : `main` la ligne principale (il joue juste, et c'est la plus fréquente) ; `punish` une réfutation
+ * (il commet au moins une imprécision, et tu finis nettement mieux) ; `side` une autre bonne réponse.
  */
-export interface Depth { cells: number[]; upto: number; last: number }
+export type LineRole = 'main' | 'punish' | 'side';
+/** Ce que tu en tires, d'après Stockfish à la fin de la ligne. */
+export type LineGain = 'win' | 'plus' | 'edge' | 'even' | 'less';
+/** Une faute de ta partie adverse, avec les mêmes seuils que l'analyse de tes parties : ?! dès 5 % de chances perdues, ? dès 10 %, ?? dès 20 %. */
+export type SlipKind = 'inacc' | 'mistake' | 'blunder';
+export interface Slip { k: SlipKind; /** L'évaluation avant et après son coup, de ton côté, en centièmes de pion. */ from: number; to: number; /** Le demi-coup. */ at: number }
+export interface LineValue { role: LineRole; gain: LineGain; /** L'évaluation finale, de ton côté, en centièmes de pion (3000 : mat). */ e: number; /** La faute que la ligne punit. */ slip?: Slip }
+/** L'évaluation de chaque position du cours, avant et après ton coup (scripts/trunk/roles.py). */
+const EVAL = new Map<string, [number | null, number | null]>();
+{ const D = values as { n: number; ev: (number | null)[] }; let i = 0; for (const l of INDEX) for (const id of l.ids) if (!EVAL.has(id)) { EVAL.set(id, [D.ev[2 * i] ?? null, D.ev[2 * i + 1] ?? null]); i++; } }
+/** Ce que vaut la position, de ton côté : `0` quand c'est à toi, `1` après ton coup. */
+export const evalAt = (id: string, after: 0 | 1): number | undefined => EVAL.get(id)?.[after] ?? undefined;
+const START = 25, win = (cp: number) => winPct(cp, Math.abs(cp) >= 3000 ? cp : null);
+/** Son coup, entre ta position d'avant (`prev`, aucune au premier coup des Blancs) et celle où il te laisse. */
+export function slipBetween(prev: string | undefined, id: string, at = 0): Slip | undefined {
+  const from = prev ? evalAt(prev, 1) : -START, to = evalAt(id, 0); if (from == null || to == null) return undefined;
+  const k = classify(win(to) - win(from)); return k === 'best' || k === 'good' ? undefined : { k, from, to, at };
+}
+const gainOf = (e: number): LineGain => (e >= 150 ? 'win' : e >= 50 ? 'plus' : e >= 20 ? 'edge' : e >= -45 ? 'even' : 'less');
+/**
+ * La fréquence de chaque ligne : à chaque embranchement, celle de la réponse adverse sur Lichess. Une réponse
+ * absente du relevé y pèse moins de 8 % : on compte 4 ; sans aucun relevé à cet endroit, les réponses se partagent également.
+ */
 const LINE_W = new Map<string, Map<string, number>>();
 /** Dans combien d'ouvertures une position apparaît : avant que l'ouverture se sépare des autres, une réponse compte pour sa part de toutes les parties. */
 const IN_SYS = new Map<string, Set<string>>(); for (const l of INDEX) if (!l.x) for (const id of l.ids) { const s = IN_SYS.get(id); if (s) s.add(l.s); else IN_SYS.set(id, new Set([l.s])); }
@@ -240,14 +265,29 @@ function lineWeights(sys: string[]) {
   const tot = [...w.values()].reduce((a, b) => a + b, 0) || 1; for (const [k, x] of w) w.set(k, x / tot);
   LINE_W.set(ck, w); return w;
 }
-/** `lines` : toutes les lignes de l'ouverture, ou celles d'une idée. `known` : la position a-t-elle déjà été apprise. */
-export function depthOf(sys: string[], lines: OpeningLine[], known: (id: string) => boolean): Depth {
-  const w = lineWeights(sys), on: number[] = [], ok: number[] = []; let tot = 0;
-  for (const l of lines) { const x = w.get(l.line); if (!x || l.rare) continue; tot += x; let good = true; l.ids.forEach((id, k) => { good &&= known(id); on[k] = (on[k] ?? 0) + x; if (good) ok[k] = (ok[k] ?? 0) + x; }); }
-  const n = on.filter(x => x >= tot / 2).length, cells = on.slice(0, n).map((x, k) => (ok[k] ?? 0) / x);
-  let upto = 0; while (upto < n && cells[upto] >= .5) upto++;
-  return { cells, upto, last: n };
+const VALUES = new Map<string, Map<string, LineValue>>();
+export function valuesOf(sys: string[]): Map<string, LineValue> {
+  const ck = sys.join(','), hit = VALUES.get(ck); if (hit) return hit;
+  const V = variantsOf(sys), w = lineWeights(sys), all = V.flatMap(v => v.lines), out = new Map<string, LineValue>();
+  // une erreur commune à toute l'ouverture (1…e5 dans l'Englund) n'est pas la réfutation d'une ligne : c'est le sujet
+  let cp = 0; while (all.length > 1 && all.every(l => l.ids[cp] && l.ids[cp] === all[0].ids[cp])) cp++;
+  const white = (cardById(all[0]?.ids[0] ?? '')?.side ?? 'w') === 'w', worse = (a: Slip | undefined, b: Slip) => !a || win(b.to) - win(b.from) > win(a.to) - win(a.from);
+  for (const v of V) {
+    // de même, une faute commune à toute l'idée (« il sacrifie en f7 ») est son sujet : elle se lit sur l'idée, pas sur chaque ligne
+    const others = new Set(V.filter(o => o !== v).flatMap(o => o.lines.flatMap(l => l.ids))); let ci = 0; while (v.lines.length > 1 && v.lines.every(l => l.ids[ci] && l.ids[ci] === v.lines[0].ids[ci])) ci++;
+    const L = v.lines.map(l => { const own = Math.max(ci, l.ids.findIndex(x => !others.has(x)) + 1), e = evalAt(l.ids[l.ids.length - 1], 1) ?? 0; let slip: Slip | undefined, subject: Slip | undefined;
+      for (let i = Math.max(cp, white ? 1 : 0); i < l.ids.length; i++) { const s = slipBetween(l.ids[i - 1], l.ids[i], white ? 2 * i - 1 : 2 * i); if (!s) continue; if (i < own) { if (worse(subject, s)) subject = s; } else if (worse(slip, s)) slip = s; }
+      return { l, e, slip, subject }; });
+    const fine = L.filter(x => !x.slip && !x.l.rare), sound = fine.length ? fine : L.filter(x => !x.l.rare), main = sound.reduce<typeof L[number] | null>((a, x) => (!a || (w.get(x.l.line) ?? 0) > (w.get(a.l.line) ?? 0) + 1e-9 ? x : a), null);
+    if (L.length && L.every(x => x.subject)) v.slip = L[0].subject;
+    for (const x of L) out.set(x.l.line, { role: x === main ? 'main' : x.slip && x.e >= 80 ? 'punish' : 'side', gain: gainOf(x.e), e: x.e, slip: x.slip });
+  }
+  VALUES.set(ck, out); return out;
 }
+/** Sur dix parties où tu suis le cours, combien te laissent mieux (au moins un demi-pion). */
+export const betterShare = (sys: string[]): number => { const v = valuesOf(sys); let a = 0; for (const [id, x] of lineWeights(sys)) if (/win|plus/.test(v.get(id)?.gain ?? '')) a += x; return a; };
+/** La part des parties d'une ouverture qui passe par chaque ligne. */
+export const weightOf = (sys: string[], line: string): number => lineWeights(sys).get(line) ?? 0;
 /**
  * Une révision ne se déclenche que sur les positions que tu rencontres vraiment : celles de l'arbre. Les positions plus
  * profondes d'une ligne se rejouent avec elle, mais ne la rendent jamais « à revoir » à elles seules.

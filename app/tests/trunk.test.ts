@@ -1,7 +1,10 @@
+import lignes from '../src/data/lignes.json';
+import trunkData from '../src/data/trunk.json';
+import { winPct } from '../src/core/winpct';
 import { describe, it, expect } from 'vitest';
 import { Chess } from 'chess.js';
 import rep from '../src/data/repertoire.json';
-import { variantsOf, openingLines, statusOfLine, linesToReview, playable, stateById, courseLines, tree, cardById, kidsOf, pathTo, edgesOf, linesOf, shouldReschedule, trunk, trunkOf, trunkOk, TRUNK_MIN, cardState, cardStatus, reviewCard, depthOf } from '../src/core/trunk';
+import { variantsOf, openingLines, statusOfLine, linesToReview, playable, stateById, courseLines, tree, cardById, kidsOf, pathTo, edgesOf, linesOf, shouldReschedule, trunk, trunkOf, trunkOk, TRUNK_MIN, cardState, cardStatus, reviewCard, betterShare, evalAt, slipBetween, valuesOf } from '../src/core/trunk';
 import type { PosState } from '../src/core/types';
 import type { Repertoire } from '../src/core/types';
 
@@ -9,6 +12,7 @@ const R = rep as unknown as Repertoire;
 const lines = new Map(R.blocs.flatMap(b => b.systemes.flatMap(s => s.branches.map(br => [br.id, { br, sys: s.id, side: b.side }] as const))));
 const move = (fen: string, uci: string) => new Chess(fen).move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
 
+const LV = lignes as { n: number; ev: number[] }, TD = trunkData as unknown as { lines: { id: string; ids: string[]; x?: 1 }[] };
 describe('le tronc', () => {
   const all = trunk(0), T = trunk();
   it('une fiche par position, de la plus fréquente à la plus rare', () => {
@@ -122,15 +126,27 @@ describe('la progression survit au rangement du cours', () => {
   });
 });
 
-describe('jusqu\'où tu sais', () => {
-  const sys = ['B2', 'B8', 'B9'], L = openingLines(sys);
-  it('rien d\'appris : la bande est vide ; tout appris : elle est pleine', () => {
-    const none = depthOf(sys, L, () => false), all = depthOf(sys, L, () => true);
-    expect(none.upto).toBe(0); expect(none.cells.every(c => c === 0)).toBe(true);
-    expect(all.upto).toBe(all.last); expect(all.cells.every(c => Math.abs(c - 1) < 1e-9)).toBe(true);
+describe('ce que vaut une ligne', () => {
+  const fams = [['B2', 'B8', 'B9'], ['C1'], ['C5'], ['D2'], ['B13']];
+  it('chaque ligne a un rôle et un résultat, et une idée n\'a qu\'une ligne principale, placée en tête', () => {
+    for (const f of fams) { const v = valuesOf(f);
+      for (const x of variantsOf(f)) { const r = x.lines.map(l => v.get(l.line)!.role); expect(r.filter(y => y === 'main').length).toBeLessThanOrEqual(1); if (r.includes('main')) expect(r[0]).toBe('main'); } }
   });
-  it('la bande ne remonte jamais avant une ligne apprise, et une idée fréquente pèse plus qu\'une rare', () => {
-    const V = variantsOf(sys), first = new Set(V[0].lines.flatMap(l => l.ids)), rare = new Set(V[V.length - 1].lines.flatMap(l => l.ids)), at = (s: Set<string>) => depthOf(sys, L, id => s.has(id)).cells[6];
-    expect(at(first)).toBeGreaterThan(at(rare));
+  it('l\'évaluation est à jour : une paire par position, dans l\'ordre de trunk.json', () => {
+    const ids = new Set(TD.lines.flatMap(l => l.ids)); expect(LV.n).toBe(ids.size); expect(LV.ev.length).toBe(2 * ids.size); expect(LV.ev.every(x => typeof x === 'number')).toBe(true);
+    // 1.d4 vaut à peu près l'égalité ; la dame prise dans l'Accepté (5…Bxf3) est gagnante
+    expect(Math.abs(evalAt(TD.lines.find(l => l.id === 'C1x1')!.ids[0], 1)!)).toBeLessThan(60);
+  });
+  it('les fautes adverses suivent les seuils de l\'analyse : ?! ? ??', () => {
+    const l = TD.lines.find(x => x.id === 'C5a3')!, s = l.ids.map((id, i) => (i ? slipBetween(l.ids[i - 1], id)?.k : undefined)).filter(Boolean);
+    expect(s).toContain('blunder'); expect(slipBetween(undefined, l.ids[0])).toBeUndefined();
+  });
+  it('aucun coup du cours ne coûte cher tant que tu n\'es pas gagnant', () => {
+    const w = (c: number) => winPct(c, null), bad = TD.lines.filter(l => !l.x).flatMap(l => l.ids.filter(id => { const a = evalAt(id, 0)!, b = evalAt(id, 1)!; return b < 130 && w(a) - w(b) >= 9; }).map(id => l.id));
+    expect(bad).toEqual([]);
+  });
+  it('une réfutation finit nettement mieux', () => {
+    for (const f of fams) for (const x of valuesOf(f).values()) if (x.role === 'punish') expect(['win', 'plus']).toContain(x.gain);
+    for (const f of fams) { const s = betterShare(f); expect(s).toBeGreaterThanOrEqual(0); expect(s).toBeLessThanOrEqual(1); }
   });
 });

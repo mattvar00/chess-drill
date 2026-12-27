@@ -1741,11 +1741,33 @@ body.focus main>.empty{padding:16px var(--pad)}
 .op-row .mini{width:52px;height:52px;border-radius:10px}
 .op-t{display:flex;flex-direction:column;gap:1px;min-width:0}.op-t b{font-size:15px;font-weight:600;line-height:1.25;letter-spacing:-.01em}.op-t small{font-size:13px;color:var(--mute)}
 .op-p{display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-variant-numeric:tabular-nums}.op-p b{font:700 22px/1 var(--f-title);letter-spacing:-.02em}.op-p small{font-size:12px;color:var(--mute)}
-/* jusqu'où tu sais : une case par coup, du vert plein (tu connais ta réponse) au gris (tu ne l'as pas apprise) */
-.strip{display:flex;gap:3px;height:8px;margin-top:7px}.strip i{flex:1 1 0;max-width:20px;border-radius:2.5px;background:color-mix(in srgb,var(--ok) var(--g),var(--line))}
-.strip.big{height:26px;gap:4px;margin-top:8px}.strip.big i{max-width:none;border-radius:6px;display:grid;place-items:center}.strip.big em{font:600 12px/1 var(--f-ui,inherit);font-style:normal;color:var(--mute)}.strip.big .k em{color:#0B1626}
-.strip-l{white-space:nowrap;display:flex;align-items:center;gap:7px;margin:0 0 10px;font-size:13px;color:var(--mute)}.strip-l i{width:18px;height:8px;border-radius:2.5px;background:color-mix(in srgb,var(--ok) var(--g),var(--line))}.strip-l i:nth-of-type(2){margin-left:12px}
-.strip-k{margin:4px 0 0;font-size:13px;line-height:1.4;color:var(--mute)}.op-t .strip{max-width:220px}.ov.fil .strip{max-width:240px;margin:6px 0 3px}.ov.fil>summary>.op-p{flex:none;align-self:center}
+/* une case par idée, aussi large qu'elle est fréquente ; verte : sa ligne principale est sue */
+.strip{display:flex;gap:3px;height:8px;margin-top:7px}.strip i{flex:1 1 0;min-width:5px;border-radius:2.5px;background:var(--chev)}.strip .k,.strip-l .k{background:var(--ok)}
+.strip-l{display:flex;align-items:center;gap:7px;margin:0 0 10px;font-size:13px;color:var(--mute);white-space:nowrap}.strip-l i{width:18px;height:8px;border-radius:2.5px;background:var(--chev)}.strip-l i:nth-of-type(2){margin-left:12px}
+.strip-k{margin:2px 0 0;font-size:13px;line-height:1.4;color:var(--mute)}.op-sum .strip{height:10px;margin-top:8px}
+/* ce que tu tires d'une ligne : du vert plein (gagnant) au gris (égalité) */
+.gain{flex:none;padding:4px 9px;border-radius:9px;font-size:12px;font-weight:600;line-height:1.2;white-space:nowrap;color:var(--mute);background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.g-win{background:var(--ok);color:#0B1626}.g-plus{background:color-mix(in srgb,var(--ok) 24%,transparent);color:var(--ok)}.g-edge{background:color-mix(in srgb,var(--ok) 10%,transparent);color:var(--ok)}.g-less{color:var(--inacc)}
+.gcol{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:3px}.gcol small{padding-right:2px;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.ctags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 7px}.cbub .gain{font-size:13px}.gain.role{color:var(--ink)}
+/* la barre d'évaluation : au-dessus de l'échiquier sur téléphone, à sa gauche sur ordinateur */
+.evb{--p:50;--mine:#FFFFFF;--his:#3B4654;--on-mine:#20262E;--on-his:#FFFFFF;position:relative;width:100%;height:16px;overflow:hidden;background:var(--his);font:700 11px/16px var(--f-text);font-variant-numeric:tabular-nums}
+.evb.s-b{--mine:#3B4654;--his:#FFFFFF;--on-mine:#FFFFFF;--on-his:#20262E}
+.evb i{position:absolute;inset:0 auto 0 0;width:calc(var(--p)*1%);background:var(--mine);transition:width .35s ease-out,height .35s ease-out}
+.evb b{position:absolute;left:8px;top:0;color:var(--on-mine)}.evb.low b{left:auto;right:8px;color:var(--on-his)}
+.evb.none>*{visibility:hidden}.evb.none{background:var(--soft)}
+@media(min-width:900px),(orientation:landscape) and (min-width:600px){
+  body.focus .tboard{position:relative}
+  body.focus .trainer:has(.evb){--bsz:min(calc(100dvh - var(--top) - 28px),calc(100vw - var(--rail) - 340px - 96px));padding-left:32px}
+  body.focus .evb{position:absolute;left:-32px;top:0;width:25px;height:var(--bsz);border-radius:4px;font-size:10px}
+  body.focus .evb i{inset:auto 0 0 0;width:auto;height:calc(var(--p)*1%)}
+  body.focus .evb b,body.focus .evb.low b{left:0;right:0;top:auto;bottom:4px;text-align:center;letter-spacing:-.03em}body.focus .evb.low b{bottom:auto;top:4px}
+}
+.trainer:has(#xp:not([hidden])) .evb{visibility:hidden}
+.ov-t small.err{display:flex;align-items:center;gap:6px;color:var(--ink)}.err .cls i,.rp-body .cls i,.why .cls i,.lead .cls i{min-width:22px;height:18px;padding:0 4px;border-radius:6px;font-size:11px}.why .cls,.lead .cls,.rp-body .cls{display:inline-flex;vertical-align:1px}
+
+.fil-h{margin:0;padding:16px 16px 4px;font-size:13px;font-weight:600;color:var(--mute)}.fil-i+.fil-h{padding-top:4px}
+.op-t .strip{max-width:220px}
 .ohome .dy-w{margin-top:4px}.ohome .dy-w2{margin-top:-8px;color:var(--mute);font-size:15px}.ohome .btn.pri{margin:2px 0 4px}
 .poster .fl-t{min-width:0;max-width:100%}.poster .fl-t b{overflow-wrap:anywhere}
 #rpBody{margin-top:12px}#rpBody>.foot,.grp>.foot{margin:10px 0 0}

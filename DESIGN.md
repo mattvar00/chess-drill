@@ -60,7 +60,7 @@ Voir, jouer, retrouver. Un seul écran d'exercice pour toute l'app.
 - Il s'ouvre sur le film de ma dernière partie, joué tout seul dans sa carte, sans bouton, une seule fois par partie ; ensuite la carte reste sur la question, puis sur le bon coup une fois que j'ai répondu (la toucher l'ouvre en grand) : la partie défile, tout ralentit sur le coup qui a compté, puis on rembobine et c'est à moi. À la fin, un seul bouton jaune au plus : « Finis-la » si je gagnais. Les moments clés des autres parties s'ouvrent en touchant leur courbe.
 - Une partie se reconnaît à sa courbe de chances, un moment à sa scène rejouée (mon coup, sa réponse, le bon coup), une ouverture à son échiquier. On montre avant d'écrire.
 
-La page Ouvertures liste les ouvertures qu'on me joue, triées par fréquence, avec **jusqu'où je sais** : une case par coup, verte si je connais ma réponse, plus pâle si on m'y surprend souvent, et le dernier coup que je sais dans au moins une partie sur deux. Chaque ligne y pèse la part des parties qui la suivent. Une position compte si je l'ai apprise, ou bien jouée deux fois en partie. Remplace « 7 sur 65 lignes » et la courbe des chances, qui reste sur la page de l'ouverture. Pas de score en victoires : sur 20 à 60 parties il change au hasard (mesuré).
+La page Ouvertures liste les ouvertures qu'on me joue, triées par fréquence. Sous chaque nom, une case par idée, large comme sa fréquence, verte quand j'en sais la ligne principale ; à droite, « 4 sur 6 ». Remplace « 7 sur 65 lignes », le « jusqu'au coup 7 » et la courbe des chances. Pas de score en victoires : sur 20 à 60 parties il change au hasard (mesuré).
 Une ouverture douteuse s'apprend par sa réfutation, pour la punir plus fort.
 
 ## À toi de jouer (les ouvertures)
@@ -107,7 +107,9 @@ Pour une ouverture traitée à fond (le Gambit Dame accepté, puis le Gambit Dam
 - **Je rejoue tout, à chaque fois.** Chaque ligne se joue à la main depuis le coup 1, en leçon comme de mémoire : c'est la répétition qui imprime le début. Rien ne défile tout seul. Là où je sais déjà, il répond du tac au tac.
 - Large et profond : une réponse à chaque coup courant (environ 10 % à cet endroit), et plus loin sur les plus joués.
 - **La théorie choisit le coup, la fréquence choisit l'ordre.** Mon coup est celui de la théorie ou la réfutation connue, vérifié au moteur, avec sa raison. Les parties réelles (Lichess, mon niveau) disent seulement par quoi commencer ; Maia ne sert qu'à deviner quand elles manquent. Une ligne rare vient après toutes les autres, repliée, hors du total.
-- **La même bande partout** : la liste, l'ouverture, chaque idée. Une ligne déjà rencontrée dit « Vue 3 fois dans tes parties ».
+- **Ce que vaut une ligne se voit et s'entend.** Ce qui compte n'est pas la longueur sue, c'est ce que la ligne m'apporte (demande du 27 décembre 2026). Chaque ligne a un rôle : la **principale** (une par idée, la plus jouée quand il ne se trompe pas), celles **où il se trompe** (une réfutation, ou une imprécision punie), **ses autres coups**. Et un résultat, lu par Stockfish à la fin de la ligne : Gagnant dès +1,5, Avantage dès +0,5, Petit plus dès +0,2, Égalité, À défendre sous −0,45. Même mot, même vert, même chiffre dans la liste et dans la bouche du coach : au départ, quand il se trompe, à la fin.
+- **La barre et les signes d'une analyse.** Dans une ligne, une barre d'évaluation (au-dessus de l'échiquier sur téléphone, à sa gauche sur ordinateur), de mon côté. Une faute adverse porte son signe sur sa case, et le coach la chiffre : « 5…Nf6 est une imprécision : tu passes de +0,2 à +1,2 ». Mêmes seuils que l'analyse des parties : ?! dès 5 % de chances perdues, ? dès 10 %, ?? dès 20 %. Une faute dont part toute une idée (« il sacrifie en f7 ») se lit sur l'idée. Les évaluations sont calculées d'avance (`scripts/trunk/valeur.py`, puis `roles.py`) : aucun moteur ne tourne pendant la leçon.
+- Aucun coup enseigné ne coûte plus de 9 % de chances tant que je ne suis pas gagnant : un test le vérifie. Une ligne déjà rencontrée dit « Vue 3 fois en partie ».
 - **Pourquoi ici et pas là.** Quand un coup gagne dans une position et échoue dans sa voisine, les deux sont posées côte à côte (« Reconnaître l'idée »).
 
 ## Après la ligne
@@ -118,7 +120,7 @@ Pour une ouverture traitée à fond (le Gambit Dame accepté, puis le Gambit Dam
 
 ## Principes
 
-- **Peu de notions, peu de texte.** Une bulle, jamais « 1/2 ». Noms officiels des variantes. Pas de codification, pas de pastilles, pas de notion de « sortie du cours ».
+- **Peu de notions, peu de texte.** Une bulle, jamais « 1/2 ». Noms officiels des variantes. Pas de codification, pas de pastilles (sauf ce que vaut une ligne, et les signes ?! ? ??), pas de notion de « sortie du cours ».
 - **Liberté.** Enchaîner sans « reviens demain », revenir en arrière, explorer partout, retourner l'échiquier.
 - **Vivant, mais utile.** Le style : entre la joie de Duolingo et la sobriété. Un mouvement répond à un geste, ou montre quoi faire ; rien ne tourne pour décorer. Tout est dans `ui/motion.ts` : ça part vite et ça se pose en douceur.
 - **La navigation reste en place.** Changer d'écran : un fondu court et un tout petit pas (10 px) du côté d'où l'on vient. Aucune page ne traverse l'écran. Si je touche un échiquier, c'est lui qui grandit et la page se fond autour. Les barres ne bougent jamais. Un seul mouvement à la fois : films et courbes attendent que l'écran soit posé (`settled`), et une page arrive déjà remplie.
