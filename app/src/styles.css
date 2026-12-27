@@ -1941,3 +1941,6 @@ body.fit .trainer>.coach.read{padding-bottom:8px}.read .fl-say{padding:0;min-hei
   .read .fl-say{flex:0 1 auto}.read .fl-cv{flex:1 1 30px;min-height:26px;margin-top:6px}
   .top:has(.pips) .htitle small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }
+
+/* en jeu, le titre laisse la place au nom de la variante */
+@media(max-width:480px){body.fit .htitle b{font-size:16px}}

@@ -306,8 +306,9 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
   function title(at: number) {
     const whole = R.v && R.v.name !== 'Autres lignes' ? R.v.name : R.fam.name;
     if (mode === 'essay') { header('Reconnaître l\'idée', R.v!.name); return; }
-    if (mode !== 'review') { const nm = R.line ? BR[R.line].br.nom : undefined, [big, ...rest] = (nm ?? R.fam.name).split(', ');
-      const under = rest.length ? rest.join(', ') : whole; header(big, `${under[0].toUpperCase() + under.slice(1)}${R.rank ? ` (${R.rank} sur ${R.total})` : ''}`); return; }
+    if (mode !== 'review') { const nm = R.line ? BR[R.line].br.nom : undefined, [big, ...rest] = (nm ?? R.fam.name).split(', '), full = rest.join(', '), under = !rest.length ? whole : full.length <= 24 ? full : rest[0], n = R.rank ? ` (${R.rank} sur ${R.total})` : '';
+      // le nom d'abord : le compte ne vient que s'il tient sur la même ligne
+      header(big, under[0].toUpperCase() + under.slice(1) + (under.length + n.length <= 24 ? n : '')); return; }
     let sub = at >= R.path.length ? whole : '';
     if (!sub && at >= 1) { const id = R.path[at - 1].id, fams = scope.review === 'all' || scope.review === 'slips' ? families().filter(f => openingLines(f.ids).some(l => l.ids.includes(id))) : [R.fam];
       if (fams.length === 1) { const vs = variantsOf(R.fam.ids).filter(v => v.lines.some(l => l.ids.includes(id))); sub = vs.length === 1 ? whole : R.fam.name; } }
