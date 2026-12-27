@@ -19,7 +19,7 @@ const only = process.argv[2] ? +process.argv[2] : null;
     const still = (where, f0, f) => { states++; if (f !== f0) flag(where + ' → l\'écran bouge : ' + f0 + ' → ' + f); };
     const ARROW = '#board[data-demo]';
     /** Avance d'un coup dans une ligne : celui que la flèche montre, sinon le bon coup d'une position déjà sue. */
-    const step = async page => { if (await Q.follow(page)) return true; if (!await page.$('#bHint')) return false; const u = ANS[await page.$eval('.tsess', e => e.dataset.card)]; if (!u) return false; await play(page, u.slice(0, 2), u.slice(2, 4)); await page.waitForTimeout(650); return true; };
+    const step = async page => { if (await Q.follow(page)) return true; if (await page.$('#bPlan')) { await page.click('#bPlan'); await page.waitForTimeout(1300); return true; } if (!await page.$('#bHint')) return false; const u = ANS[await page.$eval('.tsess', e => e.dataset.card)]; if (!u) return false; await play(page, u.slice(0, 2), u.slice(2, 4)); await page.waitForTimeout(650); return true; };
     const coachText = page => page.evaluate(() => document.querySelector('#coach')?.innerText || '');
     // ---- rien d'appris : les leçons, coup par coup, sur les lignes aux textes les plus longs
     { const { browser, page, errs } = await L.open(w, h); await L.inject(page, { fresh: true });

@@ -5,7 +5,7 @@
  * Une ligne se joue toujours en entier, depuis le coup 1.
  */
 import { Chess, tryMove, uciOf, uciToObj, type Move } from '../core/chess';
-import { cardById, cardStatus, courseLines, filOf, linesToReview, openingLines, pathTo, playable, reviewCard, shouldReschedule, stateById, statusOfLine, trunkOf, trunkOk, valuesOf, variantsOf, type LineStatus, type OpeningLine, type TrunkCard, type Variant, type Via, evalAt, slipBetween, type LineValue, type Slip, type SlipKind } from '../core/trunk';
+import { cardById, cardStatus, courseLines, filOf, linesToReview, openingLines, pathTo, playable, reviewCard, shouldReschedule, stateById, statusOfLine, trunkOf, trunkOk, valuesOf, variantsOf, type LineStatus, type OpeningLine, type TrunkCard, type Variant, type Via, evalAt, gainOf, slipBetween, slipOfEvals, type LineValue, type Slip, type SlipKind } from '../core/trunk';
 import type { PosState, System } from '../core/types';
 import { Board, miniFen } from '../ui/board';
 import { $, esc, icon, plural } from '../ui/dom';
@@ -14,6 +14,7 @@ import { evalBar, pawns, setEval } from '../ui/evalbar';
 import { nudge, swapIn } from '../ui/motion';
 import { suiteUrl } from './arena';
 import { lineTitle, plainName } from '../core/names';
+import { outcome, suitesOf, tell, type Suite } from '../core/suite';
 import { SFX } from '../ui/sound';
 import { BR, REP, markActive, played, save, store } from './store';
 import { slipOf, withGames, type Meet } from '../core/played';
@@ -247,9 +248,9 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
   const coach = $('#coach', root), actions = $('#actions', root), tx = $('#tx', root), stepper = $('#stepper', root), sess = $('.tsess', root);
   const res = new Map<string, boolean>();   // sur toute la séance : le premier essai de chaque position, pour le bilan
   let si = 0, R: Run, ki = 0, C: TrunkCard, game = new Chess(), last: Move | null = null, marks: boolean[] = [], shownMarks = 0, faults = 0;
-  let phase: 'auto' | 'ask' | 'fix' | 'done' = 'auto', tries = 0, hinted = 0, edge: Via | undefined, alive = true, swap = false, praise: { lead: string; idea: string } | null = null;
+  let phase: 'auto' | 'ask' | 'fix' | 'plan' | 'done' = 'auto', tries = 0, hinted = 0, edge: Via | undefined, alive = true, swap = false, praise: { lead: string; idea: string } | null = null;
   /** Les écarts posés après la ligne, celui où l'on est (-1 : dans la ligne), et ce que tu y as répondu. */
-  let ifs: WhatIf[] = [], iq = -1, ik = 0, ifRes: boolean[] = [];
+  let su: Suite[] = [], sq = -1, sp = 0, want = '', ifs: WhatIf[] = [], iq = -1, ik = 0, ifRes: boolean[] = [];
   /** Une ouverture qui a un fil : la fin d'une ligne mène à l'étape suivante. */
   const thread = () => !!R.v?.idea && mode !== 'review';
   let intro = '';
@@ -260,7 +261,7 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
   let guided = false, fresh = new Set<string>();
   const showMove = () => board.demo(C.uci.slice(0, 2), C.uci.slice(2, 4));
   const timers = new Set<number>(), wait = (ms: number) => new Promise<void>(r => { const t = window.setTimeout(() => { timers.delete(t); r(); }, ms); timers.add(t); });
-  const board = new Board($('#board', root), { movable: () => (XS.active() ? XS.active()!.movable() : phase === 'ask' || phase === 'fix' ? C.side : null), onMove: m => (XS.active() ? XS.active()!.onMove(m) : attempt(m)),
+  const board = new Board($('#board', root), { movable: () => (XS.active() ? XS.active()!.movable() : phase === 'ask' || phase === 'fix' || phase === 'plan' ? C.side : null), onMove: m => (XS.active() ? XS.active()!.onMove(m) : attempt(m)),
     onDead: (_, side) => { if (XS.active()) return; if (side) board.only(C.side); else if (phase === 'done') nudge(actions.querySelector('.btn.pri')); } });
   /**
    * L'explorateur, par le bouton de la barre du haut, quand c'est à toi de jouer : la position du moment, l'avis du moteur, tes propres coups.
@@ -365,6 +366,9 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
     next();
   }
   function attempt(m: Move) {
+    if (phase === 'plan') {   // le plan : la flèche montre le coup, rien n'est noté
+      if (uciOf(m) !== want) { board.set(game, C.side, last); board.refuse(m); board.demo(want.slice(0, 2), want.slice(2, 4)); return; }
+      last = tryMove(game, m); board.set(game, C.side, last, true); setEval(root, su[sq].ev[sp], C.side); sp++; phase = 'auto'; void wait(420).then(() => { if (alive) void planStep(); }); return; }
     // après la réponse montrée : c'est toi qui joues le coup, et la ligne repart
     if (phase === 'fix') {
       if (uciOf(m) !== C.uci) { board.set(game, C.side, last); board.refuse(m); showMove(); return; }
@@ -396,7 +400,27 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
   /** La fin de la leçon : la même ligne, tout de suite, de mémoire. */
   function endLesson() {
     phase = 'done'; steps(); XS.available(true); ending('À l\'arrivée', 'ok');
-    actions.className = 'actions'; actions.innerHTML = '<button class="btn pri" id="bMem">Refaire de mémoire</button>';
+    su = R.line ? suitesOf(R.line) : []; sq = -1; afterPlan();
+  }
+  /** Jouer le plan tant qu'il reste une de ses réponses à voir, puis la ligne de mémoire (ou tout de suite, si je préfère). */
+  function afterPlan() { const s = su[sq + 1], at = R.path.length * 2 - (R.path[0].side === 'w' ? 1 : 0); actions.className = s ? 'actions tduo' : 'actions';
+    actions.innerHTML = s ? `<button class="btn" id="bMem">De mémoire</button><button class="btn pri" id="bPlan">${sq < 0 ? 'Jouer le plan' : `Et ${esc(numbered(at, s.sans[0]))} ?`}</button>` : '<button class="btn pri" id="bMem">Refaire de mémoire</button>'; }
+  /** Le plan sur l'échiquier : depuis la fin de la ligne, il répond, et la flèche montre chacun de tes coups jusqu'à ce que la position soit calme. */
+  async function playPlan(): Promise<void> {
+    const s = su[++sq], me = R.path[0].side; sp = 0; phase = 'auto'; actions.innerHTML = ''; XS.available(false, 'L\'explorateur revient quand c\'est à toi de jouer.');
+    rewind(R.path.length - 1); say('you', `<i class="stm ${me}"></i>S'il joue ${esc(numbered(game.history().length, s.sans[0]))}`, ''); await wait(650); if (alive) void planStep();
+  }
+  async function planStep(): Promise<void> {
+    const s = su[sq], me = R.path[0].side; if (sp >= s.sans.length) return planEnd();
+    const n = numbered(game.history().length, s.sans[sp]), from = sp ? s.ev[sp - 1] : R.line ? value()?.e : undefined; last = tryMove(game, s.sans[sp]); board.set(game, me, last, true); sp++;
+    const to = s.ev[sp - 1], bad = from != null && to != null ? slipOfEvals(from, to) : undefined; flag(bad); setEval(root, to, me);
+    if (sp >= s.sans.length) return planEnd();
+    const mine = s.sans[sp], text = tell(game, mine, last), g = new Chess(game.fen()), m = tryMove(g, mine)!; want = m.from + m.to + (m.promotion ?? ''); phase = 'plan'; board.demo(m.from, m.to);
+    say('you', `<i class="stm ${me}"></i>Joue ${esc(numbered(game.history().length, mine))}`, [text ? esc(text) : '', bad ? `${slipSign(bad.k)} ${esc(n)} est ${SLIP[bad.k][0]}.` : text ? '' : `Il a joué ${esc(n)}.`].filter(Boolean).join('</p><p class="why">'));
+  }
+  /** Le bout du plan : ce que tu as gagné, en une phrase. */
+  function planEnd() {
+    phase = 'done'; XS.available(true); const s = su[sq], me = R.path[0].side, e = s.ev[s.ev.length - 1]; say('ok', `<span>Au bout</span>${gainTag(gainOf(e), e)}`, esc(outcome(game, me, e))); afterPlan();
   }
   /** Remet l'échiquier dans la ligne, juste après ton coup de rang `at`. */
   function rewind(at: number, sans?: string[]) { if (sans) { game = new Chess(); last = null; for (const m of sans.slice(0, -1)) last = tryMove(game, m); board.set(game, R.path[0].side, last, true); setEval(root, undefined); return; }
@@ -487,9 +511,9 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
     if ((e.target as HTMLElement).closest('a[data-again]')) { e.preventDefault(); window.dispatchEvent(new HashChangeEvent('hashchange')); return; }
     const b = (e.target as HTMLElement).closest('button'); if (!b) return;
     if (b.id === 'bHint') hint(); else if (b.id === 'bShow') reveal();
-    else if (b.id === 'bSeg' && phase === 'done') { phase = 'auto'; goNext(); } else if (b.id === 'bRedo' && phase === 'done') { phase = 'auto'; startRun(true); } else if (b.id === 'bIf' && phase === 'done') nextIf(); else if (b.id === 'bSkip' && phase === 'done') { iq = ifs.length; ifs = []; steps(); endRun(); } else if (b.id === 'bMem' && phase === 'done') { phase = 'auto'; startRun(true); } };
+    else if (b.id === 'bSeg' && phase === 'done') { phase = 'auto'; goNext(); } else if (b.id === 'bRedo' && phase === 'done') { phase = 'auto'; startRun(true); } else if (b.id === 'bIf' && phase === 'done') nextIf(); else if (b.id === 'bSkip' && phase === 'done') { iq = ifs.length; ifs = []; steps(); endRun(); } else if (b.id === 'bPlan' && phase === 'done') void playPlan(); else if (b.id === 'bMem' && phase === 'done') { phase = 'auto'; startRun(true); } };
   root.addEventListener('click', onClick);
-  const onKey = (e: KeyboardEvent) => { if ((e.key === 'Enter' || e.key === 'ArrowRight') && phase === 'done') { const b = root.querySelector<HTMLElement>('#bMem,#bRedo,#bIf,#bSeg.pri,#actions a.pri'); if (b) { e.preventDefault(); b.click(); } } };
+  const onKey = (e: KeyboardEvent) => { if ((e.key === 'Enter' || e.key === 'ArrowRight') && phase === 'done') { const b = root.querySelector<HTMLElement>('#bPlan,#bMem,#bRedo,#bIf,#bSeg.pri,#actions a.pri'); if (b) { e.preventDefault(); b.click(); } } };
   window.addEventListener('keydown', onKey);
   startRun();
   return () => { alive = false; XS.destroy(); for (const t of timers) clearTimeout(t); root.removeEventListener('click', onClick); window.removeEventListener('keydown', onKey); };

@@ -233,9 +233,11 @@ const START = 25, win = (cp: number) => winPct(cp, Math.abs(cp) >= 3000 ? cp : n
 /** Son coup, entre ta position d'avant (`prev`, aucune au premier coup des Blancs) et celle où il te laisse. */
 export function slipBetween(prev: string | undefined, id: string, at = 0): Slip | undefined {
   const from = prev ? evalAt(prev, 1) : -START, to = evalAt(id, 0); if (from == null || to == null) return undefined;
-  const k = classify(win(to) - win(from)); return k === 'best' || k === 'good' ? undefined : { k, from, to, at };
+  return slipOfEvals(from, to, at);
 }
-const gainOf = (e: number): LineGain => (e >= 150 ? 'win' : e >= 50 ? 'plus' : e >= 20 ? 'edge' : e >= -45 ? 'even' : 'less');
+/** La même faute, lue sur deux évaluations de ton côté : avant et après son coup. */
+export function slipOfEvals(from: number, to: number, at = 0): Slip | undefined { const k = classify(win(to) - win(from)); return k === 'best' || k === 'good' ? undefined : { k, from, to, at }; }
+export const gainOf = (e: number): LineGain => (e >= 150 ? 'win' : e >= 50 ? 'plus' : e >= 20 ? 'edge' : e >= -45 ? 'even' : 'less');
 /**
  * La fréquence de chaque ligne : à chaque embranchement, celle de la réponse adverse sur Lichess. Une réponse
  * absente du relevé y pèse moins de 8 % : on compte 4 ; sans aucun relevé à cet endroit, les réponses se partagent également.
