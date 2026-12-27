@@ -1,6 +1,8 @@
 // Contrôle complet : tous les écrans et leurs états, sur 6 tailles d'écran. N'affiche que les défauts ; sort en erreur s'il en reste.
 // Usage : `npm run qa` (toutes les tailles) ou `npm run qa -- 1` (une seule, par son rang).
 const L = require('./lib.cjs'), Q = require('./checks.cjs'), { Chess } = require('chess.js'), REP = require('../../src/data/repertoire.json');
+// la réponse de chaque position des lignes jouées ici : sa carte → ton coup
+const ANS = {}; { const T = require('../../src/data/trunk.json'), L0 = new Map(T.lines.map(l => [l.id, l])); for (const c of T.cards) ANS[c.id] = c.uci; for (const b of REP.blocs) for (const s of b.systemes) for (const x of s.branches) (L0.get(x.id)?.ids ?? []).forEach((id, i) => { ANS[id] ??= x.moves[i * 2 + (b.side === 'w' ? 0 : 1)]?.uci; }); }
 const only = process.argv[2] ? +process.argv[2] : null;
 (async () => { let total = 0, states = 0; const seen = new Map(), T0 = Date.now();   // QA_TRACE=1 : chaque état est annoncé avec l'heure, pour voir où un contrôle s'attarde
   for (const [w, h, name] of Q.SIZES.filter((s, i) => only == null || i === only)) {
@@ -16,6 +18,8 @@ const only = process.argv[2] ? +process.argv[2] : null;
     /** Pendant un exercice, la bulle, l'échiquier et la zone des boutons ne bougent pas d'un état à l'autre. */
     const still = (where, f0, f) => { states++; if (f !== f0) flag(where + ' → l\'écran bouge : ' + f0 + ' → ' + f); };
     const ARROW = '#board[data-demo]';
+    /** Avance d'un coup dans une ligne : celui que la flèche montre, sinon le bon coup d'une position déjà sue. */
+    const step = async page => { if (await Q.follow(page)) return true; if (!await page.$('#bHint')) return false; const u = ANS[await page.$eval('.tsess', e => e.dataset.card)]; if (!u) return false; await play(page, u.slice(0, 2), u.slice(2, 4)); await page.waitForTimeout(650); return true; };
     const coachText = page => page.evaluate(() => document.querySelector('#coach')?.innerText || '');
     // ---- rien d'appris : les leçons, coup par coup, sur les lignes aux textes les plus longs
     { const { browser, page, errs } = await L.open(w, h); await L.inject(page, { fresh: true });
@@ -23,15 +27,15 @@ const only = process.argv[2] ? +process.argv[2] : null;
       { await L.go(page, '#/seance?a=B12&v=0', 1200); const f0 = await Q.frame(page); let f = f0;
         for (let i = 0; i < 7 && f === f0; i++) { if (!await Q.follow(page).catch(() => false)) break; await page.waitForTimeout(900); f = await Q.frame(page); }
         still('leçon, coup après coup', f0, f); }
-      for (const [id, side] of [['D3b', 'w'], ['B1j', 'b'], ['B1i', 'b'], ['C5n14', 'w'], ['C5n6', 'w']]) { await L.go(page, '#/seance?l=' + id, 1300); let n = 0; while (n < 30) { await note(page, 'leçon ' + id); if (n === 3 && await tap(page, '#xtool')) { await note(page, 'leçon ' + id + ', explorateur ouvert'); await tap(page, '#xtool'); await note(page, 'leçon ' + id + ', explorateur refermé'); } if (!await Q.follow(page)) break; n++; }
+      for (const [id, side] of [['D3b', 'w'], ['B1j', 'b'], ['B1i', 'b'], ['C5n14', 'w'], ['C5n6', 'w'], ['C1g32', 'w'], ['C1g70', 'w'], ['C1g64', 'w']]) { await L.go(page, '#/seance?l=' + id, 1300); let n = 0; while (n < 30) { await note(page, 'leçon ' + id); if (n === 3 && await tap(page, '#xtool')) { await note(page, 'leçon ' + id + ', explorateur ouvert'); await tap(page, '#xtool'); await note(page, 'leçon ' + id + ', explorateur refermé'); } if (!await step(page)) break; n++; }
         await note(page, 'leçon ' + id + ' fin'); if (await tap(page, '#bMem')) { await note(page, 'mémoire ' + id + ' départ'); if (await wrong(page, side)) await note(page, 'mémoire ' + id + ' 1 faute'); if (await tap(page, '#bHint')) await note(page, 'mémoire ' + id + ' indice');
-          if (await tap(page, '#bShow')) await note(page, 'mémoire ' + id + ' réponse'); let k = 0; while (k < 30) { if (!await Q.follow(page)) { if (!await tap(page, '#bShow')) break; } await note(page, 'mémoire ' + id + ' suite'); k++; } await note(page, 'mémoire ' + id + ' bilan'); } }
+          if (await tap(page, '#bShow')) await note(page, 'mémoire ' + id + ' réponse'); let k = 0; while (k < 30) { if (!await step(page)) { if (!await tap(page, '#bShow')) break; } await note(page, 'mémoire ' + id + ' suite'); k++; } await note(page, 'mémoire ' + id + ' bilan'); } }
       for (const id of ['D3b', 'B1j']) { await L.go(page, '#/l/' + id, 1000); for (let i = 0; i < 40; i++) { await note(page, 'voir la ligne ' + id); const nx = await page.$('#bFwd:not([disabled])'); if (!nx) break; await nx.click(); await page.waitForTimeout(160); } }
       if (errs.length) { total += errs.length; seen.set('erreurs JS (leçons) ' + errs[0], [w + '×' + h]); } await browser.close(); }
     // ---- avec ta progression : tous les écrans
     { const { browser, page, errs } = await L.open(w, h); await L.inject(page);
       const gid = await page.evaluate(async () => { const db = await new Promise(r => { const q = indexedDB.open('chess-drill'); q.onsuccess = () => r(q.result); }); const all = await new Promise(r => { const q = db.transaction('games').objectStore('games').getAll(); q.onsuccess = () => r(q.result); }); all.sort((a, b) => b.t - a.t); return all[2].id; });
-      for (const r of ['#/', '#/rep', '#/o/B11', '#/o/B2', '#/o/C5', '#/o/C5?v=parties', '#/o/C5?v=lignes', '#/o/B2?v=lignes', '#/accrocs?o=B2', '#/seance?rv=all', '#/seance?a=B12', '#/l/B12s2', '#/rep/chercher', '#/rep/chercher?m=e4,c5,Nf3,Nc6,d4,cxd4', '#/explorer', '#/progres', '#/parties', '#/partie/' + gid, '#/finales', '#/finales?v=jouees', '#/reglages']) { await L.go(page, r, 1300); await note(page, r.replace(gid, '<partie>')); }
+      for (const r of ['#/', '#/rep', '#/o/B11', '#/o/B2', '#/o/C5', '#/o/C5?v=parties', '#/o/C5?v=lignes', '#/o/C1', '#/o/C1?v=lignes', '#/o/B2?v=lignes', '#/accrocs?o=B2', '#/seance?rv=all', '#/seance?a=B12', '#/l/B12s2', '#/rep/chercher', '#/rep/chercher?m=e4,c5,Nf3,Nc6,d4,cxd4', '#/explorer', '#/progres', '#/parties', '#/partie/' + gid, '#/finales', '#/finales?v=jouees', '#/reglages']) { await L.go(page, r, 1300); await note(page, r.replace(gid, '<partie>')); }
       // la liste des ouvertures : les deux camps, « Plus rares » replié puis ouvert, et chaque page d'ouverture qu'elle liste
       await L.go(page, '#/rep', 1200); for (const side of ['w', 'b']) { if (!await tap(page, '#rpSide [data-side="' + side + '"]')) continue; await note(page, 'ouvertures, ' + (side === 'w' ? 'Blancs' : 'Noirs'));
         if (await tap(page, '.rp-rare summary')) await note(page, 'ouvertures, ' + (side === 'w' ? 'Blancs' : 'Noirs') + ', plus rares'); }
@@ -84,15 +88,15 @@ const only = process.argv[2] ? +process.argv[2] : null;
       for (const id of ['9000017', '9000006']) { await L.go(page, '#/film/' + id, 1000); const T = await page.evaluate(() => { const f = document.querySelector('#film')?.film; return f ? [300, f.hit + 400, f.end] : null; }); if (!T) { flag('film → il ne démarre pas'); continue; }
         for (const [k, t] of T.entries()) { await page.evaluate(t => document.querySelector('#film').film.draw(t), t); await page.waitForTimeout(400); await note(page, 'film, ' + ['départ', 'moment', 'fin'][k]); } if (!await page.$('#acts .btn')) flag('film → la fin n\'a pas de bouton'); }
       // le fil : chaque idée dépliée, puis ses positions à reconnaître (un coup tentant, la réponse, le bilan)
-      { const fil = REP.blocs.flatMap(b => b.systemes).find(s => s.id === 'C5').fil;
-        await L.go(page, '#/o/C5?v=lignes', 1200); for (let i = 0; i < fil.length; i++) { await page.evaluate(i => document.querySelectorAll('details.fil').forEach((d, k) => { d.open = k === i; }), i); await page.waitForTimeout(250); await note(page, 'fil, idée ' + (i + 1)); }
-        for (let v = 0; v < fil.length; v++) { await L.go(page, '#/reglages', 150); await L.go(page, '#/seance?e=C5&v=' + v + '&r=%23%2Frep', 1200);
-          for (let j = 0; j < fil[v].essais.length; j++) { if (!await until(page, () => !!document.querySelector('#bHint'), 6000)) { flag('reconnaître ' + (v + 1) + ' → la question n\'arrive pas'); break; } await note(page, 'reconnaître ' + (v + 1) + ', question');
-            const bad = Object.keys(fil[v].essais[j].non || {})[0]; if (bad) { const c = new Chess(); for (const m of fil[v].essais[j].m.split(' ')) c.move(m); const m = c.move(bad); await play(page, m.from, m.to); await page.waitForTimeout(600); await note(page, 'reconnaître ' + (v + 1) + ', coup tentant'); } else await wrong(page, 'w');
-            await tap(page, '#bShow'); await Q.follow(page); await page.waitForTimeout(500); await note(page, 'reconnaître ' + (v + 1) + ', réponse'); await tap(page, '#bIf', 300); }
-          await page.waitForTimeout(300); await note(page, 'reconnaître ' + (v + 1) + ', bilan'); if (!await page.$('#actions a.pri')) flag('reconnaître ' + (v + 1) + ' → pas de suite'); } }
+      for (const O of ['C5', 'C1']) { const fil = REP.blocs.flatMap(b => b.systemes).find(s => s.id === O).fil;
+        await L.go(page, '#/o/' + O + '?v=lignes', 1200); for (let i = 0; i < fil.length; i++) { await page.evaluate(i => document.querySelectorAll('details.fil').forEach((d, k) => { d.open = k === i; }), i); await page.waitForTimeout(250); await note(page, 'fil ' + O + ', idée ' + (i + 1)); }
+        for (let v = 0; v < fil.length; v++) { await L.go(page, '#/reglages', 150); await L.go(page, '#/seance?e=' + O + '&v=' + v + '&r=%23%2Frep', 1200);
+          for (let j = 0; j < fil[v].essais.length; j++) { if (!await until(page, () => !!document.querySelector('#bHint'), 6000)) { flag('reconnaître ' + O + ' ' + (v + 1) + ' → la question n\'arrive pas'); break; } await note(page, 'reconnaître ' + O + ' ' + (v + 1) + ', question');
+            const bad = Object.keys(fil[v].essais[j].non || {})[0]; if (bad) { const c = new Chess(); for (const m of fil[v].essais[j].m.split(' ')) c.move(m); const m = c.move(bad); await play(page, m.from, m.to); await page.waitForTimeout(600); await note(page, 'reconnaître ' + O + ' ' + (v + 1) + ', coup tentant'); } else await wrong(page, 'w');
+            await tap(page, '#bShow'); await Q.follow(page); await page.waitForTimeout(500); await note(page, 'reconnaître ' + O + ' ' + (v + 1) + ', réponse'); await tap(page, '#bIf', 300); }
+          await page.waitForTimeout(300); await note(page, 'reconnaître ' + O + ' ' + (v + 1) + ', bilan'); if (!await page.$('#actions a.pri')) flag('reconnaître ' + O + ' ' + (v + 1) + ' → pas de suite'); } }
       // une ligne de mémoire, sans faute : les écarts qu'on te joue (une faute, la réponse, puis le bon coup), le bout de la ligne, et la suite contre ton niveau
-      for (const [id, side] of [['C5a1', 'w'], ['B6r4', 'b']]) { await L.go(page, '#/reglages', 200); await L.go(page, '#/seance?l=' + id + '&r=%23%2Frep', 1300); while (await Q.follow(page)) await page.waitForTimeout(100); await tap(page, '#bMem');
+      for (const [id, side] of [['C5a1', 'w'], ['B6r4', 'b']]) { await L.go(page, '#/reglages', 200); await L.go(page, '#/seance?l=' + id + '&r=%23%2Frep', 1300); while (await step(page)) await page.waitForTimeout(100); await tap(page, '#bMem');
         const br = REP.blocs.flatMap(b => b.systemes.flatMap(s => s.branches)).find(b => b.id === id); for (let k = side === 'w' ? 0 : 1; k < br.moves.length; k += 2) { await until(page, () => !!document.querySelector('#bHint'), 5000); await play(page, br.moves[k].uci.slice(0, 2), br.moves[k].uci.slice(2, 4)); await page.waitForTimeout(500); }
         await note(page, 'ligne sue ' + id); if (!await page.$('#bSkip')) { flag('ligne sue ' + id + ' → pas d\'écart proposé'); continue; }
         for (let j = 0; j < 3 && await tap(page, '#bIf', 300); j++) { if (await page.$('#actions a')) break; if (!await until(page, () => !!document.querySelector('#bHint') || !!document.querySelector('#actions a'), 5000)) flag('écart ' + id + ' → la question n\'arrive pas'); if (await page.$('#actions a')) break;

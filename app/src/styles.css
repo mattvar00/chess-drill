@@ -238,8 +238,7 @@ body.focus main{display:block;padding:0 var(--pad)}
 .sq.l.last,.sq.l.sel{background:var(--hl-l)}.sq.d.last,.sq.d.sel{background:var(--hl-d)}
 .sq img{position:absolute;inset:4%;width:92%;height:92%;z-index:3;pointer-events:none;-webkit-user-drag:none;object-fit:contain}
 .sq.hover{box-shadow:inset 0 0 0 4px rgba(255,255,255,.8)}
-/* un cadre et un point, pas un aplat : l'aplat jaune dit le dernier coup, le cadre et le point disent le coup à jouer */
-.sq.goal::after{content:"";position:absolute;left:50%;top:50%;width:34%;height:34%;transform:translate(-50%,-50%);border-radius:50%;background:var(--hl-l);z-index:2}.sq.goalx::after{content:"";position:absolute;inset:3%;border:4px solid var(--hl-l);border-radius:50%;z-index:2}
+/* l'aplat jaune dit le dernier coup, le cadre dit quelle pièce regarder (indice), la flèche dit le coup à jouer */
 .arr-doux{opacity:.9}.arr-doux path{fill:none;stroke:var(--hl-l);stroke-width:12;stroke-linejoin:round}.arr-doux polygon{fill:var(--hl-l)}
 .sq img{transition:opacity .16s linear}.board[data-only=w] .pb,.board[data-only=b] .pw{opacity:.3}
 .sq.hint{box-shadow:inset 0 0 0 3px var(--hl-l)}.sq.hint.last,.sq.hint.sel{box-shadow:inset 0 0 0 3px rgba(10,15,30,.55)}

@@ -24,11 +24,6 @@ interface Drag { from: string; ghost: HTMLElement; img: HTMLElement; w: number; 
 let lastGesture = 0;
 if (typeof window !== 'undefined') for (const ev of ['pointerdown', 'keydown'] as const) window.addEventListener(ev, () => { lastGesture = performance.now(); }, { capture: true, passive: true });
 
-/** Comment on montre un coup : `point` (l'app), et deux autres manières gardées le temps de l'essai. */
-export type Way = 'point' | 'fleche' | 'coach';
-let way: Way = 'point', live: Board | null = null;
-export const setWay = (w: Way) => { way = w; live?.show(); };
-
 export class Board {
   /** Moment où l'échiquier est apparu : le coup qu'il joue tout seul en s'ouvrant (premier coup de l'adversaire) reste muet. */
   private born = performance.now();
@@ -74,21 +69,12 @@ export class Board {
   only(c: Color) { this.el.dataset.only = c; clearTimeout(this.dim); this.dim = window.setTimeout(() => { delete this.el.dataset.only; }, 750); }
   /** Trouvé : sa case s'éclaire. */
   cheer(sq: string) { this.flash(sq, 'good'); }
-  /**
-   * Montre un coup à jouer, avec les signes qu'on connaît déjà : sa case de départ a un cadre, et un point (un anneau si c'est une prise)
-   * marque la case où aller, comme quand on touche une pièce. Rien ne bouge, et ça reste jusqu'au coup. Toucher le point suffit pour jouer.
-   */
-  demo(from: string, to: string, missed = false) {
-    this.el.dataset.demo = from + to; this.showing = { from, to, missed }; live = this; this.show();
+  /** Montre un coup à jouer : une seule flèche, fine, qui reste jusqu'au coup. Rien ne bouge. Toucher la case d'arrivée suffit pour jouer. */
+  demo(from: string, to: string) {
+    this.el.dataset.demo = from + to; this.showing = { from, to }; this.el.querySelectorAll('.hint').forEach(e => e.classList.remove('hint')); this.shown = [];
+    this.svg.innerHTML = softArrow(this.orient, from, to, this.game.get(from as never)?.type === 'n');
   }
-  private showing: { from: string; to: string; missed: boolean } | null = null;
-  /** Dessine le coup montré, à la manière choisie. */
-  show() {
-    const d = this.showing; if (!d) return; this.el.querySelectorAll('.goal,.goalx').forEach(e => e.classList.remove('goal', 'goalx')); this.el.querySelectorAll('.hint').forEach(e => e.classList.remove('hint')); this.shown = []; this.svg.innerHTML = '';
-    if (way === 'coach' && !d.missed) return;
-    if (way === 'fleche') { this.svg.innerHTML = softArrow(this.orient, d.from, d.to, this.game.get(d.from as never)?.type === 'n'); return; }
-    this.guide([d.from]); this.sq(d.to)?.classList.add(this.game.get(d.to as never) ? 'goalx' : 'goal');
-  }
+  private showing: { from: string; to: string } | null = null;
   /** Montre un coup à jouer (découverte d'une variante) : ses deux cases restent en évidence jusqu'au prochain `set`, même si on touche une pièce. Ne redessine pas : l'animation en cours continue. */
   guide(squares: string[]) { this.shown = squares; for (const s of squares) this.sq(s)?.classList.add('hint'); }
   /** Pastille sur une case (« ? » sur un coup adverse), qui reste jusqu'au prochain `set` même si on touche une pièce. */
@@ -125,7 +111,7 @@ export class Board {
   private render() {
     this.el.querySelectorAll<HTMLElement>('.sq').forEach(e => {
       const sq = e.dataset.sq!; e.querySelectorAll('img, .mvb').forEach(i => i.remove());
-      e.classList.remove('sel', 'dot', 'cap', 'last', 'hint', 'hover', 'mk', 'has', 'goal', 'goalx'); e.className = e.className.replace(/\bmk-\S+/g, '').trim();
+      e.classList.remove('sel', 'dot', 'cap', 'last', 'hint', 'hover', 'mk', 'has'); e.className = e.className.replace(/\bmk-\S+/g, '').trim();
       const p = this.game.get(sq as never);
       if (p) { const img = document.createElement('img'); img.src = PIECES[p.color + p.type]; img.className = 'p' + p.color; img.alt = ''; img.draggable = false; e.appendChild(img); e.classList.add('has'); }
       if (this.last && (sq === this.last.from || sq === this.last.to)) e.classList.add('last');
@@ -159,7 +145,7 @@ export class Board {
     unlockAudio(); const side = this.o.movable(); if (!side) { this.o.onDead?.(sq, null); return; }
     if (this.sel && this.sel !== sq && this.legal.some(m => m.to === sq)) { ev.preventDefault(); this.carried = false; this.play(sq); return; }
     // le coup montré : toucher sa case d'arrivée suffit
-    if (!this.sel && this.showing?.to === sq && (way !== 'coach' || this.showing.missed)) { this.select(this.showing.from); if (this.legal.some(m => m.to === sq)) { ev.preventDefault(); this.carried = false; this.play(sq); return; } }
+    if (!this.sel && this.showing?.to === sq) { this.select(this.showing.from); if (this.legal.some(m => m.to === sq)) { ev.preventDefault(); this.carried = false; this.play(sq); return; } }
     const p = this.game.get(sq as never);
     if (this.sel && (!p || p.color !== side) && ev.pointerType !== 'mouse') { const s2 = this.nearest(ev.clientX, ev.clientY, this.el.getBoundingClientRect()); if (s2) { ev.preventDefault(); this.carried = false; this.play(s2); return; } }
     if (p && p.color !== side && !this.sel) { this.o.onDead?.(sq, side); }

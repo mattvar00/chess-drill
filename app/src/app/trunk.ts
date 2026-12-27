@@ -243,7 +243,7 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
   let intro = '';
   // la leçon : la première fois, l'échiquier montre chaque coup nouveau, et le coach dit pourquoi ; rien n'est noté, puis on rejoue de mémoire
   let guided = false, fresh = new Set<string>();
-  const showMove = (missed = false) => board.demo(C.uci.slice(0, 2), C.uci.slice(2, 4), missed);
+  const showMove = () => board.demo(C.uci.slice(0, 2), C.uci.slice(2, 4));
   const timers = new Set<number>(), wait = (ms: number) => new Promise<void>(r => { const t = window.setTimeout(() => { timers.delete(t); r(); }, ms); timers.add(t); });
   const board = new Board($('#board', root), { movable: () => (XS.active() ? XS.active()!.movable() : phase === 'ask' || phase === 'fix' ? C.side : null), onMove: m => (XS.active() ? XS.active()!.onMove(m) : attempt(m)),
     onDead: (_, side) => { if (XS.active()) return; if (side) board.only(C.side); else if (phase === 'done') nudge(actions.querySelector('.btn.pri')); } });
@@ -309,7 +309,7 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
     const told = intro; intro = ''; const via = told ? esc(told) : last ? esc(viaText(lastNum(), edge)) : 'Ton premier coup.';
     if (guided && fresh.has(C.id)) { showMove(); say('you', `<i class="stm ${C.side}"></i>Joue ${esc(numbered(game.history().length, C.san))}`, told ? via : `${C.idea ? `${esc(C.idea)}</p><p class="why">` : ''}${via}`); actions.className = 'actions'; actions.innerHTML = ''; return; }
     // après un coup nouveau trouvé seul : le coach dit en une phrase ce qu'il faisait, pendant que tu cherches le suivant
-    if (praise) say('ok', esc(praise.lead), `${esc(praise.idea)}</p><p class="why">${via}`); else say('you', `<i class="stm ${C.side}"></i>À toi`, via);
+    if (praise) say('ok', esc(praise.lead), praise.idea.length > 115 ? esc(praise.idea) : `${esc(praise.idea)}</p><p class="why">${via}`);   // une explication longue garde la bulle pour elle : le coup adverse se voit déjà else say('you', `<i class="stm ${C.side}"></i>À toi`, via);
     praise = null; actions.className = 'actions'; actions.innerHTML = `<button class="btn" id="bHint">${icon('bulb')}Indice</button>`;
   }
   /** Note la position (une fois par séance) et l'inscrit sur la frise. Renvoie vrai si la position était nouvelle. */
@@ -335,12 +335,12 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
   function attempt(m: Move) {
     // après la réponse montrée : c'est toi qui joues le coup, et la ligne repart
     if (phase === 'fix') {
-      if (uciOf(m) !== C.uci) { board.set(game, C.side, last); board.refuse(m); showMove(true); return; }
+      if (uciOf(m) !== C.uci) { board.set(game, C.side, last); board.refuse(m); showMove(); return; }
       last = tryMove(game, m); board.set(game, C.side, last, true); if (iq >= 0) return ifDone(false); phase = 'done'; praise = null; return next(); }
     if (phase !== 'ask') return;
     const tempt = iq >= 0 ? ifs[iq]?.non?.[m.san] : undefined; if (tempt) { board.set(game, C.side, last); board.refuse(m); tries++; record(false); say('bad', `${esc(numbered(game.history().length, m.san))} ne marche pas ici`, esc(tempt)); actions.className = 'actions tduo'; actions.innerHTML = `<button class="btn" id="bHint">${icon('bulb')}Indice</button><button class="btn" id="bShow">Réponse</button>`; return; }
     if (guided && iq < 0) {   // la leçon ne note rien : le bon coup fait avancer, l'échiquier te remontre
-      if (uciOf(m) !== C.uci) { board.set(game, C.side, last); board.refuse(m); showMove(true); return; }
+      if (uciOf(m) !== C.uci) { board.set(game, C.side, last); board.refuse(m); showMove(); return; }
       last = tryMove(game, m); board.set(game, C.side, last, true); marks[ki] = true; phase = 'auto'; ki++; void advance(); return; }
     if (trunkOk(C, uciOf(m))) { last = tryMove(game, m); board.set(game, C.side, last, true); board.cheer(m.to); settle(tries === 0 && hinted < 2, m); return; }
     tries++; board.set(game, C.side, last); board.refuse(m);
@@ -351,11 +351,11 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
   }
   /** Deux essais ratés, ou « Réponse » : l'échiquier montre le coup et c'est toi qui le joues. Compté faux. */
   function reveal() {
-    tries = Math.max(tries, 1); SFX.bad?.(); record(false); phase = 'fix'; board.set(game, C.side, last); showMove(true);
+    tries = Math.max(tries, 1); SFX.bad?.(); record(false); phase = 'fix'; board.set(game, C.side, last); showMove();
     say('', `<i class="stm ${C.side}"></i>Joue ${esc(numbered(game.history().length, C.san))}`, esc(C.idea));
     actions.className = 'actions'; actions.innerHTML = '';
   }
-  function hint() { hinted++; if (hinted >= 2) { showMove(true); return; } board.hint([C.uci.slice(0, 2)]); }
+  function hint() { hinted++; if (hinted >= 2) { showMove(); return; } board.hint([C.uci.slice(0, 2)]); }
   function next() {
     if (phase !== 'done') return; phase = 'auto';   // un seul passage par position
     if (swap) { swap = false; game.undo(); last = tryMove(game, uciToObj(C.uci)); board.set(game, C.side, last, true); }
