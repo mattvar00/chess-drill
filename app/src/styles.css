@@ -1764,6 +1764,8 @@ body.focus main>.empty{padding:16px var(--pad)}
   body.focus .evb b,body.focus .evb.low b{left:0;right:0;top:auto;bottom:4px;text-align:center;letter-spacing:-.03em}body.focus .evb.low b{bottom:auto;top:4px}
 }
 .trainer:has(#xp:not([hidden])) .evb{visibility:hidden}
+/* la barre prend 16 px : le coach les rend sur sa marge, pour que les textes les plus longs tiennent */
+@media(max-width:899px) and (orientation:portrait){body.fit .trainer:has(.evb):not(.fin)>.coach.under{padding-top:3px}body.fit .trainer:has(.evb):not(.fin)>.coach.under .cbub{padding:10px 14px}}
 .ov-t small.err{display:flex;align-items:center;gap:6px;color:var(--ink)}.err .cls i,.rp-body .cls i,.why .cls i,.lead .cls i{min-width:22px;height:18px;padding:0 4px;border-radius:6px;font-size:11px}.why .cls,.lead .cls,.rp-body .cls{display:inline-flex;vertical-align:1px}
 
 .fil-h{margin:0;padding:16px 16px 4px;font-size:13px;font-weight:600;color:var(--mute)}.fil-i+.fil-h{padding-top:4px}
