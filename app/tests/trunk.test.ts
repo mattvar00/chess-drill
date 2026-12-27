@@ -86,9 +86,9 @@ describe('une ouverture = une liste de lignes', () => {
     const named = V.filter(v => v.name !== 'Autres lignes'), top = named.map(v => v.f ?? 0); expect(top).toEqual([...top].sort((a, b) => b - a));
     expect(top[0]).toBeGreaterThan(0); expect(top.every(f => f <= 1)).toBe(true);
     if (V.some(v => v.name === 'Autres lignes')) expect(V[V.length - 1].name).toBe('Autres lignes');
-    // la Sveshnikov : la grande ligne 9.Nd5 passe avant les coups de côté du 6e coup
-    const sv = variantsOf(['B2', 'B8', 'B9', 'Bn2']).map(v => v.name), at = (re: RegExp) => sv.findIndex(n => re.test(n));
-    expect(at(/^9\.Nd5/)).toBe(0); expect(at(/^9\.Bxf6/)).toBeLessThan(at(/^6\.Nde2/));
+    // la Sveshnikov : la grande idée (9.Nd5) passe avant les coups de côté du 6e coup
+    const sv = variantsOf(['B2', 'B8', 'B9', 'Bn2']), at = (id: string) => sv.findIndex(v => v.lines.some(l => l.line === id));
+    expect(at('B2a')).toBe(0); expect(at('B2b')).toBeLessThan(at('B2n')); expect(at('B2n')).toBeGreaterThan(0);
     // toutes les lignes du cours sont dans une variante, à un doublon de chemin près
     const all = R.blocs.flatMap(b => b.systemes.map(s => s.id)).flatMap(id => openingLines([id])); expect(all.length).toBeGreaterThan(350);
   });
