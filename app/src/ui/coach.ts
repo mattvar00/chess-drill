@@ -23,7 +23,7 @@ export function pawn(mood: Mood = 'idle'): string {
     <g class="face">${EYES[mood]}${MOUTH[mood]}</g></svg>`;
 }
 /** Jamais un « ? » ni un « % » seul en début de ligne. */
-export const tight = (html: string) => html.replace(/ ([?!:;%])/g, '\u00a0$1');
+export const tight = (html: string) => html.replace(/ ([?!:;%])/g, '\u00a0$1').replace(/…(?=[\wÀ-ÿ])/g, '…\u2060');
 /** Le coach parle : le pion à gauche, ce qu'il dit dans une bulle. */
 export const coachSay = (mood: Mood, html: string) => `<div class="crow">${pawn(mood)}<div class="cbub">${tight(html)}</div></div>`;
 /**

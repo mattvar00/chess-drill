@@ -202,7 +202,8 @@ export function variantsOf(sys: string[]): Variant[] {
 }
 /** Le fil d'une ouverture : ses idées, dans l'ordre. `null` si elle n'en a pas encore. */
 const FIL = new Map(REPERTOIRE.blocs.flatMap(b => b.systemes.flatMap(s => (s.fil ? [[s.id, s.fil] as const] : []))));
-export const filOf = (sys: string[]): Idea[] | null => FIL.get(sys[0]) ?? null;
+/** Une ouverture en plusieurs cours (la Sveshnikov) n'a qu'un fil : les idées de tous ses cours, de la plus fréquente à la plus rare. */
+export const filOf = (sys: string[]): Idea[] | null => { const F = sys.flatMap(s => FIL.get(s) ?? []); return !F.length ? null : sys.length === 1 ? F : F.map((x, i) => ({ x, i })).sort((a, b) => (b.x.part ?? 0) - (a.x.part ?? 0) || a.i - b.i).map(o => o.x); };
 /** Toutes les lignes d'une ouverture, variante après variante. */
 export const openingLines = (sys: string[]): OpeningLine[] => variantsOf(sys).flatMap(v => v.lines);
 export type LineStatus = 'new' | 'due' | 'done';

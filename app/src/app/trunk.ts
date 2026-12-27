@@ -9,7 +9,7 @@ import { cardById, cardStatus, courseLines, filOf, linesToReview, openingLines, 
 import type { PosState, System } from '../core/types';
 import { Board, miniFen } from '../ui/board';
 import { $, esc, icon, plural } from '../ui/dom';
-import { coachUnderBoard, coachSay, type Mood } from '../ui/coach';
+import { coachUnderBoard, coachSay, tight, type Mood } from '../ui/coach';
 import { nudge, swapIn } from '../ui/motion';
 import { suiteUrl } from './arena';
 import { lineTitle, plainName } from '../core/names';
@@ -115,14 +115,14 @@ function viewThread(root: HTMLElement, ids: string[]) {
   const on = step ? V.findIndex((v, i) => (nextNew(v.lines) || !essayDone(ids[0], i)) && step.sub.startsWith(v.name)) : -1, all = variantsOf(ids);
   const key = (v: Variant) => { const w = essaysOf(v, all, [])[0]; if (!w) return ''; const g = new Chess(); for (const m of w.sans!) tryMove(g, m); tryMove(g, uciToObj(w.card.uci)); return miniFen(g.fen(), side).replace(/class="mini( cthumb)?"/, 'class="mini cthumb"'); };
   const row = (l: OpeningLine) => { const s = statusL(l), [label, cls] = PILL[s];
-    return `<a class="ov-line" href="#/seance?l=${l.line}&r=${here}"><span class="ov-m s-${cls}" aria-hidden="true">${s === 'new' ? '' : icon(s === 'done' ? 'check' : 'refresh')}</span><span class="ov-t"><b>${esc(BR[l.line].br.titre).replace(/…(?=\S)/g, '…\u2060')}</b></span><span class="${s === 'due' ? `ov-s s-${cls}` : 'sr'}">${label}</span></a>`; };
+    return `<a class="ov-line" href="#/seance?l=${l.line}&r=${here}"><span class="ov-m s-${cls}" aria-hidden="true">${s === 'new' ? '' : icon(s === 'done' ? 'check' : 'refresh')}</span><span class="ov-t"><b>${tight(esc(BR[l.line].br.titre))}</b></span><span class="${s === 'due' ? `ov-s s-${cls}` : 'sr'}">${label}</span></a>`; };
   const idea = (v: Variant, i: number) => { const L = v.lines.filter(l => !l.rare), X = v.lines.filter(l => l.rare), done = L.filter(l => statusL(l) !== 'new').length, ok = essayDone(ids[0], i), full = done === L.length && ok;
-    return `<details class="ov fil"${i === on ? ' open' : ''}><summary>${key(v)}<span class="rp-body"><b>${esc(v.name)}</b><small>${esc(v.moves)}${v.idea!.part ? `<span class="fil-n">${v.idea!.part} parties sur 100</span>` : ''}</small><span class="fil-p"><span class="obar${full ? ' good' : ''}" aria-hidden="true"><i style="--w:${Math.round(100 * done / L.length)}%"></i></span><small>${done} sur ${L.length}</small></span></span><span class="ov-c" aria-hidden="true">${icon('chev')}</span></summary>
-      <div class="ov-lines"><p class="fil-i">${esc(v.idea!.idee)}</p>${L.map(row).join('')}
+    return `<details class="ov fil"${i === on ? ' open' : ''}><summary>${key(v)}<span class="rp-body"><b>${tight(esc(v.name))}</b><small>${tight(esc(v.moves))}${v.idea!.part ? `<span class="fil-n">${v.idea!.part} parties sur 100</span>` : ''}</small><span class="fil-p"><span class="obar${full ? ' good' : ''}" aria-hidden="true"><i style="--w:${Math.round(100 * done / L.length)}%"></i></span><small>${done} sur ${L.length}</small></span></span><span class="ov-c" aria-hidden="true">${icon('chev')}</span></summary>
+      <div class="ov-lines"><p class="fil-i">${tight(esc(v.idea!.idee))}</p>${L.map(row).join('')}
         <a class="ov-line fil-e" href="#/seance?e=${ids[0]}&v=${i}&r=${here}"><span class="ov-m s-${ok ? 'ok' : 'new'}" aria-hidden="true">${ok ? icon('check') : ''}</span><span class="ov-t"><b>Reconnaître l'idée</b><small>${plural(v.idea!.essais.length, 'position')} mélangées</small></span></a>${X.length ? `<details class="fil-x"><summary>${plural(X.length, 'ligne rare', 'lignes rares')}<span class="ov-c" aria-hidden="true">${icon('chev')}</span></summary>${X.map(row).join('')}</details>` : ''}</div></details>`; };
   const rv = p.review.length, pri = rv ? { href: `#/seance?rv=${ids[0]}&r=${here}`, label: 'Continuer', sub: `D'abord ${plural(rv, 'ligne')} à revoir` } : step ? { ...step, label: 'Continuer', sub: step.label === 'Reconnaître l\'idée' ? `Reconnaître : ${step.sub}` : step.sub } : null;
   root.innerHTML = `<div class="tlist ol op"><div class="surf op-sum"><div><small>Lignes apprises</small><b>${p.done} sur ${p.total}</b><span class="obar" aria-hidden="true"><i style="--w:${Math.round(100 * p.done / p.total)}%"></i></span></div></div>
-    <h2 class="rp-h">${V.length} idées<small>chaque ligne en montre une</small></h2><div class="surf rp-card">${V.map(idea).join('')}</div></div>
+    <h2 class="rp-h">${plural(V.length, 'idée')}<small>chaque ligne en montre une</small></h2><div class="surf rp-card">${V.map(idea).join('')}</div></div>
     <div class="cdock">${pri ? `<a class="btn cside" href="#/arena/${ids[0]}?r=${here}">${icon('rook')}Jouer</a><a class="btn pri cgo" href="${pri.href}"><b>${pri.label}</b><small>${esc(pri.sub)}</small></a>` : `<a class="btn pri cgo" href="#/arena/${ids[0]}?r=${here}"><b>Jouer l'ouverture</b><small>Tout est appris</small></a>`}</div>`;
 }
 export function viewOpening(root: HTMLElement, systems: System[]) {
