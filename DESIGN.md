@@ -81,6 +81,8 @@ Une ouverture douteuse s'apprend par sa réfutation, pour la punir plus fort.
 - **Le hasard ne se dessine pas.** Un écart est réduit d'autant plus qu'il peut venir du hasard ; « Mieux » et « Moins bien » demandent un écart d'au moins deux fois son erreur, sur 200 parties. Sinon l'écran le dit.
 - Défendre se mesure après le 12e coup : avant, mes adversaires sont plus souvent un peu moins bien dans des positions faciles, et la comparaison est fausse.
 - En haut, mon Elo ; en bas, toutes mes parties. Un chiffre qui n'explique rien n'est pas affiché (la vitesse de mes coups, l'heure de la journée).
+- **Le résultat d'une ouverture, c'est la sortie.** Sur la page « Mes parties » d'une ouverture : mes chances après 12 coups, presque trois fois plus stables que le score, avec leur marge ; qui quitte la ligne le premier ; puis la suite, dite seulement quand elle dépasse le hasard. Pas de deuxième classement dans Progrès : le tableau de mes ouvertures suffit.
+- **La preuve que ça sert**, sous mes ouvertures. Le bon coup dans mes parties, sur les positions apprises, sur les mêmes avant, et sur celles que je n'ai pas apprises. Si apprendre ne change rien, l'écran le dit, et propose la position que je rate le plus.
 
 ## Revenir
 
@@ -98,7 +100,8 @@ Une ouverture douteuse s'apprend par sa réfutation, pour la punir plus fort.
 
 - Je joue moi-même depuis le coup 1.
 - Le coach explique chaque coup la première fois.
-- **Le coach nomme le piège, là où mon niveau tombe dedans.** Maia joue tout le cours comme un 1900, Stockfish juge ses coups : 38 positions sur 781 ont un réflexe joué au moins une fois sur cinq qui coûte 6 points de chances ou plus. Là seulement, le coach dit le coup, sa réponse et ce qu'il coûte, à la place de la phrase sur le coup adverse. Une remarque qui répète l'évident n'entre pas (décembre 2026 ; `scripts/trunk/reflexes.py`).
+- **Le reste suit mes coups, lui aussi.** Contre 1.c4, 1.Nf3, 1.f4, 1.b3, 1.g3, 1.b4 et les Siciliennes sans d4, le cours part de ce que je joue (…c6, …c5, …d5, …e5) et finit tôt : une mise en place et un plan, pas de la théorie. (Décembre 2026 ; remplace 23 lignes jamais apprises qui enseignaient d'autres coups.)
+- **Le coach nomme le piège, là où mon niveau tombe dedans.** Maia joue tout le cours comme un 1900, Stockfish juge ses coups : 44 positions sur 794 ont un réflexe joué au moins une fois sur cinq qui coûte 6 points de chances ou plus. Là seulement, le coach dit le coup, sa réponse et ce qu'il coûte, à la place de la phrase sur le coup adverse. Une remarque qui répète l'évident n'entre pas (décembre 2026 ; `scripts/trunk/reflexes.py`).
 - Un seul arbre par ouverture.
 - **Le cours suit ce que je joue, tant que c'est bon.** À une position, un seul coup enseigné : le mien s'il tient au moteur et en théorie, sinon la réponse la plus forte (contre 2.f4 : 2…d5). L'ancien choix reste dans les données, sous « Anciennes lignes », et l'app ne le liste pas.
 - Une ligne entre au cours si trois choses l'appuient : la théorie, le moteur (moins d'un demi-pion perdu) et la fréquence chez mes adversaires. Revu en entier le 24 décembre 2026.

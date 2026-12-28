@@ -21,6 +21,7 @@ import { BR, REP, markActive, played, save, store } from './store';
 import { slipOf, withGames, type Meet } from '../core/played';
 import { essaysOf, whatIfs, type WhatIf } from '../core/whatif';
 import { syncSoon } from './api';
+import { learnedAt, proofOf, type Proof } from '../core/result';
 import { explorerSlot } from './explorer';
 import { go, redirect } from './nav';
 
@@ -83,6 +84,20 @@ export function slipPlan(ids: string[]): { name: string; played: string; course:
   const m = slips().find(x => ids.includes(x.sys)); if (!m || Date.now() - m.t > 30 * 864e5) return null;
   const g = store.games.find(x => x.id === m.game), c = new Chess(); if (g) for (const san of g.sans.slice(0, m.ply)) { try { c.move(san); } catch { break; } }
   return { name: famOf(m.sys).name, played: numbered(m.ply, m.san), course: numbered(m.ply, m.want), opp: m.opp, t: m.t, thumb: g ? miniFen(c.fen(), g.color) : '' };
+}
+
+/* ---------- la preuve : ce que tu apprends, dans tes parties ---------- */
+/** Le bon coup en partie, sur les positions apprises (avant, après) et les autres. */
+export const proof = (ids?: string[]): Proof => proofOf(played(), own, ids && new Set(ids));
+/** Le jour où tu as commencé à apprendre une ouverture, à partir de ton 3e coup. */
+export function learnedSince(ids: string[]): number | null {
+  let t: number | null = null; for (const l of openingLines(ids)) for (const id of l.ids.slice(2)) { const x = learnedAt(own(id)); if (x && (t == null || x < t)) t = x; } return t;
+}
+/** La position jamais apprise que tu rates le plus en partie (deux fois au moins), et la ligne qui l'enseigne. */
+export function missedLine(): { href: string; name: string; n: number } | null {
+  let best: { m: Meet; n: number } | null = null;
+  for (const [id, evs] of played()) { if (own(id)) continue; const miss = evs.filter(e => !e.ok && e.ply >= 4), m = miss[miss.length - 1]; if (miss.length < 2 || (best && best.n >= miss.length) || !m || !lineThrough(m)) continue; best = { m, n: miss.length }; }
+  const x = best && lineThrough(best.m); return x ? { href: `#/seance?l=${x.l.line}`, name: `${x.f.name}, ${numbered(best!.m.ply, best!.m.want)}`, n: best!.n } : null;
 }
 
 /* ---------- ce que les autres pages en montrent ---------- */

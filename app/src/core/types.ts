@@ -68,4 +68,5 @@ export interface Repertoire { version: number; blocs: Bloc[]; faults: unknown[] 
 /** Répétition espacée d'une ligne du répertoire. */
 export interface BranchState { clean: number; runs: number; last: number; due: number; ivl: number; ease: number; fails: number; devs?: number; freq?: number; prob?: number }
 /** Répétition espacée d'une position d'exercice. */
-export interface PosState { ivl?: number; ease?: number; reps?: number; lapses?: number; last?: number; due?: number; done?: boolean; shown?: boolean; tries?: number; pm?: number }
+/** `first` : le jour où la position a été apprise. */
+export interface PosState { first?: number; ivl?: number; ease?: number; reps?: number; lapses?: number; last?: number; due?: number; done?: boolean; shown?: boolean; tries?: number; pm?: number }

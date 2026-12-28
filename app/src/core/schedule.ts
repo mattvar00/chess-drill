@@ -20,7 +20,7 @@ export function branchWeight(s: BranchState | undefined, now = Date.now()): numb
 }
 export type PosResult = 'good' | 'ok' | 'fail';
 export function schedulePos(prev: PosState | undefined, res: PosResult, tries?: number, now = Date.now()): PosState {
-  const s: PosState = { ivl: 0, ease: 2.3, reps: 0, lapses: 0, ...prev }; s.reps = (s.reps || 0) + 1; s.last = now; if (tries) s.tries = tries;
+  const s: PosState = { ivl: 0, ease: 2.3, reps: 0, lapses: 0, ...prev }; s.first ??= prev?.reps && prev.last ? prev.last - (prev.reps > 1 ? (prev.ivl ?? 0) / (prev.ease || 2.3) * DAY : 0) : now; s.reps = (s.reps || 0) + 1; s.last = now; if (tries) s.tries = tries;
   if (res === 'good') { s.ivl = s.ivl ? Math.round(s.ivl * (s.ease || 2.3)) : 3; s.ease = Math.min(3, (s.ease || 2.3) + 0.1); s.done = true; }
   else if (res === 'ok') { s.ivl = 1; s.ease = Math.max(1.3, (s.ease || 2.3) - 0.15); s.done = true; }
   else { s.ivl = 1; s.lapses = (s.lapses || 0) + 1; s.ease = Math.max(1.3, (s.ease || 2.3) - 0.2); s.shown = true; }

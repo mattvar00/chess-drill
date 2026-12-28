@@ -24,6 +24,8 @@ import { gameUrl } from './games';
 import { redirect } from './nav';
 import { mountLiving, warmLiving } from './living';
 import { lessonOf, lessonUrl } from './lecons';
+import { resultBlock } from './results';
+import { resultOf, spreadOf } from '../core/result';
 
 /** Les parties de chaque cours (une partie appartient au cours de la ligne qu'elle a suivie le plus longtemps). */
 function gamesBySys(): Map<string, Game[]> {
@@ -105,7 +107,7 @@ export function viewOpeningList(root: HTMLElement) {
  * Dessous, ce que tes parties en disent : les positions où ça dérape, tes parties, toutes les lignes.
  */
 export function viewOpeningHome(root: HTMLElement, sysId: string): () => void {
-  const fam = familyOf(sysId)!, id = fam.list[0].id, by = gamesBySys(), games = fam.list.flatMap(x => by.get(x.id) ?? []).sort((a, b) => b.t - a.t), w = meanCurve(games), set = pick({ sys: id }, 1), from = `#/o/${id}`, here = encodeURIComponent(from), M = mainLines(fam.list.map(x => x.id)), fil = filOf(fam.list.map(x => x.id)), play = arenaUrl(id);
+  const fam = familyOf(sysId)!, id = fam.list[0].id, by = gamesBySys(), games = fam.list.flatMap(x => by.get(x.id) ?? []).sort((a, b) => b.t - a.t), res = resultOf(games.filter(g => g.tc === 'rapid'), spreadOf(store.games)), set = pick({ sys: id }, 1), from = `#/o/${id}`, here = encodeURIComponent(from), M = mainLines(fam.list.map(x => x.id)), fil = filOf(fam.list.map(x => x.id)), play = arenaUrl(id);
   const row = (href: string, ic: string, a: string, b: string) => `<a class="rowi" href="${href}"><span class="ico">${icon(ic)}</span><span class="body"><b>${a}</b><small>${b}</small></span>${icon('chev', 'chev')}</a>`;
   const lsn = fam.list.map(x => lessonOf(x.id)).find(x => x);
   root.innerHTML = `<section class="living" id="living"></section>
@@ -113,7 +115,7 @@ export function viewOpeningHome(root: HTMLElement, sysId: string): () => void {
       ${M.length ? row(`#/o/${id}?v=lignes`, 'book', fil && fil.length > 1 ? `Les ${fil.length} idées à connaître` : 'Toutes les lignes', `${plural(M.filter(m => m.ok).length, 'ligne principale', 'lignes principales')} sur ${M.length}`) : ''}
       ${lsn ? row(lessonUrl(lsn.key, from), 'bulb', 'Ce qui te coûte ici', `${plural(lsn.n, 'idée', 'idées')} à comprendre, sur tes parties`) : ''}
       ${set.length ? row(loopUrl({ sys: id }, from), 'target', 'Rejouer 5 positions', 'Où tu t\'es trompé dans cette ouverture') : ''}
-      ${games.length ? row(`#/o/${id}?v=parties`, 'restart', `Tes ${games.length} parties`, w ? `${Math.round(w[w.length - 1])} % de chances de gagner après 12 coups` : '') : ''}
+      ${games.length ? row(`#/o/${id}?v=parties`, 'restart', `Tes ${games.length} parties`, res ? `${Math.round(res.out)} % de chances après 12 coups` : '') : ''}
     </div></section>`;
   return mountLiving($('#living', root), { ids: fam.list.map(x => x.id), side: fam.b.side, games, play: `${play}${play.includes('?') ? '&' : '?'}r=${here}`, back: here, title: famTitle(fam.list[0].titre), other: s => { const f = familyOf(s); return f ? { name: famName(f.list[0]), url: openingUrl(f.list[0].id) } : null; } });
 }
@@ -148,25 +150,12 @@ export function viewOpeningPage(root: HTMLElement, sysId: string, tab: OTab = 'c
 
   if (tab === 'parties') {
     if (!n) { wrap('<p class="oempty">Pas encore de partie dans cette ouverture.</p>'); return; }
-    const lost = games.filter(g => g.res === 'L'), ph: Record<Phase, Game[]> = { ouv: [], mil: [], fin: [] };
-    for (const g of lost) { const k = lossPhase(g); if (k) ph[k].push(g); }
-    const nPh = ph.ouv.length + ph.mil.length + ph.fin.length, PHS: Phase[] = ['ouv', 'mil', 'fin'];
-    const phOf = new Map<string, Phase>(); for (const k of PHS) for (const g of ph[k]) phOf.set(g.id, k);
     const grow = (g: Game) => { const k = keyMoment(g);
       return `<a class="orow" href="${keyUrl(g, here + '?v=parties')}">${spark(g)}<span class="ot"><b>${esc(g.opp)}</b><small>${dateFr(g.t)}${k ? ` · ${Math.floor(k.ply / 2) + 1}${k.ply % 2 ? '…' : '.'}${esc(k.san)}, ${k.before} → ${k.after} %` : ''}</small></span><i class="ores ${g.res}"></i></a>`; };
-    wrap(`<div class="op">${nPh ? `<h2 class="oh">Tes ${plural(nPh, 'défaite')}, par phase</h2>
-      <div class="ophases" id="ophases">${PHS.filter(k => ph[k].length).map(k => `<button type="button" data-ph="${k}" class="${k}" style="flex-grow:${ph[k].length}" aria-label="${PHASE_LABEL[k]} : ${plural(ph[k].length, 'défaite')}">${ph[k].length}</button>`).join('')}</div>
-      <div class="olegend">${PHS.map(k => `<span><i class="${k}"></i>${PHASE_LABEL[k].replace(' de partie', '')} ${ph[k].length}</span>`).join('')}</div>` : ''}
-      <div class="odots" id="odots">${games.map(g => `<a href="${keyUrl(g, here + '?v=parties')}" class="${g.res}" data-ph="${phOf.get(g.id) ?? ''}" aria-label="${esc(g.opp)}, ${dateFr(g.t)}"></a>`).join('')}</div>
+    wrap(`<div class="op">${resultBlock(games, store.games, list.map(x => x.id))}
+      <div class="odots">${games.map(g => `<a href="${keyUrl(g, here + '?v=parties')}" class="${g.res}" aria-label="${esc(g.opp)}, ${dateFr(g.t)}"></a>`).join('')}</div>
       <div class="olegend"><span><i class="W"></i>gagnée</span><span><i class="L"></i>perdue</span><span><i class="D"></i>nulle</span></div>
       <div id="glist" class="surf ocard">${games.slice(0, 5).map(grow).join('')}</div></div>`);
-    const P = root.querySelector<HTMLElement>('#ophases'), D = $('#odots', root), L = $('#glist', root);
-    P?.addEventListener('click', e => { const bt = (e.target as HTMLElement).closest<HTMLElement>('[data-ph]'); if (!bt) return;
-      const on = bt.classList.contains('on'); P.querySelectorAll('button').forEach(x => x.classList.remove('on')); P.classList.toggle('pick', !on); D.classList.toggle('pick', !on);
-      if (on) { D.querySelectorAll('a').forEach(a => a.classList.remove('off')); L.innerHTML = games.slice(0, 5).map(grow).join(''); return; }
-      bt.classList.add('on'); const k = bt.dataset.ph as Phase;
-      D.querySelectorAll<HTMLElement>('a').forEach(a => a.classList.toggle('off', a.dataset.ph !== k));
-      L.innerHTML = ph[k].slice(0, 6).map(grow).join(''); });
     return;
   }
   // le chemin : quand l'ouverture a plusieurs cours, on choisit lequel juste au-dessus

@@ -49,7 +49,7 @@ cards.forEach((c, i) => { if (c.p < MIN && !c.keep) return; if (under(c.pre, c.s
   const withNote = hits.filter(h => h.note), pick = (withNote.find(h => h.role !== 'erreur') ?? withNote[0] ?? hits[0]);
   const idea = cap(ideas[pick.line + ':' + pick.k] ?? pick.note.replace(/^\d*[.…]*\s*\S+(\s*[!?]+)?\s*:\s*/, ''));
   const kept = hits.find(h => h.line === OWNER[hash(c.side + key(c.fen))]) ?? pick;
-  const card = { id: hash(c.side + key(c.fen)), side: c.side, fen: c.fen, pre: c.pre, uci: c.uci, san: c.san, p: +c.p.toFixed(5), idea, alts, ok, reps: c.reps, line: kept.line, k: kept.k, sysSet: [...new Set(hits.map(h => h.sys))], lag: e ? e.best - e.mine : 0, ...(c.keep && c.p < 0.005 ? { ext: 1 } : {}) };
+  const card = { id: hash(c.side + key(c.fen)), side: c.side, fen: c.fen, pre: c.pre, uci: c.uci, san: c.san, p: +c.p.toFixed(5), idea, alts, ok, reps: c.reps.filter(r => r.p >= 8), line: kept.line, k: kept.k, sysSet: [...new Set(hits.map(h => h.sys))], lag: e ? e.best - e.mine : 0, ...(c.keep && c.p < 0.005 ? { ext: 1 } : {}) };
   out.push(card); byKey.set(c.side + c.pre.join(' '), card); });
 // l'ouverture d'une position : celle du cours quand il n'y en a qu'une ; sinon celle de la suite la plus fréquente
 const kids = c => out.filter(x => x.side === c.side && x.pre.length === c.pre.length + 2 && x.pre.slice(0, c.pre.length).join(' ') === c.pre.join(' ') && x.pre[c.pre.length] === c.uci);
@@ -85,7 +85,7 @@ writeFileSync(here + 'ext-jobs.json', JSON.stringify(extJobs));
 // la mère (par le chemin), le coup adverse, sa part des parties
 for (const c of out) { if (c.pre.length < (c.side === 'w' ? 2 : 1)) continue;
   const last = c.pre[c.pre.length - 1], g = posOf(c.pre.slice(0, -1)), san = play(g, last).san;
-  if (c.pre.length < 2) { c.via = { uci: nz(last), san, f: Math.round(c.p * 100) }; continue; }
+  if (c.pre.length < 2) { c.via = { uci: nz(last), san, f: Math.max(1, Math.round(c.p * 100)) }; continue; }
   const par = byKey.get(c.side + c.pre.slice(0, -2).join(' ')); if (!par || par.uci !== c.pre[c.pre.length - 2]) throw new Error('fiche orpheline : ' + c.pre.join(' '));
   c.par = par.id; c.via = { uci: nz(last), san, f: par.reps.find(r => nz(r.uci) === nz(last))?.p ?? Math.max(1, Math.round(100 * c.p / par.p)) }; }
 // une fiche gardée hors du seuil (suite principale) garde aussi ses mères
