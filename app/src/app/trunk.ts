@@ -15,6 +15,7 @@ import { nudge, swapIn } from '../ui/motion';
 import { suiteUrl } from './arena';
 import { lineTitle, plainName } from '../core/names';
 import { outcome, suitesOf, tell, type Suite } from '../core/suite';
+import { reflexOf, trapText } from '../core/reflex';
 import { SFX } from '../ui/sound';
 import { BR, REP, markActive, played, save, store } from './store';
 import { slipOf, withGames, type Meet } from '../core/played';
@@ -338,7 +339,7 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
     phase = 'ask'; tries = 0; hinted = 0; tx.innerHTML = ''; sess.dataset.card = C.id; steps(); XS.available(true); if (mode === 'review') title(ki);
     const told = intro; intro = ''; const lost = slip(), start = !ki && mode !== 'review' ? roleTags() : '';
     const via = start + (told ? esc(told) : lost ? slipText(lost, edge?.f) : last ? esc(viaText(lastNum(), edge)) : 'Ton premier coup.');
-    if (guided && fresh.has(C.id)) { showMove(); say('you', `<i class="stm ${C.side}"></i>Joue ${esc(numbered(game.history().length, C.san))}`, told ? via : `${C.idea ? `${esc(C.idea)}</p><p class="why">` : ''}${via}`); actions.className = 'actions'; actions.innerHTML = ''; return; }
+    if (guided && fresh.has(C.id)) { const trap = reflexOf(C.id); showMove(); say('you', `<i class="stm ${C.side}"></i>Joue ${esc(numbered(game.history().length, C.san))}`, told ? via : `${C.idea ? `${esc(C.idea)}</p><p class="why">` : ''}${trap && !lost ? esc(trapText(trap)) : via}`); actions.className = 'actions'; actions.innerHTML = ''; return; }
     // après un coup nouveau trouvé seul : le coach dit en une phrase ce qu'il faisait, pendant que tu cherches le suivant
     if (praise) say('ok', esc(praise.lead), praise.idea.length > 115 && !lost ? esc(praise.idea) : `${esc(praise.idea)}</p><p class="why">${via}`);   // une explication longue garde la bulle pour elle : le coup adverse se voit déjà
     else say('you', `<i class="stm ${C.side}"></i>À toi`, via);
@@ -381,7 +382,7 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
     if (trunkOk(C, uciOf(m))) { last = tryMove(game, m); board.set(game, C.side, last, true); board.cheer(m.to); settle(tries === 0 && hinted < 2, m); return; }
     tries++; board.set(game, C.side, last); board.refuse(m);
     if (tries >= 2) return reveal();
-    const why = BR[C.line]?.br.wrong?.[C.k]?.[uciOf(m)];   // une faute que tout le monde fait ici : le coach dit pourquoi
+    const rf = reflexOf(C.id), why = BR[C.line]?.br.wrong?.[C.k]?.[uciOf(m)] ?? (rf?.uci === uciOf(m) ? trapText(rf) : undefined);   // une faute que tout le monde fait ici : le coach dit pourquoi
     say('bad', why ? 'Erreur classique' : 'Pas ce coup-là', why ? esc(why) : 'Essaie encore une fois.');
     actions.className = 'actions tduo'; actions.innerHTML = `<button class="btn" id="bHint">${icon('bulb')}Indice</button><button class="btn" id="bShow">Réponse</button>`;
   }

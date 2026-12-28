@@ -98,6 +98,7 @@ Une ouverture douteuse s'apprend par sa réfutation, pour la punir plus fort.
 
 - Je joue moi-même depuis le coup 1.
 - Le coach explique chaque coup la première fois.
+- **Le coach nomme le piège, là où mon niveau tombe dedans.** Maia joue tout le cours comme un 1900, Stockfish juge ses coups : 38 positions sur 781 ont un réflexe joué au moins une fois sur cinq qui coûte 6 points de chances ou plus. Là seulement, le coach dit le coup, sa réponse et ce qu'il coûte, à la place de la phrase sur le coup adverse. Une remarque qui répète l'évident n'entre pas (décembre 2026 ; `scripts/trunk/reflexes.py`).
 - Un seul arbre par ouverture.
 - **Le cours suit ce que je joue, tant que c'est bon.** À une position, un seul coup enseigné : le mien s'il tient au moteur et en théorie, sinon la réponse la plus forte (contre 2.f4 : 2…d5). L'ancien choix reste dans les données, sous « Anciennes lignes », et l'app ne le liste pas.
 - Une ligne entre au cours si trois choses l'appuient : la théorie, le moteur (moins d'un demi-pion perdu) et la fréquence chez mes adversaires. Revu en entier le 24 décembre 2026.
@@ -149,6 +150,7 @@ Pour une ouverture traitée à fond (le Gambit Dame accepté, puis le Gambit Dam
 - **Un seul bord.** Titres, cartes et boutons partent de la même ligne, à 20 px, sur tous les écrans.
 - **Une partie se lit en deux onglets.** « Analyse » : la partie d'un coup d'œil, sans défiler. « Coup par coup » : l'échiquier.
 - **Style.** Structure pro et sobre, la vie dans les détails. Les données à un geste. Mobile d'abord.
+- **L'app installée se met à jour seule.** Au retour dans l'app, si le site a changé, elle se recharge ; jamais au milieu d'un exercice.
 
 ## Règles de travail
 

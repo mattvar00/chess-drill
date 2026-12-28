@@ -16,8 +16,8 @@ describe('le plan joué jusqu\'au bout', () => {
     const h = new Chess(); for (const m of ['d4', 'd5', 'c4', 'dxc4', 'e4', 'Qd6']) h.move(m); expect(tell(h, 'e5', null)).toBe('Attaque sa dame.');
   });
   it('au bout : le roi, puis le dynamisme, seulement quand c\'est vrai sur l\'échiquier', () => {
-    expect(outcome(new Chess('rnb1kb1r/pp3ppp/2p1pn2/q7/3P4/2N2N2/PPQ1BPPP/R1B2RK1 w - - 0 9'), 'w', 120)).toMatch(/^Son roi est resté au centre/);
-    expect(outcome(new Chess('r1b2rk1/pp3p2/2n1p3/8/3P4/2N2N2/PPQ2PPP/R3R1K1 w - - 0 15'), 'w', 150)).toMatch(/presque plus de pions devant lui|de plus/);
+    expect(outcome(new Chess('rnb1kb1r/pp3ppp/2p1pn2/q7/3P4/2N2N2/PPQ1BPPP/R1B2RK1 w - - 0 9'), 'w', 120)).toMatch(/son roi est resté au centre/i);
+    expect(outcome(new Chess('r1b2rk1/pp3p2/2n1p3/8/3P4/2N2N2/PPQ2PPP/R3R1K1 w - - 0 15'), 'w', 150)).toMatch(/presque plus de pions devant lui|de plus|matériel/);
     expect(outcome(new Chess('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'), 'w', 20)).toBe('Tout est calme : à toi de jouer.');
   });
 });

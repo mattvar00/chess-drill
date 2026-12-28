@@ -7,6 +7,7 @@ self.addEventListener('fetch', e => {
   // Le moteur n'est pas servi par ce cache : ses workers d'appoint se reconnaissent à la fin de leur adresse (« #…,worker »),
   // qu'une réponse venue du cache fait perdre. Le navigateur garde déjà ces fichiers (en-tête immutable).
   if (req.method !== 'GET' || url.origin !== location.origin || url.pathname.startsWith('/api/') || url.pathname.startsWith('/engine/')) return;
+  if (req.cache === 'no-store') return;   // « le site a-t-il changé ? » : la réponse doit venir du réseau, jamais du cache
   const put = res => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); } return res; };
   if (req.mode === 'navigate') {            // page : réseau d'abord, cache si hors ligne
     e.respondWith(fetch(req).then(put).catch(() => caches.match(req).then(r => r || caches.match('./'))));

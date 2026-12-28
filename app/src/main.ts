@@ -177,6 +177,10 @@ async function boot() {
   window.addEventListener(DEBRIEF, () => calmly(() => { if (/^(#\/?)?(\?.*)?$/.test(location.hash) && !document.documentElement.classList.contains('vt')) viewHome(view, Math.max(0, Math.floor(+(new URLSearchParams(location.hash.split('?')[1]).get('j') ?? 0)) || 0)); }));
   void refreshGames().then(n => { if (n > 0 && listed()) route(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) void refreshGames(); });
+  // l'app installée reste ouverte des jours : au retour, si le site a changé, elle se recharge, sauf au milieu d'un exercice
+  if (import.meta.env.PROD) { const mine = document.querySelector<HTMLScriptElement>('script[type=module][src*="assets/index-"]')?.src.split('/').pop(); let seen = Date.now();
+    document.addEventListener('visibilitychange', () => { if (document.hidden || !mine || Date.now() - seen < 60e3) return; seen = Date.now();
+      void fetch('./', { cache: 'no-store' }).then(r => (r.ok ? r.text() : '')).then(h => { const now = /assets\/(index-[\w-]+\.js)/.exec(h)?.[1]; if (now && now !== mine && !document.body.classList.contains('focus') && !document.body.classList.contains('fit')) location.reload(); }).catch(() => {}); }); }
   if (import.meta.env.PROD && 'serviceWorker' in navigator) void navigator.serviceWorker.register('./sw.js');
 }
 boot().catch(e => { view.innerHTML = `<p class="status err">L'app n'a pas pu démarrer : ${esc((e as Error).message)}</p>`; });
