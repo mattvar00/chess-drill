@@ -253,7 +253,8 @@
     }
    ],
    "regle": "Contre f4 : …d5 d'abord, le cavalier ensuite. S'il pousse e5, le cavalier va en f5 par h6 ou e7. S'il prend en d5, il va en f6.",
-   "court": "Ton cavalier sort avant …d5"
+   "court": "Ton cavalier sort avant …d5",
+   "pourquoi": "Sorti trop tôt, ton cavalier est chassé par e5 en d7. Il n'ira plus en f5, et il enferme ton fou c8."
   },
   {
    "titre": "Centre fermé : tu attends au lieu d'ouvrir",
@@ -441,7 +442,8 @@
     }
    ],
    "regle": "Centre fermé : une rupture avant le 12e coup. Son pion est en d3 : …b5. Il a joué d4 : …f6. La dame va en b6 seulement si d4 ou b2 est vraiment en prise.",
-   "court": "Centre fermé : tu attends"
+   "court": "Centre fermé : tu attends",
+   "pourquoi": "Ses pions visent ton roi : si tu ne casses rien, il a tout son temps. En b6 sans cible, ta dame bloque ton pion b."
   },
   {
    "titre": "Cavalier en d5 : tu le retires au lieu de le tenir",
@@ -627,7 +629,7 @@
      "texte": "Attaqué par un pion, il doit partir. Mais en c7, pas en b6 : il repart en e6 et vise d4, la case que plus aucun de ses pions ne peut garder. C'est déjà la ligne de ton cours."
     }
    ],
-   "regle": "Une pièce attaque ton cavalier d5 : …e6. C'est c4 qui l'attaque, avec son pion en d3 : …Nc7, puis …Ne6 et la case d4.",
+   "regle": "Une pièce attaque ton cavalier d5 : …e6 le soutient. C'est son pion c4, avec un pion en d3 : il doit partir, …Nc7 puis …Ne6, vers d4.",
    "court": "Ton cavalier d5 recule trop vite"
   }
  ],

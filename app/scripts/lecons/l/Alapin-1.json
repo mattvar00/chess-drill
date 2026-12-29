@@ -140,7 +140,8 @@
      "texte": "La suite de ton cours, quand le fou arrive plus tard : …Nb6 l'attaque, il perd un temps à reculer, et tu en profites pour prendre e5."
     }
    ],
-   "regle": "4.e5 attaque ton cavalier f6 : il va en d5, que ton autre cavalier soit en c6 ou non. Il recule de d5 seulement si un fou en c4 ou un pion en c4 l'attaque."
+   "regle": "4.e5 attaque ton cavalier f6 : il va en d5, que ton autre cavalier soit en c6 ou non. Il recule de d5 seulement si un fou en c4 ou un pion en c4 l'attaque.",
+   "pourquoi": "En d5, il est au centre et difficile à chasser. En g4, un simple h3 l'envoie au bord, et son fou c1 l'y prend."
   },
   {
    "titre": "Son cavalier c3 attaque d5 : tu recules en b6",
@@ -255,7 +256,7 @@
      "texte": "Avec ta dame en a5, son cavalier c3 est cloué. Tu prends c3, puis un pion avec échec, et ta dame vise la tour a1. Tu l'as joué ainsi le 15 décembre."
     }
    ],
-   "regle": "Fou en c4 : …Nb6. Cavalier en c3 : ne recule pas, échange en c3 ou soutiens d5 avec …e6. La case d5 ne doit pas être libre pour son pion."
+   "regle": "Fou en c4 : …Nb6, tu gagnes un temps sur lui. Cavalier en c3 : ne recule pas, son pion d4 avancerait en d5. Échange en c3, ou soutiens d5 avec …e6."
   },
   {
    "titre": "Avec 2…Nc6, tu joues …e6 et il avance d5",
@@ -367,7 +368,8 @@
      "texte": "Tu as quand même joué …e6 et d5 arrive ? Ne retourne pas en b8. Donne l'échec en b4, puis va au centre en e5 : tes pièces sortent en gagnant du temps."
     }
    ],
-   "regle": "Après 2…Nc6 3.d4 cxd4 4.cxd4 : …d5 tout de suite. S'il pousse e5, le fou c8 sort en f5, et seulement ensuite …e6."
+   "regle": "Après 2…Nc6 3.d4 cxd4 4.cxd4 : …d5 tout de suite. S'il pousse e5, le fou c8 sort en f5, et seulement ensuite …e6.",
+   "pourquoi": "…d5 bloque son pion d4. Avec …e6 d'abord, il pousse d5 et ton cavalier c6 recule. Et le fou c8 resterait enfermé."
   }
  ],
  "bien": [

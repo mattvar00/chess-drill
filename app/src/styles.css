@@ -1964,17 +1964,27 @@ body.fit .trainer>.coach.read{padding-bottom:8px}.read .fl-say{padding:0;min-hei
 /* la leçon : un échiquier fixe, les coups dessous, le texte, un seul bouton */
 .lec .mstrip{padding:6px calc(var(--pad) - 9px) 4px;min-height:42px;border-bottom:1px solid var(--line)}.lec .mc{padding:0 7px;color:var(--mute);font-weight:500;font-size:15px}.lec .mc.key{color:var(--ink);font-weight:600}.lec .mc.cur{color:var(--ground)}
 .lec .mstrip::after{content:"";flex:0 0 26px}.lec .tside{display:flex;flex-direction:column}
-.lx{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;font-size:16px;line-height:1.42;text-wrap:pretty}
+.lx{flex:1;min-height:0;overflow:hidden auto;overscroll-behavior:contain;font-size:16px;line-height:1.42;text-wrap:pretty}
 .lx h1,.lx h2{font:700 21px/1.22 var(--f-title);letter-spacing:-.022em;margin-bottom:8px;text-wrap:balance}.lx h2 i{font-style:normal;color:var(--mute);margin-right:9px}.lx .lo{color:var(--mute);font-size:15px}
 .lx.sm{font-size:14.5px;line-height:1.36}.lx.sm h1,.lx.sm h2{font-size:19px;margin-bottom:6px}
 .lk{margin:0 0 4px;font-size:14px;font-weight:700}.lk.ok{color:var(--ok)}.lk.ko{color:var(--bad)}
 .lt.ok{padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--ok) 15%,var(--ground));font-weight:500}.sm .lt.ok{padding:9px 12px}
 .lr{padding:14px 16px;border-radius:14px;background:#F7E11A;color:#0B1626}.lr h3{margin:0 0 4px;font-size:14px;font-weight:600}.lr p{font-size:18px;font-weight:600;line-height:1.34;letter-spacing:-.01em}.sm .lr{padding:10px 14px}.sm .lr h3{margin-bottom:2px;font-size:13px}.sm .lr p{font-size:15.5px;line-height:1.3}.sm .lgs{margin-top:8px}.sm .lgs button{height:32px}
-.lec.end{display:block}.lec.end .tboard{display:none}.lec.end .tside{height:100%;max-width:560px;margin:auto}.lr.all{padding:4px 16px}.lr.all button:first-child{border-top:0}.lr.all b{display:block;font-size:14px;font-weight:700;margin-bottom:2px}.lr.all button{display:block;width:100%;padding:12px 0;border:0;border-top:1px solid rgba(11,22,38,.18);background:none;text-align:left;font-size:15px;font-weight:500;line-height:1.36}
+.lec.end{display:block}.lec.end .tboard{display:none}.lec.end .tside{height:100%;max-width:560px;margin:auto}
+/* la dernière page : une idée, une règle ; une phrase par ligne, la réponse en gras */
+.lr.all{padding:3px 16px}.lr.all button{display:block;width:100%;padding:11px 0 12px;border:0;border-top:1px solid rgba(11,22,38,.2);background:none;color:inherit;text-align:left}.lr.all button:first-child{border-top:0}
+.rt{display:block;font-size:14px;font-weight:600;line-height:1.3;color:rgba(11,22,38,.72)}.rt i{margin-right:8px;font-style:normal}.lr.all p{margin-top:3px;font-size:15.5px;font-weight:500;line-height:1.34;letter-spacing:-.005em}.sm .lr.all{padding:1px 14px}.sm .lr.all p{font-size:15px;line-height:1.32}
+.lr .rw{margin-top:9px;padding-top:9px;border-top:1px solid rgba(11,22,38,.2);font-size:15.5px;font-weight:500;line-height:1.36;letter-spacing:0}.rw b{font-weight:700}.sm .lr .rw{margin-top:6px;padding-top:6px;font-size:14.5px;line-height:1.3}
+.ru{display:block}.ru+.ru{margin-top:3px}.ru b{font-weight:700}.lr:not(.all) .ru{font-weight:500}.lr:not(.all) .ru b{font-weight:700}
+.lb{margin-top:10px;padding:13px 16px 14px;border-radius:14px;background:color-mix(in srgb,var(--ok) 15%,var(--ground))}.lb p{font-size:15px}
+/* les fautes du film : le signe sur la case, sous l'échiquier et au-dessus de la phrase */
+.lx.film small{display:block;margin-bottom:5px;font:600 14px/1.3 var(--f-text);letter-spacing:0;color:var(--k)}.mc i{margin-left:1px;font-style:normal;font-weight:700;color:var(--k)}
+.sg-inacc{--k:#8A6A00}.sg-mistake{--k:#C24A12}.sg-blunder{--k:#C62828}[data-mode="sombre"]{.sg-inacc{--k:#E3B93A}.sg-mistake{--k:#FF9A62}.sg-blunder{--k:#FF8A80}}.mc.cur i{color:inherit}
+
 .lh{margin:14px 0 8px;font-size:14px;font-weight:600;color:var(--mute)}
 .lids{display:flex;flex-direction:column;margin-top:8px}.lids button{display:flex;align-items:center;gap:10px;min-height:46px;padding:0;border:0;border-top:1px solid var(--line);background:none;text-align:left;font-size:16px}.lids i{font-style:normal;color:var(--mute)}.lids b{flex:1;font-weight:500}
 .lgs{display:flex;gap:6px;overflow-x:auto;margin:10px calc(var(--pad)*-1) 0;padding:0 var(--pad);scrollbar-width:none}.lgs::-webkit-scrollbar{display:none}.lgs button{flex:none;display:flex;align-items:center;gap:6px;height:36px;padding:0 11px;border:1px solid var(--line);border-radius:10px;background:none;font-size:14px;font-weight:500}.lgs [aria-pressed=true]{background:var(--ink);color:var(--ground);border-color:var(--ink)}.lgs i{width:8px;height:14px;border-radius:2px;background:var(--mute)}.lgs .W{background:var(--ok)}.lgs .L{background:var(--bad)}
-.lgo{margin-top:4px;justify-content:start}
+.lgo{display:flex;align-items:center;justify-content:space-between;min-height:52px;margin-top:4px;padding:0 6px 0 16px;font-size:15px;font-weight:600}.lgo .chev{width:20px;height:20px;color:var(--mute)}
 .lnav{flex:none;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center;padding:10px 0 calc(12px + env(safe-area-inset-bottom))}.lnav .btn{min-height:50px;min-width:124px}.lnav #lp{min-width:0;padding:0;background:none;box-shadow:none}.lnav #lp:disabled{opacity:.3}
 .lpg{display:flex;gap:4px}.lpg i{position:relative;height:4px;border-radius:2px;background:var(--line);overflow:hidden}.lpg u{position:absolute;inset:0 auto 0 0;background:var(--ink)}
 .arx{stroke:rgba(255,255,255,.85);stroke-width:5;stroke-linejoin:round;paint-order:stroke}.arx-ok{fill:#14804A}.arx-ko{fill:#CB3A2C}.arx-wa{fill:#D9731A}
@@ -1989,3 +1999,5 @@ body.fit .trainer>.coach.read{padding-bottom:8px}.read .fl-say{padding:0;min-hei
 .lnv{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:10px;color:#fff;background:var(--bad)}.lnv.ok{background:var(--ok)}.lnv .ic{width:20px;height:20px}[data-mode="sombre"] .lnv{color:#0B1626}
 /* en deux colonnes, la bande des coups tient sous l'échiquier */
 @media(min-width:900px),(orientation:landscape) and (min-width:600px){ body.focus .lec{--bsz:min(calc(100dvh - var(--top) - 76px),calc(100vw - var(--rail) - 340px - 64px))} }
+/* petit téléphone : la règle, son pourquoi et les parties tiennent ensemble */
+.sm .lr:has(.rw){padding:9px 13px}.sm .lr:has(.rw) h3{display:none}.sm .lr:has(.rw) p{font-size:15px;line-height:1.27}.sm .lr .ru+.ru{margin-top:2px}.sm .lr:has(.rw) .rw{margin-top:5px;padding-top:5px;font-size:14px}

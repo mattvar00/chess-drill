@@ -147,7 +147,8 @@
      "texte": "Quand e4 est bon : le 23 novembre, son pion d5 est parti et ton pion c3 défend d4. Rien ne s'échange, et e5 chasse son cavalier. Ce jour-là, tu as choisi Ne5."
     }
    ],
-   "regle": "Avant e3-e4 : s'il a un pion en d5, demande-toi quel pion défendra d4 après l'échange. Si c'est « aucun », attends et joue Qc2 d'abord."
+   "regle": "Avant e3-e4 : s'il a un pion en d5, demande-toi quel pion défendra d4 après l'échange. Si c'est « aucun », attends et joue Qc2 d'abord.",
+   "pourquoi": "Les pions s'échangent en e4. Sans pion c, d4 reste isolé et ses pièces s'installent devant."
   },
   {
    "titre": "Il joue …a6, et tu n'avances pas c4-c5",
@@ -291,7 +292,8 @@
      "texte": "L'exception, 13 décembre : …b6 est déjà joué. Ici c5 perd un pion, car il prend deux fois en c5. Échange en d5, développe ton fou, et la case e5 attend ton cavalier."
     }
    ],
-   "regle": "Il joue …a6 : avance c5. S'il casse avec …b6, échange ; sinon, soutiens c5 avec b4. Et si son pion était déjà en b6, prends en d5."
+   "regle": "Il joue …a6 : avance c5. S'il casse avec …b6, échange ; sinon, soutiens c5 avec b4. Et si son pion était déjà en b6, prends en d5.",
+   "pourquoi": "…a6 prépare la prise en c4, puis …b5. En c5, ton pion n'est plus à prendre. Mais avec son pion en b6, c5 perd un pion."
   },
   {
    "titre": "Tu sautes en e5 avant d'avoir réglé le centre",
@@ -439,7 +441,8 @@
      "texte": "15 décembre : ici Ne5 est un très bon coup. Il a échangé son fou en c3, et ton pion c3 défend d4. …c5 ne te gêne plus, et f4 viendra tenir ton cavalier."
     }
    ],
-   "regle": "Avant Ne5 : un pion en c3 défend-il d4 ? Sinon, échange d'abord en d5, et garde une pièce prête à reprendre en e5."
+   "regle": "Avant Ne5 : un pion en c3 défend-il d4 ? Sinon, échange d'abord en d5, et garde une pièce prête à reprendre en e5.",
+   "pourquoi": "Parti en e5, ton cavalier ne défend plus d4, et …c5 l'attaque aussitôt."
   }
  ],
  "bien": [

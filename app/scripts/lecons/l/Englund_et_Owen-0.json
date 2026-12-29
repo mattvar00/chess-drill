@@ -169,7 +169,8 @@
      "question": false
     }
    ],
-   "regle": "Il joue …d6 : règle d'abord le sort de e5. Bg5 contre sa dame, Bf4 si son fou est en c5, puis exd6. Nc3 et e4 viennent après."
+   "regle": "Il joue …d6 : règle d'abord le sort de e5. Bg5 contre sa dame, Bf4 si son fou est en c5, puis exd6. Nc3 et e4 viennent après.",
+   "pourquoi": "Nc3 et e4 ne gardent pas e5 : il reprend son pion. Bg5 attaque sa dame, il n'a plus le temps."
   },
   {
    "titre": "Contre …b6, ton cavalier cloué ne garde plus e4",
@@ -314,7 +315,8 @@
      "texte": "Partie du 13 novembre. Ta dame c2 est le gardien de e4. Reprends du pion b, elle reste à son poste. Tu avais repris de la dame, et …Bxe4 a gagné le pion."
     }
    ],
-   "regle": "Contre …b6 et …Bb4, compte les gardiens de e4 avant de jouer Nf3. Un cavalier cloué ne compte pas : f3, Bd3 ou la dame d'abord."
+   "regle": "Contre …b6 et …Bb4, compte les gardiens de e4 avant de jouer Nf3. Un cavalier cloué ne compte pas : f3, Bd3 ou la dame d'abord.",
+   "pourquoi": "Ton cavalier c3 cloué ne peut pas reprendre en e4. Un pion ou un fou, si."
   }
  ],
  "bien": [

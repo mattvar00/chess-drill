@@ -133,7 +133,8 @@
      "texte": "24 octobre, et là d5 est juste. Il a attaqué avec …c5, mais son fou est encore en f8 : rien n'est cloué. Ton pion prend de l'espace, et e4 viendra le soutenir."
     }
    ],
-   "regle": "Son fou est en b4 ou en b7 : garde ton pion en d4, joue e3 et Bd3. Avance d5 s'il joue …c5 avec son fou encore en f8."
+   "regle": "Son fou est en b4 ou en b7 : garde ton pion en d4, joue e3 et Bd3. Avance d5 s'il joue …c5 avec son fou encore en f8.",
+   "pourquoi": "Son fou b4 cloue ou prend ton cavalier c3, le gardien de d5. Tant que ce fou est en f8, rien n'est cloué : d5 est bon."
   },
   {
    "titre": "Tu ne joues pas Nd2, le coup qui te rend e4",
@@ -281,7 +282,8 @@
      "texte": "15 décembre : son cavalier est déjà en e4, soutenu par …f5. Nd2 l'oblige à choisir. S'il échange, sa meilleure pièce disparaît, et tu peux préparer e4."
     }
    ],
-   "regle": "Il a pris ton cavalier en c3 : joue Nd2, puis e4, puis f3. Si son cavalier est déjà en e4, Nd2 lui propose l'échange."
+   "regle": "Il a pris ton cavalier en c3 : joue Nd2, puis e4, puis f3. Si son cavalier est déjà en e4, Nd2 lui propose l'échange.",
+   "pourquoi": "Tu as deux fous : il leur faut un centre ouvert, donc e4. En d2, ton cavalier soutient e4 et libère le pion f."
   }
  ],
  "bien": [

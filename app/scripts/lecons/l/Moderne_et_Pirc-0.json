@@ -105,7 +105,8 @@
      "texte": "Autre bonne réponse : ne touche à rien et roque. S'il prend en e4, ta pièce reprend et se retrouve au centre. Le 15 novembre, tu as poussé e5 ici, et son cavalier a fini en d5."
     }
    ],
-   "regle": "Il a …Ne7 et joue …d5 : échange en d5, ou roque et garde la tension. Pousse e5 seulement quand son propre pion occupe d5."
+   "regle": "Il a …Ne7 et joue …d5 : échange en d5, ou roque et garde la tension. Pousse e5 seulement quand son propre pion occupe d5.",
+   "pourquoi": "Si tu pousses e5 avant, il prend c4 : plus aucun de tes pions ne garde d5, et son cavalier e7 y va."
   },
   {
    "titre": "Son cavalier attaque ton fou e3, tu réponds h3",
@@ -210,7 +211,8 @@
      "texte": "15 novembre. Tu avais senti qu'il fallait bouger le fou, mais pas en h6 : son cavalier g4 surveille aussi cette case, et son fou g7 garde le cavalier. En g5, ton fou n'était attaqué par rien."
     }
    ],
-   "regle": "Son cavalier va en g4 contre ton fou e3 : Bg5. S'il le chasse avec …h6 ou …f6, recule en h4. Joue h3 après, pas avant."
+   "regle": "Son cavalier va en g4 contre ton fou e3 : Bg5. S'il le chasse avec …h6 ou …f6, recule en h4. Joue h3 après, pas avant.",
+   "pourquoi": "Il veut ton fou e3, le seul qui tient tête à son fou g7. Avec h3 d'abord, il le prend."
   }
  ],
  "bien": [

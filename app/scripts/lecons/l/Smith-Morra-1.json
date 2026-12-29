@@ -130,7 +130,8 @@
      "texte": "Le 18 novembre, ton cavalier b8 n'était pas sorti. Laisse le pion d5 : …Bd6 garde e5, puis …e4 chasse son cavalier f3. …Nxd5 lui donnait le pion e5."
     }
    ],
-   "regle": "Fou en c4 et pion en d5 : ne reprends pas tout de suite du cavalier. Attaque d'abord le fou avec …Na5 ou …Ne5, ensuite tu t'occupes de d5."
+   "regle": "Fou en c4 et pion en d5 : ne reprends pas tout de suite du cavalier. Attaque d'abord le fou avec …Na5 ou …Ne5, ensuite tu t'occupes de d5.",
+   "pourquoi": "En d5, ton cavalier serait une cible pour son fou et sa dame, avec f7 juste derrière."
   },
   {
    "titre": "Sa dame est en e3, et tu ne joues pas …d5",
@@ -255,7 +256,8 @@
      "texte": "Tu connais l'idée : le 15 novembre, …d5 au 9e coup, et tu gagnes. S'il pousse e5, ton cavalier va en h5 et attaque sa dame f4."
     }
    ],
-   "regle": "Sa dame va en e3 : joue …Nf6 et prépare …d5 tout de suite. Si ton cavalier peut reprendre en d5, il attaque sa dame."
+   "regle": "Sa dame va en e3 : joue …Nf6 et prépare …d5 tout de suite. Si ton cavalier peut reprendre en d5, il attaque sa dame.",
+   "pourquoi": "Sa dame est exposée et son roi est encore au centre. Si tu attends, il roque."
   }
  ],
  "bien": [

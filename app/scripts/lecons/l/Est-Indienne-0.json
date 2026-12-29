@@ -188,7 +188,8 @@
      "texte": "Contre …c5, c'est pareil. Le 24 décembre tu joues Bf4 : il échange en f3, prend d4, et attaque ton cavalier c3. Avec d5, tu gardais un centre solide."
     }
    ],
-   "regle": "Il attaque d4 avec …Nc6 ou …c5 : regarde d5 en premier, avant de sortir une autre pièce. Et ton fou va en e2, pas en d3, pour que ta dame garde d4."
+   "regle": "Il attaque d4 avec …Nc6 ou …c5 : regarde d5 en premier, avant de sortir une autre pièce. Et ton fou va en e2, pas en d3, pour que ta dame garde d4.",
+   "pourquoi": "Tes pions c4 et e4 ne peuvent plus garder d4. En avançant, tu retires la cible et tu chasses son cavalier."
   },
   {
    "titre": "…Nbd7 et …Re8 sans …e5 : tu oublies de pousser e5",
@@ -340,7 +341,8 @@
      "texte": "13 novembre, contre …Nbd7 et …c5 : tu pousses e5, puis tu t'arrêtes en route avec Be3. Il prend ton fou, puis ton pion e5, et ton pion e3 reste isolé. Le bon coup était e6."
     }
    ],
-   "regle": "Son cavalier est en d7 et il n'a pas joué …e5 : calcule e5. Si son cavalier f6 va en g4, continue avec e6, ne défends pas e5."
+   "regle": "Son cavalier est en d7 et il n'a pas joué …e5 : calcule e5. Si son cavalier f6 va en g4, continue avec e6, ne défends pas e5.",
+   "pourquoi": "Son cavalier f6 recule d'habitude en d7, et cette case est prise. Le pion e6 attaque ensuite d7 et f7."
   }
  ],
  "bien": [

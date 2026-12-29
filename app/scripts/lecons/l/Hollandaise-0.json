@@ -156,7 +156,8 @@
      "texte": "Ton fou est déjà en g5 (1er octobre) ? Alors Qc2, et la dame reprend. Tu avais mis la dame en c2, puis repris du pion b : elle était là justement pour éviter ça."
     }
    ],
-   "regle": "…Bb4 contre ton cavalier c3 : Bd2. Si ton fou est déjà en g5, c'est la dame en c2. Dans les deux cas, la pièce reprend en c3."
+   "regle": "…Bb4 contre ton cavalier c3 : Bd2. Si ton fou est déjà en g5, c'est la dame en c2. Dans les deux cas, la pièce reprend en c3.",
+   "pourquoi": "Si c'est ton pion b qui reprend, tu as deux pions c l'un derrière l'autre, et c4 devient difficile à défendre."
   }
  ],
  "bien": [

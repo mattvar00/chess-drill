@@ -143,7 +143,7 @@
      "texte": "Et voilà quand …d5 est juste : ta partie du 9 décembre. Pas de fou en g5, donc ton cavalier f6 soutient vraiment d5. C'est son fou c4 qui doit bouger."
     }
    ],
-   "regle": "Fou en g5 et fou en c4 : …h6 avant …d5. S'il prend f6, reprends de la dame. Pas de fou en g5 : …d5 tout de suite."
+   "regle": "Fou en g5 et fou en c4 : …h6 avant …d5, car ton cavalier cloué ne garde pas d5. S'il prend f6, reprends de la dame. Pas de fou en g5 : …d5 tout de suite."
   },
   {
    "titre": "a3 attaque ton fou b4 : tu recules en a5",
@@ -272,7 +272,7 @@
      "texte": "Une exception : ton pion d4 attaque déjà son cavalier c3. Garde ton fou et recule en e7, hors de portée de b4. C'est son cavalier qui doit partir. Le 12 décembre tu étais allé en a5."
     }
    ],
-   "regle": "a3 attaque ton fou b4 : si e4 tombe ensuite, prends c3. Si ton pion d4 attaque déjà c3, recule en e7. En a5, le pion b le chasse encore."
+   "regle": "a3 attaque ton fou b4. Seul son cavalier c3 garde e4 : prends ce cavalier, et e4 tombe. Ton pion d4 attaque déjà ce cavalier : recule en e7, c'est à lui de partir. Pas en a5 : b4 te chasse encore."
   },
   {
    "titre": "Son pion est en d5, et tu ne pousses pas …f5",
@@ -416,7 +416,8 @@
      "texte": "Ta partie du 7 décembre. Son cavalier e4 et son fou d3 sont sur le chemin de tes pions : …f5 chasse l'un, …e4 chasse l'autre. Tu avais joué …b5."
     }
    ],
-   "regle": "Son pion e est passé en d5 : roque, cavalier en d7, puis …f5 vers le 12e coup. Ne mets pas ton cavalier en f6 avant d'avoir poussé …f5."
+   "regle": "Son pion e est passé en d5 : roque, cavalier en d7, puis …f5 vers le 12e coup. Ne mets pas ton cavalier en f6 avant d'avoir poussé …f5.",
+   "pourquoi": "Tu as quatre pions contre trois à l'aile roi. En f6, ton cavalier bloque le pion f."
   }
  ],
  "bien": [

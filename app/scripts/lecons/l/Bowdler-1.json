@@ -117,6 +117,25 @@
     },
     {
      "fen": "r2qk2r/pp2bppp/2n2n2/1BppN3/3P2b1/8/PPP2PPP/RNB1QRK1 b kq - 7 9",
+     "coups_san": [],
+     "fleches": [
+      [
+       "e5c6",
+       "rouge"
+      ],
+      [
+       "e5g4",
+       "rouge"
+      ]
+     ],
+     "cases": [
+      "c6",
+      "g4"
+     ],
+     "texte": "La même menace, avec une différence : ton fou est sorti en g4. Son cavalier e5 attaque donc deux pièces, ton cavalier c6 et ton fou. …Qb6 ne défend que c6 : il échange en c6, puis il prend ton fou."
+    },
+    {
+     "fen": "r2qk2r/pp2bppp/2n2n2/1BppN3/3P2b1/8/PPP2PPP/RNB1QRK1 b kq - 7 9",
      "coups_san": [
       "Bd7"
      ],
@@ -130,10 +149,11 @@
       "d7",
       "g4"
      ],
-     "texte": "L'exception : ton fou est déjà en g4, et son cavalier e5 l'attaque aussi. Là, …Bd7 est le meilleur coup : il sauve le fou et défend c6. Tu l'as trouvé le 25 novembre."
+     "texte": "…Bd7 règle les deux d'un coup : le fou n'est plus attaqué, et il défend c6. Quand ton fou est encore en c8, il n'y a rien à sauver : …Qb6 défend aussi, et ta dame attaque en plus. Tu as trouvé …Bd7 le 25 novembre.",
+     "question": true
     }
    ],
-   "regle": "Fou en b5 et cavalier en e5 : …Qb6, qui défend c6 et attaque b5. …Bd7 seulement si ton fou est déjà attaqué en g4."
+   "regle": "Fou en b5 et cavalier en e5 : où est ton fou c8 ? S'il n'a pas bougé : …Qb6, ta dame défend c6 et attaque b5. S'il est déjà en g4 : …Bd7, car le cavalier e5 l'attaque aussi."
   },
   {
    "titre": "…a6 l'invite à prendre en c6, et c5 devient faible",
@@ -259,7 +279,8 @@
      "texte": "Quand …a6 est juste : ta partie du 3 octobre. Ton cavalier n'est plus en c6, il n'a donc rien à prendre. Ton pion chasse son fou, puis …c4 l'attaque encore."
     }
    ],
-   "regle": "Fou en b5 contre ton cavalier c6 : développe-toi avant …a6. …Bd6 et …Nge7 si possible, pour reprendre en c6 avec une pièce."
+   "regle": "Fou en b5 contre ton cavalier c6 : développe-toi avant …a6. …Bd6 et …Nge7 si possible, pour reprendre en c6 avec une pièce.",
+   "pourquoi": "S'il prend en c6 trop tôt, ton pion b reprend, et plus aucun pion ne peut défendre c5."
   },
   {
    "titre": "Aucun pion ne garde d5, et tu oublies de le défendre",
@@ -374,7 +395,8 @@
      "texte": "L'autre solution : avancer. Ta partie du 25 novembre. …d4 attaque son cavalier c3, et ton pion n'est plus sur la diagonale du fou a2. Tu as attendu, et deux coups plus tard …Bd6 laissait d5 en danger."
     }
    ],
-   "regle": "Quand son fou b3 vise d5 : ta dame reste sur la colonne d, ton cavalier reste en f6. Si …d4 attaque un cavalier en c3, regarde ce coup."
+   "regle": "Quand son fou b3 vise d5 : ta dame reste sur la colonne d, ton cavalier reste en f6. Si …d4 attaque un cavalier en c3, regarde ce coup.",
+   "pourquoi": "Aucun pion ne peut défendre d5. Si son fou prend f6, il ne reste que ta dame."
   }
  ],
  "bien": [

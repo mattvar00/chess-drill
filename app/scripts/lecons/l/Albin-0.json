@@ -153,7 +153,8 @@
      "question": false
     }
    ],
-   "regle": "a3 d'abord. Puis b4 et Bb2, ou Nbd2 contre …Bg4. e3 seulement si son fou n'est pas en g4 et si a3 est joué."
+   "regle": "a3 d'abord. Puis b4 et Bb2, ou Nbd2 contre …Bg4. e3 seulement si son fou n'est pas en g4 et si a3 est joué.",
+   "pourquoi": "Sans a3, …Bb4+ arrive. Avec son fou en g4, ton cavalier f3 est cloué et ne garde plus e5."
   },
   {
    "titre": "Bg5 : ton fou aide ses pièces à sortir",
@@ -274,7 +275,8 @@
      "texte": "Le résultat du plan, dans ton cours. b5 chasse le cavalier, il reprend e5, mais ta dame prend d4. Son pion avancé est tombé, et ton fou b2 appuie ta dame sur la grande diagonale."
     }
    ],
-   "regle": "Dans l'Albin, ton fou c1 va en b2, derrière b4. Avant Bg5, demande-toi quelle pièce noire ce coup fait sortir."
+   "regle": "Dans l'Albin, ton fou c1 va en b2, derrière b4. Avant Bg5, demande-toi quelle pièce noire ce coup fait sortir.",
+   "pourquoi": "En b2, il attaque d4 et soutient e5. En g5, il s'échange et fait sortir une pièce noire gratuitement."
   }
  ],
  "bien": [

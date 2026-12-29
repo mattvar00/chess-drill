@@ -168,7 +168,8 @@
      "texte": "L'autre façon de faire : tout protéger. Le 21 décembre, ton fou e7 a supprimé le clouage, et …Be6 garde d5. Partie gagnée."
     }
    ],
-   "regle": "Son fou arrive en g5 et son cavalier est en c3 : compte les gardiens de d5. S'il en manque un, pousse …d4, ou joue …Be7 puis …Be6."
+   "regle": "Son fou arrive en g5 et son cavalier est en c3 : compte les gardiens de d5. S'il en manque un, pousse …d4, ou joue …Be7 puis …Be6.",
+   "pourquoi": "Son fou g5 cloue ou échange ton cavalier f6 : ce gardien ne compte plus. …Be7 supprime le clouage."
   },
   {
    "titre": "Il joue c4 : …d5 l'aide, vise plutôt d4",
@@ -318,7 +319,8 @@
      "texte": "Où ça mène : ton cavalier s'installe en d4. S'il le prend, ton pion c5 reprend et gagne de l'espace. L'autre cavalier viendra en c6 pour le soutenir. Ici …e6 est utile, mais …d5 peut attendre."
     }
    ],
-   "regle": "Il joue c4 : ne te presse pas de pousser …d5. Joue …Nc6, puis …g6 et …Bg7, ou …e5, et amène un cavalier en d4."
+   "regle": "Il joue c4 : ne te presse pas de pousser …d5. Joue …Nc6, puis …g6 et …Bg7, ou …e5, et amène un cavalier en d4.",
+   "pourquoi": "Avec c4 et e4, plus aucun de ses pions ne peut garder d4. C'est ta case, sans rien avoir à défendre."
   }
  ],
  "bien": [

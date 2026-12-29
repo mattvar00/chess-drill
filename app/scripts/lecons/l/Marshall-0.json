@@ -151,7 +151,8 @@
      "question": false
     }
    ],
-   "regle": "…Bb4 : Bd3 d'abord, puis le roque. Ton fou garde e4, et e5 devient une menace contre h7."
+   "regle": "…Bb4 : Bd3 d'abord, puis le roque. Ton fou garde e4, et e5 devient une menace contre h7.",
+   "pourquoi": "Ton cavalier c3 est cloué, il ne garde plus e4. Ton fou d3, rien ne peut le clouer."
   },
   {
    "titre": "e5 trop tôt : tu donnes la case d5 à son cavalier",
@@ -308,7 +309,8 @@
      "texte": "Partie du 25 décembre : là, e5 est bien joué. Son cavalier va encore en d5, mais il ne défend plus h7, que ton fou d3 regarde. Tu as eu quelque chose en échange de la case."
     }
    ],
-   "regle": "Avant e5, regarde ton fou : s'il n'est pas en d3, attends. Tes pions d4 et e4 sont plus forts côte à côte."
+   "regle": "Avant e5, regarde ton fou : s'il n'est pas en d3, attends. Tes pions d4 et e4 sont plus forts côte à côte.",
+   "pourquoi": "Après e5, plus aucun pion ne garde d5, et son cavalier s'y installe. Avec ton fou en d3, tu as h7 en échange."
   },
   {
    "titre": "…Nc6 et …Bg4 : pousse d5 tout de suite",
@@ -443,7 +445,8 @@
      "texte": "L'exception : il a déjà joué …e6 (15 novembre). d5 est alors échangé, et ses deux cavaliers attaquent le pion qui reste. Là, développe-toi : Bd3, puis roque."
     }
    ],
-   "regle": "…Nc6 sans …e6 : pousse d5, le cavalier n'a pas de bonne case. Avec …e6 déjà joué : Bd3 et roque."
+   "regle": "…Nc6 sans …e6 : pousse d5, le cavalier n'a pas de bonne case. Avec …e6 déjà joué : Bd3 et roque.",
+   "pourquoi": "Son cavalier c6 et son fou g4 visent d4 ensemble : d5 enlève la cible. S'il a …e6, il échange ce pion et attaque ce qui reste."
   }
  ],
  "bien": [

@@ -46,6 +46,10 @@ def histoire(e,G,o,w,P):
     L.sort(key=lambda x:(dit(x[0]),x[0]['o']==o,any(x[0] is q for q in P),x[0]['d']));g,n=L[-1];return g['s'][:n],[g['d'][:10],g['r'],g.get('opp') or '',str(g['id'])]
   if k in COURS:return COURS[k],None
   raise SystemExit(('sans histoire',o,e['fen']))
+SG=json.load(open(D+'/signes.json')) if os.path.exists(D+'/signes.json') else {}
+def signes(L):
+  """les fautes d'une suite de coups : demi-coup, signe, chances perdues"""
+  return {str(i+1):[z[0],int(z[1])] for i in range(len(L)) if (z:=SG.get(' '.join(L[:i+1])))}
 OUT={};INDEX={}
 for f in sorted(glob.glob(D+'/l/*.json')):
   if f.endswith('.bons.json'):continue
@@ -61,14 +65,14 @@ for f in sorted(glob.glob(D+'/l/*.json')):
       if ask:
         b0=chess.Board(e['fen']);ok=[b0.parse_san(M[0]).uci()];t=bons.get(f'{i}-{j}') or []
         ok=list(dict.fromkeys(ok+[u for u,p in t if t[0][1]-p<=1.5]))
-      S.append({z:v for z,v in dict(h=' '.join(h),g=src,m=' '.join(M),a=F,c=e.get('cases') or [],k=k,t=tx(e['texte'],G),q=ok,r={z:tx(v,G) for z,v in REC.get(f'{i}.{j}',{}).items()}).items() if v})
+      S.append({z:v for z,v in dict(h=' '.join(h),g=src,m=' '.join(M),a=F,c=e.get('cases') or [],e=signes(h+M),k=k,t=tx(e['texte'],G),q=ok,r={z:tx(v,G) for z,v in REC.get(f'{i}.{j}',{}).items()}).items() if v})
     pr=[]
     for p in x['preuves']:
       m=re.match(r'\D*?(\d+)(\.|…)',p.get('coups') or '')
       if not m or not p.get('partie') or p['partie']>len(G):continue
       g=G[p['partie']-1];k=(int(m[1])-1)*2+(0 if w else 1)
-      if k<len(g['s']):pr.append([g['d'][:10],g['r'],' '.join(g['s'][:k+1]),str(g['id'])])
-    I.append(dict(h=tx(x.get('court') or x['titre'],G),i=tx(coupe(x['idee'],262)[0],G),n=(re.match(r'\d+ sur \d+',x['compte']) or [''])[0],r=tx(x['regle'],G),s=S,p=pr))
+      if k<len(g['s']):pr.append([g['d'][:10],g['r'],' '.join(g['s'][:k+1]),str(g['id']),*[z for z in [signes(g['s'][:k+1])] if z]])
+    I.append(dict(h=tx(x.get('court') or x['titre'],G),i=tx(coupe(x['idee'],262)[0],G),n=(re.match(r'\d+ sur \d+',x['compte']) or [''])[0],r=tx(x['regle'],G),s=S,p=pr,**({'w':tx(x['pourquoi'],G)} if x.get('pourquoi') else {})))
   OUT[f'{o}|{c}']=dict(t=tx(d['titre'],G),i=I,b=[tx(coupe(z,150)[0],G) for z in d['bien']][:2]);INDEX[f'{o}|{c}']=[[x['h'] for x in I]]
 json.dump(OUT,open(R+'lecons.json','w'),ensure_ascii=False,separators=(',',':'))
 C={};pe=B[0]['elo'];E={}

@@ -116,7 +116,8 @@
      "question": false
     }
    ],
-   "regle": "Benoni : e4, Nf3, Be2, petit roque, et le fou c1 en dernier. Avant de le sortir, demande-toi qui garde b2 si sa dame va en b6."
+   "regle": "Benoni : e4, Nf3, Be2, petit roque, et le fou c1 en dernier. Avant de le sortir, demande-toi qui garde b2 si sa dame va en b6.",
+   "pourquoi": "En c1, il garde b2 et peut aider c3. Sorti trop tôt, il laisse b2 à la dame."
   },
   {
    "titre": "…a6 annonce …b5, et tu ne joues pas a4",
@@ -235,7 +236,8 @@
      "texte": "Le tableau complet, une ligne de ton cours. Grâce à a4, il n'a pas pu jouer …b5, donc aucun pion ne chasse ton cavalier de c4 pour l'instant. De là, il attaque d6, son pion le plus faible."
     }
    ],
-   "regle": "Ton pion c a pris en d5 et il joue …a6 : réponds a4. S'il a déjà …b5, joue Nd2, puis a4. Le cavalier veut aller en c4."
+   "regle": "Ton pion c a pris en d5 et il joue …a6 : réponds a4. S'il a déjà …b5, joue Nd2, puis a4. Le cavalier veut aller en c4.",
+   "pourquoi": "Son plan est …b5 puis …b4 : ton cavalier c3 partirait, et e4 perdrait un gardien. a4 arrête tout."
   }
  ],
  "bien": [

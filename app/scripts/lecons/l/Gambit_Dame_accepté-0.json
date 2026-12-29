@@ -173,7 +173,7 @@
      "question": false
     }
    ],
-   "regle": "…Bg4 et f7 encore ouvert : Qb3. Bxf7+ seulement si Ne5+ suit et que rien ne garde e5. S'il a joué …e6 et …Nc6 : Be3."
+   "regle": "…Bg4 et f7 encore ouvert : Qb3, qui vise f7 et b7. Bxf7+ seulement si Ne5+ suit et que rien ne garde e5. S'il a joué …e6 et …Nc6 : Be3, car ta dame doit garder d4."
   },
   {
    "titre": "Il garde c4 avec …b5 : tu joues b3 trop tôt",
@@ -320,7 +320,8 @@
      "texte": "Quand b3 est bon : c'est son FOU qui est en b5, il n'a donc plus de …b4. Joue Nc3, puis b3. S'il prend, Nxb5, et ta dame récupère b3. Le 19 décembre, tu avais joué b3 avant Nc3."
     }
    ],
-   "regle": "Contre …b5 : a4, axb5, Nc3, puis d5. b3 attend que son pion b ne puisse plus avancer en b4 avec profit."
+   "regle": "Contre …b5 : a4, axb5, Nc3, puis d5. b3 attend que son pion b ne puisse plus avancer en b4 avec profit.",
+   "pourquoi": "Avec b3 trop tôt, …b4 chasse ton cavalier et b3 tombe. d5 prend la case c6 à son cavalier."
   }
  ],
  "bien": [

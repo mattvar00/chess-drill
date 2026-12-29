@@ -178,7 +178,8 @@
      "question": false
     }
    ],
-   "regle": "Avant f4, regarde e3, f3 et g4 : si un cavalier ou une dame peut y entrer, fais d'abord un coup de préparation."
+   "regle": "Avant f4, regarde e3, f3 et g4 : si un cavalier ou une dame peut y entrer, fais d'abord un coup de préparation.",
+   "pourquoi": "Resté derrière, ton pion f protège les cases devant ton roi. Dès qu'il avance, une pièce peut y entrer."
   }
  ],
  "bien": []

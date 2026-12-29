@@ -224,7 +224,7 @@
      "texte": "Tu veux frapper tout de suite ? C'est possible, mais avec ton fou encore en c8. C'est la ligne de ton cours : …c5, …Nc6, …Qb6 sur b2, et le fou sort après. Tu as eu 2.Bf4 dix-neuf fois, et tu n'as jamais joué 2…c5."
     }
    ],
-   "regle": "Avant …c5, regarde b5. Fou déjà sorti : …Nbd7 d'abord, ou …a6 si son cavalier est en c3. Fou encore en c8 : …c5 tout de suite.",
+   "regle": "Avant …c5, regarde b5. Fou encore en c8 : …c5 tout de suite, il garde d7. Fou déjà sorti : …Nbd7 d'abord, sinon Bb5 est échec. Son cavalier est en c3 : …a6, car c'est lui qui saute en b5.",
    "court": "…c5 trop tôt, et b5 est ouverte"
   },
   {
@@ -433,7 +433,8 @@
     }
    ],
    "regle": "Dès qu'il joue g4 : une case pour le fou, puis l'échange en d3, pas de petit roque, et ensuite seulement le centre.",
-   "court": "Il chasse ton fou avec f3 et g4"
+   "court": "Il chasse ton fou avec f3 et g4",
+   "pourquoi": "h5 menace d'enfermer ton fou en g6. Et au petit roque, ton roi serait juste devant ses pions."
   },
   {
    "titre": "Il avance c5 ou b4 avant toi : …c5 n'existe plus, et tu restes sans plan",
@@ -598,7 +599,8 @@
     }
    ],
    "regle": "S'il t'enlève …c5, choisis ton levier tout de suite : …b6 contre c5, …a5 contre b4, …e5 contre d4.",
-   "court": "Il pousse c5 avant toi"
+   "court": "Il pousse c5 avant toi",
+   "pourquoi": "Une chaîne de pions s'attaque sur ses points d'appui. Si tu attends, il gagne de la place à l'aile dame."
   }
  ],
  "bien": [

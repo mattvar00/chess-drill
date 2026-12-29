@@ -173,7 +173,7 @@
      "texte": "Au même moment, e4 est gratuit : ni cavalier en f6, ni pion en f5 pour l'arrêter. S'il prend, ton cavalier reprend et attaque son fou d6. Même réponse contre …g6, …a6 ou …Be7."
     }
    ],
-   "regle": "Il a …c6 et …e6, mais pas de cavalier en f6 : joue e4 tout de suite. S'il a mis un pion en f5 : Bf4 d'abord, e3 ensuite."
+   "regle": "Il a …c6 et …e6, mais pas de cavalier en f6 : joue e4 tout de suite. S'il a mis un pion en f5 : Bf4 d'abord, e3 ensuite, sinon ton fou reste enfermé."
   },
   {
    "titre": "Son cavalier est en f6, et tu pousses e4 quand même",
@@ -311,7 +311,8 @@
      "texte": "7 décembre, et là e4 est le meilleur coup. Il a pris en c4, donc il n'a plus de pion en d5 pour échanger le tien. Tes deux pions tiennent le centre, et e5 menace son cavalier."
     }
    ],
-   "regle": "Avec …d5 et …Nf6 en place, et sans pion c chez toi : Qb3 sur d5, pas e4. Pousse e4 quand son pion d5 a disparu."
+   "regle": "Avec …d5 et …Nf6 en place, et sans pion c chez toi : Qb3 sur d5, pas e4. Pousse e4 quand son pion d5 a disparu.",
+   "pourquoi": "d5 et f6 gardent e4 deux fois. Et ton pion e est le dernier soutien de d4."
   },
   {
    "titre": "Il prend c4, et tu laisses passer …b5",
@@ -451,7 +452,8 @@
      "question": false
     }
    ],
-   "regle": "Il a …c6, tes deux cavaliers sont sortis, et il prend en c4 : joue a4 avant e4. Tu empêches …b5, puis ton fou reprend le pion."
+   "regle": "Il a …c6, tes deux cavaliers sont sortis, et il prend en c4 : joue a4 avant e4. Tu empêches …b5, puis ton fou reprend le pion.",
+   "pourquoi": "Si son pion b arrive en b5, il garde c4, et son pion de plus avec."
   }
  ],
  "bien": [

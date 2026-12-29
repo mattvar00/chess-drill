@@ -159,7 +159,8 @@
      "texte": "Les 15 octobre et 21 novembre, même position, et tu joues …h6. Son fou recule en h4 et quitte la ligne a5-g5 : l'échec en a5 ne gagne plus rien. Un fou sans défenseur, on l'attaque avant de le chasser."
     }
    ],
-   "regle": "Son fou sort en g5 au 4e coup, avant e3 : prends c4. Et après …Ne4, s'il prend puis joue e3, donne échec en a5 : le fou g5 tombe."
+   "regle": "Son fou sort en g5 au 4e coup, avant e3 : prends c4. Après …Ne4, s'il prend puis joue e3 : échec en a5, et le fou g5 tombe.",
+   "pourquoi": "Son pion c4 n'est gardé par personne. Dès qu'il joue e3, son fou f1 le garde."
   },
   {
    "titre": "Après …dxc4 et …b5, ton …c5 arrive trop tard",
@@ -303,7 +304,8 @@
      "texte": "Le 11 octobre, tu l'as fait tout de suite, au 10e coup. Il vient de jouer e4 et menace e5. En attaquant d4, tu l'obliges à répondre au centre avant d'attaquer. Partie gagnée."
     }
    ],
-   "regle": "Pions en a6 et b5, fou en b7 : regarde …c5 à chaque coup, avant …Be7, avant …h6, avant le roque. S'il prépare b4, c'est maintenant."
+   "regle": "Pions en a6 et b5, fou en b7 : regarde …c5 à chaque coup, avant …Be7, avant …h6, avant le roque. S'il prépare b4, c'est maintenant.",
+   "pourquoi": "Ton pion c6 bouche ton fou b7. …c5 lui ouvre la diagonale et attaque d4."
   }
  ],
  "bien": [

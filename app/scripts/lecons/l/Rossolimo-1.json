@@ -156,7 +156,8 @@
      "texte": "Et s'il joue d3 tout de suite, son fou b5 est sans défense. …Qa5+ attaque le roi et le fou en même temps : tu gagnes une pièce. Le 4 novembre, tu avais joué …e5."
     }
    ],
-   "regle": "Après 3…Nd4 : …a6 et …b5 d'abord, puis …e6 ou …Qb6. Garde …e5 pour les cas où son fou a reculé en e2 ou d3."
+   "regle": "Après 3…Nd4 : …a6 et …b5 d'abord, puis …e6 ou …Qb6. Garde …e5 pour les cas où son fou a reculé en e2 ou d3.",
+   "pourquoi": "…e5 laisse ouverte la diagonale de son fou vers f7. …e6 la ferme."
   },
   {
    "titre": "Son pion e5 t'étouffe, et tu ne joues jamais …f6",
@@ -303,7 +304,8 @@
      "texte": "Même s'il pousse e5 dès le 5e coup (7 décembre), …f6 marche. Son pion disparaît, ton cavalier trouve la case f6, et …d6 va chasser le sien."
     }
    ],
-   "regle": "Bxc6 bxc6 puis e5 : prépare …f6 avec …Ne7-g6, ou joue-le tout de suite. S'il prend, reprends du pion g et vise …e5."
+   "regle": "Bxc6 bxc6 puis e5 : prépare …f6 avec …Ne7-g6, ou joue-le tout de suite. S'il prend, reprends du pion g et vise …e5.",
+   "pourquoi": "Son pion e5 prend d6 et f6 à tes pièces. S'il disparaît, elles respirent et ton centre avance."
   }
  ],
  "bien": [

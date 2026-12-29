@@ -3,8 +3,8 @@ import bilan from '../data/bilan.json';
 import type { Game } from './types';
 
 /** `h` : les coups qui mènent à la position ; `g` : la partie d'où ils viennent (date, points, adversaire, identifiant) ; `m` : la suite ; `k` : ce qui coince ou le bon plan ; `q` : les coups acceptés quand c'est à moi. */
-export interface Step { h?: string; g?: [string, number, string, string]; m?: string; a?: [string, 'ok' | 'ko' | 'wa'][]; c?: string[]; k?: 'ok' | 'ko'; t: string; q?: string[]; /** Le récit : après tel demi-coup, telle phrase. */ r?: Record<string, string> }
-export interface Idea { h: string; i: string; n: string; r: string; s: Step[]; p: [string, number, string, string][] }
+export interface Step { h?: string; g?: [string, number, string, string]; m?: string; a?: [string, 'ok' | 'ko' | 'wa'][]; c?: string[]; k?: 'ok' | 'ko'; t: string; q?: string[]; /** Les fautes racontées : demi-coup → signe, chances perdues. */ e?: Record<string, [string, number]>; /** Le récit : après tel demi-coup, telle phrase. */ r?: Record<string, string> }
+export interface Idea { h: string; i: string; n: string; r: string; /** Pourquoi cette règle, quand elle ne le dit pas elle-même. */ w?: string; s: Step[]; p: [string, number, string, string, Record<string, [string, number]>?][] }
 export interface Lesson { t: string; i: Idea[]; b: string[] }
 export const BILAN = bilan as unknown as { jusqua: string; parties: Record<string, number[]>; elo: [string, number][]; lecons: Record<string, [string[]]> };
 export const UNTIL = Date.parse(BILAN.jusqua + 'Z') / 1000 + 60;

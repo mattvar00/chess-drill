@@ -63,7 +63,10 @@ export function lessonNews(day: Game[]): string {
 export function lessonOf(sys: string): { key: string; first: string; n: number } | null { const key = OF[sys], l = key && B.lecons[key]; return l ? { key, first: l[0][0], n: l[0].length } : null; }
 /** Le texte d'une leçon : les pièces en figurines, un coup jamais coupé en fin de ligne. */
 const rich = (t: string) => esc(t).replace(/(\d+\.|\d*…)?(?:([NBRQK])([a-h]?[1-8]?x?[a-h][1-8][+#]?)|([a-h](?:x[a-h])?[1-8](?:-[a-h][1-8])?[+#]?))/g, (_, n = '', p, sq, pawn) => p ? `<span class="nb">${n}${fig(p)}${sq}</span>` : n ? `<span class="nb">${n}${pawn}</span>` : pawn);
+/** Une règle : une phrase par ligne ; la situation, puis en gras ce qu'il faut faire. */
+const rule = (t: string) => t.split(/(?<=[.?!])\s+(?=[A-ZÉÀ…]|[a-h][1-8]\s)/).map(s => { const m = /^((?:S’il|Si|Et si|Quand|Avant|Dès|Contre) [^:,]+)(,)\s(.+)$/.exec(s) ?? /^(.+?)(\s:)\s(.+)$/.exec(s); return `<span class="ru">${m ? `${rich(m[1])}${m[2]} <b>${rich(m[3])}</b>` : rich(s)}</span>`; }).join('');
 const fig = (p: string) => `<img class="fi" alt="${p}" src="${pieceSrc(p.toLowerCase())}">`;
+const SIGN: Record<string, [string, string]> = { '?!': ['inacc', 'Imprécision'], '?': ['mistake', 'Erreur'], '??': ['blunder', 'Gaffe'] };
 const move = (s: string) => s.replace(/^[NBRQK]/, p => fig(p));
 
 let side: Color | null = null;
@@ -105,14 +108,18 @@ function start(root: HTMLElement, key: string, L: Lesson, back: string, header: 
   /** Finir le film en cours, s'il y en a un. */
   let film: (() => void) | null = null;
   /** Les coups à l'écran, ce qu'on dessine au bout, et où l'on en est. */
-  let line: string[] = [], cut = 0, marks: { a: NonNullable<Step['a']>; c: string[] } = { a: [], c: [] };
+  let line: string[] = [], cut = 0, signs: NonNullable<Step['e']> = {}, marks: { a: NonNullable<Step['a']>; c: string[] } = { a: [], c: [] };
   const board = new Board($('#board', root), { movable: () => ask && !timer ? me : null, onMove: m => attempt(m), onDead: (_, sd) => { if (ask && sd) board.only(sd); } });
   const stop = () => { clearTimeout(timer); timer = 0; };
-  const draw = () => board.overlay({ arrows: marks.a.map(([m, c]) => ({ from: m.slice(0, 2), to: m.slice(2, 4), cls: c })), marks: marks.c.map(sq => ({ sq, cls: 'ring' })) });
+  /** Le signe d'un coup raconté (?!, ?, ??), sur sa case. Tant que je cherche, la question ne dit pas que le dernier coup était mauvais. */
+  const signOf = (k: number) => k === cut && hush ? undefined : signs[k];
+  const badge = (k: number) => { const t = signOf(k)?.[0]; return t && last ? { sq: last.to, text: t, cls: SIGN[t][0], label: SIGN[t][1] } : null; };
+  let hush = false;
+  const draw = () => board.overlay({ badge: badge(ply), arrows: marks.a.map(([m, c]) => ({ from: m.slice(0, 2), to: m.slice(2, 4), cls: c })), marks: marks.c.map(sq => ({ sq, cls: 'ring' })) });
   /** Pose la position après `k` coups. `move` : le dernier coup glisse. */
   function show(k: number, slide = false, quiet = true) {
     game = new Chess(); last = null; for (const s of line.slice(0, k)) last = tryMove(game, s); ply = k;
-    board.set(game, me, last, slide, quiet); if (k === line.length) draw();
+    board.set(game, me, last, slide, quiet); if (k === line.length) draw(); else if (signOf(k)) board.overlay({ badge: badge(k) });
     ms.querySelectorAll<HTMLElement>('.mc').forEach((b, i) => { b.classList.toggle('cur', i + 1 === k); if (i + 1 === k) ms.scrollTo({ left: b.offsetLeft - ms.clientWidth / 2 + b.offsetWidth / 2, behavior: slide && !calm() ? 'smooth' : 'auto' }); });
     if (!k) ms.scrollTo({ left: 0 });
   }
@@ -124,47 +131,47 @@ function start(root: HTMLElement, key: string, L: Lesson, back: string, header: 
   }
   /** Les coups sous l'échiquier : ceux qui racontent la partie, puis ceux dont on parle. */
   function strip(full: string[], k: number) {
-    ms.innerHTML = full.map((s, i) => `<button type="button" class="mc${i < k ? '' : ' key'}" data-k="${i + 1}">${i % 2 ? (i === k ? `<span class="n">${(i + 1) / 2}…</span>` : '') : `<span class="n">${i / 2 + 1}.</span>`}${move(s)}</button>`).join('');
-      }
+    ms.innerHTML = full.map((s, i) => `<button type="button" class="mc${i < k ? '' : ' key'}" data-k="${i + 1}">${i % 2 ? (i === k ? `<span class="n">${(i + 1) / 2}…</span>` : '') : `<span class="n">${i / 2 + 1}.</span>`}${move(s)}${signOf(i + 1) ? `<i class="sg-${SIGN[signs[i + 1][0]][0]}">${signs[i + 1][0]}</i>` : ''}</button>`).join('');
+  }
   /** Va à une position, sans film. */
-  function goTo(h: string[], m: string[], o: { a?: Step['a']; c?: string[]; to: number }) {
-    stop(); line = [...h, ...m]; cut = h.length; marks = { a: o.a ?? [], c: o.c ?? [] }; strip(line, cut); show(o.to);
+  function goTo(h: string[], m: string[], o: { a?: Step['a']; c?: string[]; to: number; e?: Step['e']; secret?: boolean }) {
+    stop(); signs = o.e ?? {}; hush = !!o.secret; line = [...h, ...m]; cut = h.length; marks = { a: o.a ?? [], c: o.c ?? [] }; strip(line, cut); show(o.to);
   }
   /**
    * Le film : la partie se raconte jusqu'à la position. Un coup, un temps ; à chaque phrase, il s'arrête le temps de la lire.
    * Il part du premier coup, ou de l'endroit où la partie quitte celle qu'on regardait. Vu une fois, il ne revient pas.
    */
-  function tell(id: string, x: Step, whole: boolean, then: () => void) {
+  function tell(id: string, x: Step, whole: boolean, secret: boolean, then: () => void) {
     const h = split(x.h), was = line.slice(0, ply); let p = 0; while (!whole && p < was.length && p < h.length && was[p] === h[p]) p++;
     if (told.has(id) || h.length - p < 2 || calm()) { told.add(id); then(); return; }
-    told.add(id); stop(); line = h; cut = 0; marks = { a: [], c: [] }; strip(h, 0); ms.hidden = false; lx.className = 'lx film'; lx.innerHTML = '<p></p>'; $('#board', root).classList.remove('mine'); root.firstElementChild!.classList.remove('end');
+    told.add(id); stop(); line = h; cut = h.length; signs = x.e ?? {}; hush = secret; marks = { a: [], c: [] }; strip(h, 0); ms.hidden = false; lx.className = 'lx film'; lx.innerHTML = '<p></p>'; $('#board', root).classList.remove('mine'); root.firstElementChild!.classList.remove('end');
     const end = () => { stop(); film = null; then(); }; film = end; next.textContent = 'Passer'; next.classList.remove('pri'); next.onclick = end; prev.disabled = !n;
-    let k = p; const step = () => { if (k >= h.length) { end(); return; } k++; show(k, true, false); const c = x.r?.[k], el = lx.querySelector('p')!;
-      if (c) { el.innerHTML = rich(c); swapIn(el); }
-      timer = window.setTimeout(step, c ? Math.max(1900, Math.min(4200, 900 + 48 * c.length)) : !p && k < 4 ? 480 : 640); };
+    let k = p; const step = () => { if (k >= h.length) { end(); return; } k++; show(k, true, false); const z = signOf(k), mine = (k % 2 === 1) === (me === 'w'), c = x.r?.[k] ?? '', el = lx.querySelector('p')!;
+      if (c || z) { el.innerHTML = `${z ? `<small class="sg-${SIGN[z[0]][0]}">${SIGN[z[0]][1]}, ${mine ? 'tu perds' : 'il perd'} ${z[1]} % de chances</small>` : ''}${rich(c)}`; swapIn(el); }
+      timer = window.setTimeout(step, c || z ? Math.max(1900, Math.min(4200, 900 + 48 * c.length + (z ? 900 : 0))) : !p && k < 4 ? 480 : 640); };
     show(k); timer = window.setTimeout(step, 700);
   }
   const where = (s?: Step) => s?.g ? `Ta partie du ${longDay(s.g[0])}, ${PTS[s.g[1]]}` : 'La ligne de ton cours';
   const go = (k: number) => { if (k < 0) return; if (k >= S.length) { goPage(back, true); return; } const fwd = k > n; n = k; at.set(key, n); pick = -1; open(fwd); };
   /** Un écran s'ouvre : son film d'abord, s'il en a un. */
   const open = (fwd: boolean) => { film = null; const s = S[n], id = `${key}:${n}`, x = s.k === 'idee' ? L.i[s.i].s[0] : s.k === 'pas' ? L.i[s.i].s[s.j] : null;
-    if (x && fwd) { header(nameOf(key), where(x)); bar(); tell(id, x, s.k === 'idee', () => screen(true)); } else screen(fwd); };
+    if (x && fwd) { header(nameOf(key), where(x)); bar(); tell(id, x, s.k === 'idee', !!x.q && !(s.k === 'pas' && done.has(`${key}:${s.i}:${s.j}`)), () => screen(true)); } else screen(fwd); };
   const label = (k?: 'ok' | 'ko') => k === 'ok' ? '<h3 class="lk ok">Le conseil</h3>' : k === 'ko' ? '<h3 class="lk ko">Ce qui coince</h3>' : '';
 
   function screen(fwd: boolean, found = false) {
     stop(); film = null; ask = null; const s = S[n], name = nameOf(key); let btn = 'Suivant', act = () => go(n + 1), quietBtn = false, sub = '', html = '';
-    if (s.k === 'une') { const x = L.i[0].s[0]; const Q = progress(key); html = `<h1>${rich(L.t)}</h1><p class="lfh">Tes 5 dernières fois</p><div class="lids">${L.i.map((y, i) => `<button type="button" data-go="${S.findIndex(z => z.k === 'idee' && z.i === i)}"><i>${i + 1}</i><b>${rich(y.h)}</b>${Q[i] ? marks5(Q[i].last) : ''}</button>`).join('')}</div>`; btn = 'Commencer'; sub = where(x); goTo(split(x.h), [], { to: split(x.h).length }); }
-    else if (s.k === 'idee') { const y = L.i[s.i], x = y.s[0]; html = `<h2><i>${s.i + 1}</i>${rich(y.h)}</h2><p>${rich(y.i)}</p>`; sub = where(x); goTo(split(x.h), [], { a: x.m ? [] : x.a, c: x.m ? [] : x.c, to: split(x.h).length }); }
+    if (s.k === 'une') { const x = L.i[0].s[0]; const Q = progress(key); html = `<h1>${rich(L.t)}</h1><p class="lfh">Tes 5 dernières fois</p><div class="lids">${L.i.map((y, i) => `<button type="button" data-go="${S.findIndex(z => z.k === 'idee' && z.i === i)}"><i>${i + 1}</i><b>${rich(y.h)}</b>${Q[i] ? marks5(Q[i].last) : ''}</button>`).join('')}</div>`; btn = 'Commencer'; sub = where(x); goTo(split(x.h), [], { to: split(x.h).length, e: x.e, secret: !!x.q }); }
+    else if (s.k === 'idee') { const y = L.i[s.i], x = y.s[0]; html = `<h2><i>${s.i + 1}</i>${rich(y.h)}</h2><p>${rich(y.i)}</p>`; sub = where(x); goTo(split(x.h), [], { a: x.m ? [] : x.a, c: x.m ? [] : x.c, to: split(x.h).length, e: x.e, secret: !!x.q }); }
     else if (s.k === 'pas') { const x = L.i[s.i].s[s.j], h = split(x.h), m = split(x.m), id = `${key}:${s.i}:${s.j}`; sub = where(x);
       if (x.q && !done.has(id)) { ask = { ok: x.q, miss: 0 }; const l = h[h.length - 1], num = `${Math.ceil(h.length / 2)}${h.length % 2 ? '.' : '…'}`;
-        html = `<h2>À toi. Que joues-tu ?</h2>${l ? `<p class="lo">Il vient de jouer <span class="nb">${num}${move(l)}</span>.</p>` : ''}<p class="lo" id="say"></p>`; btn = 'Montre-moi'; quietBtn = true; act = () => { done.add(id); screen(true); }; goTo(h, [], { to: h.length }); }
+        html = `<h2>À toi. Que joues-tu ?</h2>${l ? `<p class="lo">Il vient de jouer <span class="nb">${num}${move(l)}</span>.</p>` : ''}<p class="lo" id="say"></p>`; btn = 'Montre-moi'; quietBtn = true; act = () => { done.add(id); screen(true); }; goTo(h, [], { to: h.length, e: x.e, secret: true }); }
       else { const seen = found || !m.length || !fwd; html = `<div class="lt ${x.k ?? ''}">${found ? '<h3 class="lk ok">Bien vu</h3>' : label(x.k)}<p>${rich(x.t)}</p></div>`;
-        goTo(h, m, { a: x.a, c: x.c, to: seen ? (found ? h.length + 1 : h.length + m.length) : h.length });
+        goTo(h, m, { a: x.a, c: x.c, to: seen ? (found ? h.length + 1 : h.length + m.length) : h.length, e: x.e });
         const more = found ? m.length > 1 : !seen; if (more) { btn = 'Voir la suite'; act = () => { const f = Math.max(ply, cut); next.textContent = 'Suivant'; next.onclick = () => go(n + 1); roll(ply < cut ? cut : f, line.length, 1000); }; } } }
     else if (s.k === 'regle') { const y = L.i[s.i]; if (pick < 0) pick = 0; const g = y.p[pick], more = s.i < L.i.length - 1;
-      html = `<div class="lr"><h3>À retenir</h3><p>${rich(y.r)}</p></div>${y.p.length ? `<div class="lgs" role="group" aria-label="Tes parties">${y.p.map((z, i) => `<button type="button" data-g="${i}" aria-pressed="${i === pick}"><i class="${z[1] === 100 ? 'W' : z[1] ? 'D' : 'L'}"></i>${shortDay(z[0])}</button>`).join('')}</div>${g && store.games.some(q => q.id === g[3]) ? `<a class="quiet lgo" href="${gameUrl(g[3], split(g[2]).length, lessonUrl(key, back))}">Voir cette partie</a>` : ''}` : ''}`;
-      btn = more ? 'Idée suivante' : 'Suivant'; if (g) { sub = `Ta partie du ${longDay(g[0])}, ${PTS[g[1]]}`; const h = split(g[2]), u = new Chess(); let mv: Move | null = null; for (const q of h) mv = tryMove(u, q); goTo(h.slice(0, -1), h.slice(-1), { a: mv ? [[mv.from + mv.to, 'ko']] : [], to: h.length }); } }
-    else { html = `<h1>À retenir</h1><div class="lr all">${L.i.map((y, i) => `<button type="button" data-go="${S.findIndex(z => z.k === 'idee' && z.i === i)}"><b>${rich(y.h)}</b>${rich(y.r)}</button>`).join('')}</div>${L.b[0] ? `<h3 class="lh">Ce que tu fais bien</h3><p>${rich(L.b[0])}</p>` : ''}${SYS[key] ? `<a class="quiet lgo" href="#/o/${SYS[key]}">Ouvrir le cours</a>` : ''}`; btn = 'Terminer'; act = () => { at.delete(key); goPage(back, true); }; sub = ''; }
+      html = `<div class="lr"><h3>À retenir</h3><p>${rule(y.r)}</p>${y.w ? `<p class="rw"><b>Pourquoi ?</b> ${rich(y.w)}</p>` : ''}</div>${y.p.length ? `<div class="lgs" role="group" aria-label="Tes parties">${y.p.map((z, i) => `<button type="button" data-g="${i}" aria-pressed="${i === pick}"><i class="${z[1] === 100 ? 'W' : z[1] ? 'D' : 'L'}"></i>${shortDay(z[0])}</button>`).join('')}</div>${g && store.games.some(q => q.id === g[3]) ? `<a class="quiet lgo" href="${gameUrl(g[3], split(g[2]).length, lessonUrl(key, back))}">Voir cette partie</a>` : ''}` : ''}`;
+      btn = more ? 'Idée suivante' : 'Suivant'; if (g) { sub = `Ta partie du ${longDay(g[0])}, ${PTS[g[1]]}`; const h = split(g[2]), u = new Chess(); let mv: Move | null = null; for (const q of h) mv = tryMove(u, q); goTo(h.slice(0, -1), h.slice(-1), { a: mv ? [[mv.from + mv.to, 'ko']] : [], to: h.length, e: g[4] }); } }
+    else { html = `<h1>À retenir</h1><div class="lr all">${L.i.map((y, i) => `<button type="button" data-go="${S.findIndex(z => z.k === 'idee' && z.i === i)}"><span class="rt"><i>${i + 1}</i>${rich(y.h)}</span><p>${rule(y.r)}</p></button>`).join('')}</div>${L.b[0] ? `<div class="lb"><h3 class="lk ok">Ce que tu fais bien</h3><p>${rich(L.b[0])}</p></div>` : ''}${SYS[key] ? `<a class="lgo" href="#/o/${SYS[key]}">Ouvrir le cours${icon('chev', 'chev')}</a>` : ''}`; btn = 'Terminer'; act = () => { at.delete(key); goPage(back, true); }; sub = ''; }
     // à la fin, plus rien à regarder sur l'échiquier : la place est aux règles
     root.firstElementChild!.classList.toggle('end', s.k === 'fin'); ms.hidden = s.k === 'une';
     header(name, sub); lx.className = `lx k-${s.k}`; lx.innerHTML = html; lx.scrollTop = 0; if (lx.scrollHeight > lx.clientHeight + 2) lx.classList.add('sm'); if (s.k === 'regle' && lx.scrollHeight > lx.clientHeight + 2) ms.hidden = true; swapIn(lx);
