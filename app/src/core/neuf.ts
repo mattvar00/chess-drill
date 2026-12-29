@@ -2,7 +2,7 @@
  * Trouver seul une erreur qui revient, et l'expliquer. Le même geste (« …Bd7 »), dans la même ouverture, dans au moins trois parties
  * et à une semaine d'écart au moins, qui coûte presque à chaque fois. Une gaffe isolée n'en est pas une.
  * On ne la garde que si elle a un sens : la même raison, ou le même meilleur coup, dans la moitié des cas au moins. Sinon c'est du hasard.
- * Les raisons sont lues sur l'échiquier, dans la réponse du moteur : aucun modèle de langue, donc rien d'inventé. Logique pure.
+ * Les raisons sont lues sur l'échiquier, dans la réponse du moteur : aucun modèle de langue, donc rien d'inventé (core/redire.ts peut ensuite les redire). Logique pure.
  */
 import { Chess, tryMove, uciToObj, type Move } from './chess';
 import type { Idea, Lesson, Step } from './lecons';
@@ -63,8 +63,9 @@ export function reasons(fen: string, san: string, reply: string[]): Map<string, 
   return R;
 }
 /** À quoi sert le bon coup, en une phrase. */
-export function purpose(fen: string, uci: string): string {
+export function purpose(fen: string, uci: string, reply: string[] = []): string {
   const a = new Chess(fen), me = a.turn() as Color, he = other(me), b = new Chess(fen), m = tryMove(b, uciToObj(uci)); if (!m) return ''; const F = told(m.san, me);
+  const r = reply[0]; if (m.captured && r?.slice(0, 2) === m.to && at(a, r.slice(2, 4))?.color === me) return `${F} prend ${son(m.captured)} ${m.to}, qui allait prendre ${ton(at(a, r.slice(2, 4))!.type)} ${r.slice(2, 4)}.`;
   if (m.san.startsWith('O-O')) return `${F} met ton roi à l'abri.`;
   const hit = SQ.find(s => { const p = at(b, s); return p && p.color === he && p.type !== 'k' && VAL[p.type] > VAL[m.piece] && attacks(b, m.to, s, me) && !attacks(a, m.from, s, me); });
   if (hit) return `${F} attaque ${son(at(b, hit)!.type)} ${hit}.`;
@@ -79,7 +80,7 @@ export function purpose(fen: string, uci: string): string {
 }
 
 /** La règle, quand le bon coup change d'une partie à l'autre. */
-const ruleOf = (cause: string, M: string) => cause === 'chassée' ? `Avant ${M}, regarde si une pièce moins chère peut attaquer la tienne.` : cause === 'recul' ? 'Ton cavalier est bien au centre : ne le recule pas sans raison.' : cause === 'garde' ? `Avant ${M}, regarde ce que ta pièce défendait.` : cause === 'traque' ? `Avant ${M}, prévois une case pour ton fou.` : `Avant ${M}, regarde s'il peut répondre ${cause.replace('prise ', '')}.`;
+const ruleOf = (cause: string, M: string, why: string) => cause === 'chassée' ? `Avant ${M}, regarde si une pièce moins chère peut attaquer la tienne.` : cause === 'recul' ? 'Ton cavalier est bien au centre : ne le recule pas sans raison.' : cause === 'garde' ? `Avant ${M}, regarde ce que ta pièce défendait.` : cause === 'traque' ? `Avant ${M}, prévois une case pour ton fou.` : `Avant ${M}, regarde s'il peut répondre ${/répond ([^\s,]+)/.exec(why)?.[1] ?? cause.replace('prise ', '')}.`;
 
 /* ---------- la leçon ---------- */
 /** Ce que dit le moteur : la meilleure suite avant mon coup, les coups qui la valent, et sa réponse après. */
@@ -105,8 +106,11 @@ export function lessonFrom(f: Found, lines: (h: Hit) => Lines | null, taught: (k
   const s: Step[] = same.slice(-2).reverse().flatMap((x): Step[] => { const { h } = x, hist = h.g.sans.slice(0, h.i).join(' '), g: Step['g'] = [day(h.g), PTS[h.g.res], h.g.opp, h.g.id], my = myWpOf(h.g)!, e = signs(h.g, h.i + 1), c = new Chess(x.fen), p = tryMove(c, h.g.sans[h.i])!;
     const good = byMove && x.opts.includes(better![0]) ? [x.L.best[0], ...x.L.good].find(u => gesture(sanLine(x.fen, [u])[0] ?? '') === better![0])! : x.L.best[0], best = good === x.L.best[0] ? sanLine(x.fen, x.L.best.slice(0, 3)) : sanLine(x.fen, [good]);
     return [{ h: hist, g, m: [p.san, ...sanLine(c.fen(), x.L.reply.slice(0, 3))].join(' '), a: [[p.from + p.to, 'ko']], k: 'ko', t: `Ta partie du ${long(h.g)}. ${(byCause ? x.why.get(cause![0]) : '') || [...x.why.values()][0] || `Tu joues ${told(p.san, me)}, il répond ${told(sanLine(c.fen(), x.L.reply.slice(0, 1))[0] ?? '', other(me))}.`} Tes chances passent de ${Math.round(my[h.i])} à ${Math.round(my[h.i + 1])} %.`, e },
-      { h: hist, g, m: best.join(' '), a: [[good.slice(0, 4), 'ok']], k: 'ok', t: purpose(x.fen, good) ? `Le bon coup : ${purpose(x.fen, good)}` : `Le bon coup était ${told(best[0], me)}.`, q: [...new Set([x.L.best[0], ...x.L.good])].filter(u => u.slice(0, 4) !== p.from + p.to), e: signs(h.g, h.i) }]; });
-  const idea: Idea = { h: byMove ? `${M} au lieu de ${Y}` : `${M} te coûte cher`, i: `Tu joues ${M} dans ${f.n} parties de cette ouverture, et ${f.hits.length} fois il te coûte : ${avg} % de chances en moyenne. ${reason}${byMove ? ` ${Y} était meilleur ${better![1]} fois.` : ''}`.replace(/ {2,}/g, ' ').trim(), n: `${f.hits.length} sur ${f.n}`,
-    r: byMove ? `Avant ${M}, regarde ${Y}.` : ruleOf(cause![0], M), ...(reason ? { w: reason } : {}), s, p: same.map(x => [day(x.h.g), PTS[x.h.g.res], x.h.g.sans.slice(0, x.h.i + 1).join(' '), x.h.g.id]) };
+      { h: hist, g, m: best.join(' '), a: [[good.slice(0, 4), 'ok']], k: 'ok', t: purpose(x.fen, good, x.L.reply) ? `Le bon coup : ${purpose(x.fen, good, x.L.reply)}` : `Le bon coup était ${told(best[0], me)}.`, q: [...new Set([x.L.best[0], ...x.L.good])].filter(u => u.slice(0, 4) !== p.from + p.to), e: signs(h.g, h.i) }]; });
+  // le bon coup supprime la pièce qui punit le mauvais : la règle peut dire pourquoi
+  const use = byMove ? same.map(x => purpose(x.fen, [x.L.best[0], ...x.L.good].find(u => gesture(sanLine(x.fen, [u])[0] ?? '') === better![0]) ?? x.L.best[0], x.L.reply)).filter(Boolean) : [], fix = use.filter(t => t.includes('qui allait prendre')), why = reason || (fix.length * 2 >= same.length ? fix : use).slice(-1)[0] || '';
+  if (!why) return null;   // une règle dit toujours pourquoi : sans raison, pas de leçon
+  const idea: Idea = { h: byMove ? `${M} au lieu de ${Y}` : `${M} te coûte cher`, i: `Dans cette ouverture, tu as joué ${M} dans ${f.n} parties. Dans ${f.hits.length} d'entre elles, il t'a coûté cher : ${avg} % de chances de gagner en moyenne. ${reason}`.replace(/ {2,}/g, ' ').trim(), n: `${f.hits.length} sur ${f.n}`,
+    r: byMove ? (fix.length * 2 >= same.length ? `Joue ${Y} avant ${M}.` : `Avant ${M}, regarde ${Y}.`) : ruleOf(cause![0], M, reason), ...(why ? { w: why } : {}), s, p: same.map(x => [day(x.h.g), PTS[x.h.g.res], x.h.g.sans.slice(0, x.h.i + 1).join(' '), x.h.g.id]) };
   return { t: `Une erreur qui revient : ${M}`, i: [idea], b: [] };
 }

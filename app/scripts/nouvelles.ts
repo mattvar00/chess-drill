@@ -1,6 +1,6 @@
 /**
  * Chaque nuit, après l'analyse : cherche les erreurs d'ouverture qui reviennent et dont aucune leçon ne parle, et en écrit la leçon
- * (core/neuf.ts : des règles, pas de modèle de langue). Le résultat part dans la progression, sous la clé « neuf » ; l'app le lit à la synchro.
+ * (core/neuf.ts : des règles, pas de modèle de langue ; un modèle peut ensuite redire les phrases, sans rien y ajouter : scripts/redire.ts). Le résultat part dans la progression, sous la clé « neuf » ; l'app le lit à la synchro.
  *
  *   API_URL=… API_TOKEN=… npx tsx scripts/nouvelles.ts --user matt_chess00
  *   npx tsx scripts/nouvelles.ts --input scripts/qa/.donnees.json --out neuf.json [--tout]     (hors ligne ; --tout : sans écarter les leçons déjà écrites)
@@ -18,6 +18,7 @@ import type { Game, Repertoire } from '../src/core/types';
 import { winPct } from '../src/core/winpct';
 import rep from '../src/data/repertoire.json';
 import suivi from '../src/data/suivi.json';
+import { retell } from './redire';
 import { UciEngine } from './uci';
 
 const { values: a } = parseArgs({ options: { user: { type: 'string', default: 'matt_chess00' }, input: { type: 'string' }, out: { type: 'string' }, depth: { type: 'string', default: '16' }, tout: { type: 'boolean', default: false } } });
@@ -36,15 +37,16 @@ async function main() {
   /** Le bon coup d'une leçon déjà écrite n'est pas une nouvelle idée. */
   const taught = (key: string, better: string) => !a.tout && (W[key] ?? []).some(x => x.r.some(r => r.good?.split(' ').map(gesture).includes(better)));
   const jobs = found.flatMap(f => f.hits), L = new Map<Hit, Lines>(); let next = 0; const D = +a.depth!;
-  await Promise.all(Array.from({ length: Math.max(1, cpus().length) }, async () => { const E = new UciEngine({ threads: 1, hashMb: 64 });
-    for (let k = next++; k < jobs.length; k = next++) { const h = jobs[k], c = new Chess(); for (const s of h.g.sans.slice(0, h.i)) tryMove(c, s); const me = h.g.color, w = (x: { cp: number | null; mate: number | null }) => { const p = winPct(x.cp, x.mate); return me === 'w' ? p : 100 - p; };
+  await Promise.all(Array.from({ length: Math.max(1, cpus().length) }, async () => {
+    // un moteur neuf par position : sa mémoire d'une position à l'autre changeait les leçons d'une nuit à la suivante
+    for (let k = next++; k < jobs.length; k = next++) { const E = new UciEngine({ threads: 1, hashMb: 64 }), h = jobs[k], c = new Chess(); for (const s of h.g.sans.slice(0, h.i)) tryMove(c, s); const me = h.g.color, w = (x: { cp: number | null; mate: number | null }) => { const p = winPct(x.cp, x.mate); return me === 'w' ? p : 100 - p; };
       const b = await E.eval(c.fen(), D, 4), ls = (b.lines ?? []).filter(l => l.pv.length), p = tryMove(c, h.g.sans[h.i])!, r = c.isGameOver() ? null : await E.eval(c.fen(), D, 1), top = Math.max(...ls.map(w));
-      L.set(h, { best: b.pv, good: ls.filter(l => top - w(l) <= 2 && l.pv[0] !== uciOf(p)).map(l => l.pv[0]), reply: r?.pv ?? [] }); }
-    E.quit(); }));
+      L.set(h, { best: b.pv, good: ls.filter(l => top - w(l) <= 2 && l.pv[0] !== uciOf(p)).map(l => l.pv[0]), reply: r?.pv ?? [] }); E.quit(); } }));
   const out: Record<string, Lesson> = {}; let kept = 0;
   for (const f of found) { const l = lessonFrom(f, h => L.get(h) ?? null, taught); console.log(`${l ? '✓' : ' '} ${f.key} ${f.move} : ${f.hits.length} sur ${f.n}${l ? ` · ${l.i[0].h}` : ''}`); if (l && kept < 6) { out[newKey(f)] = l; kept++; } }
   console.log(`${found.length} geste(s) qui coûtent, ${kept} avec une raison`);
   if (a.out) await writeFile(a.out, JSON.stringify(out, null, 1));
-  if (!a.input) { const r = await fetch(`${API}/api/progress`, { method: 'PUT', headers: auth, body: JSON.stringify({ neuf: { value: out, updated: Date.now() } }) }); if (!r.ok) throw new Error(`envoi : HTTP ${r.status}`); }
+  if (!a.input) { const was = await fetch(`${API}/api/progress`, { headers: auth }).then(r => (r.ok ? r.json() : {})).then(p => (p as { neuf?: { value?: Record<string, Lesson> } }).neuf?.value ?? {}, () => ({}));
+    const said = await retell(out, was), r = await fetch(`${API}/api/progress`, { method: 'PUT', headers: auth, body: JSON.stringify({ neuf: { value: said, updated: Date.now() } }) }); if (!r.ok) throw new Error(`envoi : HTTP ${r.status}`); }
 }
 main().then(() => process.exit(0), e => { console.error(e); process.exit(1); });

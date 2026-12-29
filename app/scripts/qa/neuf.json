@@ -3,10 +3,11 @@
   "t": "Une erreur qui revient : Bf4",
   "i": [
    {
-    "h": "Bf4 au lieu de cxd5",
-    "i": "Tu joues Bf4 dans 12 parties de cette ouverture, et 8 fois il te coûte : 9 % de chances en moyenne. cxd5 était meilleur 4 fois.",
+    "h": "Bf4 te coûte cher",
+    "i": "Dans cette ouverture, tu as joué Bf4 dans 12 parties. Dans 8 d'entre elles, il t'a coûté cher : 9 % de chances de gagner en moyenne. Il répond …dxc4, et tu perds un pion.",
     "n": "8 sur 12",
-    "r": "Avant Bf4, regarde cxd5.",
+    "r": "Avant Bf4, regarde s'il peut répondre …dxc4.",
+    "w": "Il répond …dxc4, et tu perds un pion.",
     "s": [
      {
       "h": "d4 d5 c4 c6 Nc3 Nf6 Nf3 a6",
@@ -16,7 +17,7 @@
        "RandyGraza",
        "190623217676"
       ],
-      "m": "Bf4 dxc4 a4 Nd5",
+      "m": "Bf4 dxc4 g3 Nd5",
       "a": [
        [
         "c1f4",
@@ -40,31 +41,31 @@
        "RandyGraza",
        "190623217676"
       ],
-      "m": "cxd5",
+      "m": "c5 Nbd7 Bf4",
       "a": [
        [
-        "c4d5",
+        "c4c5",
         "ok"
        ]
       ],
       "k": "ok",
-      "t": "Le bon coup : cxd5 règle la tension au centre.",
+      "t": "Le bon coup : c5 prend de l'espace.",
       "q": [
        "c4c5",
        "c4d5",
-       "g2g3",
-       "e2e3"
+       "e2e3",
+       "d1c2"
       ]
      },
      {
-      "h": "d4 c6 c4 d5 Nc3 Nf6 Nf3 Bg4 Ne5 e6 Nxg4 Nxg4 e4 Nf6 e5 Nfd7 Bd3 Na6 a3 Nc7 h4 h6 g4 Be7 Qf3 Bxh4",
+      "h": "d4 Nf6 c4 e6 Nc3 d5 Nf3 c6",
       "g": [
-       "2026-12-15",
-       0,
-       "ahmed-sadi-s",
-       "189717074656"
+       "2026-12-08",
+       100,
+       "khalilullahkhairandish",
+       "189070597234"
       ],
-      "m": "Bf4 dxc4 Bxc4 Nd5",
+      "m": "Bf4 dxc4 a4 Nd5",
       "a": [
        [
         "c1f4",
@@ -72,128 +73,44 @@
        ]
       ],
       "k": "ko",
-      "t": "Ta partie du 15 décembre. Ses pions chassent ton fou : …dxc4 puis …cxd5. Il gagne des coups. Tes chances passent de 56 à 47 %.",
+      "t": "Ta partie du 8 décembre. Il répond …dxc4, et tu perds un pion. Tes chances passent de 54 à 46 %.",
       "e": {
-       "8": [
+       "9": [
         "?!",
         8
-       ],
-       "10": [
-        "?",
-        13
-       ],
-       "11": [
-        "?",
-        10
-       ],
-       "17": [
-        "?!",
-        5
-       ],
-       "18": [
-        "?!",
-        5
-       ],
-       "21": [
-        "?!",
-        7
-       ],
-       "22": [
-        "?",
-        11
-       ],
-       "23": [
-        "?",
-        16
-       ],
-       "24": [
-        "?!",
-        8
-       ],
-       "25": [
-        "?",
-        16
-       ],
-       "26": [
-        "?",
-        13
-       ],
-       "27": [
-        "?!",
-        9
        ]
       }
      },
      {
-      "h": "d4 c6 c4 d5 Nc3 Nf6 Nf3 Bg4 Ne5 e6 Nxg4 Nxg4 e4 Nf6 e5 Nfd7 Bd3 Na6 a3 Nc7 h4 h6 g4 Be7 Qf3 Bxh4",
+      "h": "d4 Nf6 c4 e6 Nc3 d5 Nf3 c6",
       "g": [
-       "2026-12-15",
-       0,
-       "ahmed-sadi-s",
-       "189717074656"
+       "2026-12-08",
+       100,
+       "khalilullahkhairandish",
+       "189070597234"
       ],
-      "m": "cxd5 Nxd5 Nxd5",
+      "m": "e3 Nbd7 Bd3",
       "a": [
        [
-        "c4d5",
+        "e2e3",
         "ok"
        ]
       ],
       "k": "ok",
-      "t": "Le bon coup : cxd5 règle la tension au centre.",
+      "t": "Le bon coup était e3.",
       "q": [
-       "c4d5",
-       "c1e3"
-      ],
-      "e": {
-       "8": [
-        "?!",
-        8
-       ],
-       "10": [
-        "?",
-        13
-       ],
-       "11": [
-        "?",
-        10
-       ],
-       "17": [
-        "?!",
-        5
-       ],
-       "18": [
-        "?!",
-        5
-       ],
-       "21": [
-        "?!",
-        7
-       ],
-       "22": [
-        "?",
-        11
-       ],
-       "23": [
-        "?",
-        16
-       ],
-       "24": [
-        "?!",
-        8
-       ],
-       "25": [
-        "?",
-        16
-       ],
-       "26": [
-        "?",
-        13
-       ]
-      }
+       "e2e3",
+       "c1g5"
+      ]
      }
     ],
     "p": [
+     [
+      "2026-12-04",
+      100,
+      "d4 d5 c4 e6 Nc3 Nf6 Nf3 c6 Bf4",
+      "188727751730"
+     ],
      [
       "2026-12-08",
       100,
@@ -205,12 +122,6 @@
       100,
       "d4 Nf6 c4 e6 Nc3 d5 Nf3 c6 Bf4",
       "189070597234"
-     ],
-     [
-      "2026-12-15",
-      0,
-      "d4 c6 c4 d5 Nc3 Nf6 Nf3 Bg4 Ne5 e6 Nxg4 Nxg4 e4 Nf6 e5 Nfd7 Bd3 Na6 a3 Nc7 h4 h6 g4 Be7 Qf3 Bxh4 Bf4",
-      "189717074656"
      ],
      [
       "2026-12-24",
@@ -228,7 +139,7 @@
   "i": [
    {
     "h": "Nd2 te coûte cher",
-    "i": "Tu joues Nd2 dans 4 parties de cette ouverture, et 3 fois il te coûte : 7 % de chances en moyenne. Nd2 éloigne ton cavalier du centre : il était mieux en f3.",
+    "i": "Dans cette ouverture, tu as joué Nd2 dans 4 parties. Dans 3 d'entre elles, il t'a coûté cher : 7 % de chances de gagner en moyenne. Nd2 éloigne ton cavalier du centre : il était mieux en f3.",
     "n": "3 sur 4",
     "r": "Ton cavalier est bien au centre : ne le recule pas sans raison.",
     "w": "Nd2 éloigne ton cavalier du centre : il était mieux en f3.",
@@ -277,7 +188,7 @@
        "Getadamchess",
        "190506660724"
       ],
-      "m": "Qb3 a5 a4",
+      "m": "Qb3 Qe8 a4",
       "a": [
        [
         "c2b3",
@@ -287,8 +198,7 @@
       "k": "ok",
       "t": "Le bon coup : Qb3 défend ton pion c4.",
       "q": [
-       "c2b3",
-       "c4c5"
+       "c2b3"
       ],
       "e": {
        "10": [
@@ -353,16 +263,17 @@
        "MESG17",
        "190347677612"
       ],
-      "m": "Qc2 c5 Rad1",
+      "m": "Qd3 Nxc3 Qxc3",
       "a": [
        [
-        "d1c2",
+        "d1d3",
         "ok"
        ]
       ],
       "k": "ok",
-      "t": "Le bon coup : Qc2 défend ton cavalier c3.",
+      "t": "Le bon coup : Qd3 défend ton cavalier c3.",
       "q": [
+       "d1d3",
        "d1c2",
        "a1c1"
       ],
@@ -415,7 +326,7 @@
   "i": [
    {
     "h": "…Bf5 te coûte cher",
-    "i": "Tu joues …Bf5 dans 5 parties de cette ouverture, et 3 fois il te coûte : 12 % de chances en moyenne. En f5, ton fou se fait chasser par g4 et doit repartir. Tu perds un temps.",
+    "i": "Dans cette ouverture, tu as joué …Bf5 dans 5 parties. Dans 3 d'entre elles, il t'a coûté cher : 12 % de chances de gagner en moyenne. En f5, ton fou se fait chasser par g4 et doit repartir. Tu perds un temps.",
     "n": "3 sur 5",
     "r": "Avant …Bf5, regarde si une pièce moins chère peut attaquer la tienne.",
     "w": "En f5, ton fou se fait chasser par g4 et doit repartir. Tu perds un temps.",
@@ -555,7 +466,7 @@
        "musayelyansmbat",
        "190345529616"
       ],
-      "m": "h6 Nbd2 Bc5",
+      "m": "h6 e4 d4",
       "a": [
        [
         "h7h6",
@@ -565,9 +476,7 @@
       "k": "ok",
       "t": "Le bon coup était …h6.",
       "q": [
-       "h7h6",
-       "e5e4",
-       "e7f8"
+       "h7h6"
       ],
       "e": {
        "3": [

@@ -1,10 +1,10 @@
-# Après l'analyse de la nuit : les erreurs d'ouverture qui reviennent, et leur leçon (app/scripts/nouvelles.ts). Aucun modèle de langue.
+# Après l'analyse de la nuit : les erreurs d'ouverture qui reviennent, et leur leçon (app/scripts/nouvelles.ts).
 name: Nouvelles erreurs
 on:
   workflow_run: { workflows: [Analyse], types: [completed] }
   push:
     branches: [main]
-    paths: ['app/scripts/nouvelles.ts', 'app/src/core/neuf.ts', '.github/workflows/nouvelles.yml']
+    paths: ['app/scripts/nouvelles.ts', 'app/scripts/redire.ts', 'app/src/core/neuf.ts', 'app/src/core/redire.ts', '.github/workflows/nouvelles.yml']
   workflow_dispatch:
 permissions: { contents: read }
 concurrency: { group: nouvelles, cancel-in-progress: true }
@@ -25,4 +25,8 @@ jobs:
           STOCKFISH: /usr/games/stockfish
           API_URL: ${{ vars.API_URL || 'https://chess-drill.mattvar36.workers.dev' }}
           API_TOKEN: ${{ secrets.APP_TOKEN }}
+          # pour redire les phrases (facultatif) : le jeton doit avoir le droit « Workers AI »
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_AI_TOKEN: ${{ secrets.CLOUDFLARE_AI_TOKEN }}
         run: npx tsx scripts/nouvelles.ts --user "$(echo "${{ vars.USERS || 'matt_chess00' }}" | cut -d, -f1)"
