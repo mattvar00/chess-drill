@@ -15,6 +15,7 @@ import { gameUrl } from './games';
 import { go as goPage } from './nav';
 import { openingOfGame } from './openings';
 import { store } from './store';
+import { missedLine } from './trunk';
 
 const B = BILAN, titles = Object.fromEntries(Object.entries(BILAN.lecons).map(([k, l]) => [k, l[0]])) as Record<string, string[]>;
 let all: Promise<Record<string, Lesson>> | null = null;
@@ -64,10 +65,13 @@ const NEW = 'cd_neuf', lastOf = (L: Lesson) => L.i[0].p.map(p => p[0]).sort().po
 const seenAt = (): Record<string, string> => { try { return JSON.parse(localStorage.getItem(NEW) || '{}'); } catch { return {}; } };
 /** Lue jusqu'au bout, elle ne revient que si je refais l'erreur. */
 const seenNew = (key: string) => { const L = store.state.neuf?.[key]; if (!L) return; try { localStorage.setItem(NEW, JSON.stringify({ ...seenAt(), [key]: lastOf(L) })); } catch { /* stockage indisponible */ } };
-/** Progrès : au plus deux erreurs nouvelles, celles qui coûtent le plus d'abord. */
-function newRows(): string {
-  const S = seenAt(), L = Object.entries(store.state.neuf ?? {}).filter(([k, l]) => l.i?.length && !(S[k] >= lastOf(l))).slice(0, 2);
-  return L.length ? `<div class="nw">${L.map(([k, l]) => `<a class="bil-x" href="${lessonUrl(k)}"><span><small>Une erreur qui revient, ${esc(nameOf(k))}</small><b>${rich(l.i[0].h)}</b><small>${l.i[0].n.replace(' sur ', ' fois sur ')}</small></span>${icon('chev', 'chev')}</a>`).join('')}</div>` : '';
+/** Progrès : par quoi commencer. Au plus deux erreurs qui reviennent, les plus chères d'abord, puis la position du cours que je rate le plus. */
+function todo(): string {
+  const S = seenAt(), L = Object.entries(store.state.neuf ?? {}).filter(([k, l]) => l.i?.length && !(S[k] >= lastOf(l))).slice(0, 2), m = missedLine();
+  const row = (href: string, what: string, sub: string) => `<a class="rowi" href="${href}"><span class="body"><b>${what}</b><small>${sub}</small></span>${icon('chev', 'chev')}</a>`;
+  const games = (n: string) => { const [k, of] = n.split(' sur '); return of ? `${k} de tes ${of} parties` : n; };
+  const rows = [...L.map(([k, l]) => row(lessonUrl(k), rich(l.i[0].h), `${esc(nameOf(k))}, ${games(l.i[0].n)}`)), ...(m ? [row(`${m.href}&r=${encodeURIComponent('#/progres')}`, `Oublié : ${rich(m.move)}`, `${esc(m.where)}, ratée ${m.n} fois en partie`)] : [])];
+  return rows.length ? `<div class="bil-t"><h2>À travailler d’abord</h2></div><div class="surf card list todo">${rows.join('')}</div>` : '';
 }
 
 let side: Color | null = null;
@@ -81,7 +85,7 @@ export function openingsTable(root: HTMLElement): void {
   const groups = GROUPS[me].map(([t, L]) => { const R = L.map((n): [string, number[]] => [`${n}|${c}`, T.get(`${n}|${c}`) ?? []]).filter(x => x[1][0]).sort((a, b) => b[1][0] - a[1][0]);
     return R.length ? `<div class="bil-h"><h3>${t}</h3><abbr title="Parties">J</abbr><abbr title="Gagnées">G</abbr><abbr title="Nulles">N</abbr><abbr title="Perdues">P</abbr><span>Elo</span></div>${R.map(([k, r]) => row(k, r)).join('')}` : ''; }).join('');
   const f = 'Ton pion f|0', extra = me === 'w' && B.lecons[f] ? `<a class="bil-x" href="${lessonUrl(f)}"><span><b>Ton pion f</b><small>Dans toutes tes ouvertures : ${rich('f4')} te coûte cher</small></span>${icon('chev', 'chev')}</a>` : '';
-  root.innerHTML = `${newRows()}<div class="bil-t"><h2>Tes ouvertures</h2></div><div class="seg" role="group" aria-label="Camp">${(['w', 'b'] as const).map(s => `<button type="button" data-side="${s}" aria-pressed="${s === me}">${s === 'w' ? 'Avec les Blancs' : 'Avec les Noirs'}</button>`).join('')}</div>${extra}${groups}`;
+  root.innerHTML = `${todo()}<div class="bil-t"><h2>Tes ouvertures</h2></div><div class="seg" role="group" aria-label="Camp">${(['w', 'b'] as const).map(s => `<button type="button" data-side="${s}" aria-pressed="${s === me}">${s === 'w' ? 'Avec les Blancs' : 'Avec les Noirs'}</button>`).join('')}</div>${extra}${groups}`;
   root.querySelector<HTMLElement>('.seg')!.onclick = e => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-side]'); if (b && b.dataset.side !== side) { side = b.dataset.side as Color; openingsTable(root); } };
 }
 

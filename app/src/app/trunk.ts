@@ -95,10 +95,10 @@ export function learnedSince(ids: string[]): number | null {
   let t: number | null = null; for (const l of openingLines(ids)) for (const id of l.ids.slice(2)) { const x = learnedAt(own(id)); if (x && (t == null || x < t)) t = x; } return t;
 }
 /** La position jamais apprise que tu rates le plus en partie (deux fois au moins), et la ligne qui l'enseigne. */
-export function missedLine(): { href: string; name: string; n: number } | null {
+export function missedLine(): { href: string; where: string; move: string; n: number } | null {
   let best: { m: Meet; n: number } | null = null;
   for (const [id, evs] of played()) { if (own(id)) continue; const miss = evs.filter(e => !e.ok && e.ply >= 4), m = miss[miss.length - 1]; if (miss.length < 2 || (best && best.n >= miss.length) || !m || !lineThrough(m)) continue; best = { m, n: miss.length }; }
-  const x = best && lineThrough(best.m); return x ? { href: `#/seance?l=${x.l.line}`, name: `${x.f.name}, ${numbered(best!.m.ply, best!.m.want)}`, n: best!.n } : null;
+  const x = best && lineThrough(best.m); return x ? { href: `#/seance?l=${x.l.line}`, where: x.f.name, move: numbered(best!.m.ply, best!.m.want), n: best!.n } : null;
 }
 
 /* ---------- ce que les autres pages en montrent ---------- */

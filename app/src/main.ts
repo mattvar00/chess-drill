@@ -93,7 +93,7 @@ function routeTo() {
   } else if (p[0] === 'comprendre' && p[1]) {
     const backTo = backOf(q, PROG); endSession(); shell('', '', backTo, null, '', 'session');
     cleanup = mountLesson(view, decodeURIComponent(p[1]), backTo, (t, sub) => { $('#title').textContent = t; $('#subtitle').textContent = sub; document.title = `${t} · Chess Drill`; }, q.has('i') ? +q.get('i')! : undefined);
-  } else if (p[0] === 'face') { endSession(); shell('Toi contre eux', '', PROG, PROG); viewFace(view, VS_AXES.find(x => x[0] === q.get('a'))?.[0]);
+  } else if (p[0] === 'face') { endSession(); shell('Toi et tes adversaires', '', PROG, PROG); viewFace(view, VS_AXES.find(x => x[0] === q.get('a'))?.[0]);
   } else if (p[0] === 'plan' || p[0] === 'plans' || p[0] === 'structure' || p[0] === 'structures') {
     redirect('#/rep'); return;   // les anciens plans vivent maintenant dans les cours, au chapitre « Le milieu de jeu »
   } else if (p[0] === 'jouer') {

@@ -56,12 +56,13 @@ function detail(card: Card, G: Game[], key: VsKey): string {
     ${v.verdict === 'mieux' || v.verdict === 'moins' ? '' : '<p class="vs-n">Cet écart peut encore venir du hasard.</p>'}
     ${pick({ axis: key }, 1).length ? `<a class="btn block" href="${loopUrl({ axis: key }, `#/face?a=${key}`)}">Jouer 5 positions</a>` : ''}${also(key, G)}`;
 }
-const SHORT: Record<VsKey, string> = { ouverture: 'Perdu par coup, 12 premiers coups', milieu: 'Perdu par coup', finale: 'Perdu par coup', conclure: 'Positions gagnantes gagnées', defendre: 'Perdu par coup, un peu moins bien', punir: 'Erreurs de l\'autre punies' };
-/** Toi contre tes adversaires, en six lignes, comme tes ouvertures : même Elo, mêmes parties. En couleur seulement quand l'écart n'est pas un hasard. */
+const SHORT: Record<VsKey, string> = { ouverture: 'Tes 12 premiers coups', milieu: 'Après l’ouverture', finale: 'Avec peu de pièces', conclure: 'Finir quand tu gagnes', defendre: 'Tenir quand tu es moins bien', punir: 'Profiter de leurs erreurs' };
+/** Toi contre tes adversaires, en six lignes : le trait du milieu, c'est eux ; le point, c'est toi. En couleur seulement quand l'écart n'est pas un hasard. Les chiffres sont derrière chaque ligne. */
 export function versusTable(G: Game[]): string {
   const card = versusCard(G); if (!card.some(c => c.now)) return '';
-  return `<section class="bil face"><div class="bil-t"><h2>Toi contre eux</h2><p>Tes adversaires, au même Elo, dans tes ${Math.min(VS_LAST, G.length)} dernières rapides.</p></div><div class="bil-h"><h3></h3><span>Toi</span><span>Eux</span></div>${card.map(c => { const v = c.now, w = v?.verdict;
-    return `<a class="bil-r ${w === 'mieux' ? 'up' : w === 'moins' ? 'dn' : ''}" href="#/face?a=${c.key}"><b>${c.label}<small>${w && w !== 'pareil' ? `${LONG[w]}. ` : ''}${SHORT[c.key]}</small></b><span class="e">${v ? AX[c.key].fmt(v.me) : '–'}</span><span>${v ? AX[c.key].fmt(v.op) : '–'}</span></a>`; }).join('')}</section>`;
+  const spot = (v: Versus) => Math.max(6, Math.min(94, 50 + v.edge * 220)).toFixed(1);
+  return `<section class="bil"><div class="bil-t"><h2>Toi et tes adversaires</h2><p>${sentence(card)}</p></div><div class="surf card list vt"><div class="vt-k" aria-hidden="true"><span></span><span class="vt-s"><i>moins bien</i><i>eux</i><i>mieux</i></span></div>${card.map(c => { const v = c.now, w = v?.verdict;
+    return `<a class="rowi ${w === 'mieux' ? 'up' : w === 'moins' ? 'dn' : ''}" href="#/face?a=${c.key}"><span class="body"><b>${c.label}</b><small>${SHORT[c.key]}</small></span><span class="vt-l" role="img" aria-label="${w ? LONG[w] : 'Pas encore assez de parties'}">${v ? `<i style="left:${spot(v)}%"></i>` : ''}</span></a>`; }).join('')}</div></section>`;
 }
 /** `G` : tes rapides analysées, de la plus ancienne à la plus récente. */
 export function playerCardHtml(G: Game[], key?: VsKey): string { if (key) open = key;

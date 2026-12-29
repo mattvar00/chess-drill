@@ -4,21 +4,21 @@
  */
 import { exitShift, leaversOf, resultOf, spreadOf } from '../core/result';
 import type { Game } from '../core/types';
-import { esc, icon, plural } from '../ui/dom';
-import { learnedSince, missedLine, proof } from './trunk';
+import { plural } from '../ui/dom';
+import { learnedSince, proof } from './trunk';
 
 const rapid = (l: Game[]) => l.filter(g => g.tc === 'rapid'), signed = (v: number) => { const r = Math.round(v); return `${r > 0 ? '+' : r < 0 ? '−' : ''}${Math.abs(r)}`; };
 const pc = (n: number, k: number) => (n ? Math.round(100 * k / n) : 0);
 
-/** Progrès : ce que tu apprends dans l'app se voit-il dans tes parties ? */
+/** Progrès : ce que tu apprends dans l'app se voit-il dans tes parties ? La réponse en une phrase, puis trois barres. */
 export function proofCard(): string {
   const p = proof(), [bn, bk] = p.before, [an, ak] = p.after, [nn, nk] = p.never; if (an < 20 || nn < 20) return '';
-  const a = 100 * ak / an, b = bn >= 20 ? 100 * bk / bn : null, n = 100 * nk / nn, m = missedLine(), one = (v: number) => (v > 99 && v < 100 ? '99' : String(Math.round(v)));
-  const head = b != null && b >= 90 && a - b < 5 ? 'Tu apprends surtout ce que tu savais déjà' : b != null && a - b >= 5 ? 'Ce que tu apprends se voit en partie' : a - n >= 5 ? 'Tu joues mieux là où tu as appris' : 'Pas encore de différence en partie';
-  const line = (t: string, k: number, v: number, c = '') => `<div class="bil-r ${c}"><b>${t}</b><span>${k}</span><span class="e">${one(v)} %</span></div>`;
-  return `<section class="bil face"><div class="bil-t"><h2>${head}</h2><p>Le bon coup dans tes parties, dès le 3e coup.</p></div><div class="bil-h"><h3></h3><span>Fois</span><span>Bon coup</span></div>
-    ${line('Positions apprises', an, a, b != null && a - b >= 5 ? 'up' : '')}${b != null ? line('Les mêmes, avant', bn, b) : ''}${line('Pas encore apprises', nn, n)}
-    ${m ? `<a class="bil-x" href="${m.href}&r=${encodeURIComponent('#/progres')}"><span><b>Apprendre celle que tu rates le plus</b><small>${esc(m.name)}, ratée ${m.n} fois</small></span>${icon('chev', 'chev')}</a>` : ''}</section>`;
+  const a = 100 * ak / an, b = bn >= 20 ? 100 * bk / bn : null, n = 100 * nk / nn, one = (v: number) => (v > 99 && v < 100 ? 99 : Math.round(v)), up = b != null && a - b >= 5;
+  const say = b != null && b >= 90 && a - b < 5 ? 'Pas encore beaucoup : tu as surtout appris des positions que tu jouais déjà bien.' : up ? `Oui : là où tu as appris, tu te trompes ${100 - one(a) < (100 - one(b!)) / 2 ? 'au moins deux fois moins' : 'moins'} souvent qu’avant.` : a - n >= 5 ? 'On dirait : tu joues mieux là où tu as appris.' : 'Pas encore : rien ne change dans tes parties.';
+  // les fautes plutôt que les bons coups : 3, 5 et 8 se comparent d'un coup d'œil, 97, 95 et 92 non
+  const top = Math.max(...[a, n, b ?? 100].map(v => 100 - one(v)), 1), line = (t: string, v: number, c = '') => `<div class="pv ${c}"><span>${t}</span><b>${100 - one(v)}</b><i><u style="width:${(100 * (100 - one(v)) / top).toFixed(0)}%"></u></i></div>`;
+  return `<section class="bil"><div class="bil-t"><h2>L’app te sert-elle ?</h2><p>${say}</p></div><div class="surf card padded pvs"><h3>Tes erreurs en partie, sur 100 fois</h3>
+    ${b != null ? line('Avant d’apprendre la position', b) : ''}${line('Depuis que tu l’as apprise', a, up ? 'up' : '')}${line('Positions pas encore apprises', n)}</div></section>`;
 }
 
 /** La page « Tes parties » d'une ouverture : la sortie, qui quitte la ligne, la suite, et ce que l'apprentissage a changé. */
