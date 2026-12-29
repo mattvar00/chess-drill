@@ -14,7 +14,7 @@ const pc = (n: number, k: number) => (n ? Math.round(100 * k / n) : 0);
 export function proofCard(): string {
   const p = proof(), [bn, bk] = p.before, [an, ak] = p.after, [nn, nk] = p.never; if (an < 20 || nn < 20) return '';
   const a = 100 * ak / an, b = bn >= 20 ? 100 * bk / bn : null, n = 100 * nk / nn, m = missedLine(), one = (v: number) => (v > 99 && v < 100 ? '99' : String(Math.round(v)));
-  const head = b != null && b >= 95 ? 'Tu apprends surtout ce que tu savais déjà' : b != null && a - b >= 5 ? 'Ce que tu apprends se voit en partie' : a - n >= 5 ? 'Tu joues mieux là où tu as appris' : 'Pas encore de différence en partie';
+  const head = b != null && b >= 90 && a - b < 5 ? 'Tu apprends surtout ce que tu savais déjà' : b != null && a - b >= 5 ? 'Ce que tu apprends se voit en partie' : a - n >= 5 ? 'Tu joues mieux là où tu as appris' : 'Pas encore de différence en partie';
   const line = (t: string, k: number, v: number, c = '') => `<div class="bil-r ${c}"><b>${t}</b><span>${k}</span><span class="e">${one(v)} %</span></div>`;
   return `<section class="bil face"><div class="bil-t"><h2>${head}</h2><p>Le bon coup dans tes parties, dès le 3e coup.</p></div><div class="bil-h"><h3></h3><span>Fois</span><span>Bon coup</span></div>
     ${line('Positions apprises', an, a, b != null && a - b >= 5 ? 'up' : '')}${b != null ? line('Les mêmes, avant', bn, b) : ''}${line('Pas encore apprises', nn, n)}

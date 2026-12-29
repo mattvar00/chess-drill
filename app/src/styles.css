@@ -2005,5 +2005,6 @@ body.fit .trainer>.coach.read{padding-bottom:8px}.read .fl-say{padding:0;min-hei
 .rz-p{margin:0 var(--pad);padding:16px;border-radius:var(--rad)}.rz-p p{margin:8px 0 0;font-size:14px;line-height:1.45;color:var(--c-mute)}.rz-p h3{margin-top:18px;font-size:15px}
 .rz-o{display:flex;align-items:center;gap:14px}.rz-o b{font:700 40px/1 var(--f-title);letter-spacing:-.02em}.rz-o b small{font-size:20px}.rz-o b.up{color:var(--ok)}.rz-o b.down{color:var(--bad)}.rz-o span{font-weight:600;font-size:15px;line-height:1.3}.rz-o span small{display:block;font-weight:400;font-size:13px;color:var(--c-mute)}
 .rz-s{display:flex;gap:2px;height:28px;margin-top:8px;border-radius:6px;overflow:hidden}.rz-s i{display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:650;font-size:13px}.rz-s .fine,.rz-l .fine{background:var(--ok);color:var(--ground)}.rz-s .fix,.rz-l .fix{background:var(--bad);color:var(--ground)}.rz-s .him,.rz-l .him{background:var(--chev);color:var(--ground)}
+.rz-l i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}.bil.face .bil-r span.e:last-child{color:var(--ink)}
 .rz-l{display:flex;flex-wrap:wrap;gap:4px 14px}
 .op>.rz-p+.odots{margin-top:18px}
