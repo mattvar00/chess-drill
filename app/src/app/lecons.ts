@@ -5,7 +5,7 @@
 import { Chess, tryMove, uciOf, type Move } from '../core/chess';
 import type { Color, Game } from '../core/types';
 import suivi from '../data/suivi.json';
-import { BILAN, UNTIL, openingTally, screens, type Lesson, type Screen, type Step } from '../core/lecons';
+import { BILAN, OF, UNTIL, keyOfSys, nameOf, openingTally, screens, type Lesson, type Screen, type Step } from '../core/lecons';
 import { myWpOf, state, verdict, type Rule, type Verdict } from '../core/suivi';
 import { Board, pieceSrc } from '../ui/board';
 import { $, esc, icon } from '../ui/dom';
@@ -20,20 +20,13 @@ let all: Promise<Record<string, Lesson>> | null = null;
 const lessons = () => all ??= import('../data/lecons.json').then(m => m.default as unknown as Record<string, Lesson>);
 
 /* ---------- mes ouvertures : le bilan, et la leçon de chacune ---------- */
-/** L'ouverture de chaque cours. Une partie sans cours compte dans « Autres ». */
-const OF: Record<string, string> = { A1: 'Semi-Slave|1', A2: 'Semi-Slave|1', A3: 'Vieille Benoni|1', A4: "Slave d'échange|1", A5: 'Semi-Slave|1', A6: 'Londres|1', A7: 'Londres|1', F1: 'Semi-Slave|1',
-  B1: 'Sveshnikov|1', B2: 'Sveshnikov|1', B8: 'Sveshnikov|1', B9: 'Sveshnikov|1', Bn2: 'Sveshnikov|1', B5: 'Rossolimo|1', B6: 'Alapin|1', B7: 'Alapin|1', B10: 'Bowdler|1', B11: 'Fermée|1', B12: 'Smith-Morra|1', B13: 'Grand Prix|1',
-  C1: 'Gambit Dame refusé|0', C2: 'Albin|0', C3: 'Slave|0', C4: 'Marshall|0', C5: 'Gambit Dame accepté|0', D1: 'Nimzo-Indienne|0', D2: 'Est-Indienne|0', D6: 'Est-Indienne|0', D3: 'Grünfeld|0', D4: 'Benoni et Benko|0', D5: 'Budapest|0',
-  E1: 'Hollandaise|0', E4: 'Hollandaise|0', E2: 'Moderne et Pirc|0', E3: 'Englund et Owen|0', E5: 'Benoni ancienne|0' };
 const SYS: Record<string, string> = {}; for (const [s, k] of Object.entries(OF)) SYS[k] ??= s; Object.assign(SYS, { 'Semi-Slave|1': 'A1', 'Sveshnikov|1': 'B2', 'Hollandaise|0': 'E4' });
-const NAME: Record<string, string> = { 'Autres|1': 'Anglaise, Réti…', 'Autres|0': 'Débuts rares', 'Marshall|0': 'Défense Marshall', 'Bowdler|1': 'Bowdler' };
-const nameOf = (k: string) => NAME[k] ?? k.slice(0, -2);
 /** Les groupes, dans l'ordre où l'adversaire choisit. */
 const GROUPS: Record<Color, [string, string[]][]> = {
   b: [['Contre 1.e4', ['Sveshnikov', 'Bowdler', 'Alapin', 'Grand Prix', 'Fermée', 'Rossolimo', 'Smith-Morra']], ['Contre 1.d4', ['Semi-Slave', 'Londres', "Slave d'échange", 'Vieille Benoni']], ['Contre le reste', ['Autres']]],
   w: [['1.d4 d5', ['Gambit Dame refusé', 'Slave', 'Gambit Dame accepté', 'Marshall', 'Albin']], ['1.d4 Nf6', ['Est-Indienne', 'Nimzo-Indienne', 'Benoni et Benko', 'Benoni ancienne', 'Budapest', 'Grünfeld']], ['Autres réponses', ['Englund et Owen', 'Moderne et Pirc', 'Hollandaise', 'Autres']]],
 };
-const keyOfGame = (g: Game) => OF[openingOfGame(g.id) ?? ''] ?? `Autres|${g.color === 'w' ? 0 : 1}`;
+const keyOfGame = (g: Game) => keyOfSys(openingOfGame(g.id), g.color);
 /** L'Elo d'avant les parties de l'appareil, un point par jour. */
 export const eloBefore = (t: number) => B.elo.map(([d, e]) => ({ t: Date.parse(d + 'T12:00Z') / 1000, e })).filter(p => p.t < t - 43200);
 export const lessonUrl = (key: string, back?: string, idea?: number) => { const q = new URLSearchParams({ ...(back ? { r: back } : {}), ...(idea != null ? { i: String(idea) } : {}) }).toString(); return `#/comprendre/${encodeURIComponent(key)}${q ? '?' + q : ''}`; };
@@ -69,6 +62,17 @@ const fig = (p: string) => `<img class="fi" alt="${p}" src="${pieceSrc(p.toLower
 const SIGN: Record<string, [string, string]> = { '?!': ['inacc', 'Imprécision'], '?': ['mistake', 'Erreur'], '??': ['blunder', 'Gaffe'] };
 const move = (s: string) => s.replace(/^[NBRQK]/, p => fig(p));
 
+/* ---------- une erreur qui revient, trouvée la nuit ---------- */
+const NEW = 'cd_neuf', lastOf = (L: Lesson) => L.i[0].p.map(p => p[0]).sort().pop() ?? '';
+const seenAt = (): Record<string, string> => { try { return JSON.parse(localStorage.getItem(NEW) || '{}'); } catch { return {}; } };
+/** Lue jusqu'au bout, elle ne revient que si je refais l'erreur. */
+const seenNew = (key: string) => { const L = store.state.neuf?.[key]; if (!L) return; try { localStorage.setItem(NEW, JSON.stringify({ ...seenAt(), [key]: lastOf(L) })); } catch { /* stockage indisponible */ } };
+/** Progrès : au plus deux erreurs nouvelles, celles qui coûtent le plus d'abord. */
+function newRows(): string {
+  const S = seenAt(), L = Object.entries(store.state.neuf ?? {}).filter(([k, l]) => l.i?.length && !(S[k] >= lastOf(l))).slice(0, 2);
+  return L.length ? `<div class="nw">${L.map(([k, l]) => `<a class="bil-x" href="${lessonUrl(k)}"><span><small>Une erreur qui revient, ${esc(nameOf(k))}</small><b>${rich(l.i[0].h)}</b><small>${l.i[0].n.replace(' sur ', ' fois sur ')}</small></span>${icon('chev', 'chev')}</a>`).join('')}</div>` : '';
+}
+
 let side: Color | null = null;
 /** Mes ouvertures, sur toutes mes rapides : ce qu'elles me rapportent, et ce que je n'y comprends pas encore. Une ligne ouvre sa leçon. */
 export function openingsTable(root: HTMLElement): void {
@@ -80,7 +84,7 @@ export function openingsTable(root: HTMLElement): void {
   const groups = GROUPS[me].map(([t, L]) => { const R = L.map((n): [string, number[]] => [`${n}|${c}`, T.get(`${n}|${c}`) ?? []]).filter(x => x[1][0]).sort((a, b) => b[1][0] - a[1][0]);
     return R.length ? `<div class="bil-h"><h3>${t}</h3><abbr title="Parties">J</abbr><abbr title="Gagnées">G</abbr><abbr title="Nulles">N</abbr><abbr title="Perdues">P</abbr><span>Elo</span></div>${R.map(([k, r]) => row(k, r)).join('')}` : ''; }).join('');
   const f = 'Ton pion f|0', extra = me === 'w' && B.lecons[f] ? `<a class="bil-x" href="${lessonUrl(f)}"><span><b>Ton pion f</b><small>Dans toutes tes ouvertures : ${rich('f4')} te coûte cher</small></span>${icon('chev', 'chev')}</a>` : '';
-  root.innerHTML = `<div class="bil-t"><h2>Tes ouvertures</h2></div><div class="seg" role="group" aria-label="Camp">${(['w', 'b'] as const).map(s => `<button type="button" data-side="${s}" aria-pressed="${s === me}">${s === 'w' ? 'Avec les Blancs' : 'Avec les Noirs'}</button>`).join('')}</div>${extra}${groups}`;
+  root.innerHTML = `${newRows()}<div class="bil-t"><h2>Tes ouvertures</h2></div><div class="seg" role="group" aria-label="Camp">${(['w', 'b'] as const).map(s => `<button type="button" data-side="${s}" aria-pressed="${s === me}">${s === 'w' ? 'Avec les Blancs' : 'Avec les Noirs'}</button>`).join('')}</div>${extra}${groups}`;
   root.querySelector<HTMLElement>('.seg')!.onclick = e => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-side]'); if (b && b.dataset.side !== side) { side = b.dataset.side as Color; openingsTable(root); } };
 }
 
@@ -95,7 +99,7 @@ const PTS: Record<number, string> = { 100: 'gagnée', 50: 'nulle', 0: 'perdue' }
 export function mountLesson(root: HTMLElement, key: string, back: string, header: (title: string, sub: string) => void, idea?: number): () => void {
   let off = false, stopAll = () => { /* pas encore monté */ };
   root.innerHTML = '<p class="status">Chargement…</p>';
-  lessons().then(D => { if (off) return; const L = D[key]; if (!L) { root.innerHTML = `<section class="empty"><p>Pas encore de leçon pour cette ouverture.</p><a class="btn" href="${back}">Retour</a></section>`; return; } if (idea != null) at.set(key, Math.max(0, screens(L).findIndex(s => s.k === 'idee' && s.i === idea))); stopAll = start(root, key, L, back, header); },
+  lessons().then(D => { if (off) return; const L = D[key] ?? store.state.neuf?.[key]; if (!L) { root.innerHTML = `<section class="empty"><p>Pas encore de leçon pour cette ouverture.</p><a class="btn" href="${back}">Retour</a></section>`; return; } if (idea != null) at.set(key, Math.max(0, screens(L).findIndex(s => s.k === 'idee' && s.i === idea))); stopAll = start(root, key, L, back, header); },
     () => { if (!off) root.innerHTML = `<section class="empty"><p>La leçon n'a pas pu être chargée. Vérifie ta connexion.</p><a class="btn" href="${back}">Retour</a></section>`; });
   return () => { off = true; stopAll(); };
 }
@@ -160,7 +164,7 @@ function start(root: HTMLElement, key: string, L: Lesson, back: string, header: 
 
   function screen(fwd: boolean, found = false) {
     stop(); film = null; ask = null; const s = S[n], name = nameOf(key); let btn = 'Suivant', act = () => go(n + 1), quietBtn = false, sub = '', html = '';
-    if (s.k === 'une') { const x = L.i[0].s[0]; const Q = progress(key); html = `<h1>${rich(L.t)}</h1><p class="lfh">Tes 5 dernières fois</p><div class="lids">${L.i.map((y, i) => `<button type="button" data-go="${S.findIndex(z => z.k === 'idee' && z.i === i)}"><i>${i + 1}</i><b>${rich(y.h)}</b>${Q[i] ? marks5(Q[i].last) : ''}</button>`).join('')}</div>`; btn = 'Commencer'; sub = where(x); goTo(split(x.h), [], { to: split(x.h).length, e: x.e, secret: !!x.q }); }
+    if (s.k === 'une') { const x = L.i[0].s[0]; const Q = progress(key); html = `<h1>${rich(L.t)}</h1>${Q.length ? '<p class="lfh">Tes 5 dernières fois</p>' : ''}<div class="lids">${L.i.map((y, i) => `<button type="button" data-go="${S.findIndex(z => z.k === 'idee' && z.i === i)}"><i>${i + 1}</i><b>${rich(y.h)}</b>${Q[i] ? marks5(Q[i].last) : ''}</button>`).join('')}</div>`; btn = 'Commencer'; sub = where(x); goTo(split(x.h), [], { to: split(x.h).length, e: x.e, secret: !!x.q }); }
     else if (s.k === 'idee') { const y = L.i[s.i], x = y.s[0]; html = `<h2><i>${s.i + 1}</i>${rich(y.h)}</h2><p>${rich(y.i)}</p>`; sub = where(x); goTo(split(x.h), [], { a: x.m ? [] : x.a, c: x.m ? [] : x.c, to: split(x.h).length, e: x.e, secret: !!x.q }); }
     else if (s.k === 'pas') { const x = L.i[s.i].s[s.j], h = split(x.h), m = split(x.m), id = `${key}:${s.i}:${s.j}`; sub = where(x);
       if (x.q && !done.has(id)) { ask = { ok: x.q, miss: 0 }; const l = h[h.length - 1], num = `${Math.ceil(h.length / 2)}${h.length % 2 ? '.' : '…'}`;
@@ -171,7 +175,7 @@ function start(root: HTMLElement, key: string, L: Lesson, back: string, header: 
     else if (s.k === 'regle') { const y = L.i[s.i]; if (pick < 0) pick = 0; const g = y.p[pick], more = s.i < L.i.length - 1;
       html = `<div class="lr"><h3>À retenir</h3><p>${rule(y.r)}</p>${y.w ? `<p class="rw"><b>Pourquoi ?</b> ${rich(y.w)}</p>` : ''}</div>${y.p.length ? `<div class="lgs" role="group" aria-label="Tes parties">${y.p.map((z, i) => `<button type="button" data-g="${i}" aria-pressed="${i === pick}"><i class="${z[1] === 100 ? 'W' : z[1] ? 'D' : 'L'}"></i>${shortDay(z[0])}</button>`).join('')}</div>${g && store.games.some(q => q.id === g[3]) ? `<a class="quiet lgo" href="${gameUrl(g[3], split(g[2]).length, lessonUrl(key, back))}">Voir cette partie</a>` : ''}` : ''}`;
       btn = more ? 'Idée suivante' : 'Suivant'; if (g) { sub = `Ta partie du ${longDay(g[0])}, ${PTS[g[1]]}`; const h = split(g[2]), u = new Chess(); let mv: Move | null = null; for (const q of h) mv = tryMove(u, q); goTo(h.slice(0, -1), h.slice(-1), { a: mv ? [[mv.from + mv.to, 'ko']] : [], to: h.length, e: g[4] }); } }
-    else { html = `<h1>À retenir</h1><div class="lr all">${L.i.map((y, i) => `<button type="button" data-go="${S.findIndex(z => z.k === 'idee' && z.i === i)}"><span class="rt"><i>${i + 1}</i>${rich(y.h)}</span><p>${rule(y.r)}</p></button>`).join('')}</div>${L.b[0] ? `<div class="lb"><h3 class="lk ok">Ce que tu fais bien</h3><p>${rich(L.b[0])}</p></div>` : ''}${SYS[key] ? `<a class="lgo" href="#/o/${SYS[key]}">Ouvrir le cours${icon('chev', 'chev')}</a>` : ''}`; btn = 'Terminer'; act = () => { at.delete(key); goPage(back, true); }; sub = ''; }
+    else { html = `<h1>À retenir</h1><div class="lr all">${L.i.map((y, i) => `<button type="button" data-go="${S.findIndex(z => z.k === 'idee' && z.i === i)}"><span class="rt"><i>${i + 1}</i>${rich(y.h)}</span><p>${rule(y.r)}</p></button>`).join('')}</div>${L.b[0] ? `<div class="lb"><h3 class="lk ok">Ce que tu fais bien</h3><p>${rich(L.b[0])}</p></div>` : ''}${SYS[key] ? `<a class="lgo" href="#/o/${SYS[key]}">Ouvrir le cours${icon('chev', 'chev')}</a>` : ''}`; btn = 'Terminer'; act = () => { at.delete(key); seenNew(key); goPage(back, true); }; sub = ''; }
     // à la fin, plus rien à regarder sur l'échiquier : la place est aux règles
     root.firstElementChild!.classList.toggle('end', s.k === 'fin'); ms.hidden = s.k === 'une';
     header(name, sub); lx.className = `lx k-${s.k}`; lx.innerHTML = html; lx.scrollTop = 0; if (lx.scrollHeight > lx.clientHeight + 2) lx.classList.add('sm'); if (s.k === 'regle' && lx.scrollHeight > lx.clientHeight + 2) ms.hidden = true; swapIn(lx);

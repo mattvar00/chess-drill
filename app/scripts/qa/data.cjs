@@ -17,7 +17,8 @@ exports.build = () => {
     if (a) g.st = { acc: a.precision, loss: 0, blunder: a.gaffes || 0, mistake: a.erreurs || 0, inacc: a.imprecisions || 0, depth: a.profondeur || 16, ph: [ph.milieu, ph.finale] };
     return g; });
   const gfaults = {}; for (const f of show('fautes.json')) (gfaults[f.game] ??= []).push(f);
-  const state = { br: {}, fault: {}, trunk: {}, ignored: {}, pref: {}, fixed: {}, settings: { user: 'matt_chess00', depth: 12, movetime: 350 } };
+  let neuf = {}; try { neuf = JSON.parse(fs.readFileSync(path.join(__dirname, 'neuf.json'), 'utf8')); } catch { /* pas d'exemple */ }
+  const state = { neuf, br: {}, fault: {}, trunk: {}, ignored: {}, pref: {}, fixed: {}, settings: { user: 'matt_chess00', depth: 12, movetime: 350 } };
   for (const [k, v] of Object.entries(show('progression.json'))) { const i = k.indexOf(':'); if (i > 0 && state[k.slice(0, i)]) state[k.slice(0, i)][k.slice(i + 1)] = v.value; else if (i < 0) state[k] = v.value; }
   fs.writeFileSync(OUT, JSON.stringify({ games, gfaults, state })); return OUT;
 };

@@ -1,0 +1,616 @@
+{
+ "Slave: Bf4|0": {
+  "t": "Une erreur qui revient : Bf4",
+  "i": [
+   {
+    "h": "Bf4 au lieu de cxd5",
+    "i": "Tu joues Bf4 dans 12 parties de cette ouverture, et 8 fois il te coûte : 9 % de chances en moyenne. cxd5 était meilleur 4 fois.",
+    "n": "8 sur 12",
+    "r": "Avant Bf4, regarde cxd5.",
+    "s": [
+     {
+      "h": "d4 d5 c4 c6 Nc3 Nf6 Nf3 a6",
+      "g": [
+       "2026-12-24",
+       100,
+       "RandyGraza",
+       "190623217676"
+      ],
+      "m": "Bf4 dxc4 a4 Nd5",
+      "a": [
+       [
+        "c1f4",
+        "ko"
+       ]
+      ],
+      "k": "ko",
+      "t": "Ta partie du 24 décembre. Il répond …dxc4, et tu perds un pion. Tes chances passent de 53 à 47 %.",
+      "e": {
+       "9": [
+        "?!",
+        6
+       ]
+      }
+     },
+     {
+      "h": "d4 d5 c4 c6 Nc3 Nf6 Nf3 a6",
+      "g": [
+       "2026-12-24",
+       100,
+       "RandyGraza",
+       "190623217676"
+      ],
+      "m": "cxd5",
+      "a": [
+       [
+        "c4d5",
+        "ok"
+       ]
+      ],
+      "k": "ok",
+      "t": "Le bon coup : cxd5 règle la tension au centre.",
+      "q": [
+       "c4c5",
+       "c4d5",
+       "g2g3",
+       "e2e3"
+      ]
+     },
+     {
+      "h": "d4 c6 c4 d5 Nc3 Nf6 Nf3 Bg4 Ne5 e6 Nxg4 Nxg4 e4 Nf6 e5 Nfd7 Bd3 Na6 a3 Nc7 h4 h6 g4 Be7 Qf3 Bxh4",
+      "g": [
+       "2026-12-15",
+       0,
+       "ahmed-sadi-s",
+       "189717074656"
+      ],
+      "m": "Bf4 dxc4 Bxc4 Nd5",
+      "a": [
+       [
+        "c1f4",
+        "ko"
+       ]
+      ],
+      "k": "ko",
+      "t": "Ta partie du 15 décembre. Ses pions chassent ton fou : …dxc4 puis …cxd5. Il gagne des coups. Tes chances passent de 56 à 47 %.",
+      "e": {
+       "8": [
+        "?!",
+        8
+       ],
+       "10": [
+        "?",
+        13
+       ],
+       "11": [
+        "?",
+        10
+       ],
+       "17": [
+        "?!",
+        5
+       ],
+       "18": [
+        "?!",
+        5
+       ],
+       "21": [
+        "?!",
+        7
+       ],
+       "22": [
+        "?",
+        11
+       ],
+       "23": [
+        "?",
+        16
+       ],
+       "24": [
+        "?!",
+        8
+       ],
+       "25": [
+        "?",
+        16
+       ],
+       "26": [
+        "?",
+        13
+       ],
+       "27": [
+        "?!",
+        9
+       ]
+      }
+     },
+     {
+      "h": "d4 c6 c4 d5 Nc3 Nf6 Nf3 Bg4 Ne5 e6 Nxg4 Nxg4 e4 Nf6 e5 Nfd7 Bd3 Na6 a3 Nc7 h4 h6 g4 Be7 Qf3 Bxh4",
+      "g": [
+       "2026-12-15",
+       0,
+       "ahmed-sadi-s",
+       "189717074656"
+      ],
+      "m": "cxd5 Nxd5 Nxd5",
+      "a": [
+       [
+        "c4d5",
+        "ok"
+       ]
+      ],
+      "k": "ok",
+      "t": "Le bon coup : cxd5 règle la tension au centre.",
+      "q": [
+       "c4d5",
+       "c1e3"
+      ],
+      "e": {
+       "8": [
+        "?!",
+        8
+       ],
+       "10": [
+        "?",
+        13
+       ],
+       "11": [
+        "?",
+        10
+       ],
+       "17": [
+        "?!",
+        5
+       ],
+       "18": [
+        "?!",
+        5
+       ],
+       "21": [
+        "?!",
+        7
+       ],
+       "22": [
+        "?",
+        11
+       ],
+       "23": [
+        "?",
+        16
+       ],
+       "24": [
+        "?!",
+        8
+       ],
+       "25": [
+        "?",
+        16
+       ],
+       "26": [
+        "?",
+        13
+       ]
+      }
+     }
+    ],
+    "p": [
+     [
+      "2026-12-08",
+      100,
+      "d4 d5 c4 c6 Nc3 Nf6 Nf3 Bg4 Ne5 Be6 Qb3 b6 Bf4",
+      "189044325170"
+     ],
+     [
+      "2026-12-08",
+      100,
+      "d4 Nf6 c4 e6 Nc3 d5 Nf3 c6 Bf4",
+      "189070597234"
+     ],
+     [
+      "2026-12-15",
+      0,
+      "d4 c6 c4 d5 Nc3 Nf6 Nf3 Bg4 Ne5 e6 Nxg4 Nxg4 e4 Nf6 e5 Nfd7 Bd3 Na6 a3 Nc7 h4 h6 g4 Be7 Qf3 Bxh4 Bf4",
+      "189717074656"
+     ],
+     [
+      "2026-12-24",
+      100,
+      "d4 d5 c4 c6 Nc3 Nf6 Nf3 a6 Bf4",
+      "190623217676"
+     ]
+    ]
+   }
+  ],
+  "b": []
+ },
+ "Hollandaise: Nd2|0": {
+  "t": "Une erreur qui revient : Nd2",
+  "i": [
+   {
+    "h": "Nd2 te coûte cher",
+    "i": "Tu joues Nd2 dans 4 parties de cette ouverture, et 3 fois il te coûte : 7 % de chances en moyenne. Nd2 éloigne ton cavalier du centre : il était mieux en f3.",
+    "n": "3 sur 4",
+    "r": "Ton cavalier est bien au centre : ne le recule pas sans raison.",
+    "w": "Nd2 éloigne ton cavalier du centre : il était mieux en f3.",
+    "s": [
+     {
+      "h": "d4 f5 c4 Nf6 Nc3 e6 g3 Bb4 Bg2 d6 Nf3 O-O O-O Nbd7 a3 Bxc3 bxc3 Ne4 Qc2 Nb6",
+      "g": [
+       "2026-12-23",
+       100,
+       "Getadamchess",
+       "190506660724"
+      ],
+      "m": "Nd2 Nxd2 Bxd2 Nxc4",
+      "a": [
+       [
+        "f3d2",
+        "ko"
+       ]
+      ],
+      "k": "ko",
+      "t": "Ta partie du 23 décembre. Nd2 éloigne ton cavalier du centre : il était mieux en f3. Tes chances passent de 53 à 45 %.",
+      "e": {
+       "10": [
+        "??",
+        30
+       ],
+       "11": [
+        "??",
+        31
+       ],
+       "15": [
+        "?!",
+        5
+       ],
+       "21": [
+        "?!",
+        8
+       ]
+      }
+     },
+     {
+      "h": "d4 f5 c4 Nf6 Nc3 e6 g3 Bb4 Bg2 d6 Nf3 O-O O-O Nbd7 a3 Bxc3 bxc3 Ne4 Qc2 Nb6",
+      "g": [
+       "2026-12-23",
+       100,
+       "Getadamchess",
+       "190506660724"
+      ],
+      "m": "Qb3 a5 a4",
+      "a": [
+       [
+        "c2b3",
+        "ok"
+       ]
+      ],
+      "k": "ok",
+      "t": "Le bon coup : Qb3 défend ton pion c4.",
+      "q": [
+       "c2b3",
+       "c4c5"
+      ],
+      "e": {
+       "10": [
+        "??",
+        30
+       ],
+       "11": [
+        "??",
+        31
+       ],
+       "15": [
+        "?!",
+        5
+       ]
+      }
+     },
+     {
+      "h": "d4 f5 c4 Nf6 Nf3 b6 g3 e6 Bg2 Bb7 O-O Bb4 Bg5 O-O a3 Be7 Nc3 Ne4 Bxe7 Qxe7",
+      "g": [
+       "2026-12-21",
+       50,
+       "MESG17",
+       "190347677612"
+      ],
+      "m": "Nd2 Nxc3 bxc3 Bxg2",
+      "a": [
+       [
+        "f3d2",
+        "ko"
+       ]
+      ],
+      "k": "ko",
+      "t": "Ta partie du 21 décembre. Nd2 éloigne ton cavalier du centre : il était mieux en f3. Tes chances passent de 54 à 47 %.",
+      "e": {
+       "12": [
+        "?",
+        15
+       ],
+       "13": [
+        "?",
+        14
+       ],
+       "14": [
+        "?!",
+        9
+       ],
+       "15": [
+        "?",
+        12
+       ],
+       "21": [
+        "?!",
+        7
+       ]
+      }
+     },
+     {
+      "h": "d4 f5 c4 Nf6 Nf3 b6 g3 e6 Bg2 Bb7 O-O Bb4 Bg5 O-O a3 Be7 Nc3 Ne4 Bxe7 Qxe7",
+      "g": [
+       "2026-12-21",
+       50,
+       "MESG17",
+       "190347677612"
+      ],
+      "m": "Qc2 c5 Rad1",
+      "a": [
+       [
+        "d1c2",
+        "ok"
+       ]
+      ],
+      "k": "ok",
+      "t": "Le bon coup : Qc2 défend ton cavalier c3.",
+      "q": [
+       "d1c2",
+       "a1c1"
+      ],
+      "e": {
+       "12": [
+        "?",
+        15
+       ],
+       "13": [
+        "?",
+        14
+       ],
+       "14": [
+        "?!",
+        9
+       ],
+       "15": [
+        "?",
+        12
+       ]
+      }
+     }
+    ],
+    "p": [
+     [
+      "2026-12-02",
+      100,
+      "d4 f5 c4 Nf6 Nc3 e6 Bg5 Be7 Nf3 b6 g3 Bb7 Bg2 O-O O-O h6 Bxf6 Bxf6 d5 e5 Nd2",
+      "188561470760"
+     ],
+     [
+      "2026-12-21",
+      50,
+      "d4 f5 c4 Nf6 Nf3 b6 g3 e6 Bg2 Bb7 O-O Bb4 Bg5 O-O a3 Be7 Nc3 Ne4 Bxe7 Qxe7 Nd2",
+      "190347677612"
+     ],
+     [
+      "2026-12-23",
+      100,
+      "d4 f5 c4 Nf6 Nc3 e6 g3 Bb4 Bg2 d6 Nf3 O-O O-O Nbd7 a3 Bxc3 bxc3 Ne4 Qc2 Nb6 Nd2",
+      "190506660724"
+     ]
+    ]
+   }
+  ],
+  "b": []
+ },
+ "Semi-Slave: Bf5|1": {
+  "t": "Une erreur qui revient : …Bf5",
+  "i": [
+   {
+    "h": "…Bf5 te coûte cher",
+    "i": "Tu joues …Bf5 dans 5 parties de cette ouverture, et 3 fois il te coûte : 12 % de chances en moyenne. En f5, ton fou se fait chasser par g4 et doit repartir. Tu perds un temps.",
+    "n": "3 sur 5",
+    "r": "Avant …Bf5, regarde si une pièce moins chère peut attaquer la tienne.",
+    "w": "En f5, ton fou se fait chasser par g4 et doit repartir. Tu perds un temps.",
+    "s": [
+     {
+      "h": "b3 c5 Bb2 d5 e3 Nf6 Ne2 g6 d4 Nbd7 dxc5 Nxc5 Nbc3 Bg7 Qd2 O-O O-O-O",
+      "g": [
+       "2026-12-24",
+       100,
+       "nusrett65",
+       "190637089956"
+      ],
+      "m": "Bf5 f3 e5 g4",
+      "a": [
+       [
+        "c8f5",
+        "ko"
+       ]
+      ],
+      "k": "ko",
+      "t": "Ta partie du 24 décembre. En f5, ton fou se fait chasser par g4 et doit repartir. Tu perds un temps. Tes chances passent de 58 à 43 %.",
+      "e": {
+       "1": [
+        "?!",
+        5
+       ],
+       "7": [
+        "?!",
+        6
+       ],
+       "10": [
+        "?!",
+        5
+       ],
+       "14": [
+        "?",
+        15
+       ],
+       "15": [
+        "??",
+        22
+       ],
+       "18": [
+        "?",
+        15
+       ]
+      }
+     },
+     {
+      "h": "b3 c5 Bb2 d5 e3 Nf6 Ne2 g6 d4 Nbd7 dxc5 Nxc5 Nbc3 Bg7 Qd2 O-O O-O-O",
+      "g": [
+       "2026-12-24",
+       100,
+       "nusrett65",
+       "190637089956"
+      ],
+      "m": "e6 f3 Bd7",
+      "a": [
+       [
+        "e7e6",
+        "ok"
+       ]
+      ],
+      "k": "ok",
+      "t": "Le bon coup : …e6 défend ton pion d5.",
+      "q": [
+       "e7e6"
+      ],
+      "e": {
+       "1": [
+        "?!",
+        5
+       ],
+       "7": [
+        "?!",
+        6
+       ],
+       "10": [
+        "?!",
+        5
+       ],
+       "14": [
+        "?",
+        15
+       ],
+       "15": [
+        "??",
+        22
+       ]
+      }
+     },
+     {
+      "h": "g3 d5 Bg2 e5 d3 Nf6 c3 Nc6 Qb3 Be7 Nf3 O-O O-O Re8 Re1 a5 Qc2",
+      "g": [
+       "2026-12-21",
+       50,
+       "musayelyansmbat",
+       "190345529616"
+      ],
+      "m": "Bf5 e4 dxe4 dxe4",
+      "a": [
+       [
+        "c8f5",
+        "ko"
+       ]
+      ],
+      "k": "ko",
+      "t": "Ta partie du 21 décembre. En f5, ton fou se fait chasser par dxe4 et doit repartir. Tu perds un temps. Tes chances passent de 58 à 53 %.",
+      "e": {
+       "3": [
+        "?!",
+        5
+       ],
+       "9": [
+        "?!",
+        5
+       ],
+       "10": [
+        "?!",
+        7
+       ],
+       "11": [
+        "?!",
+        5
+       ],
+       "18": [
+        "?!",
+        5
+       ]
+      }
+     },
+     {
+      "h": "g3 d5 Bg2 e5 d3 Nf6 c3 Nc6 Qb3 Be7 Nf3 O-O O-O Re8 Re1 a5 Qc2",
+      "g": [
+       "2026-12-21",
+       50,
+       "musayelyansmbat",
+       "190345529616"
+      ],
+      "m": "h6 Nbd2 Bc5",
+      "a": [
+       [
+        "h7h6",
+        "ok"
+       ]
+      ],
+      "k": "ok",
+      "t": "Le bon coup était …h6.",
+      "q": [
+       "h7h6",
+       "e5e4",
+       "e7f8"
+      ],
+      "e": {
+       "3": [
+        "?!",
+        5
+       ],
+       "9": [
+        "?!",
+        5
+       ],
+       "10": [
+        "?!",
+        7
+       ],
+       "11": [
+        "?!",
+        5
+       ]
+      }
+     }
+    ],
+    "p": [
+     [
+      "2026-12-15",
+      100,
+      "d4 d5 c3 Nf6 Bg5 Ne4 Bf4 g6 f3 Nf6 Nd2 Bg7 Qc2 O-O O-O-O Bf5",
+      "189704745478"
+     ],
+     [
+      "2026-12-21",
+      50,
+      "g3 d5 Bg2 e5 d3 Nf6 c3 Nc6 Qb3 Be7 Nf3 O-O O-O Re8 Re1 a5 Qc2 Bf5",
+      "190345529616"
+     ],
+     [
+      "2026-12-24",
+      100,
+      "b3 c5 Bb2 d5 e3 Nf6 Ne2 g6 d4 Nbd7 dxc5 Nxc5 Nbc3 Bg7 Qd2 O-O O-O-O Bf5",
+      "190637089956"
+     ]
+    ]
+   }
+  ],
+  "b": []
+ }
+}

@@ -51,6 +51,7 @@ export async function sync(): Promise<{ games: number; lines: number }> {
     else if (k === 'wood' && v.updated > woodStamp()) { st.wood = v.value as WoodCycle[]; lines++; }
     else if (k === 'arena') { const have = new Set((st.arena ?? []).map(r => r.t)), add = (v.value as NonNullable<typeof st.arena>).filter(r => !have.has(r.t));
       if (add.length) { st.arena = [...(st.arena ?? []), ...add].sort((a, b) => b.t - a.t).slice(0, 60); lines++; } }
+    else if (k === 'neuf') { if (JSON.stringify(st.neuf) !== JSON.stringify(v.value)) { st.neuf = v.value as typeof st.neuf; lines++; } }
     else if (k === 'queens') { for (const [id, t] of Object.entries(v.value as Record<string, number>)) if (!st.queens?.[id]) { (st.queens ??= {})[id] = t; lines++; } }
   }
   const mine = (key: string, updated: number, value: unknown) => { if (updated > pushed && updated > (remote[key]?.updated || 0)) out[key] = { value, updated }; };

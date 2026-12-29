@@ -17,6 +17,8 @@ export interface AppState {
   trunk?: Record<string, PosState>;
   /** Dames gagnées : ouverture → date de la promotion. Une dame gagnée reste gagnée, même si des lignes s'ajoutent. */
   queens?: Record<string, number>;
+  /** Les leçons écrites la nuit sur tes erreurs qui reviennent (scripts/nouvelles.ts). */
+  neuf?: Record<string, import('../core/lecons').Lesson>;
   /** Parties Arena : les plus récentes d'abord (voir app/arena.ts). */
   arena?: { t: number; sys: string; mode: 'r' | 'p'; w: number; verdict: string; dev: number | null; errs: number; moves: string[]; g?: string }[];
 }

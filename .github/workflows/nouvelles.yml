@@ -1,0 +1,28 @@
+# Après l'analyse de la nuit : les erreurs d'ouverture qui reviennent, et leur leçon (app/scripts/nouvelles.ts). Aucun modèle de langue.
+name: Nouvelles erreurs
+on:
+  workflow_run: { workflows: [Analyse], types: [completed] }
+  push:
+    branches: [main]
+    paths: ['app/scripts/nouvelles.ts', 'app/src/core/neuf.ts', '.github/workflows/nouvelles.yml']
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: nouvelles, cancel-in-progress: true }
+jobs:
+  nouvelles:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults: { run: { working-directory: app } }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm, cache-dependency-path: app/package-lock.json }
+      - run: npm ci
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq stockfish
+      - name: Chercher les erreurs qui reviennent
+        env:
+          STOCKFISH: /usr/games/stockfish
+          API_URL: ${{ vars.API_URL || 'https://chess-drill.mattvar36.workers.dev' }}
+          API_TOKEN: ${{ secrets.APP_TOKEN }}
+        run: npx tsx scripts/nouvelles.ts --user "$(echo "${{ vars.USERS || 'matt_chess00' }}" | cut -d, -f1)"
