@@ -33,7 +33,7 @@ describe('le tronc', () => {
   });
   it('chaque fiche a une idée courte, et ses coups tolérés et ses réponses adverses sont légaux', () => {
     for (const c of all) {
-      expect(c.idea.length, c.id).toBeGreaterThan(5); expect(c.idea[0], c.idea).toBe(c.idea[0].toUpperCase());
+      expect(c.idea.length, c.id).toBeGreaterThan(5); expect(c.idea, c.id).toMatch(/^([A-ZÉÀÇ…]|[a-h](x[a-h])?[1-8])/); expect(c.idea.length, c.idea).toBeLessThanOrEqual(150);
       for (const u of c.ok) { expect(() => move(c.fen, u), c.id).not.toThrow(); expect(u).not.toBe(c.uci); }
       const after = new Chess(c.fen); after.move({ from: c.uci.slice(0, 2), to: c.uci.slice(2, 4) });
       for (const r of c.reps) { expect(move(after.fen(), r.uci).san, c.id).toBe(r.san); expect(r.p).toBeGreaterThanOrEqual(8); }

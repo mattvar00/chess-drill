@@ -7,7 +7,8 @@ import type { Color, Game } from '../core/types';
 import suivi from '../data/suivi.json';
 import { BILAN, OF, UNTIL, keyOfSys, nameOf, openingTally, screens, type Lesson, type Screen, type Step } from '../core/lecons';
 import { myWpOf, state, verdict, type Rule, type Verdict } from '../core/suivi';
-import { Board, pieceSrc } from '../ui/board';
+import { Board } from '../ui/board';
+import { move, rich } from '../ui/notation';
 import { $, esc, icon } from '../ui/dom';
 import { calm, swapIn } from '../ui/motion';
 import { gameUrl } from './games';
@@ -54,13 +55,9 @@ export function lessonNews(day: Game[]): string {
 }
 /** La leçon d'une ouverture du cours : son adresse, et sa première idée. */
 export function lessonOf(sys: string): { key: string; first: string; n: number } | null { const key = OF[sys], l = key && B.lecons[key]; return l ? { key, first: l[0][0], n: l[0].length } : null; }
-/** Le texte d'une leçon : les pièces en figurines, un coup jamais coupé en fin de ligne. */
-const rich = (t: string) => esc(t).replace(/(\d+\.|\d*…)?(?:([NBRQK])([a-h]?[1-8]?x?[a-h][1-8][+#]?)|([a-h](?:x[a-h])?[1-8](?:-[a-h][1-8])?[+#]?))/g, (_, n = '', p, sq, pawn) => p ? `<span class="nb">${n}${fig(p)}${sq}</span>` : n ? `<span class="nb">${n}${pawn}</span>` : pawn);
 /** Une règle : une phrase par ligne ; la situation, puis en gras ce qu'il faut faire. */
 const rule = (t: string) => t.split(/(?<=[.?!])\s+(?=[A-ZÉÀ…]|[a-h][1-8]\s)/).map(s => { const m = /^((?:S’il|Si|Et si|Quand|Avant|Dès|Contre) [^:,]+)(,)\s(.+)$/.exec(s) ?? /^(.+?)(\s:)\s(.+)$/.exec(s); return `<span class="ru">${m ? `${rich(m[1])}${m[2]} <b>${rich(m[3])}</b>` : rich(s)}</span>`; }).join('');
-const fig = (p: string) => `<img class="fi" alt="${p}" src="${pieceSrc(p.toLowerCase())}">`;
 const SIGN: Record<string, [string, string]> = { '?!': ['inacc', 'Imprécision'], '?': ['mistake', 'Erreur'], '??': ['blunder', 'Gaffe'] };
-const move = (s: string) => s.replace(/^[NBRQK]/, p => fig(p));
 
 /* ---------- une erreur qui revient, trouvée la nuit ---------- */
 const NEW = 'cd_neuf', lastOf = (L: Lesson) => L.i[0].p.map(p => p[0]).sort().pop() ?? '';

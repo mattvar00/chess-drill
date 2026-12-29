@@ -2009,3 +2009,5 @@ body.fit .trainer>.coach.read{padding-bottom:8px}.read .fl-say{padding:0;min-hei
 .rz-l{display:flex;flex-wrap:wrap;gap:4px 14px}
 .op>.rz-p+.odots{margin-top:18px}
 .nw{display:grid;gap:8px;margin-bottom:22px}.nw .bil-x{margin:0}.nw .bil-x b{margin:2px 0 1px}
+/* la leçon d'une ouverture : son coup en petit, puis ce qu'il faut comprendre, en grand */
+.why.big{color:var(--ink);font-size:17px;line-height:1.42;text-wrap:pretty}.via{font-size:14px}

@@ -113,7 +113,11 @@ export interface CourseLine { id: string; titre: string; sys: string; side: Colo
 const REPERTOIRE = rep as unknown as Repertoire;
 const hashId = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };
 const DEEP = new Map<string, TrunkCard>(), BY_SYS = new Map<string, CourseLine[]>();
+/** Les phrases des positions plus lointaines, réécrites à la main (scripts/trunk/mots.json). */
+const MOTS = (data as unknown as { mots?: Record<string, string> }).mots ?? {};
 const ideaOf = (note: string | undefined) => { const t = (note ?? '').replace(/^\d*[.…]*\s*\S+(\s*[!?]+)?\s*:\s*/, ''); return t ? t[0].toUpperCase() + t.slice(1) : ''; };
+/** La phrase d'une position, par son identifiant. */
+export const ideaAt = (id: string): string => BY_ID.get(id)?.idea ?? MOTS[id] ?? '';
 /** Les lignes d'un cours, telles que l'entraînement les joue. Calculé à la demande, une fois par cours. */
 export function courseLines(sysId: string): CourseLine[] {
   const hit = BY_SYS.get(sysId); if (hit) return hit;
@@ -122,7 +126,7 @@ export function courseLines(sysId: string): CourseLine[] {
     for (const br of sy.branches) { const g = new Chess(), path: TrunkCard[] = [], opp: (Via | undefined)[] = []; let prev: Via | undefined, ok = true;
       for (let k = 0; k < br.moves.length && ok; k++) { const m = br.moves[k];
         if ((k % 2 === 0) === (b.side === 'w')) { const fen = g.fen(), id = hashId(b.side + fenKey(fen)); let c = BY_ID.get(id) ?? DEEP.get(id);
-          if (!c) { c = { id, side: b.side, fen, uci: m.uci, san: m.san, p: 0, idea: ideaOf(br.notes?.[k]), ok: br.ok?.[k] ?? [], reps: [], line: br.id, k, sys: sysId, last: prev?.uci ?? '', ply: k, deep: 1 }; DEEP.set(id, c); }
+          if (!c) { c = { id, side: b.side, fen, uci: m.uci, san: m.san, p: 0, idea: MOTS[id] ?? ideaOf(br.notes?.[k]), ok: br.ok?.[k] ?? [], reps: [], line: br.id, k, sys: sysId, last: prev?.uci ?? '', ply: k, deep: 1 }; DEEP.set(id, c); }
           if (c.uci !== m.uci) break;   // le cours joue ici un autre coup que la fiche : la ligne s'arrête à ce qui est commun
           path.push(c); opp.push(prev && c.via && c.via.uci === prev.uci ? c.via : prev); }
         else prev = { uci: m.uci, san: m.san, f: 0 };

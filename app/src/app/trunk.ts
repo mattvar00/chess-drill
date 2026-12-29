@@ -5,11 +5,12 @@
  * Une ligne se joue toujours en entier, depuis le coup 1.
  */
 import { Chess, tryMove, uciOf, uciToObj, type Move } from '../core/chess';
-import { cardById, cardStatus, courseLines, filOf, linesToReview, openingLines, pathTo, playable, reviewCard, shouldReschedule, stateById, statusOfLine, trunkOf, trunkOk, valuesOf, variantsOf, type LineStatus, type OpeningLine, type TrunkCard, type Variant, type Via, evalAt, gainOf, slipBetween, slipOfEvals, type LineValue, type Slip, type SlipKind } from '../core/trunk';
+import { cardById, ideaAt, cardStatus, courseLines, filOf, linesToReview, openingLines, pathTo, playable, reviewCard, shouldReschedule, stateById, statusOfLine, trunkOf, trunkOk, valuesOf, variantsOf, type LineStatus, type OpeningLine, type TrunkCard, type Variant, type Via, evalAt, gainOf, slipBetween, slipOfEvals, type LineValue, type Slip, type SlipKind } from '../core/trunk';
 import type { PosState, System } from '../core/types';
 import { Board, miniFen } from '../ui/board';
 import { $, esc, icon, plural } from '../ui/dom';
 import { coachUnderBoard, coachSay, tight, type Mood } from '../ui/coach';
+import { rich } from '../ui/notation';
 import { evalBar, pawns, setEval } from '../ui/evalbar';
 import { nudge, swapIn } from '../ui/motion';
 import { suiteUrl } from './arena';
@@ -354,9 +355,9 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
     phase = 'ask'; tries = 0; hinted = 0; tx.innerHTML = ''; sess.dataset.card = C.id; steps(); XS.available(true); if (mode === 'review') title(ki);
     const told = intro; intro = ''; const lost = slip(), start = !ki && mode !== 'review' ? roleTags() : '';
     const via = start + (told ? esc(told) : lost ? slipText(lost, edge?.f) : last ? esc(viaText(lastNum(), edge)) : 'Ton premier coup.');
-    if (guided && fresh.has(C.id)) { const trap = reflexOf(C.id); showMove(); say('you', `<i class="stm ${C.side}"></i>Joue ${esc(numbered(game.history().length, C.san))}`, told ? via : `${C.idea ? `${esc(C.idea)}</p><p class="why">` : ''}${trap && !lost ? esc(trapText(trap)) : via}`); actions.className = 'actions'; actions.innerHTML = ''; return; }
+    if (guided && fresh.has(C.id)) { const trap = reflexOf(C.id); showMove(); say('you', `<i class="stm ${C.side}"></i>Joue ${esc(numbered(game.history().length, C.san))}`, told ? `${start}</p><p class="why big">${rich(told)}` : !C.idea ? via : `<span class="via">${via}</span></p><p class="why big">${rich(C.idea)}${trap && !lost ? `</p><p class="why">${esc(trapText(trap))}` : ''}`); actions.className = 'actions'; actions.innerHTML = ''; return; }
     // après un coup nouveau trouvé seul : le coach dit en une phrase ce qu'il faisait, pendant que tu cherches le suivant
-    if (praise) say('ok', esc(praise.lead), praise.idea.length > 115 && !lost ? esc(praise.idea) : `${esc(praise.idea)}</p><p class="why">${via}`);   // une explication longue garde la bulle pour elle : le coup adverse se voit déjà
+    if (praise) say('ok', esc(praise.lead), praise.idea.length > 115 && !lost ? rich(praise.idea) : `${rich(praise.idea)}</p><p class="why">${via}`);   // une explication longue garde la bulle pour elle : le coup adverse se voit déjà
     else say('you', `<i class="stm ${C.side}"></i>À toi`, via);
     praise = null; actions.className = 'actions'; actions.innerHTML = `<button class="btn" id="bHint">${icon('bulb')}Indice</button>`;
   }
@@ -377,7 +378,7 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
     actions.className = 'actions'; actions.innerHTML = '';
     // un autre coup qui se vaut : le coach le dit, le plateau reprend le coup du cours, et la suite est la bonne
     swap = uciOf(played) !== C.uci;
-    if (swap) { praise = { lead: 'Ça se joue aussi', idea: `Le cours joue ${num}. ${C.idea}` }; say('ok', praise.lead, esc(praise.idea)); void wait(900).then(() => { if (alive) next(); }); return; }
+    if (swap) { praise = { lead: 'Ça se joue aussi', idea: `Le cours joue ${num}. ${C.idea}` }; say('ok', praise.lead, rich(praise.idea)); void wait(900).then(() => { if (alive) next(); }); return; }
     praise = C.idea && (wasNew || !ok) ? { lead: ok ? `Bien, ${num} !` : num, idea: C.idea } : null;
     next();
   }
@@ -404,7 +405,7 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
   /** Deux essais ratés, ou « Réponse » : l'échiquier montre le coup et c'est toi qui le joues. Compté faux. */
   function reveal() {
     tries = Math.max(tries, 1); SFX.bad?.(); record(false); phase = 'fix'; board.set(game, C.side, last); showMove();
-    say('', `<i class="stm ${C.side}"></i>Joue ${esc(numbered(game.history().length, C.san))}`, esc(C.idea));
+    say('', `<i class="stm ${C.side}"></i>Joue ${esc(numbered(game.history().length, C.san))}`, rich(C.idea));
     actions.className = 'actions'; actions.innerHTML = '';
   }
   function hint() { hinted++; if (hinted >= 2) { showMove(); return; } board.hint([C.uci.slice(0, 2)]); }
@@ -465,8 +466,8 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
     await wait(500); if (!alive) return;
     const from = C.id; last = tryMove(game, uciToObj(s.via.uci)); C = s.card; sess.dataset.card = C.id; board.set(game, C.side, last, true); const sl = slipBetween(from, C.id); flag(sl); gauge(C.id, 0); edge = undefined; tries = 0; hinted = 0; phase = 'ask'; XS.available(true);
     const told = praise, what = sl ? slipText(sl) : `Il joue ${esc(lastNum())}.`; praise = null;
-    if (!st(C.id)?.reps) { showMove(); say('you', `<i class="stm ${C.side}"></i>Joue ${esc(numbered(game.history().length, C.san))}`, `${C.idea ? `${esc(C.idea)}</p><p class="why">` : ''}${what}`); return; }
-    say(told ? 'ok' : 'you', told ? esc(told.lead) : `<i class="stm ${C.side}"></i>À toi`, told ? `${esc(told.idea)}</p><p class="why">${what}` : what); actions.innerHTML = `<button class="btn" id="bHint">${icon('bulb')}Indice</button>`;
+    if (!st(C.id)?.reps) { showMove(); say('you', `<i class="stm ${C.side}"></i>Joue ${esc(numbered(game.history().length, C.san))}`, `${C.idea ? `${rich(C.idea)}</p><p class="why">` : ''}${what}`); return; }
+    say(told ? 'ok' : 'you', told ? esc(told.lead) : `<i class="stm ${C.side}"></i>À toi`, told ? `${rich(told.idea)}</p><p class="why">${what}` : what); actions.innerHTML = `<button class="btn" id="bHint">${icon('bulb')}Indice</button>`;
   }
   /** Le bout de l'écart : ce que tu en tires et le plan, comme à la fin d'une ligne. */
   function ifEnd() {
@@ -558,8 +559,8 @@ export function viewLine(root: HTMLElement, lineId: string, back: string, start 
   const show = (animate: boolean) => { const g = new Chess(); let last: Move | null = null; for (let i = 0; i < k; i++) last = tryMove(g, uciToObj(br.moves[i].uci));
     board.set(g, side, last, animate); setEval(root, evalK(k), side);
     const s = slipK(k); if (s && last) board.mark({ sq: last.to, text: SLIP[s.k][1], cls: s.k, label: SLIP[s.k][0].replace(/^une /, '') });
-    const note = k ? br.notes?.[k - 1] : undefined, num = k ? numbered(k - 1, br.moves[k - 1].san) : '';
-    coach.innerHTML = coachSay(k ? 'talk' : 'idle', k ? `<p class="lead">${esc(num)}${s ? ` ${slipSign(s.k)}` : ''}</p>${s ? `<p class="why">${SLIP[s.k][0][0].toUpperCase() + SLIP[s.k][0].slice(1)} : tu passes de ${pawns(s.from)} à ${pawns(s.to)}.</p>` : ''}${note ? `<p class="why">${esc(note.replace(/^\d*[.…]*\s*\S+(\s*[!?]+)?\s*:\s*/, ''))}</p>` : ''}` : `<p class="lead">${esc(lineTitle(br.titre))}</p><p class="why">${esc(br.intro ?? `${Math.ceil(n / 2)} coups. Avance avec la flèche.`)}</p>`);
+    const mine = k && (k - 1) % 2 === w0 ? ideaAt(ids[(k - 1 - w0) / 2] ?? '') : '', note = mine || (k ? br.notes?.[k - 1] : undefined), num = k ? numbered(k - 1, br.moves[k - 1].san) : '';
+    coach.innerHTML = coachSay(k ? 'talk' : 'idle', k ? `<p class="lead">${esc(num)}${s ? ` ${slipSign(s.k)}` : ''}</p>${s ? `<p class="why">${SLIP[s.k][0][0].toUpperCase() + SLIP[s.k][0].slice(1)} : tu passes de ${pawns(s.from)} à ${pawns(s.to)}.</p>` : ''}${note ? `<p class="why">${rich(mine || note.replace(/^\d*[.…]*\s*\S+(\s*[!?]+)?\s*:\s*/, ''))}</p>` : ''}` : `<p class="lead">${esc(lineTitle(br.titre))}</p><p class="why">${esc(br.intro ?? `${Math.ceil(n / 2)} coups. Avance avec la flèche.`)}</p>`);
     stepper.innerHTML = br.moves.map((_, i) => `<i class="${i < k ? 'ok' : i === k ? 'cur' : ''}"></i>`).join('');
     $<HTMLButtonElement>('#bPrev', root).disabled = k === 0; $<HTMLButtonElement>('#bFwd', root).disabled = k === n; };
   const go = (d: number) => { const to = Math.max(0, Math.min(n, k + d)); if (to === k) return; k = to; show(d > 0); };

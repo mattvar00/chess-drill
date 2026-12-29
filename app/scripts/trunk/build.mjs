@@ -15,6 +15,8 @@ for (const b of rep.blocs) for (const s of b.systemes) for (const br of s.branch
   br.moves.forEach((m, k) => { const kk = key(c.fen()) + '|' + m.uci; const M = where[b.side]; if (!M.has(kk)) M.set(kk, []); M.get(kk).push({ sys: s.id, line: br.id, k, note: br.notes?.[k] ?? '', role: br.role ?? '' }); c.move(m.san); }); }
 const OK = 30, ALT = 15, MIN = 0.003;
 const ideas = JSON.parse(readFileSync(here + 'ideas.json', 'utf8'));
+// les phrases réécrites à la main (29 décembre 2026) : ce qu'il veut, puis pourquoi ce coup ; une par position
+const mots = JSON.parse(readFileSync(here + 'mots.json', 'utf8'));
 // là où le cours a deux coups pour une même position, celui que la fiche retient
 const FORCE = { 'r1bqkbnr/pp1ppppp/8/1B6/3pP3/2P5/PP1P1PPP/RNBQK2R b KQkq -': 'a7a6',
   // la Ragozine par la Nimzo : 5.e3, comme en partie (13 fois sur 21), à la place de 5.Qa4+
@@ -47,7 +49,7 @@ cards.forEach((c, i) => { if (c.p < MIN && !c.keep) return; if (under(c.pre, c.s
   // le moteur note du point de vue des Blancs : pour les Noirs, un coup vaut moins quand son chiffre monte
   if (e) for (const l of e.lines) { if (l.uci === c.uci) continue; const gap = c.side === 'w' ? e.best - l.cp : l.cp - e.best; if (gap <= OK) ok.push(l.uci); if (gap <= ALT && alts.length < 2) { const d = new Chess(c.fen); alts.push(d.move({ from: l.uci.slice(0, 2), to: l.uci.slice(2, 4), promotion: l.uci[4] }).san); } }
   const withNote = hits.filter(h => h.note), pick = (withNote.find(h => h.role !== 'erreur') ?? withNote[0] ?? hits[0]);
-  const idea = cap(ideas[pick.line + ':' + pick.k] ?? pick.note.replace(/^\d*[.…]*\s*\S+(\s*[!?]+)?\s*:\s*/, ''));
+  const idea = mots[hash(c.side + key(c.fen))] ?? cap(ideas[pick.line + ':' + pick.k] ?? pick.note.replace(/^\d*[.…]*\s*\S+(\s*[!?]+)?\s*:\s*/, ''));
   const kept = hits.find(h => h.line === OWNER[hash(c.side + key(c.fen))]) ?? pick;
   const card = { id: hash(c.side + key(c.fen)), side: c.side, fen: c.fen, pre: c.pre, uci: c.uci, san: c.san, p: +c.p.toFixed(5), idea, alts, ok, reps: c.reps.filter(r => r.p >= 8), line: kept.line, k: kept.k, sysSet: [...new Set(hits.map(h => h.sys))], lag: e ? e.best - e.mine : 0, ...(c.keep && c.p < 0.005 ? { ext: 1 } : {}) };
   out.push(card); byKey.set(c.side + c.pre.join(' '), card); });
@@ -78,7 +80,7 @@ for (const e of ext) { const path = e.pre.split(','), side = path.length % 2 ? '
     const kept = hits.find(h => h.line === OWNER[hash(side + key(fen))]) ?? pick;
     const pre = [...path, reply], k2 = side + pre.join(',') + ',' + st.mine, e2 = eng2[k2];
     const card = { id: hash(side + key(fen)), side, fen, pre, uci: st.mine, san: play(new Chess(fen), st.mine).san, p: +(cur.p * st.top[0][1] / 100).toFixed(4),
-      idea: cap(ideas[pick.line + ':' + pick.k] ?? pick.note.replace(/^\d*[.…]*\s*\S+(\s*[!?]+)?\s*:\s*/, '')), ok: e2?.ok ?? [], reps: [], line: kept.line, k: kept.k, sys: cur.sys, ext: 1 };
+      idea: mots[hash(side + key(fen))] ?? cap(ideas[pick.line + ':' + pick.k] ?? pick.note.replace(/^\d*[.…]*\s*\S+(\s*[!?]+)?\s*:\s*/, '')), ok: e2?.ok ?? [], reps: [], line: kept.line, k: kept.k, sys: cur.sys, ext: 1 };
     out.push(card); byPos.set(side + key(fen), card); byKey.set(side + pre.join(' '), card); made++; extJobs.push({ side, pre, uci: st.mine, fen });
     path.push(reply, st.mine); cur = card; } }
 writeFileSync(here + 'ext-jobs.json', JSON.stringify(extJobs));
@@ -122,7 +124,7 @@ for (const b of rep.blocs) for (const sy of b.systemes) for (const br of sy.bran
   // `x` : la ligne joue un autre coup que le cours à une position déjà prise ; elle ne se joue pas en entier, l'app ne la liste pas
   if (ids.length) courseIdx.push({ s: sy.id, id: br.id, ids, d: d < 0 ? ids.length : d, ...(cut ? { x: 1 } : {}) }); }
 console.log('lignes du cours indexées :', courseIdx.length, '; positions plus loin :', deepUci.size);
-writeFileSync(here + '../../src/data/trunk.json', JSON.stringify({ v: 3, source: 'Lichess, blitz et rapide, 1800-2000', cards: out, lines: courseIdx }));
+writeFileSync(here + '../../src/data/trunk.json', JSON.stringify({ v: 3, source: 'Lichess, blitz et rapide, 1800-2000', cards: out, lines: courseIdx, mots: Object.fromEntries(Object.entries(mots).filter(([id]) => !out.some(c => c.id === id))) }));
 console.log(out.length, 'fiches ;', out.filter(c => c.p >= 0.005).length, 'à 0,5 % ;', out.filter(c => c.p >= 0.01).length, 'à 1 % ; sans idée :', out.filter(c => !c.idea).length, '; avec coups tolérés :', out.filter(c => c.ok.length).length);
 if (weak.length) console.log('coups du cours nettement sous le meilleur :\n ' + weak.join('\n '));
 const per = {}; for (const c of out) if (c.p >= 0.005) per[c.sys] = (per[c.sys] || 0) + 1; console.log(JSON.stringify(per));
