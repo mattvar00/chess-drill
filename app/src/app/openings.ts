@@ -23,6 +23,7 @@ import { bindPath, courseBoard, courseDock, pathBlock, setCurrentCourse, shortNa
 import { gameUrl } from './games';
 import { redirect } from './nav';
 import { mountLiving, warmLiving } from './living';
+import { lessonOf, lessonUrl } from './lecons';
 
 /** Les parties de chaque cours (une partie appartient au cours de la ligne qu'elle a suivie le plus longtemps). */
 function gamesBySys(): Map<string, Game[]> {
@@ -106,9 +107,11 @@ export function viewOpeningList(root: HTMLElement) {
 export function viewOpeningHome(root: HTMLElement, sysId: string): () => void {
   const fam = familyOf(sysId)!, id = fam.list[0].id, by = gamesBySys(), games = fam.list.flatMap(x => by.get(x.id) ?? []).sort((a, b) => b.t - a.t), w = meanCurve(games), set = pick({ sys: id }, 1), from = `#/o/${id}`, here = encodeURIComponent(from), M = mainLines(fam.list.map(x => x.id)), fil = filOf(fam.list.map(x => x.id)), play = arenaUrl(id);
   const row = (href: string, ic: string, a: string, b: string) => `<a class="rowi" href="${href}"><span class="ico">${icon(ic)}</span><span class="body"><b>${a}</b><small>${b}</small></span>${icon('chev', 'chev')}</a>`;
+  const lsn = fam.list.map(x => lessonOf(x.id)).find(x => x);
   root.innerHTML = `<section class="living" id="living"></section>
     <section class="grp lv-more"><h2 class="op-h">Dans tes parties</h2><div class="surf card list">
       ${M.length ? row(`#/o/${id}?v=lignes`, 'book', fil && fil.length > 1 ? `Les ${fil.length} idées à connaître` : 'Toutes les lignes', `${plural(M.filter(m => m.ok).length, 'ligne principale', 'lignes principales')} sur ${M.length}`) : ''}
+      ${lsn ? row(lessonUrl(lsn.key, from), 'bulb', 'Ce qui te coûte ici', `${plural(lsn.n, 'idée', 'idées')} à comprendre, sur tes parties`) : ''}
       ${set.length ? row(loopUrl({ sys: id }, from), 'target', 'Rejouer 5 positions', 'Où tu t\'es trompé dans cette ouverture') : ''}
       ${games.length ? row(`#/o/${id}?v=parties`, 'restart', `Tes ${games.length} parties`, w ? `${Math.round(w[w.length - 1])} % de chances de gagner après 12 coups` : '') : ''}
     </div></section>`;

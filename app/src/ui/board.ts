@@ -224,6 +224,8 @@ function softArrow(orient: Color, from: string, to: string, knight: boolean): st
 function arrowShapes(orient: Color, arrows: { from: string; to: string; cls: string }[]): string {
   const c = (s: string): [number, number] => { const f = FILES.indexOf(s[0]), r = +s[1]; return orient === 'w' ? [(f + 0.5) * 100, (8 - r + 0.5) * 100] : [(7 - f + 0.5) * 100, (r - 0.5) * 100]; };
   return arrows.map(a => { const [x1, y1] = c(a.from), [x2, y2] = c(a.to), dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1;
+    // les flèches d'une leçon : un seul contour, bordé de clair, pour se lire sur tous les plateaux
+    if (/^(ok|ko|wa)$/.test(a.cls)) { const ux = dx / L, uy = dy / L, p = (d: number, w: number) => `${(x1 + ux * d - uy * w).toFixed(1)} ${(y1 + uy * d + ux * w).toFixed(1)}`, n = L - 38; return `<path class="arx arx-${a.cls}" d="M${p(30, 8)}L${p(n, 8)}L${p(n, 24)}L${p(L + 2, 0)}L${p(n, -24)}L${p(n, -8)}L${p(30, -8)}Z"/>`; }
     const ex = x2 - (dx / L) * 34, ey = y2 - (dy / L) * 34, nx = -dy / L, ny = dx / L;   // la tige s'arrête sous la pointe
     return `<g class="arr arr-${a.cls}"><line x1="${x1}" y1="${y1}" x2="${ex}" y2="${ey}"/><polygon points="${x2},${y2} ${ex + nx * 26},${ey + ny * 26} ${ex - nx * 26},${ey - ny * 26}"/></g>`; }).join('');
 }

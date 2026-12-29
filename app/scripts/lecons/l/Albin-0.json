@@ -1,0 +1,284 @@
+{
+ "titre": "Albin : attaque son pion d4 avec tes pièces, pas avec e3",
+ "resume": "Tu marques 6 points sur 13 contre le vrai gambit Albin (2…e5 et 3…d4). Son pion d4 te gêne et tu veux t'en débarrasser vite, avec e3 ou Bg5. Ton cours a une meilleure méthode : a3, b4, Bb2, ou Nbd2.",
+ "incomprehensions": [
+  {
+   "titre": "e3 trop tôt : tu rends le pion que tu avais gagné",
+   "court": "e3 trop tôt contre d4",
+   "idee": "Tu veux échanger son pion d4 avec e3. Mais ce coup ouvre le jeu avant que tes pièces soient prêtes. Si …Bg4 cloue ton cavalier f3, il ne garde plus vraiment e5. Et si tu n'as pas joué a3, …Bb4+ arrive.",
+   "compte": "6 sur 13 : tu joues e3 avec ton cavalier f3 déjà cloué, ou avant a3. 1 point sur 6. Dans les 7 autres parties, 5 points.",
+   "preuves": [
+    {
+     "partie": 6,
+     "date": "2026-11-18",
+     "coups": "6.e3"
+    },
+    {
+     "partie": 9,
+     "date": "2026-11-25",
+     "coups": "5.e3"
+    },
+    {
+     "partie": 13,
+     "date": "2026-12-21",
+     "coups": "6.e3"
+    },
+    {
+     "partie": 14,
+     "date": "2026-12-24",
+     "coups": "5.e3"
+    },
+    {
+     "partie": 15,
+     "date": "2026-12-24",
+     "coups": "6.e3"
+    },
+    {
+     "partie": 16,
+     "date": "2026-12-24",
+     "coups": "5.e3"
+    }
+   ],
+   "etapes": [
+    {
+     "fen": "r2qkbnr/ppp2ppp/2n5/4P3/2Pp2b1/P4N2/1P2PPPP/RNBQKB1R w KQkq - 1 6",
+     "coups_san": [
+      "e3",
+      "Nxe5"
+     ],
+     "fleches": [
+      [
+       "g4d1",
+       "rouge"
+      ],
+      [
+       "e5f3",
+       "rouge"
+      ]
+     ],
+     "cases": [
+      "e5",
+      "f3"
+     ],
+     "texte": "Tes parties du 18 novembre et du 21 décembre. Tu joues e3, il prend e5. Si ton cavalier reprend, son fou g4 prend ta dame. Ton pion d'avance est rendu, et ton avantage avec."
+    },
+    {
+     "fen": "r1bqkbnr/ppp2ppp/2n5/4P3/2Pp4/5N2/PP2PPPP/RNBQKB1R w KQkq - 2 5",
+     "coups_san": [
+      "e3",
+      "Bb4+",
+      "Bd2",
+      "dxe3",
+      "Bxb4",
+      "exf2+"
+     ],
+     "fleches": [
+      [
+       "f2e1",
+       "rouge"
+      ]
+     ],
+     "cases": [
+      "b4",
+      "e1"
+     ],
+     "texte": "Partie du 24 décembre. Sans a3, l'échec en b4 est possible. Tu pares en d2, il prend e3, et si tu prends son fou, …exf2+ arrive. Ton roi doit bouger : le pion f2 et le roque sont perdus."
+    },
+    {
+     "fen": "r1bqkbnr/ppp2ppp/2n5/4P3/2Pp4/5N2/PP2PPPP/RNBQKB1R w KQkq - 2 5",
+     "coups_san": [
+      "a3",
+      "Nge7",
+      "b4",
+      "Ng6",
+      "Bb2"
+     ],
+     "fleches": [
+      [
+       "b2d4",
+       "vert"
+      ],
+      [
+       "f3d4",
+       "vert"
+      ]
+     ],
+     "cases": [
+      "b4",
+      "d4"
+     ],
+     "texte": "Le plan de ton cours. a3 interdit …Bb4+ et prépare b4. Ton fou va en b2 : il vise d4 et soutient e5 derrière. Son pion d4 n'est plus une gêne, c'est ta cible."
+    },
+    {
+     "fen": "r2qkbnr/ppp2ppp/2n5/4P3/2Pp2b1/P4N2/1P2PPPP/RNBQKB1R w KQkq - 1 6",
+     "coups_san": [
+      "Nbd2",
+      "Nge7",
+      "h3",
+      "Bxf3",
+      "Nxf3"
+     ],
+     "fleches": [
+      [
+       "f3d4",
+       "vert"
+      ]
+     ],
+     "cases": [
+      "f3",
+      "d4"
+     ],
+     "texte": "Contre …Bg4 : Nbd2. Ton deuxième cavalier soutient f3, le clouage ne fait plus peur. h3 demande au fou de choisir. S'il prend, tu reprends du cavalier, qui attaque encore d4."
+    },
+    {
+     "fen": "r1bqkbnr/1pp2ppp/2n5/p3P3/2Pp4/P4N2/1P2PPPP/RNBQKB1R w KQkq - 0 6",
+     "coups_san": [
+      "e3",
+      "Bc5",
+      "exd4",
+      "Bxd4",
+      "Be2"
+     ],
+     "fleches": [
+      [
+       "f3d4",
+       "vert"
+      ]
+     ],
+     "cases": [
+      "d4",
+      "f3"
+     ],
+     "texte": "Quand e3 est jouable : partie du 8 décembre. Il a joué …a5 pour empêcher b4. Ton cavalier n'est pas cloué et …Bb4+ est interdit par a3. L'échange en d4 fait disparaître le pion gênant.",
+     "question": false
+    }
+   ],
+   "regle": "a3 d'abord. Puis b4 et Bb2, ou Nbd2 contre …Bg4. e3 seulement si ton cavalier f3 n'est pas cloué et si a3 est joué."
+  },
+  {
+   "titre": "Bg5 : ton fou aide ses pièces à sortir",
+   "court": "Bg5 : le fou part du mauvais côté",
+   "idee": "Contre l'Albin, ton fou c1 a un travail précis : aller en b2, viser d4 et soutenir e5. En g5, il provoque …Be7, un coup utile pour lui. Après l'échange, une pièce noire de plus est sortie, et le futur soutien de e5 a disparu.",
+   "compte": "3 sur 13 : tu joues Bg5, et les 3 fois ta position baisse nettement. Tu as pourtant gagné deux de ces parties.",
+   "preuves": [
+    {
+     "partie": 2,
+     "date": "2026-10-04",
+     "coups": "6.Bg5"
+    },
+    {
+     "partie": 8,
+     "date": "2026-11-20",
+     "coups": "9.Bg5"
+    },
+    {
+     "partie": 17,
+     "date": "2026-12-24",
+     "coups": "6.Bg5"
+    }
+   ],
+   "etapes": [
+    {
+     "fen": "r2qkb1r/ppp2ppp/2n3n1/4P3/2Pp4/P4N1P/1P2PPP1/R1BQKB1R w KQkq - 1 9",
+     "coups_san": [
+      "Bg5",
+      "Be7",
+      "Bxe7",
+      "Qxe7"
+     ],
+     "fleches": [
+      [
+       "e7e5",
+       "rouge"
+      ],
+      [
+       "g6e5",
+       "rouge"
+      ],
+      [
+       "c6e5",
+       "rouge"
+      ]
+     ],
+     "cases": [
+      "e5"
+     ],
+     "texte": "Partie du 20 novembre. L'échange amène sa dame en e7. Ton pion e5 est maintenant attaqué trois fois, et seul ton cavalier f3 le garde. Tu l'as perdu au coup suivant."
+    },
+    {
+     "fen": "r2qkbnr/ppp2ppp/2n5/4P3/2Pp2b1/P4N2/1P2PPPP/RNBQKB1R w KQkq - 1 6",
+     "coups_san": [
+      "Bg5",
+      "Be7",
+      "Bxe7",
+      "Ngxe7"
+     ],
+     "fleches": [
+      [
+       "e7g6",
+       "rouge"
+      ],
+      [
+       "c6e5",
+       "rouge"
+      ]
+     ],
+     "cases": [
+      "e5",
+      "d4"
+     ],
+     "texte": "Partie du 4 octobre. Même échange, et c'est son cavalier g8 qui sort gratuitement. Il ira en g6 pour attaquer e5. Son pion d4 n'a plus rien à craindre : ton fou des cases noires est parti."
+    },
+    {
+     "fen": "r2qkbnr/ppp2ppp/2n5/4Pb2/2Pp4/P4N2/1P2PPPP/RNBQKB1R w KQkq - 3 6",
+     "coups_san": [
+      "b4"
+     ],
+     "fleches": [
+      [
+       "c1b2",
+       "vert"
+      ],
+      [
+       "b4b5",
+       "vert"
+      ]
+     ],
+     "cases": [
+      "d4",
+      "b2"
+     ],
+     "texte": "Position du 24 décembre (partie gagnée), où tu as joué Bg5. b4 ouvre la case b2 à ton fou. Et b5 chassera bientôt son cavalier c6, un gardien de d4. Tes coups visent tous la même cible."
+    },
+    {
+     "fen": "r1bqkb1r/1pp2ppp/2n3n1/p3P3/1PPp4/P4N2/1B2PPPP/RN1QKB1R w KQkq - 0 8",
+     "coups_san": [
+      "b5",
+      "Ncxe5",
+      "Qxd4"
+     ],
+     "fleches": [
+      [
+       "d4e5",
+       "vert"
+      ],
+      [
+       "b2e5",
+       "vert"
+      ]
+     ],
+     "cases": [
+      "d4",
+      "e5"
+     ],
+     "texte": "Le résultat du plan, dans ton cours. b5 chasse le cavalier, il reprend e5, mais ta dame prend d4. Son pion avancé est tombé, et ton fou b2 appuie ta dame sur la grande diagonale."
+    }
+   ],
+   "regle": "Dans l'Albin, ton fou c1 va en b2, derrière b4. Avant Bg5, demande-toi quelle pièce noire ce coup fait sortir."
+  }
+ ],
+ "bien": [
+  "Avec a3 au 4e ou 5e coup, tu marques 5 points sur 9. Sans a3, 1 sur 4.",
+  "Le 8 décembre, contre …a5, tu as changé de plan et joué e3 au bon moment : partie gagnée."
+ ]
+}

@@ -1,0 +1,166 @@
+{
+ "titre": "Hollandaise : ne laisse pas doubler tes pions c",
+ "resume": "17 parties, 8,5 points : c'est peu pour tirer de grandes leçons. Une seule idée revient assez : quand son fou sort en b4, aucune de tes pièces n'est prête à reprendre en c3, et tes pions c se retrouvent doublés.",
+ "incomprehensions": [
+  {
+   "titre": "…Bb4 : reprends en c3 avec une pièce, pas avec le pion",
+   "court": "…Bb4 : évite les pions doublés",
+   "idee": "Avec …f5, il surveille e4. Avec …Bb4 et …Bxc3, il enlève le cavalier qui gardait cette case, et te laisse deux pions c l'un derrière l'autre. Son cavalier s'installe en e4 et ton pion c4 devient difficile à défendre.",
+   "compte": "5 sur 9 : son fou sort en b4 avant le 10e coup et tu finis avec des pions c doublés. 1 point sur 5. Dans les 4 autres, 2,5 points. Chaque fois, l'écart est petit pour le moteur.",
+   "preuves": [
+    {
+     "partie": 1,
+     "date": "2026-10-01",
+     "coups": "6.bxc3"
+    },
+    {
+     "partie": 3,
+     "date": "2026-10-13",
+     "coups": "8.bxc3"
+    },
+    {
+     "partie": 12,
+     "date": "2026-12-15",
+     "coups": "7.bxc3"
+    },
+    {
+     "partie": 15,
+     "date": "2026-12-23",
+     "coups": "6.bxc3"
+    },
+    {
+     "partie": 16,
+     "date": "2026-12-23",
+     "coups": "9.bxc3"
+    }
+   ],
+   "etapes": [
+    {
+     "fen": "rnbqk2r/pppp2pp/4pn2/5pB1/1bPP4/2N5/PP2PPPP/R2QKBNR w KQkq - 2 5",
+     "coups_san": [
+      "Nf3",
+      "O-O",
+      "e3",
+      "Qe8",
+      "Be2",
+      "Bxc3+",
+      "bxc3",
+      "Ne4"
+     ],
+     "fleches": [
+      [
+       "e4c3",
+       "rouge"
+      ],
+      [
+       "e4g5",
+       "rouge"
+      ]
+     ],
+     "cases": [
+      "e4",
+      "c3",
+      "c4"
+     ],
+     "texte": "Partie du 13 octobre. Ton cavalier c3 a disparu, le sien est en e4 : il attaque ton pion c3 et ton fou g5. Tes deux pions c se gênent, et aucun pion b ne peut plus aider c4."
+    },
+    {
+     "fen": "rnbqk2r/pppp2p1/4pn1p/5pB1/1bPP4/2N2N2/PP2PPPP/R2QKB1R w KQkq - 0 6",
+     "coups_san": [
+      "Bh4",
+      "g5",
+      "Bg3",
+      "f4"
+     ],
+     "fleches": [
+      [
+       "f4g3",
+       "rouge"
+      ]
+     ],
+     "cases": [
+      "g3",
+      "d2"
+     ],
+     "texte": "Partie du 15 décembre. Tu as joué Bg5 après …Bb4. Attention à ce que ça permet : …h6, …g5 et …f4 enferment ton fou. Il ne l'a pas vu, mais ta position était déjà en danger."
+    },
+    {
+     "fen": "rnbqk2r/pppp2pp/4pn2/5p2/1bPP4/2N2N2/PP2PPPP/R1BQKB1R w KQkq - 2 5",
+     "coups_san": [
+      "Bd2",
+      "O-O",
+      "g3",
+      "b6",
+      "Bg2",
+      "Bb7",
+      "O-O"
+     ],
+     "fleches": [
+      [
+       "d2c3",
+       "vert"
+      ]
+     ],
+     "cases": [
+      "c3",
+      "g2"
+     ],
+     "texte": "La ligne de ton cours : Bd2. S'il prend en c3, ton fou reprend, et tes pions restent sains. Ensuite g3 et Bg2 : ton deuxième fou surveille e4 depuis g2."
+    },
+    {
+     "fen": "rnbqk2r/pppp2pp/4pn2/5p2/1bPP4/2N3P1/PP2PP1P/R1BQKBNR w KQkq - 1 5",
+     "coups_san": [
+      "Bd2",
+      "O-O",
+      "Bg2"
+     ],
+     "fleches": [
+      [
+       "d2c3",
+       "vert"
+      ],
+      [
+       "g2e4",
+       "vert"
+      ]
+     ],
+     "cases": [
+      "c3",
+      "e4"
+     ],
+     "texte": "Même réponse si tu as commencé par g3 (23 décembre). Bd2 d'abord, Bg2 ensuite. Tu avais joué Bg2 tout de suite, et il a pu te doubler les pions quand il a voulu."
+    },
+    {
+     "fen": "rnbqk2r/pppp2pp/4pn2/5pB1/2PP4/2b5/PPQ1PPPP/R3KBNR w KQkq - 0 6",
+     "coups_san": [
+      "Qxc3",
+      "h6",
+      "Bxf6",
+      "Qxf6",
+      "e3"
+     ],
+     "fleches": [
+      [
+       "g1f3",
+       "vert"
+      ],
+      [
+       "f1e2",
+       "vert"
+      ]
+     ],
+     "cases": [
+      "c3",
+      "c4"
+     ],
+     "texte": "Ton fou est déjà en g5 (1er octobre) ? Alors Qc2, et la dame reprend. Tu avais mis la dame en c2, puis repris du pion b : elle était là justement pour éviter ça."
+    }
+   ],
+   "regle": "…Bb4 contre ton cavalier c3 : Bd2. Si ton fou est déjà en g5, c'est la dame en c2. Dans les deux cas, la pièce reprend en c3."
+  }
+ ],
+ "bien": [
+  "Quand ta dame a repris en c3 (8 décembre), tu as gardé des pions sains et gagné.",
+  "Contre …Bb4, tu as joué Bd2 le 15 décembre, comme dans ton cours : partie gagnée."
+ ]
+}

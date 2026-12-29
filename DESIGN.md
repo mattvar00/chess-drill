@@ -21,7 +21,7 @@ Je joue un coup moins de 10 secondes après avoir ouvert l'app.
 
 - **Parties** : le film de ma dernière partie.
 - **Ouvertures** : « À toi de jouer », les positions où mes ouvertures dérapent.
-- **Progrès** : ma carte joueur. Je touche un axe du radar, il s'explique et ouvre cinq positions.
+- **Progrès** : mes ouvertures, ce qu'elles me rapportent, et ce que je n'y comprends pas encore. Toucher une ouverture ouvre sa leçon. Dessous, ma carte joueur.
 
 La page d'une ouverture : **l'échiquier est le menu.** Il s'ouvre sur la position où elle se sépare ; dessous, la liste de ce que mes adversaires y ont joué contre moi, le plus fréquent d'abord. Je touche un coup ou je le joue, l'échiquier y va, ma réponse suit, « Apprendre » suit aussi. **Rien n'est dessiné sur l'échiquier** : ni flèche, ni pièce fantôme, ni chiffre. Dessous : mes parties dans cette ouverture (positions à rejouer, liste, toutes les lignes). Remplace le film du dérapage, le chiffre à la sortie et la grille de courbes en tête de page.
 
@@ -70,11 +70,15 @@ Une ouverture douteuse s'apprend par sa réfutation, pour la punir plus fort.
 
 ## Progrès
 
-- **La carte joueur ouvre l'onglet.** Le radar me compare à mes adversaires, dans les mêmes parties : ils ont mon Elo, donc aucun barème inventé. Le trait pointillé, c'est eux ; au-delà, je fais mieux.
+- **Mes ouvertures d'abord.** Un tableau sur toutes mes rapides : parties, gagnées, nulles, perdues, Elo gagné ou perdu, les plus jouées en haut. Sous chaque nom, la première chose à corriger. Remplace mes victoires et mes quatre semaines (29 décembre 2026).
+- **Comprendre, pas compter.** Une leçon dit ce que je ne comprends pas dans une ouverture : un geste qui revient, dans plusieurs parties et à deux périodes, et sa raison (une case, une pièce, un moment). Une gaffe isolée n'y entre pas. Une à trois idées, jamais plus. Écrites une fois à partir de mes parties, contrôlées au moteur (`scripts/lecons`) : les petits modèles gratuits essayés se trompent sur les échecs une fois sur deux.
+- **La partie se raconte d'abord.** Une position arrive toujours avec son histoire : les coups défilent une fois depuis le début, sous l'échiquier, et la date de la partie est en haut. Toucher un coup y va. Puis « ce qui coince » (rouge), « le conseil » (fond vert), et la règle à retenir (fond jaune). La leçon finit par ses règles, seules à l'écran.
+- **Ici, et seulement ici, des flèches expliquent.** Trois couleurs : rouge ce qui me fait mal, vert la bonne idée, orange à surveiller. Bordées de clair, pour se lire sur les trois fonds et les trois plateaux.
+- **La carte joueur**, sous mes ouvertures. Le radar me compare à mes adversaires, dans les mêmes parties : ils ont mon Elo, donc aucun barème inventé. Le trait pointillé, c'est eux ; au-delà, je fais mieux.
 - Six axes : trois phases (ouverture, milieu, finale), trois situations (conclure, défendre, punir). Chacun ouvre cinq positions ; Finale mène aussi aux leçons, Conclure à une vraie partie à finir.
 - **Le hasard ne se dessine pas.** Un écart est réduit d'autant plus qu'il peut venir du hasard ; « Mieux » et « Moins bien » demandent un écart d'au moins deux fois son erreur, sur 200 parties. Sinon l'écran le dit.
 - Défendre se mesure après le 12e coup : avant, mes adversaires sont plus souvent un peu moins bien dans des positions faciles, et la comparaison est fausse.
-- Dessous : mon Elo, mes victoires, mes quatre semaines, toutes mes parties. Rien d'autre : un chiffre qui n'explique rien n'est pas affiché (la vitesse de mes coups, l'heure de la journée, le score par ouverture).
+- En haut, mon Elo ; en bas, toutes mes parties. Un chiffre qui n'explique rien n'est pas affiché (la vitesse de mes coups, l'heure de la journée).
 
 ## Revenir
 
@@ -139,7 +143,7 @@ Pour une ouverture traitée à fond (le Gambit Dame accepté, puis le Gambit Dam
 - **Trois objets, partout.** L'échiquier, tes chances en grand, la courbe. Un film et un exercice ont la même scène : dans un exercice, la courbe de la partie s'arrête au coup, puis va là où mène le coup joué. Trouver, c'est la voir remonter. Pas de nombre pendant la question, ni dans « À lui de jouer » : trouver ne doit jamais ressembler à perdre.
 - **Rien n'apparaît de nulle part.** L'objet touché grandit jusqu'à sa place sur l'écran suivant et y retourne au retour ; le reste se fond. Aucun autre effet de passage.
 - **Silencieux par défaut.** Le son s'allume dans Réglages.
-- **Le jaune, c'est pour agir.** Bouton principal, onglet où je suis, coach. Les données, les icônes et les liens sont neutres ; vert et rouge disent seulement bien ou mal. (Seule exception : la carte joueur.)
+- **Le jaune, c'est pour agir.** Bouton principal, onglet où je suis, coach. Les données, les icônes et les liens sont neutres ; vert et rouge disent seulement bien ou mal. (Deux exceptions : la carte joueur, et la règle à retenir d'une leçon.)
 - **Un seul bord.** Titres, cartes et boutons partent de la même ligne, à 20 px, sur tous les écrans.
 - **Une partie se lit en deux onglets.** « Analyse » : la partie d'un coup d'œil, sans défiler. « Coup par coup » : l'échiquier.
 - **Style.** Structure pro et sobre, la vie dans les détails. Les données à un geste. Mobile d'abord.

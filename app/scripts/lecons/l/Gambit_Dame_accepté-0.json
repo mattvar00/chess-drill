@@ -1,0 +1,330 @@
+{
+ "titre": "Gambit Dame accepté : ta dame en b3, ton pion en d5",
+ "resume": "Tu marques 21,5 points sur 43. Deux moments reviennent : son fou sort en g4 et tu cherches le sacrifice en f7 au lieu de Qb3 ; il garde c4 avec …b5 et tu joues b3 avant d5.",
+ "incomprehensions": [
+  {
+   "titre": "Son fou sort en g4 : la réponse est Qb3",
+   "court": "…Bg4 : Qb3 avant Bxf7+",
+   "idee": "Quand son fou c8 part en g4, il ne garde plus b7. Ton fou c4 vise déjà f7. Qb3 attaque ces deux pions d'un coup. Toi, tu cherches Bxf7+, qui ne marche que si ton cavalier peut ensuite sauter en e5.",
+   "compte": "8 sur 8 : son fou est en g4, le tien vise f7, et tu n'as jamais joué Qb3. Tu as pris en f7 six fois. Résultat : 3 points sur 8.",
+   "preuves": [
+    {
+     "partie": 3,
+     "date": "2026-10-01",
+     "coups": "6.Bxf7+"
+    },
+    {
+     "partie": 12,
+     "date": "2026-10-22",
+     "coups": "6.d5"
+    },
+    {
+     "partie": 24,
+     "date": "2026-11-25",
+     "coups": "6.e5"
+    },
+    {
+     "partie": 29,
+     "date": "2026-12-08",
+     "coups": "6.Bxf7+"
+    },
+    {
+     "partie": 30,
+     "date": "2026-12-08",
+     "coups": "7.Bxf7+"
+    },
+    {
+     "partie": 31,
+     "date": "2026-12-14",
+     "coups": "7.Bxf7+"
+    },
+    {
+     "partie": 32,
+     "date": "2026-12-15",
+     "coups": "6.Bxf7+"
+    },
+    {
+     "partie": 40,
+     "date": "2026-12-24",
+     "coups": "7.Bxf7+"
+    }
+   ],
+   "etapes": [
+    {
+     "fen": "r2qkbnr/ppp2ppp/2n5/8/2BpP1b1/5N2/PP3PPP/RNBQ1RK1 w kq - 3 7",
+     "coups_san": [
+      "Bxf7+",
+      "Kxf7",
+      "Ng5+",
+      "Qxg5"
+     ],
+     "fleches": [
+      [
+       "g4d1",
+       "rouge"
+      ]
+     ],
+     "cases": [
+      "e5",
+      "g5"
+     ],
+     "texte": "Partie du 24 décembre. Son cavalier c6 garde e5, donc pas de Ne5+. Tu as essayé Ng5+ : sa dame prend, tu la reprends, et son fou prend la tienne en d1. À la fin des échanges, il te manque une pièce."
+    },
+    {
+     "fen": "rn1qkb1r/pp2pppp/2p2n2/8/2BPP1b1/2N5/PP3PPP/R1BQK1NR w KQkq - 1 6",
+     "coups_san": [
+      "Bxf7+",
+      "Kxf7",
+      "Qb3+",
+      "Be6"
+     ],
+     "fleches": [
+      [
+       "e6b3",
+       "rouge"
+      ]
+     ],
+     "cases": [
+      "e6",
+      "g1"
+     ],
+     "texte": "Partie du 8 décembre. Ton cavalier est encore en g1 : aucun Ne5+ possible, son fou g4 ne risque rien. Il revient parer l'échec en e6, et tu as donné un fou pour un pion."
+    },
+    {
+     "fen": "r2qkbnr/ppp2ppp/2n5/8/2BpP1b1/5N2/PP3PPP/RNBQ1RK1 w kq - 3 7",
+     "coups_san": [
+      "Qb3",
+      "Qd7",
+      "Bxf7+",
+      "Qxf7",
+      "Qxb7"
+     ],
+     "fleches": [
+      [
+       "b7a8",
+       "vert"
+      ],
+      [
+       "b7c6",
+       "vert"
+      ]
+     ],
+     "cases": [
+      "b7",
+      "f7"
+     ],
+     "texte": "La même position que le 24 décembre. Qb3 vise f7 et b7. S'il garde f7 avec la dame, tu prends f7 maintenant : dès qu'elle reprend, ta dame entre en b7. La tour a8 et le cavalier c6 sont attaqués."
+    },
+    {
+     "fen": "rn1qkb1r/pp2pppp/2p2n2/8/2BPP1b1/2N5/PP3PPP/R1BQK1NR w KQkq - 1 6",
+     "coups_san": [
+      "Qb3",
+      "e6",
+      "Qxb7",
+      "Nbd7"
+     ],
+     "fleches": [
+      [
+       "b7c6",
+       "vert"
+      ]
+     ],
+     "cases": [
+      "b7",
+      "c8"
+     ],
+     "texte": "La position du 8 décembre, bien jouée. Il ferme f7 avec …e6, mais b7 n'a plus de gardien, puisque son fou a quitté c8. Tu as un pion de plus, et c6 est attaqué aussi."
+    },
+    {
+     "fen": "rn1qk1nr/ppp2ppp/8/2b5/2BpP1b1/5N2/PP3PPP/RNBQ1RK1 w kq - 3 7",
+     "coups_san": [
+      "Bxf7+",
+      "Kxf7",
+      "Ne5+"
+     ],
+     "fleches": [
+      [
+       "d1g4",
+       "vert"
+      ]
+     ],
+     "cases": [
+      "e5",
+      "g4"
+     ],
+     "texte": "Quand Bxf7+ est bon : partie du 14 décembre. Son cavalier est encore en b8, rien ne garde e5. Ne5+ donne échec et ouvre la voie à ta dame vers g4. Tu récupères la pièce, et son roi ne roquera plus."
+    },
+    {
+     "fen": "r2qkbnr/ppp2ppp/2n1p3/8/2BPP1b1/5N2/PP3PPP/RNBQK2R w KQkq - 0 6",
+     "coups_san": [
+      "Be3"
+     ],
+     "fleches": [
+      [
+       "e3d4",
+       "vert"
+      ]
+     ],
+     "cases": [
+      "d4",
+      "e6"
+     ],
+     "texte": "L'exception, le 1er décembre : il a déjà joué …e6 et …Nc6. f7 est fermé, et si ta dame quitte d1, …Bxf3 fait tomber d4. Garde d'abord d4 avec Be3, comme dans ton cours.",
+     "question": false
+    }
+   ],
+   "regle": "…Bg4 et f7 encore ouvert : Qb3. Bxf7+ seulement si Ne5+ suit et que rien ne garde e5. S'il a joué …e6 et …Nc6 : Be3."
+  },
+  {
+   "titre": "Il garde c4 avec …b5 : tu joues b3 trop tôt",
+   "court": "…b5 : b3 trop tôt, d5 d'abord",
+   "idee": "Après a4, axb5 et Nc3, tu veux récupérer c4 tout de suite avec b3. Mais son pion b5 peut avancer : …b4 attaque ton cavalier, et b3 tombe ensuite. Joue d5 d'abord : ce pion prend c6 à son cavalier et gêne tout son développement.",
+   "compte": "6 sur 10 : tu joues b3 avant le 10e coup, et 5 fois ça te coûte. Tu marques quand même 4 points sur 6 : c'est un avantage perdu, pas une défaite.",
+   "preuves": [
+    {
+     "partie": 8,
+     "date": "2026-10-17",
+     "coups": "8.b3"
+    },
+    {
+     "partie": 23,
+     "date": "2026-11-23",
+     "coups": "7.b3"
+    },
+    {
+     "partie": 34,
+     "date": "2026-12-19",
+     "coups": "6.b3"
+    },
+    {
+     "partie": 35,
+     "date": "2026-12-20",
+     "coups": "7.b3"
+    },
+    {
+     "partie": 41,
+     "date": "2026-12-25",
+     "coups": "9.b3"
+    },
+    {
+     "partie": 42,
+     "date": "2026-12-26",
+     "coups": "7.b3"
+    }
+   ],
+   "etapes": [
+    {
+     "fen": "rn1qkbnr/p2bpppp/8/1p6/2pPP3/2N5/1P3PPP/R1BQKBNR w KQkq - 2 7",
+     "coups_san": [
+      "b3",
+      "b4"
+     ],
+     "fleches": [
+      [
+       "b4c3",
+       "rouge"
+      ],
+      [
+       "c4b3",
+       "rouge"
+      ]
+     ],
+     "cases": [
+      "c3",
+      "b3"
+     ],
+     "texte": "Tu as joué b3 ici le 20 et le 26 décembre. La bonne réponse est …b4 : ton cavalier doit bouger, puis il prend b3. Aucun des deux ne l'a trouvée, mais ton avantage était déjà parti."
+    },
+    {
+     "fen": "rn1qk1nr/p2bppbp/6p1/1p1P4/2p1P3/2N5/1P1B1PPP/R2QKBNR w KQkq - 2 9",
+     "coups_san": [
+      "b3",
+      "b4",
+      "Rc1",
+      "bxc3",
+      "Bxc3",
+      "Bxc3+"
+     ],
+     "fleches": [
+      [
+       "c3e1",
+       "rouge"
+      ]
+     ],
+     "cases": [
+      "c3",
+      "a1"
+     ],
+     "texte": "Partie du 25 décembre. Son fou g7 regarde c3 et ta tour a1. Après …b4, ton cavalier ne peut pas partir sans perdre la tour. Tu as joué Rc1, et il a gagné une pièce."
+    },
+    {
+     "fen": "rn1qkbnr/p2bpppp/8/1p6/2pPP3/2N5/1P3PPP/R1BQKBNR w KQkq - 2 7",
+     "coups_san": [
+      "d5",
+      "e6",
+      "dxe6",
+      "Bxe6",
+      "Qxd8+",
+      "Kxd8"
+     ],
+     "fleches": [
+      [
+       "c3b5",
+       "vert"
+      ]
+     ],
+     "cases": [
+      "b5",
+      "c6"
+     ],
+     "texte": "d5 d'abord : son cavalier b8 n'a plus la case c6. S'il casse avec …e6, échange tout. Son fou a dû quitter d7 pour reprendre, donc b5 n'a plus de gardien : Nxb5 vient."
+    },
+    {
+     "fen": "rn1qkbnr/3b1ppp/p3p3/1p1P4/2p1P3/2N2N2/1P3PPP/R1BQKB1R w KQkq - 0 9",
+     "coups_san": [
+      "d6",
+      "Nc6",
+      "e5"
+     ],
+     "fleches": [
+      [
+       "e5d6",
+       "vert"
+      ]
+     ],
+     "cases": [
+      "d6",
+      "f8"
+     ],
+     "texte": "Partie du 28 novembre : il a gardé b5 avec …a6, puis joué …e6. Ne prends pas, avance en d6. Ce pion, tenu ensuite par e5, enferme son fou f8. Tu avais joué Nd4, et il a échangé tranquillement en d5."
+    },
+    {
+     "fen": "rn1qkbnr/p1p1pppp/8/1b6/2pPP3/8/1P3PPP/RNBQKBNR w KQkq - 0 6",
+     "coups_san": [
+      "Nc3",
+      "c6",
+      "b3",
+      "cxb3",
+      "Nxb5"
+     ],
+     "fleches": [
+      [
+       "d1b3",
+       "vert"
+      ]
+     ],
+     "cases": [
+      "b5",
+      "b3"
+     ],
+     "texte": "Quand b3 est bon : c'est son FOU qui est en b5, il n'a donc plus de …b4. Joue Nc3, puis b3. S'il prend, Nxb5, et ta dame récupère b3. Le 19 décembre, tu avais joué b3 avant Nc3."
+    }
+   ],
+   "regle": "Contre …b5 : a4, axb5, Nc3, puis d5. b3 attend que son pion b ne puisse plus avancer en b4 avec profit."
+  }
+ ],
+ "bien": [
+  "Quand tu joues d5 contre …Bd7 (17 et 25 octobre, 28 novembre, 25 décembre), tu marques 3 points sur 4.",
+  "Quand il garde c4 avec …b5, tu réponds a4 à chaque fois, et tu marques 7 points sur 11 : le début de ton plan est bon."
+ ]
+}

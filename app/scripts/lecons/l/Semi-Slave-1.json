@@ -1,0 +1,313 @@
+{
+ "titre": "Semi-Slave : deux moments à ne pas laisser passer",
+ "resume": "Ton triangle c6, d5, e6 est solide, mais tu laisses souvent passer le bon moment. Le premier est très tôt : son fou sort en g5 au 4e coup, et c4 est à prendre. Le second vient après …dxc4 et …b5 : il faut pousser …c5, sinon ton fou b7 reste enfermé.",
+ "incomprehensions": [
+  {
+   "titre": "4.Bg5 : tu joues …e6 alors que c4 est à prendre",
+   "court": "4.Bg5 : prends c4",
+   "idee": "Quand son fou sort en g5 avant e3 et Nf3, son pion c4 n'est gardé par personne. Toi, tu joues …e6 comme d'habitude. Il répond e3, son fou f1 garde c4, et l'occasion est finie. En plus, ton fou c8 est maintenant enfermé.",
+   "compte": "8 sur 12 : tu réponds …e6 (7 fois) ou …h6 (1 fois), et ça te coûte à chaque fois. Les 4 autres fois, tu joues …Ne4, qui est correct. Tu n'as jamais pris c4.",
+   "preuves": [
+    {
+     "partie": 13,
+     "date": "2026-10-11",
+     "coups": "4...e6"
+    },
+    {
+     "partie": 38,
+     "date": "2026-11-15",
+     "coups": "4...e6"
+    },
+    {
+     "partie": 49,
+     "date": "2026-11-28",
+     "coups": "4...h6"
+    },
+    {
+     "partie": 55,
+     "date": "2026-12-05",
+     "coups": "4...e6"
+    },
+    {
+     "partie": 58,
+     "date": "2026-12-08",
+     "coups": "4...e6"
+    },
+    {
+     "partie": 62,
+     "date": "2026-12-15",
+     "coups": "4...e6"
+    },
+    {
+     "partie": 65,
+     "date": "2026-12-20",
+     "coups": "4...e6"
+    },
+    {
+     "partie": 69,
+     "date": "2026-12-21",
+     "coups": "4...e6"
+    },
+    {
+     "partie": 15,
+     "date": "2026-10-15",
+     "coups": "6...h6"
+    },
+    {
+     "partie": 44,
+     "date": "2026-11-21",
+     "coups": "6...h6"
+    }
+   ],
+   "etapes": [
+    {
+     "fen": "rnbqkb1r/pp2pppp/2p2n2/3p2B1/2PP4/2N5/PP2PPPP/R2QKBNR b KQkq - 3 4",
+     "coups_san": [
+      "e6",
+      "e3"
+     ],
+     "fleches": [
+      [
+       "f1c4",
+       "rouge"
+      ]
+     ],
+     "cases": [
+      "c4",
+      "c8"
+     ],
+     "texte": "Ton réflexe, 7 fois sur 12. Il joue e3 et son fou f1 garde c4. Toi, tu as fermé la porte à ton fou c8. Rien n'est perdu, mais tu as laissé passer un pion qui n'était pas défendu."
+    },
+    {
+     "fen": "rnbqkb1r/pp2pppp/2p2n2/3p2B1/2PP4/2N5/PP2PPPP/R2QKBNR b KQkq - 3 4",
+     "coups_san": [
+      "dxc4",
+      "e4",
+      "b5",
+      "e5",
+      "h6",
+      "Bh4",
+      "g5"
+     ],
+     "fleches": [
+      [
+       "g5h4",
+       "vert"
+      ]
+     ],
+     "cases": [
+      "c4",
+      "f6"
+     ],
+     "texte": "Prends c4. S'il avance e4 puis e5, ton cavalier f6 est attaqué, mais …h6 et …g5 attaquent aussi son fou : s'il prend f6, tu prends h4. C'est la ligne de ton cours."
+    },
+    {
+     "fen": "rnbqkb1r/pp2pppp/2p2n2/3p2B1/2PP4/2N5/PP2PPPP/R2QKBNR b KQkq - 3 4",
+     "coups_san": [
+      "dxc4",
+      "e3",
+      "b5",
+      "a4",
+      "b4"
+     ],
+     "fleches": [
+      [
+       "b4c3",
+       "vert"
+      ]
+     ],
+     "cases": [
+      "c4",
+      "b4"
+     ],
+     "texte": "S'il joue calmement e3, …b5 garde ton pion c4. S'il attaque b5 avec a4, ne t'accroche pas : pousse …b4. Ce pion chasse son cavalier c3, et ton cavalier pourra sauter en e4."
+    },
+    {
+     "fen": "rnbqkb1r/pp2pppp/2p5/6B1/2PPp3/4P3/PP3PPP/R2QKBNR b KQkq - 0 6",
+     "coups_san": [
+      "Qa5+",
+      "Qd2"
+     ],
+     "fleches": [
+      [
+       "a5g5",
+       "vert"
+      ]
+     ],
+     "cases": [
+      "e3",
+      "g5"
+     ],
+     "texte": "Tu avais choisi …Ne4 ; il a pris, puis joué e3. Donne échec en a5 : sa dame pare en d2, mais son propre pion e3 lui cache g5. Ton prochain coup prend le fou. Tu l'as trouvé le 3 octobre."
+    },
+    {
+     "fen": "rnbqkb1r/pp2pppp/2p5/6B1/2PPp3/4P3/PP3PPP/R2QKBNR b KQkq - 0 6",
+     "coups_san": [
+      "h6",
+      "Bh4"
+     ],
+     "fleches": [
+      [
+       "d8a5",
+       "orange"
+      ]
+     ],
+     "cases": [
+      "a5",
+      "h4"
+     ],
+     "texte": "Les 15 octobre et 21 novembre, même position, et tu joues …h6. Son fou recule en h4 et quitte la ligne a5-g5 : l'échec en a5 ne gagne plus rien. Un fou sans défenseur, on l'attaque avant de le chasser."
+    }
+   ],
+   "regle": "Son fou sort en g5 au 4e coup, avant e3 : prends c4. Et après …Ne4, s'il prend puis joue e3, donne échec en a5 : le fou g5 tombe."
+  },
+  {
+   "titre": "Après …dxc4 et …b5, ton …c5 arrive trop tard",
+   "court": "…c5 arrive trop tard",
+   "idee": "Tes pions b5 et c6 gagnent de la place, mais c6 bouche ton fou b7. Le coup qui rend le plan bon, c'est …c5 : il attaque d4 et ouvre la diagonale du fou. Tant que tu attends, il prépare b4 pour te l'interdire, ou e4-e5.",
+   "compte": "4 sur 10 : il a repris c4 du fou, tu as joué …b5, et tu laisses passer un moment où …c5 était le meilleur coup. Tu perds 3 de ces 4 parties.",
+   "preuves": [
+    {
+     "partie": 41,
+     "date": "2026-11-18",
+     "coups": "10...Be7"
+    },
+    {
+     "partie": 41,
+     "date": "2026-11-18",
+     "coups": "13...a5"
+    },
+    {
+     "partie": 57,
+     "date": "2026-12-08",
+     "coups": "12...h6"
+    },
+    {
+     "partie": 57,
+     "date": "2026-12-08",
+     "coups": "13...O-O"
+    },
+    {
+     "partie": 65,
+     "date": "2026-12-20",
+     "coups": "12...h6"
+    },
+    {
+     "partie": 38,
+     "date": "2026-11-15",
+     "coups": "14...O-O"
+    },
+    {
+     "partie": 10,
+     "date": "2026-10-11",
+     "coups": "10...c5"
+    }
+   ],
+   "etapes": [
+    {
+     "fen": "r2qkb1r/1b1n1ppp/p1p1pn2/1p6/3P4/P1NBPN2/1P3PPP/R1BQ1RK1 b kq - 0 10",
+     "coups_san": [
+      "Be7",
+      "b4"
+     ],
+     "fleches": [
+      [
+       "b4c5",
+       "rouge"
+      ]
+     ],
+     "cases": [
+      "c5",
+      "c6",
+      "b7"
+     ],
+     "texte": "Ta partie du 18 novembre. Il vient de jouer a3, ce qui prépare b4. Tu développes ton fou en e7, et il peut pousser b4 : la case c5 est surveillée, et ton fou b7 regarde ton propre pion c6."
+    },
+    {
+     "fen": "r2qkb1r/1b1n1ppp/p1p1pn2/1p6/3P4/P1NBPN2/1P3PPP/R1BQ1RK1 b kq - 0 10",
+     "coups_san": [
+      "c5",
+      "dxc5",
+      "Nxc5"
+     ],
+     "fleches": [
+      [
+       "c5d3",
+       "vert"
+      ],
+      [
+       "b7f3",
+       "vert"
+      ]
+     ],
+     "cases": [
+      "c5",
+      "b7"
+     ],
+     "texte": "Pousse …c5 avant …Be7. C'est possible parce que …a6 tient déjà b5. S'il prend, ton cavalier arrive en c5 en attaquant son fou d3, et ton fou b7 voit enfin jusqu'à f3."
+    },
+    {
+     "fen": "2rq1rk1/1b1nbppp/p1p1pn2/1p6/1P1P4/P1NBPN2/3B1PPP/2RQ1RK1 b - - 0 13",
+     "coups_san": [
+      "c5",
+      "bxc5",
+      "Nxc5"
+     ],
+     "fleches": [
+      [
+       "c5d3",
+       "vert"
+      ]
+     ],
+     "cases": [
+      "c5",
+      "c8"
+     ],
+     "texte": "Trois coups plus tard, b4 est joué, et …c5 marche encore : ton cavalier d7, ton fou e7 et ta tour c8 visent tous c5. Tu avais joué …a5, et ton pion c6 est resté bloqué jusqu'à la fin."
+    },
+    {
+     "fen": "r2q1rk1/1b1nbppp/p1p1pn2/1p4B1/3PP3/P1NB1N2/1P3PPP/R2Q1RK1 b - - 0 12",
+     "coups_san": [
+      "h6",
+      "Bxf6",
+      "Nxf6",
+      "e5"
+     ],
+     "fleches": [
+      [
+       "e5f6",
+       "rouge"
+      ]
+     ],
+     "cases": [
+      "c5",
+      "f6"
+     ],
+     "texte": "Ta partie du 20 décembre. Tu joues …h6 au lieu de …c5. S'il échange en f6, son pion passe en e5 et chasse ton cavalier. Le 8 décembre aussi, tu as joué …h6 quand …c5 était prêt."
+    },
+    {
+     "fen": "r2qkb1r/1b1n1ppp/p1p1pn2/1p6/3PP3/P1NB1N2/1P3PPP/R1BQ1RK1 b kq - 0 10",
+     "coups_san": [
+      "c5"
+     ],
+     "fleches": [
+      [
+       "c5d4",
+       "vert"
+      ]
+     ],
+     "cases": [
+      "d4",
+      "e4"
+     ],
+     "texte": "Le 11 octobre, tu l'as fait tout de suite, au 10e coup. Il vient de jouer e4 et menace e5. En attaquant d4, tu l'obliges à répondre au centre avant d'attaquer. Partie gagnée."
+    }
+   ],
+   "regle": "Pions en a6 et b5, fou en b7 : regarde …c5 à chaque coup, avant …Be7, avant …h6, avant le roque. S'il prépare b4, c'est maintenant."
+  }
+ ],
+ "bien": [
+  "Quand il ferme avec c5, tu attaques sa chaîne avec …b6 : 6 fois sur 6, et 4 parties gagnées.",
+  "Contre 4.Bf4, tu as pris c4 tout de suite le 21 octobre et le 24 décembre. C'est la même idée contre 4.Bg5."
+ ]
+}

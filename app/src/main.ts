@@ -23,6 +23,7 @@ import { LESSONS, endgameStart, lessonDrill, mountDrill, turnDrill, viewCourse, 
 import { isCalm } from './core/calm';
 import { mountFreeExplorer, mountTool, setTool } from './app/explorer';
 import { courseNow, viewLessonEnd } from './app/path';
+import { mountLesson } from './app/lecons';
 import { redirect, settle, startNav } from './app/nav';
 
 restoreLook();
@@ -89,6 +90,9 @@ function routeTo() {
     endSession(); const backTo = backOf(q, `#/o/${p[1]}`);
     shell('Jouer', '', backTo, TRAIN, '', 'session');
     cleanup = mountArena(view, p[1], store.games.find(x => x.id === q.get('g')) ?? null, backTo, (t, sub) => { $('#title').textContent = t; $('#subtitle').textContent = sub; }, BR[q.get('l') ?? ''] ? { line: q.get('l')!, next: q.get('s')?.startsWith('#/') ? q.get('s')! : undefined } : undefined);
+  } else if (p[0] === 'comprendre' && p[1]) {
+    const backTo = backOf(q, PROG); endSession(); shell('', '', backTo, null, '', 'session');
+    cleanup = mountLesson(view, decodeURIComponent(p[1]), backTo, (t, sub) => { $('#title').textContent = t; $('#subtitle').textContent = sub; document.title = `${t} · Chess Drill`; });
   } else if (p[0] === 'plan' || p[0] === 'plans' || p[0] === 'structure' || p[0] === 'structures') {
     redirect('#/rep'); return;   // les anciens plans vivent maintenant dans les cours, au chapitre « Le milieu de jeu »
   } else if (p[0] === 'jouer') {

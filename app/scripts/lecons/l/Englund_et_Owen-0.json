@@ -1,0 +1,324 @@
+{
+ "titre": "Englund et Owen : garde e5, puis garde e4",
+ "resume": "Contre 1…e5, tu marques 16,5 points sur 28. Contre …b6, seulement 3 sur 12. Deux pions à comprendre : e5, que tu rends dès qu'il joue …d6, et e4, que tu crois gardé par un cavalier cloué.",
+ "incomprehensions": [
+  {
+   "titre": "Il joue …d6 et tu lui rends le pion e5",
+   "court": "Contre …d6, tu rends e5",
+   "idee": "Après 2.dxe5, tu as un pion de plus. Avec …d6, il attaque e5. Toi, tu continues avec Nc3 ou e4, deux coups qui ne gardent pas e5. Il reprend son pion, et son ouverture douteuse devient une partie normale.",
+   "compte": "8 sur 9 : son pion d6 attaque ton pion e5, et tu réponds Nc3 ou e4 à perte. Tu n'as jamais joué Bg5, Bf4 ou exd6 à ce moment-là.",
+   "preuves": [
+    {
+     "partie": 5,
+     "date": "2026-10-11",
+     "coups": "5.e4"
+    },
+    {
+     "partie": 6,
+     "date": "2026-10-15",
+     "coups": "5.e4"
+    },
+    {
+     "partie": 7,
+     "date": "2026-10-18",
+     "coups": "5.e4"
+    },
+    {
+     "partie": 9,
+     "date": "2026-10-21",
+     "coups": "5.e4"
+    },
+    {
+     "partie": 15,
+     "date": "2026-11-15",
+     "coups": "5.e4"
+    },
+    {
+     "partie": 16,
+     "date": "2026-11-15",
+     "coups": "4.Nc3"
+    },
+    {
+     "partie": 24,
+     "date": "2026-11-25",
+     "coups": "4.e4"
+    },
+    {
+     "partie": 32,
+     "date": "2026-12-15",
+     "coups": "4.e4"
+    }
+   ],
+   "etapes": [
+    {
+     "fen": "r1bqkbnr/ppp2ppp/2np4/4P3/8/5N2/PPP1PPPP/RNBQKB1R w KQkq - 2 4",
+     "coups_san": [
+      "Nc3",
+      "Bg4",
+      "e4",
+      "dxe5"
+     ],
+     "fleches": [
+      [
+       "c6e5",
+       "rouge"
+      ],
+      [
+       "g4f3",
+       "rouge"
+      ]
+     ],
+     "cases": [
+      "e5",
+      "f3"
+     ],
+     "texte": "Ta partie du 18 octobre. Ni Nc3 ni e4 ne garde e5. Il reprend son pion, son cavalier c6 le protège, et ton cavalier f3 est cloué devant ta dame. Le 15 octobre et le 15 novembre, même début."
+    },
+    {
+     "fen": "r1bqkbnr/ppp2ppp/2np4/4P3/8/5N2/PPP1PPPP/RNBQKB1R w KQkq - 2 4",
+     "coups_san": [
+      "Nc3",
+      "dxe5",
+      "Qxd8+",
+      "Kxd8"
+     ],
+     "fleches": [
+      [
+       "c6e5",
+       "rouge"
+      ]
+     ],
+     "cases": [
+      "e5"
+     ],
+     "texte": "L'autre partie du 15 novembre. S'il prend avec le pion, tu échanges les dames, mais tu ne peux pas reprendre en e5 : son cavalier c6 garde la case. Ton pion de plus a disparu."
+    },
+    {
+     "fen": "r1bqkbnr/ppp2ppp/2np4/4P3/8/5N2/PPP1PPPP/RNBQKB1R w KQkq - 2 4",
+     "coups_san": [
+      "Bg5"
+     ],
+     "fleches": [
+      [
+       "g5d8",
+       "vert"
+      ]
+     ],
+     "cases": [
+      "d8",
+      "e5"
+     ],
+     "texte": "Joue plutôt Bg5. Ton fou attaque sa dame, donc il n'a pas le temps de prendre e5. Elle s'écarte ou il bouche la diagonale, et ensuite tu prends d6 ou f6 : tu gardes ton pion de plus."
+    },
+    {
+     "fen": "r2qkbnr/ppp2ppp/2np4/4P3/6b1/2N2N2/PPP1PPPP/R1BQKB1R w KQkq - 4 5",
+     "coups_san": [
+      "Bg5",
+      "Qd7",
+      "exd6",
+      "Bxd6",
+      "Nb5"
+     ],
+     "fleches": [
+      [
+       "b5d6",
+       "vert"
+      ]
+     ],
+     "cases": [
+      "d6"
+     ],
+     "texte": "Nc3 est déjà joué et ton cavalier f3 est cloué ? Bg5 marche encore. Tu prends d6, puis Nb5 attaque son fou : tu gardes le pion, et tu peux échanger une de ses bonnes pièces."
+    },
+    {
+     "fen": "r1bqk1nr/ppp2ppp/2np4/2b1P3/8/2N2N2/PPP1PPPP/R1BQKB1R w KQkq - 2 5",
+     "coups_san": [
+      "Bf4"
+     ],
+     "fleches": [
+      [
+       "f4e5",
+       "vert"
+      ]
+     ],
+     "cases": [
+      "e5"
+     ],
+     "texte": "Partie du 11 octobre. Son fou est déjà en c5. Bf4 garde e5 une deuxième fois. Si tu échanges en d6 et qu'il reprend du pion c, ce pion d6 reste isolé. Tu avais joué e4, et il a repris e5."
+    },
+    {
+     "fen": "rnbqkbnr/ppp2ppp/3p4/4P3/8/8/PPP1PPPP/RNBQKBNR w KQkq - 0 3",
+     "coups_san": [
+      "Nf3",
+      "dxe5",
+      "Qxd8+",
+      "Kxd8",
+      "Nxe5"
+     ],
+     "fleches": [
+      [
+       "e5f7",
+       "vert"
+      ]
+     ],
+     "cases": [
+      "e5",
+      "f7"
+     ],
+     "texte": "S'il prend e5 avant d'avoir sorti son cavalier en c6, là, échange les dames : rien ne garde e5, et ton cavalier vise f7. C'est ce que tu as joué le 15 décembre.",
+     "question": false
+    }
+   ],
+   "regle": "Il joue …d6 : règle d'abord le sort de e5. Bg5 contre sa dame, Bf4 si son fou est en c5, puis exd6. Nc3 et e4 viennent après."
+  },
+  {
+   "titre": "Contre …b6, ton cavalier cloué ne garde plus e4",
+   "court": "…Bb4 cloue c3 : e4 tombe",
+   "idee": "Avec …b6 et …Bb7, il vise e4. Ton gardien est le cavalier c3. Dès que …Bb4 le cloue, il ne peut plus reprendre : e4 est en prise. Tu continues pourtant ton développement avec Nf3, et tu perds ton pion du centre.",
+   "compte": "4 sur 7 : son fou est en b7, l'autre en b4, ton pion en e4, et tu laisses tomber ce pion. 0 point sur ces 4 parties, 1 point sur les 3 autres.",
+   "preuves": [
+    {
+     "partie": 2,
+     "date": "2026-10-03",
+     "coups": "5.Nf3"
+    },
+    {
+     "partie": 14,
+     "date": "2026-11-13",
+     "coups": "9.Qxc3"
+    },
+    {
+     "partie": 19,
+     "date": "2026-11-18",
+     "coups": "5.Nf3"
+    },
+    {
+     "partie": 23,
+     "date": "2026-11-23",
+     "coups": "7.Nf3"
+    }
+   ],
+   "etapes": [
+    {
+     "fen": "rn1qk1nr/pbpp1ppp/1p2p3/8/1bPPP3/2N5/PP3PPP/R1BQKBNR w KQkq - 1 5",
+     "coups_san": [
+      "Nf3",
+      "Bxe4"
+     ],
+     "fleches": [
+      [
+       "b4c3",
+       "rouge"
+      ]
+     ],
+     "cases": [
+      "e4",
+      "c3"
+     ],
+     "texte": "Tes parties du 3 octobre et du 18 novembre. Nf3 ne garde pas e4, et ton cavalier c3 est cloué devant ton roi : il ne peut pas reprendre. Ton pion du centre est parti pour rien."
+    },
+    {
+     "fen": "rn1qk2r/pbpp1ppp/1p2pn2/8/2PPP3/2PB4/P4PPP/R1BQK1NR w KQkq - 1 7",
+     "coups_san": [
+      "Nf3",
+      "Nxe4"
+     ],
+     "fleches": [
+      [
+       "b7e4",
+       "rouge"
+      ]
+     ],
+     "cases": [
+      "e4"
+     ],
+     "texte": "Partie du 23 novembre. Il a échangé ton cavalier c3. Son fou b7 et son cavalier f6 visent e4, et seul ton fou d3 le garde : deux attaquants contre un gardien. Nf3 n'y change rien."
+    },
+    {
+     "fen": "rn1qk1nr/pbpp1ppp/1p2p3/8/1bPPP3/2N5/PP3PPP/R1BQKBNR w KQkq - 1 5",
+     "coups_san": [
+      "f3",
+      "Qh4+",
+      "g3",
+      "Bxc3+",
+      "bxc3",
+      "Qe7"
+     ],
+     "fleches": [
+      [
+       "f3e4",
+       "vert"
+      ]
+     ],
+     "cases": [
+      "e4"
+     ],
+     "texte": "La ligne de ton cours : f3. Un pion garde e4, et un pion n'est pas cloué. N'aie pas peur de …Qh4+ : tu réponds g3, et sa dame doit repartir. Ton centre c4, d4, e4 tient."
+    },
+    {
+     "fen": "rn1qk2r/pbpp1ppp/1p2pn2/8/2PPP3/2PB4/P4PPP/R1BQK1NR w KQkq - 1 7",
+     "coups_san": [
+      "Qe2"
+     ],
+     "fleches": [
+      [
+       "e2e4",
+       "vert"
+      ],
+      [
+       "d3e4",
+       "vert"
+      ]
+     ],
+     "cases": [
+      "e4",
+      "f3"
+     ],
+     "texte": "La position du 23 novembre, bien jouée. Qe2 garde e4 une deuxième fois et laisse f3 et f4 libres. Ton cavalier g1 sortira au coup suivant, une fois le centre tenu."
+    },
+    {
+     "fen": "rn1qk1nr/pbpp1pp1/1p2p2p/8/1bPPP3/2N2N2/PP3PPP/R1BQKB1R w KQkq - 1 6",
+     "coups_san": [
+      "Bd3",
+      "Bxc3+",
+      "bxc3",
+      "d6",
+      "O-O"
+     ],
+     "fleches": [
+      [
+       "d3e4",
+       "vert"
+      ]
+     ],
+     "cases": [
+      "e4"
+     ],
+     "texte": "Ton cavalier est déjà en f3 (25 novembre) ? Bd3 fait le travail : le fou garde e4, et rien ne peut le clouer. S'il prend en c3, reprends du pion b, puis roque."
+    },
+    {
+     "fen": "rn2k2r/pbpp1pp1/1p2pq1p/8/2PPP3/2b2N2/PPQ2PPP/R3KB1R w KQkq - 0 9",
+     "coups_san": [
+      "bxc3"
+     ],
+     "fleches": [
+      [
+       "c2e4",
+       "vert"
+      ]
+     ],
+     "cases": [
+      "e4",
+      "c2"
+     ],
+     "texte": "Partie du 13 novembre. Ta dame c2 est le gardien de e4. Reprends du pion b, elle reste à son poste. Tu avais repris de la dame, et …Bxe4 a gagné le pion."
+    }
+   ],
+   "regle": "Contre …b6 et …Bb4, compte les gardiens de e4 avant de jouer Nf3. Un cavalier cloué ne compte pas : f3, Bd3 ou la dame d'abord."
+  }
+ ],
+ "bien": [
+  "Contre 1…e5, tu marques 16,5 points sur 28 : l'ouverture te va, il s'agit surtout de garder le pion.",
+  "Le plan Bg5, échange en e7, puis Nd5 (21 et 25 décembre) t'a donné 1,5 point sur 2. C'est la ligne de ton cours."
+ ]
+}

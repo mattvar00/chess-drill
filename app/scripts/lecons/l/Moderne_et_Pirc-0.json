@@ -1,0 +1,220 @@
+{
+ "titre": "Moderne et Pirc : ne ferme pas le centre trop vite",
+ "resume": "Tu prends le centre et ta position est bonne. Deux réflexes la gâchent : pousser e5 dès qu'il joue …d5, ce qui donne une belle case à son cavalier, et répondre h3 quand son cavalier attaque ton fou e3.",
+ "incomprehensions": [
+  {
+   "titre": "Il joue …d5, tu pousses e5 : tu lui donnes d5",
+   "court": "…d5 : ne pousse pas e5",
+   "idee": "Ses pions sont en e6 et g6, son cavalier en e7, et il joue …d5. Si tu pousses e5 avec ton pion encore en c4, il prend c4. La case d5 est vide, plus aucun de tes pions ne peut la garder, et son cavalier e7 s'y installe.",
+   "compte": "4 sur 4 : il a …e6, …Ne7 et …d5, ton pion est en c4, et tu pousses e5. Ça te coûte 3 fois sur 4, et tu marques un demi-point sur 4.",
+   "preuves": [
+    {
+     "partie": 5,
+     "date": "2026-10-05",
+     "coups": "10.e5"
+    },
+    {
+     "partie": 6,
+     "date": "2026-10-11",
+     "coups": "8.e5"
+    },
+    {
+     "partie": 8,
+     "date": "2026-10-15",
+     "coups": "9.e5"
+    },
+    {
+     "partie": 15,
+     "date": "2026-11-15",
+     "coups": "8.e5"
+    }
+   ],
+   "etapes": [
+    {
+     "fen": "r2qk2r/pbp1npbp/1pn1p1p1/3p4/2PPPP2/2NBBN2/PP4PP/R2QK2R w KQkq - 0 9",
+     "coups_san": [
+      "e5",
+      "dxc4",
+      "Bxc4"
+     ],
+     "fleches": [
+      [
+       "e7d5",
+       "rouge"
+      ]
+     ],
+     "cases": [
+      "d5"
+     ],
+     "texte": "Ta partie perdue du 15 octobre. Tu pousses e5, il prend c4. Regarde d5 : ton pion e l'a dépassée et ton pion c a disparu. Plus aucun de tes pions ne garde cette case, et son cavalier e7 y va."
+    },
+    {
+     "fen": "r2q1rk1/pbn1npbp/1pp1p1p1/4P3/2pP4/P1NB1N2/1PQ2PPP/R1B1R1K1 w - - 0 13",
+     "coups_san": [
+      "Bxc4",
+      "Ncd5"
+     ],
+     "fleches": [
+      [
+       "d5c3",
+       "orange"
+      ]
+     ],
+     "cases": [
+      "d5"
+     ],
+     "texte": "5 octobre, quelques coups après e5. Le cavalier est arrivé en d5. Aucun de tes pions ne peut le chasser, et si tu l'échanges, celui d'e7 prend sa place. Tu as de l'espace, mais rien à attaquer au centre."
+    },
+    {
+     "fen": "r2qk2r/pbp1npbp/1pn1p1p1/3p4/2PPPP2/2NBBN2/PP4PP/R2QK2R w KQkq - 0 9",
+     "coups_san": [
+      "cxd5",
+      "exd5",
+      "e5"
+     ],
+     "fleches": [
+      [
+       "a1c1",
+       "vert"
+      ]
+     ],
+     "cases": [
+      "d5",
+      "b7",
+      "c7"
+     ],
+     "texte": "Échange d'abord en d5, et ensuite seulement pousse e5. C'est son propre pion qui occupe d5 : son cavalier e7 n'a plus cette case, et ce pion ne bougera pas. Et ta tour peut venir sur la colonne c."
+    },
+    {
+     "fen": "rnbq1rk1/pp2npbp/2p1p1p1/3p4/2PPPB2/2NB1N2/PP3PPP/R2QK2R w KQ - 0 8",
+     "coups_san": [
+      "O-O",
+      "dxe4",
+      "Bxe4"
+     ],
+     "fleches": [
+      [
+       "f1e1",
+       "vert"
+      ]
+     ],
+     "cases": [
+      "e4",
+      "d4"
+     ],
+     "texte": "Autre bonne réponse : ne touche à rien et roque. S'il prend en e4, ta pièce reprend et se retrouve au centre. Le 15 novembre, tu as poussé e5 ici, et son cavalier a fini en d5."
+    }
+   ],
+   "regle": "Il a …Ne7 et joue …d5 : échange en d5, ou roque et garde la tension. Pousse e5 seulement quand son propre pion occupe d5."
+  },
+  {
+   "titre": "Son cavalier attaque ton fou e3, tu réponds h3",
+   "court": "…Ng4 : réponds Bg5",
+   "idee": "En g4, son cavalier veut ton fou e3. C'est ton fou des cases noires, le seul qui peut tenir tête à son fou g7. Si tu joues h3, il prend ton fou et le mal est fait. Mets plutôt ton fou en g5 : son cavalier a sauté pour rien.",
+   "compte": "3 sur 3 : dans les 12 premiers coups, il joue …Ng4 contre ton fou e3, et tu ne joues jamais Bg5 (h3 deux fois, Bh6 une fois).",
+   "preuves": [
+    {
+     "partie": 14,
+     "date": "2026-11-15",
+     "coups": "9.Bh6"
+    },
+    {
+     "partie": 17,
+     "date": "2026-11-25",
+     "coups": "11.h3"
+    },
+    {
+     "partie": 19,
+     "date": "2026-12-15",
+     "coups": "11.h3"
+    }
+   ],
+   "etapes": [
+    {
+     "fen": "r2q1rk1/pb1nppbp/1p1p2p1/2pP4/2P1P1n1/2NBBN2/PP1Q1PPP/R4RK1 w - - 1 11",
+     "coups_san": [
+      "h3",
+      "Nxe3",
+      "fxe3",
+      "Ne5"
+     ],
+     "fleches": [
+      [
+       "e5d3",
+       "rouge"
+      ],
+      [
+       "e5c4",
+       "rouge"
+      ]
+     ],
+     "cases": [
+      "g7",
+      "e3"
+     ],
+     "texte": "Ta partie du 15 décembre. h3 semble chasser le cavalier, mais il prend ton fou. Il n'y a plus personne pour s'opposer à son fou g7, et son autre cavalier s'installe en e5, soutenu par ce fou."
+    },
+    {
+     "fen": "r2q1rk1/pb1nppbp/1p1p2p1/2pP4/2P1P1n1/2NBBN2/PP1Q1PPP/R4RK1 w - - 1 11",
+     "coups_san": [
+      "Bg5",
+      "h6",
+      "Bh4"
+     ],
+     "fleches": [
+      [
+       "h2h3",
+       "vert"
+      ]
+     ],
+     "cases": [
+      "g4",
+      "h4"
+     ],
+     "texte": "Bg5 d'abord. S'il joue …h6, recule en h4 : ton fou est sauvé et vise e7. Maintenant h3 est une vraie menace, et c'est lui qui a perdu du temps avec son cavalier."
+    },
+    {
+     "fen": "r2q1rk1/pbpn1pbp/1p1p2p1/3Pp3/2P1P1n1/2NBBN2/PP1Q1PPP/R4RK1 w - - 7 11",
+     "coups_san": [
+      "Bg5",
+      "f6",
+      "Bh4"
+     ],
+     "fleches": [
+      [
+       "h2h3",
+       "vert"
+      ]
+     ],
+     "cases": [
+      "f6",
+      "g7"
+     ],
+     "texte": "25 novembre. Ici il peut chasser ton fou avec …f6. Tant mieux : ce pion bouche la diagonale de son propre fou g7. Tu recules en h4, et h3 arrive ensuite."
+    },
+    {
+     "fen": "rn1q1rk1/pbp1ppbp/1p1p2p1/8/2PPP1n1/2NBBN2/PP1Q1PPP/R3K2R w KQ - 6 9",
+     "coups_san": [
+      "Bh6",
+      "Nxh6"
+     ],
+     "fleches": [
+      [
+       "g7h6",
+       "orange"
+      ]
+     ],
+     "cases": [
+      "h6"
+     ],
+     "texte": "15 novembre. Tu avais senti qu'il fallait bouger le fou, mais pas en h6 : son cavalier g4 surveille aussi cette case, et son fou g7 garde le cavalier. En g5, ton fou n'était attaqué par rien."
+    }
+   ],
+   "regle": "Son cavalier va en g4 contre ton fou e3 : Bg5. S'il le chasse avec …h6 ou …f6, recule en h4. Joue h3 après, pas avant."
+  }
+ ],
+ "bien": [
+  "Au 8e coup, ta position est meilleure que la sienne dans 18 parties sur 22. L'ouverture te réussit : ce sont ces deux moments qui coûtent.",
+  "L'autre partie du 15 octobre : tu attends le 13e coup pour pousser e5, pièces sorties, contre un roi resté au centre. Gagnée."
+ ]
+}

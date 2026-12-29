@@ -2,10 +2,8 @@
 import { Chess, tryMove, uciToObj } from '../core/chess';
 import { buildFault, type Fault } from '../core/analysis';
 import { CLASS, NOTABLE, commentMove, ecoName, evalText, reviewGame, type ReviewClass } from '../core/review';
-import { byDay } from '../core/stats';
 import type { Game } from '../core/types';
 import { Board } from '../ui/board';
-import { VS_LAST } from '../core/versus';
 import { bindPlayerCard, playerCardHtml } from './player';
 import { loopUrl } from './loop';
 import { advantageChart, bindChart, eloChart, setAdvantageCursor } from '../ui/charts';
@@ -20,6 +18,7 @@ import { explorerSlot } from './explorer';
 import { tight } from '../ui/coach';
 import { arenaUrl, troubleIn } from './arena';
 import { here } from './nav';
+import { eloBefore, openingsTable } from './lecons';
 
 const chev = icon('chev', 'chev');
 const RES: Record<string, string> = { W: 'Victoire', D: 'Nulle', L: 'Défaite' };
@@ -52,16 +51,12 @@ function bindPull(root: HTMLElement) {
 }
 /** Tes rapides analysées, de la plus ancienne à la plus récente. */
 const rapids = () => store.games.filter(g => !store.state.ignored[g.id] && g.tc === 'rapid' && g.wp?.length).sort((a, b) => a.t - b.t);
-/** Progrès : la carte joueur (app/player.ts), ton Elo, tes victoires et tes jours de jeu, puis toutes tes parties. */
+/** Progrès : ton Elo, tes ouvertures (app/lecons.ts : ce qu'elles rapportent, ce que tu n'y comprends pas encore), la carte joueur (app/player.ts), puis toutes tes parties. */
 function progressHtml(): string {
-  const G = rapids(), all = store.games.filter(g => g.tc === 'rapid' && g.myElo).sort((a, b) => a.t - b.t), now = G.slice(-VS_LAST);
-  const pts = all.map(g => ({ t: g.t, e: g.myElo! })), d = pts.length ? pts[pts.length - 1].e - pts[0].e : 0;
+  const G = rapids(), all = store.games.filter(g => g.tc === 'rapid' && g.myElo).sort((a, b) => a.t - b.t);
+  const pts = [...eloBefore(all[0]?.t ?? Infinity), ...all.map(g => ({ t: g.t, e: g.myElo! }))], d = pts.length ? pts[pts.length - 1].e - pts[0].e : 0;
   const elo = pts.length >= 3 ? `<section class="surf card padded tile"><div class="elohead"><div><span class="tl">Elo en rapide</span><b>${pts[pts.length - 1].e}</b></div><span class="res ${d >= 0 ? 'res-W' : 'res-L'}">${d >= 0 ? '+' : '−'}${Math.abs(d)}</span></div>${eloChart(pts)}</section>` : '';
-  const part = (l: Game[], r: string) => l.filter(g => g.res === r).length, line = (t: string, l: Game[]) => { const w = part(l, 'W'), n = part(l, 'D'), x = part(l, 'L'); return l.length ? `<div class="wl"><span>${t}</span><div class="wdl-bar" role="img" aria-label="${w} gagnées, ${n} nulles, ${x} perdues">${[['w', w], ['d', n], ['l', x]].map(([k, v]) => v ? `<i class="${k}" style="flex:${v}"></i>` : '').join('')}</div><b>${Math.round(100 * w / l.length)} %</b></div>` : ''; };
-  const D = byDay(store.games.filter(g => !store.state.ignored[g.id]), 28), top = Math.max(1, ...D.map(x => x.n)), played = D.filter(x => x.n).length;
-  const tiles = [now.length >= 10 ? `<section class="surf card tile t2"><span class="tl">Victoires</span><div class="wls">${line('Total', now)}${line('Blancs', now.filter(g => g.color === 'w'))}${line('Noirs', now.filter(g => g.color === 'b'))}</div></section>` : '',
-    played ? `<section class="surf card tile t2"><span class="tl">4 semaines</span><div class="heat" role="img" aria-label="Parties par jour sur 28 jours, jusqu'à ${top} en une journée">${D.map((x, i) => `<i style="--i:${i}${x.n ? `;--v:${Math.max(0.25, x.n / top).toFixed(2)}` : ''}"></i>`).join('')}</div><small>${plural(played, 'jour joué', 'jours joués')}</small></section>` : ''].filter(Boolean);
-  return `${playerCardHtml(G)}<div class="tiles">${elo}${tiles.length === 1 ? tiles[0].replace('tile t2', 'tile t2 wide') : tiles.join('')}</div>
+  return `${elo ? `<div class="tiles">${elo}</div>` : ''}<section class="bil" id="bil"></section>${playerCardHtml(G)}
     <div class="surf card list"><a class="rowi" href="#/progres?v=parties"><span class="ico">${icon('restart')}</span><span class="body"><b>Toutes tes parties</b><small>${plural(store.games.length, 'partie')}</small></span>${icon('chev', 'chev')}</a></div>`;
 }
 /** Le nom de l'ouverture d'une partie : celui de ton cours quand elle en suit un (le même partout dans l'app), sinon celui de chess.com. */
@@ -78,8 +73,8 @@ export function viewGames(root: HTMLElement, tab?: PTab) {
   const periods: (readonly [number, string])[] = [...PERIODS.filter(([d]) => ageDays > d), [0, 'Tout']];
   if (!periods.some(([d]) => d === period)) period = 0;
   if (cadence !== 'all' && !tcs.includes(cadence)) cadence = 'all';
-  if (ptab === 'bilan') { root.innerHTML = `${progHead()}${progressHtml()}`; bindPull(root); bindPlayerCard(root, rapids()); root.querySelectorAll<HTMLElement>('.chart.elo').forEach(el => bindChart(el));
-    drawIn(root, `progres:${store.games.length}`, '.vs-fig, .chart.elo, .wls, .heat, .elohead b', el => { if (el.matches('.elohead b')) countUp(el, Math.max(0, +el.textContent! - 60), +el.textContent!, 1100); }); return; }
+  if (ptab === 'bilan') { root.innerHTML = `${progHead()}${progressHtml()}`; openingsTable($('#bil', root)); bindPull(root); bindPlayerCard(root, rapids()); root.querySelectorAll<HTMLElement>('.chart.elo').forEach(el => bindChart(el));
+    drawIn(root, `progres:${store.games.length}`, '.vs-fig, .chart.elo, .elohead b', el => { if (el.matches('.elohead b')) countUp(el, Math.max(0, +el.textContent! - 60), +el.textContent!, 1100); }); return; }
   const list = inScope();
   const pickOne = (name: string, label: string, opts: readonly (readonly [string | number, string])[], cur: string | number) => `<label class="pickl"><span class="sr">${label}</span><select data-${name}>${opts.map(([v, l]) => `<option value="${v}"${v === cur ? ' selected' : ''}>${l}</option>`).join('')}</select>${icon('chev')}</label>`;
   const filters = `<div class="frow1">${periods.length > 1 ? pickOne('period', 'Période', periods.map(([v, l]) => [v, v ? l : 'Toute la période'] as const), period) : ''}${tcs.length > 1 ? pickOne('tc', 'Cadence', [['all', 'Toutes cadences'], ...tcs.map(x => [x, TC[x]] as const)], cadence) : ''}</div>`;

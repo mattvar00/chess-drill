@@ -1,0 +1,185 @@
+{
+ "titre": "Ton pion f part trop tôt",
+ "incomprehensions": [
+  {
+   "court": "Tu pousses f4, et tu perds",
+   "titre": "Tu pousses ton pion f, et la partie t'échappe",
+   "idee": "Avec les Blancs, tu pousses f4 dans une partie sur huit. Juste avant, tu es bien : 54 % de chances. À la fin, tu ne marques que 32 % des points. Quand tes adversaires poussent leur pion f, eux ne perdent rien.",
+   "compte": "66 sur 540",
+   "preuves": [
+    {
+     "partie": 338,
+     "date": "2026-11-28",
+     "coups": "15.f4"
+    },
+    {
+     "partie": 361,
+     "date": "2026-12-04",
+     "coups": "18.f4"
+    },
+    {
+     "partie": 429,
+     "date": "2026-12-15",
+     "coups": "14.f4"
+    },
+    {
+     "partie": 442,
+     "date": "2026-12-20",
+     "coups": "17.f4"
+    },
+    {
+     "partie": 486,
+     "date": "2026-12-23",
+     "coups": "17.f4"
+    },
+    {
+     "partie": 495,
+     "date": "2026-12-24",
+     "coups": "12.f4"
+    }
+   ],
+   "etapes": [
+    {
+     "fen": "r2q1rk1/p4pbp/1p1p1np1/2pPn3/2P5/1QN1B3/PP2BPPP/R4RK1 w - - 0 14",
+     "coups_san": [
+      "f4",
+      "Neg4",
+      "Bd2",
+      "Re8",
+      "h3",
+      "Ne3"
+     ],
+     "fleches": [
+      [
+       "e3f1",
+       "rouge"
+      ]
+     ],
+     "cases": [
+      "e3"
+     ],
+     "texte": "Ta partie du 15 décembre. f4 chasse son cavalier e5, mais il a une belle route : g4, puis e3. Ton pion f gardait cette case, et il vient de partir."
+    },
+    {
+     "fen": "r2q1rk1/p4pbp/1p1p1np1/2pPn3/2P5/1QN1B3/PP2BPPP/R4RK1 w - - 0 14",
+     "coups_san": [
+      "Bd2"
+     ],
+     "fleches": [
+      [
+       "f2f4",
+       "vert"
+      ]
+     ],
+     "cases": [
+      "e3"
+     ],
+     "texte": "Bd2 d'abord. Ton fou quitte e3 avant qu'on l'attaque, et ton pion f2 garde encore cette case. f4 viendra quand son cavalier n'aura plus où sauter."
+    },
+    {
+     "fen": "r2qk2r/ppp2ppp/5n2/4n3/2P5/N2pPP2/PP1Q1P1P/R3KB1R w KQkq - 2 12",
+     "coups_san": [
+      "f4",
+      "Nf3+"
+     ],
+     "fleches": [
+      [
+       "f3e1",
+       "rouge"
+      ],
+      [
+       "f3d2",
+       "rouge"
+      ]
+     ],
+     "cases": [
+      "f3"
+     ],
+     "texte": "Ta partie du 24 décembre. Ton pion occupait f3 et barrait la route à son cavalier. Tu l'avances : le cavalier saute en f3, échec, et il prend ta dame."
+    },
+    {
+     "fen": "r2qk2r/ppp2ppp/5n2/4n3/2P5/N2pPP2/PP1Q1P1P/R3KB1R w KQkq - 2 12",
+     "coups_san": [
+      "Bg2",
+      "Qd7",
+      "f4"
+     ],
+     "fleches": [
+      [
+       "f4e5",
+       "vert"
+      ]
+     ],
+     "cases": [
+      "f3"
+     ],
+     "texte": "Un coup de préparation change tout. Bg2 garde f3. Quand tu pousses f4 ensuite, son cavalier n'a plus cet échec : il doit reculer."
+    },
+    {
+     "fen": "3rr1k1/1b1nq1bp/pp1p2p1/2pPpp2/2P5/1P2P1N1/PB2BPPP/R2Q1RK1 w - - 2 18",
+     "coups_san": [
+      "f4",
+      "exf4",
+      "Nxf5",
+      "gxf5",
+      "Bxg7",
+      "Qxe3+"
+     ],
+     "fleches": [
+      [
+       "e3g1",
+       "rouge"
+      ],
+      [
+       "e3e2",
+       "rouge"
+      ]
+     ],
+     "cases": [
+      "e3"
+     ],
+     "texte": "Ta partie du 4 décembre. Tu pousses f4 pour ouvrir le jeu. Les échanges font disparaître ce qui protégeait e3 : sa dame y entre avec échec, et ton fou e2 est attaqué aussi."
+    },
+    {
+     "fen": "3rr1k1/1b1nq1bp/pp1p2p1/2pPpp2/2P5/1P2P1N1/PB2BPPP/R2Q1RK1 w - - 2 18",
+     "coups_san": [
+      "f3"
+     ],
+     "fleches": [
+      [
+       "f3e4",
+       "vert"
+      ],
+      [
+       "f3g4",
+       "vert"
+      ]
+     ],
+     "cases": [
+      "e4"
+     ],
+     "texte": "f3 suffit. Ton pion reste près de ton roi, et il prend les cases e4 et g4 à ses pièces. C'est lui qui a poussé son pion f : laisse-le s'ouvrir."
+    },
+    {
+     "fen": "r1bq1rk1/pp4b1/2p1p2p/3p4/2P3Q1/2NBP3/PP3PPK/R4R2 w - - 2 17",
+     "coups_san": [
+      "f4"
+     ],
+     "fleches": [
+      [
+       "g4h5",
+       "orange"
+      ]
+     ],
+     "cases": [
+      "f4"
+     ],
+     "texte": "Quand f4 est bon : ta partie du 20 décembre. Il n'a plus de cavalier pour sauter en e3 ou en g4, et ta dame est déjà devant son roi. Là, c'est le meilleur coup.",
+     "question": false
+    }
+   ],
+   "regle": "Avant f4, regarde e3, f3 et g4 : si un cavalier ou une dame peut y entrer, fais d'abord un coup de préparation."
+  }
+ ],
+ "bien": []
+}

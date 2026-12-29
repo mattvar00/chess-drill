@@ -1,0 +1,453 @@
+{
+ "titre": "Marshall : garde e4, et pousse e5 au bon moment",
+ "resume": "Tu marques 25 points sur 41 : tu as tout le centre et ça se voit. Ce qui te freine, c'est la façon de t'en servir : garder e4 contre …Bb4, attendre pour e5, et penser à d5 contre …Nc6.",
+ "incomprehensions": [
+  {
+   "titre": "…Bb4 cloue ton cavalier c3 : joue Bd3",
+   "court": "…Bb4 : Bd3 pour garder e4",
+   "idee": "Tant que ton cavalier c3 est libre, il garde e4. Dès que …Bb4 le cloue, ce gardien ne compte plus. Bd3 le remplace par une pièce que rien ne cloue, prépare ton roque et vise déjà h7. Tu joues toujours autre chose.",
+   "compte": "7 sur 7 : …Bb4 arrive avant le 9e coup, ton pion est en e4 et ton fou encore en f1. Tu n'as jamais répondu Bd3. 6 fois, ça te coûte. Tu marques quand même 5,5 points sur 7.",
+   "preuves": [
+    {
+     "partie": 9,
+     "date": "2026-10-18",
+     "coups": "7.Bg5"
+    },
+    {
+     "partie": 11,
+     "date": "2026-10-23",
+     "coups": "8.e5"
+    },
+    {
+     "partie": 23,
+     "date": "2026-11-25",
+     "coups": "7.e5"
+    },
+    {
+     "partie": 24,
+     "date": "2026-11-25",
+     "coups": "7.Qc2"
+    },
+    {
+     "partie": 28,
+     "date": "2026-12-08",
+     "coups": "7.Be3"
+    },
+    {
+     "partie": 35,
+     "date": "2026-12-21",
+     "coups": "7.Bg5"
+    },
+    {
+     "partie": 37,
+     "date": "2026-12-23",
+     "coups": "7.Bd2"
+    }
+   ],
+   "etapes": [
+    {
+     "fen": "rnbqk2r/ppp2ppp/4pn2/8/1b1PP3/2N2N2/PP3PPP/R1BQKB1R w KQkq - 2 7",
+     "coups_san": [
+      "Bg5",
+      "h6",
+      "Bh4",
+      "g5"
+     ],
+     "fleches": [
+      [
+       "f6e4",
+       "rouge"
+      ]
+     ],
+     "cases": [
+      "e4",
+      "c3"
+     ],
+     "texte": "Partie du 18 octobre. Bg5 cloue son cavalier f6, mais ne garde pas e4. Avec …h6 et …g5, il enlève le clouage. Si ton fou recule en g3, son cavalier prend e4."
+    },
+    {
+     "fen": "rnbqk2r/ppp2ppp/1n2p3/8/1b1PP3/2N2N2/PP3PPP/R1BQKB1R w KQkq - 2 7",
+     "coups_san": [
+      "Bd2",
+      "O-O",
+      "Bd3",
+      "Nc6",
+      "O-O",
+      "Nxd4"
+     ],
+     "fleches": [
+      [
+       "d4f3",
+       "rouge"
+      ]
+     ],
+     "cases": [
+      "d4",
+      "d2"
+     ],
+     "texte": "Partie du 23 décembre. Bd2 décloue ton cavalier, mais ce fou se met entre ta dame et d4. Tu as joué Bd3 et roqué, et …Nc6 suivi de …Nxd4 a gagné un pion."
+    },
+    {
+     "fen": "rnbqk2r/ppp2ppp/4pn2/8/1b1PP3/2N2N2/PP3PPP/R1BQKB1R w KQkq - 2 7",
+     "coups_san": [
+      "Bd3",
+      "O-O",
+      "e5"
+     ],
+     "fleches": [
+      [
+       "e5f6",
+       "vert"
+      ],
+      [
+       "d3h7",
+       "vert"
+      ]
+     ],
+     "cases": [
+      "h7",
+      "e4"
+     ],
+     "texte": "Joue Bd3. e4 est gardé, et ton fou regarde h7. S'il roque tout de suite, e5 chasse le cavalier f6, qui défendait h7. Ton centre devient une attaque."
+    },
+    {
+     "fen": "rnbq1rk1/ppp2ppp/4p3/3nP3/1b1P4/2NB1N2/PP3PPP/R1BQK2R w KQ - 1 9",
+     "coups_san": [
+      "Bxh7+",
+      "Kxh7",
+      "Ng5+",
+      "Kg8",
+      "Qh5"
+     ],
+     "fleches": [
+      [
+       "h5h7",
+       "vert"
+      ]
+     ],
+     "cases": [
+      "h7"
+     ],
+     "texte": "La suite de ton cours. Son cavalier est parti en d5, h7 n'a plus que le roi. Tu donnes ton fou, puis cavalier et dame arrivent : Qh7 est un mat s'il ne fait rien."
+    },
+    {
+     "fen": "rnbqk2r/ppp2ppp/1n2p3/8/1b1PP3/2N2N2/PP3PPP/R1BQKB1R w KQkq - 2 7",
+     "coups_san": [
+      "Bd3",
+      "Bxc3+",
+      "bxc3"
+     ],
+     "fleches": [
+      [
+       "c1a3",
+       "vert"
+      ]
+     ],
+     "cases": [
+      "d4",
+      "a3"
+     ],
+     "texte": "Même coup contre …Nb6, que tu as eu quatre fois. S'il prend en c3, reprends du pion b : d4 est mieux soutenu, et ton fou c1 peut venir en a3, sur la diagonale où son roi veut roquer.",
+     "question": false
+    }
+   ],
+   "regle": "…Bb4 : Bd3 d'abord, puis le roque. Ton fou garde e4, et e5 devient une menace contre h7."
+  },
+  {
+   "titre": "e5 trop tôt : tu donnes la case d5 à son cavalier",
+   "court": "e5 trop tôt donne d5",
+   "idee": "e5 chasse son cavalier, mais tu n'as plus de pion c ni de pion e4 : plus aucun pion ne garde d5. Son cavalier s'y installe, et d4 devient une cible pour …c5. e5 est un coup d'attaque : il lui faut ton fou en d3.",
+   "compte": "7 sur 10 : tu pousses e5 sans fou en d3, avec son cavalier en f6 ou b6, et ça te coûte. Avec le fou en d3, ça ne te coûte que 2 fois sur 6.",
+   "preuves": [
+    {
+     "partie": 1,
+     "date": "2026-10-01",
+     "coups": "11.e5"
+    },
+    {
+     "partie": 3,
+     "date": "2026-10-12",
+     "coups": "9.e5"
+    },
+    {
+     "partie": 11,
+     "date": "2026-10-23",
+     "coups": "8.e5"
+    },
+    {
+     "partie": 21,
+     "date": "2026-11-21",
+     "coups": "6.e5"
+    },
+    {
+     "partie": 23,
+     "date": "2026-11-25",
+     "coups": "7.e5"
+    },
+    {
+     "partie": 25,
+     "date": "2026-11-25",
+     "coups": "6.e5"
+    },
+    {
+     "partie": 28,
+     "date": "2026-12-08",
+     "coups": "11.e5"
+    }
+   ],
+   "etapes": [
+    {
+     "fen": "rnbqk2r/ppp2ppp/1n2p3/8/1b1PP3/2N2N2/PP3PPP/R1BQKB1R w KQkq - 2 7",
+     "coups_san": [
+      "e5",
+      "h6",
+      "Bd2",
+      "Nd5"
+     ],
+     "fleches": [
+      [
+       "c7c5",
+       "orange"
+      ],
+      [
+       "d5c3",
+       "rouge"
+      ]
+     ],
+     "cases": [
+      "d5",
+      "d4"
+     ],
+     "texte": "Partie du 25 novembre. Ton pion e5 n'attaque rien. Son cavalier vient de b6 en d5, et tu n'as plus de pion pour l'en chasser. Ensuite …c5 attaquera d4."
+    },
+    {
+     "fen": "r2q1rk1/pppb1ppp/1nn1p3/1B6/3PP3/2P1BN2/P4PPP/R2Q1RK1 w - - 3 11",
+     "coups_san": [
+      "e5",
+      "Nxe5"
+     ],
+     "fleches": [
+      [
+       "d7b5",
+       "rouge"
+      ]
+     ],
+     "cases": [
+      "e5",
+      "b5"
+     ],
+     "texte": "Partie du 8 décembre, gagnée quand même. Ici e5 perd même un pion : si tu prends le cavalier avec d4, son fou d7 prend ton fou b5. Il ne l'a pas vu. Le bon coup était Bd3 : le fou se met à l'abri et vise h7."
+    },
+    {
+     "fen": "rnbqkb1r/ppp1pp1p/5np1/8/3PP3/2N5/PP3PPP/R1BQKBNR w KQkq - 0 6",
+     "coups_san": [
+      "Nf3",
+      "Bg7",
+      "Be2",
+      "O-O"
+     ],
+     "fleches": [
+      [
+       "e4d5",
+       "vert"
+      ],
+      [
+       "d4e5",
+       "vert"
+      ]
+     ],
+     "cases": [
+      "c5",
+      "d5",
+      "e5",
+      "f5"
+     ],
+     "texte": "La position du 21 novembre, où tu as poussé e5. Laisse tes pions en d4 et e4 : à deux, ils interdisent c5, d5, e5 et f5 à ses pièces. Sors ton cavalier, ton fou, et roque."
+    },
+    {
+     "fen": "rnbqkb1r/ppp2ppp/4pn2/8/3PP3/2N5/PP3PPP/R1BQKBNR w KQkq - 0 6",
+     "coups_san": [
+      "Bd3",
+      "Be7",
+      "Nf3",
+      "O-O"
+     ],
+     "fleches": [
+      [
+       "d3e4",
+       "vert"
+      ],
+      [
+       "e4e5",
+       "orange"
+      ]
+     ],
+     "cases": [
+      "d3",
+      "h7"
+     ],
+     "texte": "L'autre partie du 25 novembre : il a joué …e6 et tu as poussé e5 aussitôt. Bd3 d'abord. Le fou se cache derrière e4, face à h7. Le jour où e5 part, sa diagonale s'ouvre."
+    },
+    {
+     "fen": "rnbq1rk1/pp2bpp1/4pn1p/2p5/3PP3/2NB1N2/PP1B1PPP/R2QK2R w KQ - 0 10",
+     "coups_san": [
+      "e5",
+      "Nd5",
+      "O-O"
+     ],
+     "fleches": [
+      [
+       "d3h7",
+       "vert"
+      ]
+     ],
+     "cases": [
+      "h7",
+      "d5"
+     ],
+     "texte": "Partie du 25 décembre : là, e5 est bien joué. Son cavalier va encore en d5, mais il ne défend plus h7, que ton fou d3 regarde. Tu as eu quelque chose en échange de la case."
+    }
+   ],
+   "regle": "Avant e5, regarde ton fou : s'il n'est pas en d3, attends. Tes pions d4 et e4 sont plus forts côte à côte."
+  },
+  {
+   "titre": "…Nc6 et …Bg4 : pousse d5 tout de suite",
+   "court": "…Nc6 et …Bg4 : pousse d5",
+   "idee": "Il attaque d4 deux fois : le cavalier c6 le vise, le fou g4 cloue ton cavalier qui le garde. Tu réponds Bb5, un clouage qui ne gagne rien. d5 règle tout : le pion quitte la case attaquée et chasse le cavalier.",
+   "compte": "3 sur 3 : contre …Nf6, …Nc6 et …Bg4, tu joues Bb5 au lieu de d5. Tu as gagné les 3 parties, mais tu laisses passer presque un pion à chaque fois.",
+   "preuves": [
+    {
+     "partie": 3,
+     "date": "2026-10-12",
+     "coups": "7.Bb5"
+    },
+    {
+     "partie": 4,
+     "date": "2026-10-15",
+     "coups": "7.Bb5"
+    },
+    {
+     "partie": 31,
+     "date": "2026-12-15",
+     "coups": "7.Bb5"
+    }
+   ],
+   "etapes": [
+    {
+     "fen": "r2qkb1r/ppp1pppp/2n2n2/8/3PP1b1/2N2N2/PP3PPP/R1BQKB1R w KQkq - 5 7",
+     "coups_san": [
+      "Bb5",
+      "Bxf3",
+      "gxf3"
+     ],
+     "fleches": [
+      [
+       "b5c6",
+       "orange"
+      ]
+     ],
+     "cases": [
+      "f3",
+      "d4"
+     ],
+     "texte": "Tes parties des 12 et 15 octobre et du 15 décembre. Bb5 cloue son cavalier, mais il prend en f3 et tes pions f sont doublés. Tu restes un peu mieux, mais l'occasion est passée."
+    },
+    {
+     "fen": "r2qkb1r/ppp1pppp/2n2n2/8/3PP1b1/2N2N2/PP3PPP/R1BQKB1R w KQkq - 5 7",
+     "coups_san": [
+      "d5",
+      "Nb8",
+      "e5",
+      "Nfd7",
+      "Qb3"
+     ],
+     "fleches": [
+      [
+       "b3b7",
+       "vert"
+      ],
+      [
+       "e5e6",
+       "vert"
+      ]
+     ],
+     "cases": [
+      "b7",
+      "e6"
+     ],
+     "texte": "d5 chasse le cavalier : il rentre à la case départ. Cette fois e5 est bon, car d5 est occupé par ton pion. Ta dame vise b7, abandonné par le fou, et e6 va ouvrir son roi."
+    },
+    {
+     "fen": "r2qkb1r/ppp1pppp/2n2n2/8/3PP1b1/2N2N2/PP3PPP/R1BQKB1R w KQkq - 5 7",
+     "coups_san": [
+      "d5",
+      "Ne5",
+      "Nxe5",
+      "Bxd1",
+      "Bb5+"
+     ],
+     "fleches": [
+      [
+       "b5e8",
+       "vert"
+      ]
+     ],
+     "cases": [
+      "e8",
+      "e5"
+     ],
+     "texte": "S'il saute en e5, prends-le, même si ta dame tombe. Bb5+ arrive avec échec, et il doit rendre la dame. C'est la ligne de ton cours : tu ressors avec une pièce de plus."
+    },
+    {
+     "fen": "r1bqkb1r/ppp1pppp/2n2n2/8/3PP3/2N5/PP3PPP/R1BQKBNR w KQkq - 3 6",
+     "coups_san": [
+      "d5",
+      "Nb8",
+      "e5",
+      "Nfd7",
+      "e6"
+     ],
+     "fleches": [
+      [
+       "e6f7",
+       "vert"
+      ]
+     ],
+     "cases": [
+      "e6",
+      "d7"
+     ],
+     "texte": "Encore plus tôt : dès 5…Nc6, d5 est déjà le meilleur coup. Le cavalier rentre, e5 chasse l'autre, et e6 bloque ses pièces. Les 12 et 15 octobre, tu avais joué Nf3 d'abord."
+    },
+    {
+     "fen": "r1bqkb1r/ppp2ppp/1nn1p3/8/3PP3/2N2N2/PP3PPP/R1BQKB1R w KQkq - 2 7",
+     "coups_san": [
+      "d5",
+      "exd5",
+      "exd5",
+      "Nb4"
+     ],
+     "fleches": [
+      [
+       "b4d5",
+       "rouge"
+      ],
+      [
+       "b6d5",
+       "rouge"
+      ]
+     ],
+     "cases": [
+      "d5"
+     ],
+     "texte": "L'exception : il a déjà joué …e6 (15 novembre). d5 est alors échangé, et ses deux cavaliers attaquent le pion qui reste. Là, développe-toi : Bd3, puis roque."
+    }
+   ],
+   "regle": "…Nc6 sans …e6 : pousse d5, le cavalier n'a pas de bonne case. Avec …e6 déjà joué : Bd3 et roque."
+  }
+ ],
+ "bien": [
+  "Contre 4…Nb4, tu trouves Qa4+ puis d5 (25 et 26 décembre) : c'est le meilleur plan, et celui de ton cours.",
+  "Quand son cavalier revient en f6 au 4e coup, tu marques 10,5 points sur 14."
+ ]
+}

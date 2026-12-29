@@ -1,0 +1,265 @@
+{
+ "titre": "Smith-Morra : le moment de …d5",
+ "resume": "Tu marques 8 points sur 19, sur peu de parties : prends ces deux idées comme des pistes sérieuses. Les deux parlent de d5 : quand y reprendre un pion, et quand y pousser le tien.",
+ "incomprehensions": [
+  {
+   "titre": "Il prend en d5, et ton cavalier reprend trop vite",
+   "court": "…Nxd5 face au fou c4",
+   "idee": "Quand son fou est en c4 et qu'il prend ton pion en d5, tu reprends du cavalier. Mais ce cavalier devient une cible : le fou le vise, sa dame aussi, et f7 est derrière. Occupe-toi d'abord du fou c4, le pion d5 peut attendre.",
+   "compte": "3 sur 3 : son fou est en c4, il joue exd5, tu réponds …Nxd5 à chaque fois. Bilan : 2 défaites, 1 victoire. C'est le 19 décembre que cela coûte le plus.",
+   "preuves": [
+    {
+     "partie": 1,
+     "date": "2026-10-03",
+     "coups": "7...Nxd5"
+    },
+    {
+     "partie": 7,
+     "date": "2026-11-18",
+     "coups": "6...Nxd5"
+    },
+    {
+     "partie": 17,
+     "date": "2026-12-19",
+     "coups": "8...Nxd5"
+    }
+   ],
+   "etapes": [
+    {
+     "fen": "r1bqkb1r/pp3ppp/2n2n2/3Pp1N1/2Bp4/2P5/PP3PPP/RNBQK2R b KQkq - 0 7",
+     "coups_san": [],
+     "fleches": [
+      [
+       "c4d5",
+       "orange"
+      ],
+      [
+       "g5f7",
+       "rouge"
+      ]
+     ],
+     "cases": [
+      "d5",
+      "f7"
+     ],
+     "texte": "Ta position du 3 octobre. Son pion d5 attaque ton cavalier c6, et son cavalier g5 vise f7. Derrière le pion d5, son fou c4 attend : si cette case se vide, il attaque f7 lui aussi."
+    },
+    {
+     "fen": "r1bqkb1r/pp3ppp/2n2n2/3Pp1N1/2Bp4/2P5/PP3PPP/RNBQK2R b KQkq - 0 7",
+     "coups_san": [
+      "Nxd5",
+      "Qh5",
+      "g6",
+      "Qf3"
+     ],
+     "fleches": [
+      [
+       "f3f7",
+       "rouge"
+      ],
+      [
+       "f3d5",
+       "rouge"
+      ]
+     ],
+     "cases": [
+      "d5",
+      "f7"
+     ],
+     "texte": "Tu as repris du cavalier. Sa dame est passée par h5, puis f3 : elle attaque d5 et menace mat en f7. Tu pouvais encore tenir, mais trois coups plus tard tu perds une pièce en d5."
+    },
+    {
+     "fen": "r1bqkb1r/pp3ppp/2n2n2/3Pp1N1/2Bp4/2P5/PP3PPP/RNBQK2R b KQkq - 0 7",
+     "coups_san": [
+      "Na5",
+      "Bb5+",
+      "Bd7",
+      "Qa4",
+      "Be7"
+     ],
+     "fleches": [
+      [
+       "d7b5",
+       "vert"
+      ]
+     ],
+     "cases": [
+      "a5",
+      "b5"
+     ],
+     "texte": "Ton cours donne …Na5. Ton cavalier quitte c6 et attaque le fou c4, qui doit quitter la diagonale de f7. Puis tu développes : …Bd7, …Be7, et le roque."
+    },
+    {
+     "fen": "r1bqkb1r/pp3ppp/2n2n2/3P2N1/2Bp4/8/PP3PPP/RNBQK2R b KQkq - 0 8",
+     "coups_san": [
+      "Ne5",
+      "Qxd4",
+      "Nxc4",
+      "Qxc4",
+      "Qe7+"
+     ],
+     "fleches": [
+      [
+       "e7b4",
+       "vert"
+      ]
+     ],
+     "cases": [
+      "c4",
+      "e7"
+     ],
+     "texte": "Même idée le 19 décembre, avec la case e5 libre : …Ne5 attaque le fou c4, et tu l'échanges. Puis …Qe7+, et …Qb4+ proposera l'échange des dames. Son attaque est finie."
+    },
+    {
+     "fen": "rnbqkb1r/pp3ppp/5n2/3Pp3/2Bp4/2P2N2/PP3PPP/RNBQK2R b KQkq - 0 6",
+     "coups_san": [
+      "Bd6",
+      "cxd4",
+      "e4"
+     ],
+     "fleches": [
+      [
+       "e4f3",
+       "vert"
+      ]
+     ],
+     "cases": [
+      "e4",
+      "d6"
+     ],
+     "texte": "Le 18 novembre, ton cavalier b8 n'était pas sorti. Laisse le pion d5 : …Bd6 garde e5, puis …e4 chasse son cavalier f3. …Nxd5 lui donnait le pion e5."
+    }
+   ],
+   "regle": "Fou en c4 et pion en d5 : ne reprends pas tout de suite du cavalier. Attaque d'abord le fou avec …Na5 ou …Ne5, ensuite tu t'occupes de d5."
+  },
+  {
+   "titre": "Sa dame est en e3, et tu ne joues pas …d5",
+   "court": "Dame en e3 : il manque …d5",
+   "idee": "Après 3.Qxd4 Nc6 4.Qe3, sa dame est exposée et gêne son fou c1. …d5 ouvre le centre pendant que son roi y est encore. S'il échange en d5, ton cavalier arrive sur cette case et attaque e3. Avec …a6 ou …b6, il a le temps de roquer.",
+   "compte": "2 sur 4 : sa dame va en e3 dans 4 parties. Dans 2, …d5 était le meilleur coup dès le 6e, et tu l'as laissé passer au moins 5 fois au total.",
+   "preuves": [
+    {
+     "partie": 15,
+     "date": "2026-12-15",
+     "coups": "6...a6 7...Be7 8...Nd4"
+    },
+    {
+     "partie": 16,
+     "date": "2026-12-15",
+     "coups": "6...b6 8...Bc5"
+    }
+   ],
+   "etapes": [
+    {
+     "fen": "r1bqkb1r/pp1p1ppp/2n2n2/4p3/4P3/2N1Q3/PPPB1PPP/R3KBNR b KQkq - 3 6",
+     "coups_san": [
+      "b6",
+      "h3",
+      "Bb7",
+      "Bd3",
+      "Bc5",
+      "Qg3"
+     ],
+     "fleches": [
+      [
+       "g3g7",
+       "rouge"
+      ],
+      [
+       "g3e5",
+       "rouge"
+      ]
+     ],
+     "cases": [
+      "g7",
+      "e5"
+     ],
+     "texte": "Ta partie du 15 décembre, perdue. …b6 et …Bb7 sont lents. Quand ton fou attaque enfin sa dame, elle va en g3 : elle y attaque g7 et e5 à la fois."
+    },
+    {
+     "fen": "r1bqkb1r/pp1p1ppp/2n2n2/4p3/4P3/2N1Q3/PPPB1PPP/R3KBNR b KQkq - 3 6",
+     "coups_san": [
+      "d5",
+      "exd5",
+      "Nxd5"
+     ],
+     "fleches": [
+      [
+       "d5e3",
+       "vert"
+      ]
+     ],
+     "cases": [
+      "d5",
+      "e3"
+     ],
+     "texte": "Même position, le bon coup : …d5. S'il prend, ton cavalier reprend et attaque sa dame. Il doit s'occuper d'elle, alors que son roi est toujours au centre."
+    },
+    {
+     "fen": "r1bqk2r/1p1pbppp/p1n2n2/4p3/4P1P1/2N1Q2P/PPPB1P2/R3KBNR b KQkq - 0 8",
+     "coups_san": [
+      "d5",
+      "exd5",
+      "Nxd5"
+     ],
+     "fleches": [
+      [
+       "d5e3",
+       "vert"
+      ]
+     ],
+     "cases": [
+      "d5",
+      "e3"
+     ],
+     "texte": "Ton autre partie du 15 décembre. Deux coups plus tard, …d5 était encore plus fort, car il a dépensé h3 et g4. Tu as joué …Nd4, puis …d5 un coup après, et tu as gagné."
+    },
+    {
+     "fen": "r1bqkbnr/pp1ppppp/2n5/8/4P3/4Q3/PPP2PPP/RNB1KBNR b KQkq - 2 4",
+     "coups_san": [
+      "Nf6",
+      "Nf3",
+      "d5",
+      "exd5",
+      "Nxd5"
+     ],
+     "fleches": [
+      [
+       "d5e3",
+       "vert"
+      ]
+     ],
+     "cases": [
+      "d5",
+      "e3"
+     ],
+     "texte": "Le plus simple est de commencer par …Nf6, comme ton cours. Contre Nf3, …d5 part tout de suite, et ton cavalier attaque encore sa dame. Contre Nc3, ton cours joue …e6 avant …d5."
+    },
+    {
+     "fen": "r1bq1rk1/pp1pbppp/2n2n2/8/4PQ2/2P2N1P/PP4P1/RNB1KB1R b KQ - 2 9",
+     "coups_san": [
+      "d5",
+      "e5",
+      "Nh5"
+     ],
+     "fleches": [
+      [
+       "h5f4",
+       "vert"
+      ]
+     ],
+     "cases": [
+      "d5",
+      "f4"
+     ],
+     "texte": "Tu connais l'idée : le 15 novembre, …d5 au 9e coup, et tu gagnes. S'il pousse e5, ton cavalier va en h5 et attaque sa dame f4."
+    }
+   ],
+   "regle": "Sa dame va en e3 : joue …Nf6 et prépare …d5 tout de suite. Si ton cavalier peut reprendre en d5, il attaque sa dame."
+  }
+ ],
+ "bien": [
+  "Quand il pousse e5 contre ton cavalier f6 et que tu réponds …d5, ça marche : 15 et 24 novembre, très bonne position les deux fois.",
+  "Contre c3, tu joues …e5 dans 13 parties sur 14 : c'est la réponse de ton cours."
+ ]
+}
