@@ -1,0 +1,23 @@
+{
+"Alapin|1":[[{"si":"Pe5 nf6 nc6 Pc3","n":[3,6],"bad":"Ng4","good":"Nd5"}],[{"si":"nd5 Nc3 !Bc4 !Pc4","n":[4,12],"bad":"Nb6","d":"ok"}],[{"si":"nc6 Pd4 Pe4 pe7 pd7 !P@c !p@c","n":[4,4],"bad":"e6","good":"d5"}]],
+"Albin|0":[[{"si":"pd4 Pe5 Nf3 Pe2 nc6 bg4|!Pa3","n":[5,8],"bad":"e3","d":"ok"}],[{"si":"pd4 Pe5 Nf3 nc6 Bc1","n":[5,10],"bad":"Bg5","d":"ok"}]],
+"Benoni et Benko|0":[[{"si":"pc5 pd6 Pd5 !pe7 !pe6 !Pc4 !Nf3 Bc1","n":[5,8],"bad":"Bg5","good":"Nf3"}],[{"si":"Pd5 pc5 pa6 !Pc4 !P@c Pa2 pb7|pb5","n":[5,12],"good":"a4","dans":2,"d":"ko"}]],
+"Bowdler|1":[[{"si":"Bb5 Ne5 nc6 !bg4 pd5","n":[4,10],"bad":"Bd7","good":"Qb6"}],[{"si":"Bb5 nc6 pd5 !p@e !Pe4 pa7","n":[5,14],"bad":"a6","d":"ok"}],[{"si":"Bb3|Ba2 pd5 !p@e !Pe4","n":[5,14],"perd":"d5","d":"ok"}]],
+"Englund et Owen|0":[[{"si":"Pe5 pd6 !p@e !Pc4 Nf3","n":[3,6],"bad":"Nc3 e4","good":"Bg5 Bf4 exd6"}],[{"si":"bb7 bb4 Pe4 pb6","n":[4,10],"perd":"e4","d":"ok"}]],
+"Est-Indienne|0":[[{"si":"Pc4 Pd4 Pe4 nc6 pg6 !pe5 !pe6","n":[5,9],"good":"d5","dans":1,"d":"ko"}],[{"si":"nd7 re8 nf6 Pd4 Pe4 !pe5 !pc5 bg7","n":[7,12],"good":"e5","dans":1,"d":"ko"}]],
+"Fermée|1":[[{"si":"Bg5 Nc3 nf6 pd5","n":[5,13],"tout":1,"d":"ok"}],[{"si":"Pc4 Pe4 pc5","n":[2,10],"bad":"d5","good":"e5 g6"}]],
+"Gambit Dame accepté|0":[[{"si":"bg4 Bc4 pf7 !pe6","n":[4,8],"good":"Qb3","dans":1,"d":"ko"}],[{"si":"pc4 pb5|bb5","n":[4,10],"bad":"b3","d":"ok"}]],
+"Gambit Dame refusé|0":[[{"si":"pd5 nf6 Pd4 Pe3 Bd3 !P@c","n":[8,14],"bad":"e4","d":"ok"}],[{"si":"pa6 pd5 Pc4 Pd4 be7 pb7 !Bc1","n":[5,10],"good":"c5","dans":2,"d":"ko"}],[{"si":"Pd4 !Pc3 Nf3","n":[5,14],"bad":"Ne5","cout":1}]],
+"Grand Prix|1":[[{"si":"Pf4 Pe4 ng8 pd7","n":[2,7],"good":"d5"},{"si":"Pf4 Pe5 nf6","n":[3,9],"bad":"Nd7","good":"Nd5 Ng4 Nh5"}],[{"si":"Pe5 Pf4 pe6 pd5 nd7 Pd3|Pd4","n":[5,12],"good":"b5 f6","d":"ko"}],[{"si":"nd5 Pe5 Pf4","n":[4,6],"bad":"Nb6","d":"ok"}]],
+"Hollandaise|0":[[{"si":"bc3 pf5","n":[4,10],"bad":"bxc3","good":"Bxc3 Qxc3 Rxc3"},{"si":"bb4 Nc3 pf5","n":[4,10],"d":"ok"}]],
+"Londres|1":[[{"si":"pc7|pc6 bf5|bg6 nb8 Pd4","n":[3,12],"bad":"c5","good":"Nd7 Nbd7"}],[{"si":"Pg4 bf5|bg6|bh7|be6|bh5","n":[4,16],"tout":1,"d":"ok"}],[{"si":"Pc5|Pb4 Pd4 pd5 pc6","n":[5,14],"good":"b6 e5 a5 c5","dans":3,"d":"ko"}]],
+"Marshall|0":[[{"si":"bb4 Pe4 Bf1 Nc3","n":[5,9],"good":"Bd3","dans":1,"d":"ko"}],[{"si":"Pe4 Pd4 !Bd3 nf6|nb6 !P@c","n":[5,12],"bad":"e5","cout":1,"good":"Bd3"}],[{"si":"nc6 pe7 Pe4 Pd4 nf6 !P@c bg4","n":[5,9],"good":"d5","dans":1,"d":"ko"}]],
+"Moderne et Pirc|0":[[{"si":"ne7 pd5 Pc4 Pe4","n":[6,12],"bad":"e5","good":"cxd5 exd5 O-O"}],[{"si":"ng4 Be3","n":[5,12],"good":"Bg5","dans":1,"d":"ko"}]],
+"Nimzo-Indienne|0":[[{"si":"Pd4 Pc4 !bf8","n":[4,14],"bad":"d5","cout":1,"d":"ok"}],[{"si":"Pc3 !bb4 !bf8 Nf3 Pd4","n":[5,12],"good":"Nd2 Nfd2","d":"ko"}]],
+"Rossolimo|1":[[{"si":"pd4 !nc6 !nd4 Pe4 pe7","n":[4,9],"bad":"e5","good":"e6"}],[{"si":"Pe5 pc6 pc5 pf7 !Bb5","n":[4,14],"good":"f6","d":"ko"}]],
+"Semi-Slave|1":[[{"si":"Bg5 pd5 Pc4 Pe2 pc6 pe7 nf6","n":[3,5],"bad":"e6 h6","good":"dxc4 Ne4"}],[{"si":"pa6 pb5 pc6 bb7 Pd4 nd7","n":[8,14],"good":"c5","dans":2,"d":"ko"}]],
+"Slave|0":[[{"si":"pc6 pe6 Pc4 Pd4 pd5 ng8 !bb4 Bc1 Nc3 Pe2","n":[4,6],"bad":"e3","good":"e4 Bf4"}],[{"si":"pd5 nf6 Pe3 Pd4 Bd3 !P@c","n":[8,15],"bad":"e4","d":"ok"}],[{"si":"pc4 pc6 Nc3 Nf3 Bc1 Pe2 pb7","n":[4,6],"bad":"e4","good":"a4 e3"}]],
+"Smith-Morra|1":[[{"si":"Pd5 Bc4 nf6","n":[5,9],"bad":"Nxd5","d":"ok"}],[{"si":"Qe3 Pe4 pd7|pd6","n":[4,10],"good":"d5","d":"ko"}]],
+"Sveshnikov|1":[[{"si":"Bg5|Bh4 nf6 Bc4|Bb3 pd7|pd6 !pe6","n":[7,16],"bad":"d5","good":"h6 g5"}],[{"si":"Pa3 bb4","n":[5,12],"bad":"Ba5","d":"ok"}],[{"si":"Pd5 pe5 pd6 !P@e pf7 Bf1|Be2|Bd3","n":[8,15],"good":"f5","d":"ko"}]],
+"Ton pion f|0":[[{"si":"Pf2|Pf3","n":[8,26],"bad":"f4","cout":1}]]
+}

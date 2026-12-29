@@ -1,0 +1,28 @@
+{
+ "0.0": {
+  "2": "Il prend le centre, tu l’attaques de côté avec …c5.",
+  "5": "Au lieu d’ouvrir le centre, il envoie son fou sur ton cavalier.",
+  "8": "Tu sautes en d4, il échange : ton pion se retrouve en d4.",
+  "10": "Il roque. Tu pars à la chasse au fou avec …a6.",
+  "13": "…b5 le repousse encore. Il s’arrête en b3, sur une belle diagonale."
+ },
+ "0.1": {
+  "9": "Cette fois, il ne roque pas : c3 attaque ton pion d4.",
+  "11": "Tu le soutiens avec …e5. Il prend quand même."
+ },
+ "1.0": {
+  "2": "Même début : ton pion c contre son pion e.",
+  "6": "Même fou en b5. Cette fois, tu réponds …e6.",
+  "8": "Il prend en c6 : tes pions c sont doublés, mais tu as les deux fous.",
+  "11": "Tu ouvres g7 à ton fou. Il pousse aussitôt en e5."
+ },
+ "1.2": {
+  "11": "Ici, tu pousses …d5. Il n’échange pas, il avance en e5.",
+  "14": "Ton cavalier passe par e7 pour venir en g6.",
+  "17": "Vos dames sortent toutes les deux. Son pion e5 tient toujours. À toi."
+ },
+ "1.3": {
+  "10": "Ton cours prend un autre chemin : ton cavalier sort d’abord.",
+  "13": "Il arrive en g6. Son pion avance quand même en e5."
+ }
+}

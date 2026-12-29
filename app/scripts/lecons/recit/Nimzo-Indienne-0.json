@@ -1,0 +1,37 @@
+{
+ "0.0": {
+  "4": "Avec …e6, il ouvre la route à son fou f8.",
+  "6": "Ton cavalier prépare e4. Son fou vient le clouer aussitôt.",
+  "8": "Tu continues à sortir tes pièces. Il fait une place à son autre fou.",
+  "10": "Ta dame regarde e4, et son fou b7 aussi. À toi."
+ },
+ "0.1": {
+  "7": "Il donne échec en b4. Ton cavalier s’interpose, et le voilà cloué.",
+  "13": "Ton fou est sorti en g5, et deux pions l’ont chassé jusqu’en g3.",
+  "16": "Son cavalier s’installe en e4, et son fou b7 le soutient. À toi."
+ },
+ "0.3": {
+  "9": "Cette fois ton fou se glisse en d2 : ton cavalier n’est plus cloué.",
+  "18": "Tu as roqué. Lui laisse son roi au centre et lance un cavalier en g4.",
+  "24": "Il échange son fou en c3, puis son autre cavalier arrive en f6. À toi."
+ },
+ "0.4": {
+  "6": "Pas d’échec cette fois : il attaque d4 avec un pion. À toi."
+ },
+ "1.0": {
+  "4": "Même début : son fou f8 a la voie libre.",
+  "7": "Il donne échec, et ton cavalier s’interpose en c3.",
+  "9": "Il n’attend pas : il donne son fou pour ton cavalier.",
+  "12": "Ta dame et son fou b7 regardent la même case : e4. À toi."
+ },
+ "1.3": {
+  "8": "Ici il roque d’abord, et laisse son fou en b4.",
+  "15": "Tu réussis à pousser e4 : tes trois pions sont côte à côte.",
+  "18": "Il échange en c3, puis plante un pion en e5, face à ton centre. À toi."
+ },
+ "1.4": {
+  "4": "Il commence par …e6, puis sort son cavalier : même chemin.",
+  "9": "Il prend ton cavalier sans attendre, et ton pion b reprend.",
+  "12": "Son cavalier saute en e4. Ta dame l’attaque, un pion le soutient. À toi."
+ }
+}

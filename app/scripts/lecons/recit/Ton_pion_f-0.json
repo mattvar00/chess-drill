@@ -1,0 +1,24 @@
+{
+ "0.0": {
+  "7": "Il te laisse le centre : tu prends tout, c4, d4 et e4.",
+  "15": "Il donne son fou contre ton cavalier : tu gardes les deux tiens.",
+  "19": "Il attaque d4, tu passes à côté avec d5.",
+  "24": "Son cavalier s’installe en e5 et attaque ton fou.",
+  "26": "Ton fou recule, il met son pion b à l’abri. À toi."
+ },
+ "0.2": {
+  "6": "Il donne un pion, et le sien s’avance en d4.",
+  "14": "Ce pion descend jusqu’en d3 et attaque ton fou.",
+  "22": "Il a repris son pion, et ton roi est encore au milieu. À toi."
+ },
+ "0.4": {
+  "10": "Un début lent : il range ses deux fous sur les grandes diagonales.",
+  "22": "Tu avances d5, il répond …e5 : le centre se ferme.",
+  "34": "Son pion f a chassé ton cavalier, ses tours sont au centre. À toi."
+ },
+ "0.6": {
+  "20": "Il avance les pions de son propre roi : …g5, puis …g4.",
+  "27": "Après les échanges, son roi n’a presque plus d’abri.",
+  "32": "Ta dame donne échec en g4, son fou se met devant. À toi."
+ }
+}

@@ -1,0 +1,56 @@
+{
+ "0.0": {
+  "2": "Il prend le centre, tu l’attaques de côté avec …c5.",
+  "7": "Le centre s’ouvre, et son cavalier s’installe en d4.",
+  "10": "Tu le bouscules avec …e5. Le prix : un trou en d5.",
+  "12": "Il échange. Tu reprends, et ton pion c6 surveille d5.",
+  "17": "Les deux rois sont à l’abri. Son dernier fou sort en g5. À toi."
+ },
+ "0.3": {
+  "10": "Cette fois, il échange en c6 tout de suite. Tu reprends.",
+  "15": "Son fou et sa dame visent tous les deux ton cavalier f6.",
+  "21": "Vous roquez, puis …h6 pose la question au fou : il recule en h4."
+ },
+ "0.4": {
+  "13": "Même départ, mais son fou sort en c4 plutôt qu’en g5.",
+  "15": "Ton fou cloue son cavalier c3. Il soutient e4 avec f3. À toi."
+ },
+ "1.0": {
+  "2": "Même début : ton pion c contre son pion e.",
+  "6": "Il pousse d4, tu échanges : son pion d a disparu.",
+  "9": "Tu attaques e4, il sort un cavalier pour le défendre.",
+  "11": "…e5 chasse l’autre cavalier. Il rentre en f3, un pas en arrière.",
+  "13": "Tu cloues son cavalier c3 avec ton fou. Il réagit aussitôt : a3."
+ },
+ "1.3": {
+  "11": "Ici, son cavalier recule en b3 plutôt qu’en f3.",
+  "19": "Il a cloué ton cavalier. Tu repousses son fou jusqu’en f2.",
+  "21": "Tu frappes au centre avec …d5. Il répond a3, encore."
+ },
+ "1.4": {
+  "12": "Son cavalier saute en f5. Tu réponds au centre : …d5.",
+  "15": "Chacun cloue un cavalier : toi le sien en c3, lui le tien en c6.",
+  "17": "Tu pousses en d4. Il répond a3 : à toi de choisir."
+ },
+ "2.0": {
+  "2": "Encore ta Sicilienne : tu vises d4 avec ton pion c.",
+  "7": "Vous échangez des pions, son cavalier arrive en d4.",
+  "11": "…e5 le chasse, mais cette fois il va de l’avant, en b5.",
+  "13": "Tu lui fermes la case d6. L’autre cavalier saute alors en d5."
+ },
+ "2.1": {
+  "18": "Ton cavalier est rentré en b8. Avec …a6, tu chasses le sien.",
+  "23": "Tu as roqué. Sa dame arrive en h5 et vise h7 avec son fou.",
+  "27": "…g6 l’a repoussée, ton cavalier ressort en d7. Il joue g3."
+ },
+ "2.3": {
+  "19": "On rejoue la même partie : son cavalier rentre en c3.",
+  "24": "Sa dame vient encore en h5, tu l’arrêtes avec …g6.",
+  "27": "Te revoilà après g3, avec ton cavalier en d7. À toi."
+ },
+ "2.4": {
+  "17": "Autre partie, même structure : son fou va en d2 au lieu de e3.",
+  "22": "Tu roques. Lui garde encore son roi au centre.",
+  "25": "Ton cavalier ressort en d7. Le sien se plante en e4."
+ }
+}

@@ -128,7 +128,7 @@
      "cases": [
       "d6"
      ],
-     "texte": "Nc3 est déjà joué et ton cavalier f3 est cloué ? Bg5 marche encore. Tu prends d6, puis Nb5 attaque son fou : tu gardes le pion, et tu peux échanger une de ses bonnes pièces."
+     "texte": "Nc3 est déjà joué et son fou est en g4 ? Bg5 marche encore. Tu prends d6, puis Nb5 attaque son fou : tu gardes le pion, et tu peux échanger une de ses bonnes pièces."
     },
     {
      "fen": "r1bqk1nr/ppp2ppp/2np4/2b1P3/8/2N2N2/PPP1PPPP/R1BQKB1R w KQkq - 2 5",

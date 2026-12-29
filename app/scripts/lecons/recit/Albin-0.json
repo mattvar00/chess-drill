@@ -1,0 +1,23 @@
+{
+ "0.0": {
+  "4": "Tu attaques d5. Au lieu de le défendre, il t’offre un pion en e5.",
+  "6": "Tu le prends, et son pion d avance jusque dans ton camp.",
+  "8": "Ton cavalier attaque ce pion d4. Le sien le défend et vise e5.",
+  "10": "Tu joues a3, et son fou vient viser ton cavalier. À toi."
+ },
+ "1.0": {
+  "4": "Même offre au deuxième coup : un pion en e5.",
+  "6": "Tu as un pion de plus. Lui en a un planté en d4.",
+  "11": "Son fou g4 vise ton cavalier f3 : ton autre cavalier vient l’épauler.",
+  "16": "Il a donné ce fou, et ses deux cavaliers visent maintenant e5. À toi."
+ },
+ "1.2": {
+  "8": "Tu joues a3 un coup plus tôt. Lui défend son pion d4.",
+  "10": "Son fou choisit f5 : il laisse ton cavalier f3 tranquille. À toi."
+ },
+ "1.3": {
+  "10": "Cette fois son fou reste chez lui : un cavalier passe par e7.",
+  "12": "Tu avances b4. Son cavalier arrive en g6, tourné vers e5.",
+  "14": "Ton fou b2 vise d4, et son pion a vient attaquer b4. À toi."
+ }
+}

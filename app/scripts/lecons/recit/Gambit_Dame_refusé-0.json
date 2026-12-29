@@ -1,0 +1,79 @@
+{
+ "0.0": {
+  "4": "Il tient d5 avec …e6 : solide, mais son fou c8 attend derrière.",
+  "10": "Tu échanges en d5 : un pion chacun au milieu, face à face.",
+  "15": "Tes fous sont dehors : l’un vise h7, l’autre son cavalier.",
+  "21": "Les rois sont à l’abri, les tours arrivent sur la colonne e.",
+  "24": "Son fou trouve enfin sa place, en b7. À toi."
+ },
+ "0.1": {
+  "6": "Il prend un autre chemin : …c6, puis …e6.",
+  "10": "Son fou va jusqu’en b4, sur ton cavalier.",
+  "18": "Tu échanges en d5, puis les tours viennent en e1 et e8. À toi."
+ },
+ "0.2": {
+  "10": "On reprend la première partie, avec l’échange en d5.",
+  "19": "Cavaliers et fous sont sortis, ton roi est à l’abri.",
+  "24": "Son fou arrive en b7. Que joues-tu cette fois ?"
+ },
+ "0.3": {
+  "6": "Ici son fou sort tout de suite en b4, sur ton cavalier.",
+  "14": "Son autre fou sort par le côté, en b7.",
+  "16": "Avec a3, tu l’obliges à choisir : il recule en d6. À toi."
+ },
+ "0.4": {
+  "8": "Il a sorti son cavalier d’abord, mais …d5 mène au même endroit.",
+  "13": "Il prend c4, ton fou reprend.",
+  "18": "Il donne son fou contre ton cavalier, puis joue …Re8. À toi."
+ },
+ "1.0": {
+  "4": "Tu attaques d5, il le soutient avec …e6.",
+  "6": "Les cavaliers sortent, personne ne prend.",
+  "9": "Ton fou passe en f4 avant que e3 ne ferme la porte.",
+  "12": "Il a glissé …a6 au passage. Son roi est à l’abri, à toi."
+ },
+ "1.1": {
+  "8": "Même Gambit Dame, mais …a6 arrive encore plus tôt.",
+  "11": "Ton fou choisit g5 cette fois, pas f4.",
+  "16": "Il le repousse en h4, puis sort son cavalier en d7. À toi."
+ },
+ "1.2": {
+  "9": "Ici, ton fou revient à la case f4.",
+  "12": "Lui joue …a6, puis …h6 : deux petits coups sur les côtés.",
+  "14": "Avec h3, ton fou garde une retraite. Il roque : à toi."
+ },
+ "1.3": {
+  "12": "Ici il roque d’abord et sort son cavalier en d7.",
+  "14": "Ton fou est déjà en d3 quand …a6 arrive. À toi."
+ },
+ "1.4": {
+  "12": "Encore …a6, puis le roque : tu connais.",
+  "14": "Mais il ajoute …b6 tout de suite. Regarde bien, à toi."
+ },
+ "2.0": {
+  "2": "Il répond par un cavalier : il ne montre pas encore son plan.",
+  "6": "Avec …d5, vous voilà dans un Gambit Dame.",
+  "10": "Son fou sort par le côté, en b7.",
+  "14": "Tout le monde a roqué, rien n’est encore échangé. À toi."
+ },
+ "2.1": {
+  "8": "Autre partie : son fou va en b4, sur ton cavalier.",
+  "16": "Il prend c4, tu reprends, et …b5 attaque ton fou.",
+  "18": "Ton fou revient en d3, le sien sort en b7. À toi."
+ },
+ "2.2": {
+  "6": "Encore son fou en b4, et plus tôt.",
+  "11": "Ta dame vient en c2 soutenir ton cavalier.",
+  "14": "Il reste compact : …c6 et un cavalier en d7. À toi."
+ },
+ "2.3": {
+  "8": "Cette fois, son fou se range en e7.",
+  "12": "Il joue …a6 et roque : tu as déjà vu ce début.",
+  "14": "Ton fou va en d3, il répond …b6. À toi."
+ },
+ "2.4": {
+  "9": "Il n’attend pas : son fou prend ton cavalier, tu reprends du pion.",
+  "13": "Ton fou va en a3 et l’empêche de roquer.",
+  "18": "Il bouche la diagonale avec un cavalier et roque enfin. À toi."
+ }
+}

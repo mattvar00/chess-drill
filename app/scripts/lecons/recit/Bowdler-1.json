@@ -1,0 +1,52 @@
+{
+ "0.0": {
+  "2": "Il prend le centre, tu réponds de côté avec …c5.",
+  "6": "Son fou regarde f7. Tu lui fermes la porte avec …e6.",
+  "10": "…d5 attaque ce fou. Il échange, et la colonne e est ouverte.",
+  "13": "Sa dame y donne échec, puis son fou va en b5.",
+  "15": "Tu sors ton cavalier. Le sien bondit aussitôt en e5."
+ },
+ "0.3": {
+  "3": "Cette fois, son fou sort dès le deuxième coup.",
+  "8": "Même réponse : …e6, …d5, et tu reprends du pion.",
+  "11": "Échec en b5, tu t’interposes. Son cavalier fonce déjà en e5."
+ },
+ "0.4": {
+  "7": "Ici, il ouvre plus vite : d4 dès le quatrième coup.",
+  "14": "Il a roqué. Ton fou sort en g4 et cloue son cavalier f3.",
+  "17": "Sa dame se dégage avec échec, et le cavalier saute en e5."
+ },
+ "1.0": {
+  "3": "Son fou sort tout de suite, tourné vers f7.",
+  "6": "…e6 lui bouche la vue, …d5 l’attaque.",
+  "11": "Il repart en b5 avec échec, et son cavalier saute en e5.",
+  "15": "Ton fou défend, son cavalier le prend, puis il roque. À toi."
+ },
+ "1.2": {
+  "15": "Tu connais ce moment : son fou en b5, son cavalier en e5.",
+  "20": "Ton fou défend, il l’échange, et vous roquez tous les deux.",
+  "25": "Tour en e8, fou en d6 : tu es prêt. Sa dame s’écarte en c2."
+ },
+ "1.3": {
+  "10": "Cette fois, tu sors ton cavalier en f6 avant de pousser …d5.",
+  "20": "Il attaque ton fou g4. Tu sautes en d4, vers sa dame.",
+  "25": "Tu as sa dame contre un cavalier et un fou. Son fou recule en d2."
+ },
+ "2.0": {
+  "3": "Encore ce fou en c4 dès le deuxième coup.",
+  "8": "Tu frappes avec …d5, il échange. Ton pion d5 tient le centre.",
+  "11": "Ses deux fous s’installent, en b3 et en g5.",
+  "17": "Chacun sort ses pièces et roque. La position a l’air calme.",
+  "21": "Chacun met une tour sur la colonne e. À toi."
+ },
+ "2.2": {
+  "11": "La veille, même début, mais il joue h3 avant de sortir l’autre fou.",
+  "16": "Pendant qu’il avance h3 puis a3, tu sors tes pièces et tu roques.",
+  "19": "Ton dernier fou est dehors, en f5. Il met une tour en e1."
+ },
+ "2.3": {
+  "7": "Ici, ses deux cavaliers sortent d’abord, le fou seulement après.",
+  "9": "Avec a3, il garde une retraite à son fou.",
+  "13": "Tu pousses …d5, vous échangez. Son fou se replie en a2."
+ }
+}

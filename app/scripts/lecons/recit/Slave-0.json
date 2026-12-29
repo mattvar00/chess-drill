@@ -1,0 +1,49 @@
+{
+ "0.0": {
+  "4": "Tu attaques son centre, il le tient avec …c6.",
+  "6": "Encore un pion, en e6 : solide, mais son fou c8 étouffe.",
+  "8": "Et maintenant …f5 : il monte un mur de pions. À toi."
+ },
+ "0.3": {
+  "6": "Un autre chemin, mais le même triangle de pions.",
+  "8": "Ici, il pense à ses pièces : son fou sort en d6. À toi."
+ },
+ "1.0": {
+  "6": "Après …c6, il joue …g6 : son fou ira en g7.",
+  "13": "Les deux rois sont à l’abri, rien n’est encore échangé.",
+  "16": "Il s’étend avec …b5 et attaque ton pion c4.",
+  "18": "Tu échanges en d5 : la colonne c s’ouvre.",
+  "20": "Ta tour est en e1, prête à soutenir une poussée. À toi."
+ },
+ "1.1": {
+  "8": "Ici il choisit …e6 : le triangle, sans fou en g7.",
+  "20": "Sa dame va en b6, ton cavalier la renvoie en c7.",
+  "24": "Encore l’échange en d5, encore ta tour en e1. Il roque : à toi."
+ },
+ "1.2": {
+  "8": "On reprend la première partie, avec son fou en g7.",
+  "18": "Les pions c disparaissent : d4 et d5 se font face.",
+  "20": "Ta tour est en e1, son cavalier en d7. Que fais-tu maintenant ?"
+ },
+ "1.3": {
+  "8": "Il mélange les deux : …e6 et …g6.",
+  "16": "L’échange en d5 revient : plus de pions c.",
+  "22": "Ses cavaliers sont sortis, mais il n’a pas roqué. À toi."
+ },
+ "1.4": {
+  "8": "Cette fois, son fou sort en b4 et cloue ton cavalier.",
+  "17": "Il prend en c4, ton fou reprend : la partie change de visage.",
+  "20": "Son fou rentre en e7, en deux coups au lieu d’un. À toi."
+ },
+ "2.0": {
+  "4": "Tu attaques d5 ; il soutient au lieu de prendre.",
+  "6": "Les cavaliers sortent, et ton pion c4 reste sans défense.",
+  "8": "Il se décide enfin : il prend c4. À toi."
+ },
+ "2.3": {
+  "8": "Cette fois, il glisse …a6 avant de prendre c4. À toi."
+ },
+ "2.4": {
+  "8": "Ici il enferme d’abord son fou c8, puis il prend c4. À toi."
+ }
+}

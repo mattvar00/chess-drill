@@ -1,0 +1,39 @@
+{
+ "0.0": {
+  "4": "Il ne dispute pas le centre : il prépare une place à son fou en g7.",
+  "7": "Tu prends ce qu’il te laisse : tes pions tiennent c4, d4 et e4.",
+  "10": "Il commence à viser ce centre : son fou cloue ton cavalier f3.",
+  "14": "Il a roqué, et son cavalier c6 attaque d4 à son tour. À toi."
+ },
+ "0.3": {
+  "6": "Il a commencé par …g6, mais ses pièces vont aux mêmes places.",
+  "11": "Voilà la différence : ton fou est allé en d3.",
+  "16": "Son cavalier recule, et son fou g7 voit maintenant d4. À toi."
+ },
+ "0.4": {
+  "4": "Ici, le cavalier sort avant …g6. La suite se ressemble.",
+  "12": "Ton fou est en d3, le sien vient en g4 clouer ton cavalier.",
+  "16": "Son cavalier recule en d7 : d4 est attaqué deux fois. À toi."
+ },
+ "0.5": {
+  "11": "Son fou sort en g4, et le tien va tout de suite en e2.",
+  "14": "Vous avez roqué. Cette fois, c’est un pion qui attaque d4. À toi."
+ },
+ "1.0": {
+  "4": "Même départ : il s’occupe de son fou avant le centre.",
+  "7": "Tes trois pions s’installent côte à côte.",
+  "10": "Pas de fou en g4 ici : il met d’abord son roi à l’abri.",
+  "12": "Son cavalier va en d7, et bouche la sortie de son fou c8.",
+  "14": "Tu roques. Sa tour quitte f8 pour e8. À toi."
+ },
+ "1.3": {
+  "10": "Ici, son fou sort en g4 avant le reste.",
+  "17": "Tu lui demandes de choisir : il prend, et ton fou arrive en f3.",
+  "20": "Ta tour est en e1, et la sienne vient se mettre en face. À toi."
+ },
+ "1.4": {
+  "12": "Il roque d’abord, puis met son cavalier en d7.",
+  "14": "Sa tour reste en f8. Il préfère attaquer d4 avec …c5.",
+  "18": "Tu pousses e5, on échange, et son cavalier saute en g4. À toi."
+ }
+}

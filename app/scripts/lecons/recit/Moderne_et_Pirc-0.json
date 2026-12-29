@@ -1,0 +1,38 @@
+{
+ "0.0": {
+  "4": "Il te laisse le centre et met son fou en g7.",
+  "7": "Tu te sers : tes pions tiennent c4, d4 et e4.",
+  "10": "Tu ajoutes f4 : quatre pions de front. Il fait une place à son autre fou.",
+  "14": "Ses cavaliers et ses fous sont sortis, mais ses pions restent en retrait.",
+  "16": "Et puis …d5 : un pion attaque c4 et e4 à la fois. À toi."
+ },
+ "0.1": {
+  "14": "Même début, sans f4 : chacun sort ses pièces et roque.",
+  "19": "Il attaque ton centre avec …d5, et tu avances en e5.",
+  "24": "Son cavalier b8 a fait le tour jusqu’en c7, puis il prend c4. À toi."
+ },
+ "0.2": {
+  "10": "Revoici f4, et tes quatre pions de front.",
+  "16": "Les pièces sortent, puis …d5 vient bousculer ton centre. À toi."
+ },
+ "0.3": {
+  "10": "Cette fois il joue …c6 : son pion c prépare …d5.",
+  "14": "Tes deux fous sont dehors quand …d5 arrive. À toi."
+ },
+ "1.0": {
+  "2": "Il commence sur le côté, avec …b6.",
+  "7": "Son fou est en b7, et il te laisse tout le centre.",
+  "11": "Ses deux fous visent de loin. Le tien vient en e3 soutenir d4.",
+  "16": "Vous avez roqué, et rien n’a encore été échangé.",
+  "20": "Il attaque d4, tu avances en d5, et son cavalier saute sur ton fou. À toi."
+ },
+ "1.2": {
+  "8": "Il commence par …g6, mais ses fous vont aux mêmes places.",
+  "13": "Cette fois il pousse …e5. Tu avances en d5 et le centre se ferme.",
+  "20": "Ton fou est en e3, et son cavalier vient encore l’attaquer. À toi."
+ },
+ "1.3": {
+  "14": "Ici, il roque sans avancer de pion contre ton centre.",
+  "16": "Tu sors ta dame avant de roquer, et son cavalier saute déjà en g4."
+ }
+}

@@ -49,7 +49,7 @@ def histoire(e,G,o,w,P):
 OUT={};INDEX={}
 for f in sorted(glob.glob(D+'/l/*.json')):
   if f.endswith('.bons.json'):continue
-  n=os.path.basename(f)[:-5].replace('_',' ');o,c=n[:-2],n[-1];w=c=='0';G=[g for g in json.load(open(os.environ['BASE'])) if (g['o']==o or o=='Ton pion f') and g['w']==w];d=json.load(open(f));q=f[:-5]+'.bons.json';bons=json.load(open(q)) if os.path.exists(q) else {};I=[]
+  n=os.path.basename(f)[:-5].replace('_',' ');o,c=n[:-2],n[-1];w=c=='0';G=[g for g in json.load(open(os.environ['BASE'])) if (g['o']==o or o=='Ton pion f') and g['w']==w];d=json.load(open(f));rf=D+'/recit/'+os.path.basename(f);REC=json.load(open(rf)) if os.path.exists(rf) else {};q=f[:-5]+'.bons.json';bons=json.load(open(q)) if os.path.exists(q) else {};I=[]
   for i,x in enumerate(d['incomprehensions']):
     S=[];P=[G[p['partie']-1] for p in x['preuves'] if p.get('partie') and p['partie']<=len(G)]
     for j,e in enumerate(x['etapes']):
@@ -61,7 +61,7 @@ for f in sorted(glob.glob(D+'/l/*.json')):
       if ask:
         b0=chess.Board(e['fen']);ok=[b0.parse_san(M[0]).uci()];t=bons.get(f'{i}-{j}') or []
         ok=list(dict.fromkeys(ok+[u for u,p in t if t[0][1]-p<=1.5]))
-      S.append({z:v for z,v in dict(h=' '.join(h),g=src,m=' '.join(M),a=F,c=e.get('cases') or [],k=k,t=tx(e['texte'],G),q=ok).items() if v})
+      S.append({z:v for z,v in dict(h=' '.join(h),g=src,m=' '.join(M),a=F,c=e.get('cases') or [],k=k,t=tx(e['texte'],G),q=ok,r={z:tx(v,G) for z,v in REC.get(f'{i}.{j}',{}).items()}).items() if v})
     pr=[]
     for p in x['preuves']:
       m=re.match(r'\D*?(\d+)(\.|…)',p.get('coups') or '')
@@ -69,7 +69,7 @@ for f in sorted(glob.glob(D+'/l/*.json')):
       g=G[p['partie']-1];k=(int(m[1])-1)*2+(0 if w else 1)
       if k<len(g['s']):pr.append([g['d'][:10],g['r'],' '.join(g['s'][:k+1]),str(g['id'])])
     I.append(dict(h=tx(x.get('court') or x['titre'],G),i=tx(coupe(x['idee'],262)[0],G),n=(re.match(r'\d+ sur \d+',x['compte']) or [''])[0],r=tx(x['regle'],G),s=S,p=pr))
-  OUT[f'{o}|{c}']=dict(t=tx(d['titre'],G),i=I,b=[tx(coupe(z,150)[0],G) for z in d['bien']][:2]);INDEX[f'{o}|{c}']=[I[0]['h'],len(I)]
+  OUT[f'{o}|{c}']=dict(t=tx(d['titre'],G),i=I,b=[tx(coupe(z,150)[0],G) for z in d['bien']][:2]);INDEX[f'{o}|{c}']=[[x['h'] for x in I]]
 json.dump(OUT,open(R+'lecons.json','w'),ensure_ascii=False,separators=(',',':'))
 C={};pe=B[0]['elo'];E={}
 for g in B:

@@ -1,0 +1,46 @@
+{
+ "0.0": {
+  "2": "Il t’offre un pion dès le premier coup.",
+  "4": "Tu le prends. Son cavalier attaque aussitôt e5.",
+  "6": "Ton cavalier garde e5, alors il ajoute un attaquant : …d6. À toi."
+ },
+ "0.2": {
+  "4": "Cette fois il joue …d6 avant de sortir son cavalier.",
+  "6": "Les deux cavaliers sortent, et c’est la même position. À toi."
+ },
+ "0.3": {
+  "8": "Tu as sorti ton cavalier en c3. Son fou vise celui de f3. À toi."
+ },
+ "0.4": {
+  "4": "Ici, son fou sort d’abord, et regarde f2.",
+  "8": "Puis il attaque e5 deux fois : un pion et un cavalier. À toi."
+ },
+ "1.0": {
+  "2": "Il commence sur le côté, avec …b6.",
+  "4": "Son fou en b7 regarde de loin la case e4.",
+  "6": "Ton cavalier prépare e4. Lui ouvre la route à son autre fou.",
+  "8": "Tu pousses e4, et cet autre fou cloue ton cavalier. À toi."
+ },
+ "1.1": {
+  "4": "Il joue …e6 puis …b6 : l’ordre change, pas le plan.",
+  "9": "Même clouage, mais tu sors ton fou en d3 pour garder e4.",
+  "12": "Il échange en c3, puis son cavalier vise e4 aussi. À toi."
+ },
+ "1.2": {
+  "4": "On revient à …b6, avec son fou en b7.",
+  "8": "Te revoilà avec trois pions au centre et un cavalier cloué. À toi."
+ },
+ "1.3": {
+  "6": "Encore …e6 d’abord, puis son fou en b7.",
+  "12": "Il a échangé en c3, et deux de ses pièces visent e4. À toi."
+ },
+ "1.4": {
+  "8": "Ton cavalier sort en f3 avant e4. Lui prend le temps de jouer …h6.",
+  "10": "Tu pousses e4, et le clouage arrive juste après. À toi."
+ },
+ "1.5": {
+  "6": "Ici, son cavalier sort tôt et surveille e4.",
+  "12": "Tu échanges ton fou contre ce cavalier. Sa dame arrive en f6.",
+  "16": "Tu avances en e4. Il cloue ton cavalier, puis le prend avec échec. À toi."
+ }
+}

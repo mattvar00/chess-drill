@@ -19,7 +19,7 @@ const AX: Record<VsKey, { what: string; fmt: (v: number) => string }> = {
 /** Deux axes ont aussi autre chose à offrir, en une ligne discrète : les leçons de finales, et finir une vraie partie. */
 function also(key: VsKey, G: Game[]): string {
   if (key === 'finale') return '<a class="quiet" href="#/finales">Les leçons de finales</a>';
-  const g = key === 'conclure' ? thrown(G).filter(x => winLost(x) != null).pop() : null; return g ? `<a class="quiet" href="#/conclure?g=${encodeURIComponent(g.id)}&r=%23%2Fprogres">Finir ta partie contre ${esc(g.opp)}</a>` : '';
+  const g = key === 'conclure' ? thrown(G).filter(x => winLost(x) != null).pop() : null; return g ? `<a class="quiet" href="#/conclure?g=${encodeURIComponent(g.id)}&r=%23%2Fface%3Fa%3Dconclure">Finir ta partie contre ${esc(g.opp)}</a>` : '';
 }
 type Card = ReturnType<typeof versusCard>;
 let open: VsKey | null = null;
@@ -54,10 +54,17 @@ function detail(card: Card, G: Game[], key: VsKey): string {
     <div class="vs-two"><div><b>${a.fmt(v.me)}</b><span>Toi</span></div><div><b>${a.fmt(v.op)}</b><span>Eux</span></div>${c.before ? `<div class="vs-old"><b>${a.fmt(c.before.me)}</b><span>Toi, avant</span></div>` : ''}</div>
     ${quiet ? `<p class="vs-n">${(10 * quiet / last.length).toFixed(1).replace('.', ',')} gaffes punies par un coup calme, sur 10 parties.</p>` : ''}
     ${v.verdict === 'mieux' || v.verdict === 'moins' ? '' : '<p class="vs-n">Cet écart peut encore venir du hasard.</p>'}
-    ${pick({ axis: key }, 1).length ? `<a class="btn block" href="${loopUrl({ axis: key }, '#/progres')}">Jouer 5 positions</a>` : ''}${also(key, G)}`;
+    ${pick({ axis: key }, 1).length ? `<a class="btn block" href="${loopUrl({ axis: key }, `#/face?a=${key}`)}">Jouer 5 positions</a>` : ''}${also(key, G)}`;
+}
+const SHORT: Record<VsKey, string> = { ouverture: 'Perdu par coup, 12 premiers coups', milieu: 'Perdu par coup', finale: 'Perdu par coup', conclure: 'Positions gagnantes gagnées', defendre: 'Perdu par coup, un peu moins bien', punir: 'Erreurs de l\'autre punies' };
+/** Toi contre tes adversaires, en six lignes, comme tes ouvertures : même Elo, mêmes parties. En couleur seulement quand l'écart n'est pas un hasard. */
+export function versusTable(G: Game[]): string {
+  const card = versusCard(G); if (!card.some(c => c.now)) return '';
+  return `<section class="bil face"><div class="bil-t"><h2>Toi contre eux</h2><p>Tes adversaires, au même Elo, dans tes ${Math.min(VS_LAST, G.length)} dernières rapides.</p></div><div class="bil-h"><h3></h3><span>Toi</span><span>Eux</span></div>${card.map(c => { const v = c.now, w = v?.verdict;
+    return `<a class="bil-r ${w === 'mieux' ? 'up' : w === 'moins' ? 'dn' : ''}" href="#/face?a=${c.key}"><b>${c.label}<small>${w && w !== 'pareil' ? `${LONG[w]}. ` : ''}${SHORT[c.key]}</small></b><span class="e">${v ? AX[c.key].fmt(v.me) : '–'}</span><span>${v ? AX[c.key].fmt(v.op) : '–'}</span></a>`; }).join('')}</section>`;
 }
 /** `G` : tes rapides analysées, de la plus ancienne à la plus récente. */
-export function playerCardHtml(G: Game[]): string {
+export function playerCardHtml(G: Game[], key?: VsKey): string { if (key) open = key;
   const card = versusCard(G); if (!card.some(c => c.now)) return '';
   const on = open ?? weakest(card), n = Math.min(VS_LAST, G.length);
   return `<div class="vsw"><section class="vs"><div class="vs-top"><b>${esc(String(store.state.settings.user || 'Toi'))}</b><span>Tes ${n} dernières rapides</span></div>

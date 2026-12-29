@@ -1,0 +1,49 @@
+{
+ "0.0": {
+  "5": "Il a pris ton pion ; en échange, tu occupes le centre.",
+  "8": "Il prend aussi d4 : deux pions d’avance pour lui.",
+  "10": "Tu en reprends un, et ton fou vise f7.",
+  "12": "Tu as roqué. Son fou cloue ton cavalier : à toi."
+ },
+ "0.1": {
+  "4": "Il commence par …c6 : on dirait une Slave.",
+  "7": "Mais il prend c4, et tu joues e4.",
+  "10": "Tu as repris ton pion. Son fou attaque ta dame : à toi."
+ },
+ "0.2": {
+  "5": "On reprend la première partie : il prend, tu joues e4.",
+  "10": "Ton fou a repris en c4, son cavalier défend d4.",
+  "12": "Revoilà son fou en g4. Que joues-tu cette fois ?"
+ },
+ "0.3": {
+  "4": "On reprend la partie qui commence par …c6.",
+  "7": "Il prend c4, tu joues e4 : rien ne change encore.",
+  "10": "Son fou attaque encore ta dame. À toi de trouver mieux."
+ },
+ "0.4": {
+  "8": "Encore …e5, et il prend encore d4.",
+  "10": "Mais cette fois, c’est son fou qui sort, en c5.",
+  "12": "Tu roques, son autre fou vient en g4. À toi."
+ },
+ "0.5": {
+  "8": "Ici, pas de …e5 : ses pièces sortent pour peser sur d4.",
+  "10": "Tu reprends c4, il répond par un petit pion en e6. À toi."
+ },
+ "1.0": {
+  "4": "Il prend le pion que tu lui tends.",
+  "6": "Et il s’y accroche : …b5 protège c4.",
+  "8": "Tu attaques b5, il le soutient avec …c6.",
+  "10": "Un échange, et ta tour a1 a une colonne ouverte devant elle.",
+  "12": "Ton cavalier vise b5, son fou vient le défendre. À toi."
+ },
+ "1.1": {
+  "14": "Tu gagnes de la place avec d5. Il prépare une case pour son fou.",
+  "16": "Le voilà en g7, sur la grande diagonale. À toi."
+ },
+ "1.3": {
+  "16": "Autre partie : il attaque ton pion d5 avec …e6. À toi."
+ },
+ "1.4": {
+  "10": "Ici, pas de …c6 : il laisse partir son pion b. À toi."
+ }
+}

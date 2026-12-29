@@ -1,0 +1,32 @@
+{
+ "0.0": {
+  "3": "Il ouvre le centre dès le deuxième coup.",
+  "5": "Tu prends, il ne reprend pas : c3, un pion offert pour aller vite.",
+  "8": "Tu refuses le cadeau : …e5 et ton cavalier c6 tiennent le centre.",
+  "11": "Tout regarde f7 : son fou, et maintenant son cavalier.",
+  "13": "Tu coupes la diagonale avec …d5, il prend. À toi."
+ },
+ "0.3": {
+  "12": "Cette fois, il échange d’abord en d4, et tu reprends du pion.",
+  "15": "Même saut en g5, même réponse …d5. Il prend encore."
+ },
+ "0.4": {
+  "8": "Ici, c’est ton cavalier f6 qui sort en premier. Il attaque e4.",
+  "11": "Tu pousses …d5 avant que son cavalier vienne en g5. Il prend."
+ },
+ "1.0": {
+  "3": "Même départ : il ouvre tout de suite avec d4.",
+  "5": "Mais là, il reprend avec sa dame, déjà au milieu.",
+  "7": "Ton cavalier l’attaque en sortant. Elle se réfugie en e3.",
+  "11": "Tu prends de la place avec …e5. Lui peut déjà roquer côté dame."
+ },
+ "1.2": {
+  "13": "Même position. Chacun joue un petit coup : …a6, puis h3.",
+  "15": "Ton fou sort en e7. Lui lance son pion g, son roi encore au milieu."
+ },
+ "1.4": {
+  "11": "Autre partie : il joue c3 et h3, toi tu sors tes cavaliers.",
+  "15": "Il pousse f4, tu prends, et sa dame se retrouve en f4.",
+  "17": "Tu as roqué, son roi est encore au milieu. À toi."
+ }
+}

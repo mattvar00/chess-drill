@@ -1,0 +1,22 @@
+{
+ "0.0": {
+  "2": "Son pion f avance de deux cases : il surveille déjà e4.",
+  "5": "Ton cavalier regarde e4 lui aussi, face au sien.",
+  "8": "Ton fou cloue son cavalier, et le sien cloue le tien. À toi."
+ },
+ "0.1": {
+  "8": "Cette fois tu sors l’autre cavalier d’abord, et il cloue celui de c3.",
+  "10": "Ton fou va quand même en g5, et un pion vient le chasser. À toi."
+ },
+ "0.2": {
+  "6": "Autre ordre : ton cavalier f3 sort en premier.",
+  "8": "L’autre le suit en c3, et son fou le cloue aussitôt. À toi."
+ },
+ "0.3": {
+  "8": "Cette fois tu as joué g3, et son fou vient clouer ton cavalier. À toi."
+ },
+ "0.4": {
+  "8": "Revoici ton fou en g5, et un clouage de chaque côté.",
+  "10": "Ta dame vient en c2. Il prend ton cavalier avec échec. À toi."
+ }
+}

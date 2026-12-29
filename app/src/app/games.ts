@@ -4,7 +4,8 @@ import { buildFault, type Fault } from '../core/analysis';
 import { CLASS, NOTABLE, commentMove, ecoName, evalText, reviewGame, type ReviewClass } from '../core/review';
 import type { Game } from '../core/types';
 import { Board } from '../ui/board';
-import { bindPlayerCard, playerCardHtml } from './player';
+import { bindPlayerCard, playerCardHtml, versusTable } from './player';
+import type { VsKey } from '../core/versus';
 import { loopUrl } from './loop';
 import { advantageChart, bindChart, eloChart, setAdvantageCursor } from '../ui/charts';
 import { $, esc, icon, plural } from '../ui/dom';
@@ -56,11 +57,14 @@ function progressHtml(): string {
   const G = rapids(), all = store.games.filter(g => g.tc === 'rapid' && g.myElo).sort((a, b) => a.t - b.t);
   const pts = [...eloBefore(all[0]?.t ?? Infinity), ...all.map(g => ({ t: g.t, e: g.myElo! }))], d = pts.length ? pts[pts.length - 1].e - pts[0].e : 0;
   const elo = pts.length >= 3 ? `<section class="surf card padded tile"><div class="elohead"><div><span class="tl">Elo en rapide</span><b>${pts[pts.length - 1].e}</b></div><span class="res ${d >= 0 ? 'res-W' : 'res-L'}">${d >= 0 ? '+' : '−'}${Math.abs(d)}</span></div>${eloChart(pts)}</section>` : '';
-  return `${elo ? `<div class="tiles">${elo}</div>` : ''}<section class="bil" id="bil"></section>${playerCardHtml(G)}
+  return `${elo ? `<div class="tiles">${elo}</div>` : ''}<section class="bil" id="bil"></section>${versusTable(G)}
     <div class="surf card list"><a class="rowi" href="#/progres?v=parties"><span class="ico">${icon('restart')}</span><span class="body"><b>Toutes tes parties</b><small>${plural(store.games.length, 'partie')}</small></span>${icon('chev', 'chev')}</a></div>`;
 }
 /** Le nom de l'ouverture d'une partie : celui de ton cours quand elle en suit un (le même partout dans l'app), sinon celui de chess.com. */
 const opName = (g: Game) => { const id = g.a?.branches?.[0], t = id && BR[id] && (g.a.status !== 'gap' || inOpening(g, BR)) ? BR[id].sys.titre : ''; if (!t) return ecoName(g.eco); const [a, ...r] = t.split(' : '); return shortName(r.length && /^les autres$/i.test(a.trim()) ? r.join(' : ') : a); };
+
+/** Toi contre tes adversaires, en détail : le radar, et un axe expliqué. */
+export function viewFace(root: HTMLElement, key?: VsKey) { const G = rapids(); root.innerHTML = playerCardHtml(G, key) || '<section class="empty"><p>Pas encore assez de parties pour comparer.</p></section>'; bindPlayerCard(root, G); drawIn(root, `face:${store.games.length}`, '.vs-fig'); }
 
 export function viewGames(root: HTMLElement, tab?: PTab) {
   if (tab) ptab = tab;
@@ -73,8 +77,8 @@ export function viewGames(root: HTMLElement, tab?: PTab) {
   const periods: (readonly [number, string])[] = [...PERIODS.filter(([d]) => ageDays > d), [0, 'Tout']];
   if (!periods.some(([d]) => d === period)) period = 0;
   if (cadence !== 'all' && !tcs.includes(cadence)) cadence = 'all';
-  if (ptab === 'bilan') { root.innerHTML = `${progHead()}${progressHtml()}`; openingsTable($('#bil', root)); bindPull(root); bindPlayerCard(root, rapids()); root.querySelectorAll<HTMLElement>('.chart.elo').forEach(el => bindChart(el));
-    drawIn(root, `progres:${store.games.length}`, '.vs-fig, .chart.elo, .elohead b', el => { if (el.matches('.elohead b')) countUp(el, Math.max(0, +el.textContent! - 60), +el.textContent!, 1100); }); return; }
+  if (ptab === 'bilan') { root.innerHTML = `${progHead()}${progressHtml()}`; openingsTable($('#bil', root)); bindPull(root); root.querySelectorAll<HTMLElement>('.chart.elo').forEach(el => bindChart(el));
+    drawIn(root, `progres:${store.games.length}`, '.chart.elo, .elohead b', el => { if (el.matches('.elohead b')) countUp(el, Math.max(0, +el.textContent! - 60), +el.textContent!, 1100); }); return; }
   const list = inScope();
   const pickOne = (name: string, label: string, opts: readonly (readonly [string | number, string])[], cur: string | number) => `<label class="pickl"><span class="sr">${label}</span><select data-${name}>${opts.map(([v, l]) => `<option value="${v}"${v === cur ? ' selected' : ''}>${l}</option>`).join('')}</select>${icon('chev')}</label>`;
   const filters = `<div class="frow1">${periods.length > 1 ? pickOne('period', 'Période', periods.map(([v, l]) => [v, v ? l : 'Toute la période'] as const), period) : ''}${tcs.length > 1 ? pickOne('tc', 'Cadence', [['all', 'Toutes cadences'], ...tcs.map(x => [x, TC[x]] as const)], cadence) : ''}</div>`;

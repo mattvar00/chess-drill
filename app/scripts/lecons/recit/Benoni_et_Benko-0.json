@@ -1,0 +1,45 @@
+{
+ "0.0": {
+  "2": "Il attaque d4 dès le premier coup.",
+  "5": "Tu ne prends pas : ton pion avance en d5, et c4 le soutient.",
+  "7": "Il échange. Tu gardes un pion avancé en d5.",
+  "10": "Ton cavalier garde ce pion, et le sien en d6 lui barre la route. À toi."
+ },
+ "0.1": {
+  "5": "Il sort le cavalier avant …c5, et tu avances quand même en d5.",
+  "9": "Après l’échange, tu retrouves ton pion avancé.",
+  "12": "Tu ajoutes e4. Lui prépare une place à son fou en g7. À toi."
+ },
+ "0.2": {
+  "3": "On reprend au début : il joue …c5, tu avances en d5.",
+  "7": "Il échange, et ton pion c a pris la place en d5.",
+  "10": "Te revoilà au même carrefour, un seul cavalier sorti. À toi."
+ },
+ "0.3": {
+  "12": "Autre ordre, même idée : tu tiens d5 et e4, il prépare son fou en g7.",
+  "17": "Vous avez roqué. Ton fou c1, lui, n’a pas encore bougé.",
+  "20": "Ton pion a4 retient …b5, et son fou sort en g4. À toi."
+ },
+ "1.0": {
+  "5": "Il joue …e6, puis …c5 : ton pion passe encore en d5.",
+  "9": "L’échange est fait. Tu ajoutes un deuxième pion en e4.",
+  "12": "Cette fois, son fou se range en e7, pas en g7.",
+  "16": "Il a roqué, et son autre fou vise ton cavalier f3.",
+  "18": "Tu roques. Lui avance un petit pion au bord : …a6. À toi."
+ },
+ "1.1": {
+  "5": "Il sort d’abord son cavalier, et ton pion passe en d5.",
+  "14": "Ici, son fou prend la grande diagonale, en g7.",
+  "18": "Vous avez roqué, et le petit pion avance encore : …a6. À toi."
+ },
+ "1.2": {
+  "5": "Retour à l’autre partie : …e6, …c5, et ton pion en d5.",
+  "18": "Son fou est en e7, vous avez roqué, et …a6 arrive.",
+  "20": "Tu sors ton fou en e3, et il a le temps de pousser …b5. À toi."
+ },
+ "1.3": {
+  "9": "Toujours la même base : ton pion en d5, le sien en c5.",
+  "18": "Il laisse …a6 de côté : sa tour vise ton pion e4.",
+  "24": "f3 tient e4, a4 retient …b5. Il se contente de …b6. À toi."
+ }
+}

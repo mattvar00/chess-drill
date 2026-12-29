@@ -1,0 +1,63 @@
+{
+ "0.0": {
+  "3": "Ton pion c vient tout de suite attaquer d5.",
+  "6": "Il a défendu avec un cavalier. Après l’échange, il n’a plus de pion au centre.",
+  "8": "Tu chasses ce cavalier avec e4. Il recule en f6 et vise ton pion.",
+  "10": "Ton cavalier c3 protège e4. Lui ouvre la route à son fou f8.",
+  "12": "Et ce fou vient clouer ton cavalier : e4 perd son seul gardien. À toi."
+ },
+ "0.1": {
+  "8": "Même début, mais son cavalier recule en b6 : il ne vise plus e4.",
+  "12": "Le fou arrive quand même en b4 et cloue ton cavalier. À toi."
+ },
+ "0.2": {
+  "4": "Ici le cavalier sort d’abord, et …d5 vient au coup suivant.",
+  "8": "Il a repris avec la dame. Ton cavalier l’a renvoyée chez elle.",
+  "12": "Autre chemin, même position : ton cavalier c3 est cloué. À toi."
+ },
+ "0.3": {
+  "6": "On revient au premier début : il reprend en d5 avec le cavalier.",
+  "13": "Il cloue ton cavalier, et cette fois ton fou vient en d3.",
+  "16": "Il roque, tu pousses e5, et son cavalier part en d5. À toi."
+ },
+ "0.4": {
+  "8": "Revoici la retraite en b6, loin de ton pion e4.",
+  "12": "Tes deux cavaliers sont sortis, et il cloue celui de c3. À toi."
+ },
+ "1.0": {
+  "3": "Tu proposes l’échange des pions dès le deuxième coup.",
+  "6": "Il accepte de perdre son pion du centre et reprend du cavalier.",
+  "8": "Tu occupes la place avec e4. Son cavalier s’écarte en b6.",
+  "12": "Tes cavaliers soutiennent d4 et e4, mais il cloue celui de c3. À toi."
+ },
+ "1.1": {
+  "13": "Cette fois tu ne pousses pas e5 : ton fou vient soutenir d4.",
+  "17": "Ton autre fou va en b5. Il échange le sien contre ton cavalier c3.",
+  "20": "Les rois sont à l’abri. Son fou d7 fait face au tien, un cavalier entre eux."
+ },
+ "1.2": {
+  "8": "Ici, son cavalier revient en f6 et vise ton pion e4.",
+  "10": "Pas de …e6 cette fois : il prépare son fou en g7. À toi."
+ },
+ "1.4": {
+  "12": "Il a joué …e6. Ton fou sort en g5, le sien se range en e7.",
+  "15": "Il a roqué, et tes pièces continuent de sortir.",
+  "18": "Il chasse ton fou avec …h6, puis attaque d4 avec …c5. À toi."
+ },
+ "2.0": {
+  "3": "Ton pion c va chercher le sien en d5.",
+  "6": "L’échange se fait, et son cavalier se retrouve seul au centre.",
+  "8": "Ton pion e4 le renvoie en f6.",
+  "10": "Son fou file en g4, alors que ton cavalier n’est pas encore en f3.",
+  "12": "Tu y vas quand même : le voilà cloué, et …Nc6 attaque d4. À toi."
+ },
+ "2.3": {
+  "4": "Le cavalier d’abord, …d5 ensuite : tu retrouves le même centre.",
+  "8": "Tu as échangé, puis chassé son cavalier : d4 et e4 sont à toi.",
+  "10": "Son fou reste en c8. C’est l’autre cavalier qui sort et vise d4. À toi."
+ },
+ "2.4": {
+  "10": "Cavalier en b6, puis …e6 : un de ses pions surveille maintenant d5.",
+  "12": "Son autre cavalier attaque d4, comme avant. Vois ce qui a changé."
+ }
+}

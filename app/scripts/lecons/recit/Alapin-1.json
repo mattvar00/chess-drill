@@ -1,0 +1,50 @@
+{
+ "0.0": {
+  "2": "Il prend le centre, ton pion c surveille d4.",
+  "5": "Son petit coup c3 prépare d4 : il veut deux pions au centre.",
+  "7": "Tu attaques e4 avec ton cavalier. Il ne défend pas, il avance."
+ },
+ "0.1": {
+  "9": "Tu sautes en g4 pour viser e5. Il soutient son pion avec d4."
+ },
+ "0.3": {
+  "3": "Cette fois, il joue c3 tout de suite, avant de sortir un cavalier.",
+  "7": "Ton cavalier arrive en d5. Son fou vient aussitôt l’y chercher."
+ },
+ "0.4": {
+  "7": "Ici son fou attend : il sort d’abord son cavalier.",
+  "11": "Vous échangez en d4. Il garde deux pions au centre, d4 et e5.",
+  "13": "Tu attaques e5 avec …d6. Son fou sort enfin, en c4, vers ton cavalier."
+ },
+ "1.0": {
+  "2": "Il veut le centre, tu le disputes avec ton pion c.",
+  "6": "Son pion e5 a chassé ton cavalier, qui s’installe en d5.",
+  "11": "Tu t’en prends à son centre. Il le renforce : f4 soutient e5.",
+  "14": "Ton fou sort en g4 : il gêne le cavalier qui défend d4.",
+  "19": "Il a roqué, et son cavalier c3 vient défier le tien en d5."
+ },
+ "1.1": {
+  "8": "Même cavalier en d5. Cette fois, tu attaques e5 sans attendre.",
+  "11": "Vous échangez en d4, mais son centre tient encore.",
+  "13": "Vos autres cavaliers sortent. Le sien, en c3, attaque celui de d5."
+ },
+ "1.2": {
+  "10": "Tu échanges en d4, puis tu attaques son pion e5.",
+  "13": "Cette fois, il ne garde pas ce pion : il prend en d6.",
+  "15": "Ta dame reprend. Son cavalier sort en c3 et vise le tien."
+ },
+ "1.3": {
+  "8": "Autre ordre des coups, même histoire : ton cavalier va en d5.",
+  "13": "Puis il change : son fou va en b5 et cloue ton cavalier c6.",
+  "15": "Ta dame donne échec en a5. Il s’interpose avec son cavalier."
+ },
+ "2.0": {
+  "2": "Toujours …c5 : tu surveilles d4 avant qu’il y aille.",
+  "4": "Il joue c3. Ici, tu sors ton cavalier en c6, pas en f6.",
+  "7": "Il a ce qu’il voulait : deux pions côte à côte au centre."
+ },
+ "2.3": {
+  "9": "…e6 le laisse passer : son pion avance sur ton cavalier.",
+  "11": "Vous échangez, et son nouveau pion d5 l’attaque encore."
+ }
+}

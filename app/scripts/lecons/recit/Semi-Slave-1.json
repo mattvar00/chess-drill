@@ -1,0 +1,37 @@
+{
+ "0.0": {
+  "3": "Il attaque ton centre par le côté : c’est le Gambit Dame.",
+  "5": "Tu tiens d5 avec …c6, son cavalier appuie dessus.",
+  "7": "Son fou sort très tôt en g5, face à ton cavalier. À toi."
+ },
+ "0.3": {
+  "8": "Autre idée : ton cavalier saute en e4 et attaque son fou.",
+  "11": "Un cavalier de moins chacun, et ton pion est en e4. À toi."
+ },
+ "0.4": {
+  "1": "Il change l’ordre : c4 d’abord, le pion dame attendra.",
+  "8": "Et vous voilà au même endroit : ton cavalier saute en e4.",
+  "11": "Même échange, même pion en e3. À toi."
+ },
+ "1.0": {
+  "4": "Il attaque d5, tu le tiens avec …c6.",
+  "8": "Ton triangle c6-d5-e6 est en place : solide, mais serré.",
+  "12": "Son fou vient de sortir : tu prends c4 pour le faire rejouer.",
+  "14": "Puis …b5 l’attaque, et tu gagnes de la place.",
+  "19": "Il a roqué, et il joue a3 sans se presser. À toi."
+ },
+ "1.2": {
+  "22": "Tu développes, tu roques : le centre dort encore.",
+  "25": "Une tour chacun sur la colonne c, et il pousse b4. À toi."
+ },
+ "1.3": {
+  "7": "Autre partie : cette fois, son fou sort en g5.",
+  "16": "Ton plan reste le même : tu prends c4, puis …b5.",
+  "23": "Mais il a eu le temps de jouer e4. À toi."
+ },
+ "1.4": {
+  "9": "Ici il joue a3 très tôt, avant son deuxième cavalier.",
+  "14": "Toi, tu ne changes rien : tu prends c4, puis …b5.",
+  "19": "Il avance e4, et ton roi est encore au milieu. À toi."
+ }
+}

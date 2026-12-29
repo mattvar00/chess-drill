@@ -1,0 +1,38 @@
+{
+ "0.0": {
+  "2": "Tu prends d4 sous contrôle avec …c5.",
+  "5": "Il n’ouvre pas le centre : il sort d’abord ses deux cavaliers.",
+  "10": "Il joue petit, avec d3. Tu prends la place : …d5.",
+  "12": "Vous échangez : ton pion d5 occupe le centre.",
+  "15": "Ton fou sort en d6, le sien vient en g5. Tout a l’air tranquille."
+ },
+ "0.1": {
+  "7": "Cette fois, il avance à petits pas : d3, puis h3.",
+  "12": "Tu prends encore le centre avec …d5, et vous échangez.",
+  "15": "Son fou est en g5, tu places le tien en e7. Il sort l’autre."
+ },
+ "0.2": {
+  "5": "Ici, il avance son pion c : il veut tenir d5.",
+  "11": "Tu pousses …d5 quand même, et son fou cloue ton cavalier."
+ },
+ "0.4": {
+  "3": "Autre départ : son fou sort en premier, en c4.",
+  "6": "…e6 lui barre la route de f7. Chacun sort un cavalier.",
+  "9": "Ton pion d n’a pas bougé, et son autre fou cloue ton cavalier f6."
+ },
+ "0.5": {
+  "7": "Il prend le temps de jouer a3 : son fou aura une retraite.",
+  "13": "Tu pousses …d5, il échange, et son fou se replie en a2.",
+  "21": "Vous avez roqué. C’est seulement là que son fou vient en g5."
+ },
+ "1.0": {
+  "2": "Comme toujours, ton pion c surveille d4.",
+  "5": "Avec c4, il serre d5, mais plus aucun de ses pions ne gardera d4.",
+  "7": "Tu réponds …e6, il sort son fou. Rien n’est encore échangé."
+ },
+ "1.3": {
+  "9": "Dans ton cours, chacun range un fou dans son coin.",
+  "14": "Ton cavalier passe par e7 : ton fou g7 garde sa diagonale.",
+  "17": "Les rois sont à l’abri. Son dernier fou sort en e3. À toi."
+ }
+}

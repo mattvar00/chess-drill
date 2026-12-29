@@ -1,0 +1,83 @@
+{
+ "0.0": {
+  "2": "Chacun plante son pion au centre.",
+  "5": "Son fou sort tout de suite en f4 : c’est la Londres.",
+  "7": "Tu as fait pareil avec ton fou. Il ferme avec e3 : à toi."
+ },
+ "0.2": {
+  "4": "Cette fois, tu commences par un petit pion solide en c6.",
+  "8": "Ton fou sort quand même avant …e6 : il ne sera pas enfermé.",
+  "11": "Il a monté son triangle c3-d4-e3. Tout est calme, à toi."
+ },
+ "0.3": {
+  "6": "Retour à ta mise en place habituelle : les deux fous dehors.",
+  "9": "Son autre fou vient défier le tien en d3.",
+  "11": "Tu recules, et son cavalier sort en c3, pas en d2. À toi."
+ },
+ "0.4": {
+  "6": "Encore le même début : les deux fous sortent d’abord.",
+  "8": "Ce qui change : ton cavalier va en d7 avant …e6.",
+  "11": "Il soutient d4 avec c3. À toi de trouver la suite."
+ },
+ "0.5": {
+  "5": "On reprend une partie perdue, pour la jouer mieux.",
+  "8": "Ton fou est dehors, …e6 peut suivre : rien de neuf.",
+  "11": "Et revoilà son cavalier en c3. Que joues-tu cette fois ?"
+ },
+ "1.0": {
+  "3": "Son cavalier sort en c3, devant son propre pion c.",
+  "6": "Son fou en f4, ton pion en c6 : jusque-là, tout est calme.",
+  "9": "Puis ce pion en f3 : il prépare g4, contre ton fou.",
+  "11": "Voilà g4. Ton fou est attaqué, il faut reculer.",
+  "13": "Le pion h suit le pion g : la chasse continue. À toi."
+ },
+ "1.2": {
+  "5": "Il a l’air plus tranquille : e3, et ses fous restent à la maison.",
+  "7": "Mais son cavalier saute en e5, sous ton nez.",
+  "9": "La chasse recommence : g4 attaque ton fou. Où va-t-il ?"
+ },
+ "1.3": {
+  "5": "Retour à la première chasse : cavalier en c3, fou en f4.",
+  "11": "f3, puis g4 : ton fou doit encore courir.",
+  "15": "Tu lui as ouvert la case h7, mais il propose l’échange. À toi."
+ },
+ "1.4": {
+  "17": "Ton fou chassé s’échange enfin. Sa dame reprend en d3, à toi."
+ },
+ "1.5": {
+  "19": "Ton fou défie le sien. Il sort son cavalier et peut roquer. À toi."
+ },
+ "1.6": {
+  "21": "Il met son roi côté dame. Le tien n’a pas bougé.",
+  "23": "Ses pions repartent : g5 attaque ton cavalier. Que réponds-tu ?"
+ },
+ "1.7": {
+  "7": "Ici sa dame sort en d2 : il veut vite roquer côté dame.",
+  "9": "C’est fait, son roi est déjà en c1.",
+  "11": "Avec f3, il veut lancer ses pions. Et toi, que fais-tu ?"
+ },
+ "2.0": {
+  "4": "Vos deux fous sortent, chacun de son côté.",
+  "7": "Un petit coup en a3 : il pense déjà à l’aile dame.",
+  "9": "Il attaque ton centre avec c4.",
+  "11": "Tu soutiens d5. Il n’échange pas : son pion passe en c5. À toi."
+ },
+ "2.1": {
+  "7": "Ici il joue c4 plus tôt, sans passer par a3.",
+  "9": "Sa dame sort en b3 et vise b7.",
+  "11": "Ta dame lui fait face, et il pousse c5 sur elle. À toi."
+ },
+ "2.3": {
+  "11": "On reprend la première partie : a3, c4, puis c5.",
+  "13": "Il ajoute b4 : ses pions prennent toute l’aile dame.",
+  "19": "Tu attaques b4 avec …a5 ; il répond en avançant b5. À toi."
+ },
+ "2.4": {
+  "10": "Il joue lentement ; tu poses ton fou en e4.",
+  "17": "Deux fous s’échangent. Un cavalier chacun au centre.",
+  "21": "Les deux rois sont à l’abri. Il avance b4 : à toi."
+ },
+ "2.5": {
+  "7": "Retour en arrière : il joue c4, rien n’est encore bloqué. À toi."
+ }
+}
