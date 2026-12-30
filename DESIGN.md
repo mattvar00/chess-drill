@@ -20,7 +20,7 @@ Je joue un coup moins de 10 secondes après avoir ouvert l'app.
 **Voir, jouer, mesurer.** Chaque onglet commence par une chose à voir ou à jouer, tirée de mes parties. Les listes, les lignes et les chiffres viennent après.
 
 - **Parties** : le film de ma dernière partie.
-- **Ouvertures** : « Tes bêtes noires », une session contre le bot.
+- **Ouvertures** : « Le bot te torpille », trois parties.
 - **Progrès** : mes ouvertures, ce qu'elles me rapportent, et ce que je n'y comprends pas encore. Toucher une ouverture ouvre sa leçon. Au-dessus, « À lire » : ce que la nuit a trouvé et que je n'ai pas lu, trois lignes au plus. Dessous, « Toi parmi 100 joueurs de ton Elo », puis « L'app te sert-elle ? ».
 
 La page d'une ouverture : **l'échiquier est le menu.** Il s'ouvre sur la position où elle se sépare ; dessous, la liste de ce que mes adversaires y ont joué contre moi, le plus fréquent d'abord. Je touche un coup ou je le joue, l'échiquier y va, ma réponse suit, « Apprendre » suit aussi. **Rien n'est dessiné sur l'échiquier** : ni flèche, ni pièce fantôme, ni chiffre. Dessous : mes parties dans cette ouverture (positions à rejouer, liste, toutes les lignes). Remplace le film du dérapage, le chiffre à la sortie et la grille de courbes en tête de page.
@@ -67,14 +67,13 @@ Une ouverture douteuse s'apprend par sa réfutation, pour la punir plus fort.
 
 ## Le bot
 
-Demandé le 30 décembre 2026 : « un bot qui me joue les pires lignes, où j'ai du mal, une session avec le résultat à la fin, et je jouerais quasi que ça ». C'est l'entraînement principal des ouvertures.
+Demandé le 30 décembre 2026 : une session contre un bot, le résultat à la fin, « je jouerais quasi que ça » ; puis : « j'aimerais qu'il me torpille, les lignes théoriques et complexes, pour que je progresse vraiment ». C'est l'entraînement principal des ouvertures.
 
-- **Il joue mes bêtes noires.** Les débuts où mes chances après 12 coups et mes points sont les plus bas (`core/bete.ts`), au moins cinq parties, et un petit nombre pèse moins. Deux débuts tirés des mêmes parties n'en font qu'un.
-- **Il joue ce qu'on m'a joué**, en insistant sur ce qui m'a fait mal ; hors de mes parties, un joueur de mon niveau (Lichess, puis Maia).
-- Trois parties, depuis le coup 1, douze coups chacune.
-- **L'explication vient quand j'en ai besoin.** Un coup qui coûte 12 % ou plus arrête la partie : ce qu'il coûte, pourquoi, « Montre-moi », et je reprends. Le reste du temps, il se tait.
-- **Tout s'écrit seul** (demandé le 30 décembre 2026). Les bêtes noires et les coups du bot se recalculent à chaque partie. L'explication vient, dans l'ordre, du cours, de la suite du moteur, puis de l'échiquier (`core/explique.ts`) : 239 de mes 249 vraies erreurs d'ouverture ont la leur. Des règles, pas un modèle de langue : ceux qui sont gratuits se trompent trop aux échecs. Le bon coup de ma plus grosse erreur devient la leçon de cette bête noire, et le bot me la redit la fois d'après.
-- **Le résultat compare à d'habitude** : la même barre, avec un trait là où j'en suis dans mes vraies parties. Tenue à 50 % ou plus ; elle passe derrière et revient après une à deux semaines. Ratée, elle reste devant.
+- **Il me torpille.** D'abord la ligne la plus critique de mon cours (`core/torpille.ts`) : il n'y fait pas d'erreur, je n'y suis pas déjà gagnant, et le plus de mes coups possible y sont presque forcés. Ensuite, parmi ses coups à moins de 4 % du meilleur, celui où un joueur de mon niveau perd le plus : Maia dit ce qu'il jouerait, Stockfish ce que ça lui coûte. Essayé avant et refusé : un bot de mon niveau, sur les débuts où je perds.
+- Trois ouvertures que je joue vraiment, celles où je souffre d'abord. La partie va quatre coups au-delà de la théorie. Une ligne tenue laisse la place à une autre, et revient dans les trois semaines.
+- **L'explication vient quand j'en ai besoin.** Un coup qui coûte 8 % ou plus, relu plus profond avant de le contester, arrête la partie : ce qu'il coûte, pourquoi, « Montre-moi », et je reprends. Un coup difficile et trouvé se dit aussi, avec sa raison et combien de joueurs de mon niveau le trouvent. Le reste du temps, il se tait.
+- **L'analyse, après chaque partie** : la courbe, puis quatre coups au plus, trouvés ou manqués. En toucher un l'amène sur l'échiquier, avec le bon coup et sa raison. Puis le résultat des trois ; tenu à 45 % ou plus, un trait marque mes chances d'habitude dans l'ouverture.
+- **Tout s'écrit seul.** Les raisons viennent, dans l'ordre, du cours, de la suite du moteur, puis de l'échiquier (`core/explique.ts`) : 239 de mes 249 vraies erreurs d'ouverture ont la leur. Des règles, pas un modèle de langue : ceux qui sont gratuits se trompent trop aux échecs. Le bon coup de ma plus grosse erreur devient la leçon de cette ouverture, et le bot me la redit la fois d'après.
 - Remplace « Ta revanche en ouverture » (toujours dans Progrès, axe Ouverture) et « Refaire ton ouverture » sur l'accueil.
 
 ## À toi de jouer (les ouvertures)
