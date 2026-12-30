@@ -1842,7 +1842,7 @@ body.fit .trainer>.coach.read{padding-bottom:8px}.read .fl-say{padding:0;min-hei
 /* le bilan : tes parties, telles que tu les as refaites */
 .endcard h1{text-wrap:balance}.endc{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;width:100%;max-width:420px;margin-bottom:20px}
 .endc .cv{height:64px}.dyg{display:flex;flex-direction:column;gap:12px;animation:cvin .4s calc(var(--i)*90ms) both cubic-bezier(.2,.8,.2,1)}
-.dyg small{display:grid;place-items:center;color:var(--mute)}.dyg small .ic{width:18px;height:18px}.dyg .good{color:var(--ok)}.dyg .fail{color:var(--bad)}.dyg .cv i{box-shadow:0 0 0 2px var(--ground)}
+.dyg small{display:grid;place-items:center;color:var(--mute)}.dyg small .ic{width:18px;height:18px}.dyg small{gap:4px;font-size:11px;min-width:0}.dyg small span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mute)}.fl-t .lead .won1{display:inline;margin-left:10px;font-size:14px;font-weight:650;color:var(--ok)}.dyg .good{color:var(--ok)}.dyg .fail{color:var(--bad)}.dyg .cv i{box-shadow:0 0 0 2px var(--ground)}
 @media(prefers-reduced-motion:reduce){.dyg{animation:none}}
 /* la question d'un film : l'échiquier jouable posé sur la scène. On touche une pièce puis sa case ; le doigt qui glisse fait défiler. */
 .fl-play{position:absolute;inset:0;z-index:4}.fl-play.board{touch-action:pan-y}.fl-play .sq.has{touch-action:none}.fl-play .co{display:none}
@@ -2009,7 +2009,7 @@ body.fit .trainer>.coach.read{padding-bottom:8px}.read .fl-say{padding:0;min-hei
 .op>.rz-p+.odots{margin-top:18px}
 /* Progrès : par quoi commencer, toi et tes adversaires, ce que l'app change */
 .bil+.bil,.todo+.bil-t{margin-top:30px}#bil>.bil-t:first-child{margin-top:12px}.bil-t p{text-wrap:pretty;line-height:1.38}.todo b,.vt b{font-size:16px;letter-spacing:-.01em}main .surf.card.list.todo{margin-top:0}main .surf.card.list.todo>.rowi:last-child{border-bottom:1px solid var(--line)}
-.miss{margin-top:12px}.defi .lnv:not(.ok):not(.ko){background:var(--sf2,rgba(127,140,160,.16));color:var(--ink)}
+.miss{margin-top:12px}
 .wlb{display:flex!important;height:22px;gap:2px;font-size:12px;font-weight:700}.wlb i{display:grid;place-items:center;min-width:3px;border-radius:3px;font-style:normal;color:var(--ground)}.wlb .w{background:var(--ok)}.wlb .d{background:var(--mute)}.wlb .l{background:var(--bad)}.wdh{display:flex;justify-content:space-between}.wdh i{font-style:normal}
 .ct{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;margin-top:14px;border-radius:var(--rad);overflow:hidden;background:var(--line)}.ct a{display:flex;flex-direction:column;padding:14px 12px 13px;background:var(--surface);color:var(--ink)}.ct b{font:700 34px/1 var(--f-title);letter-spacing:-.03em}.ct .up b{color:var(--ok)}.ct .dn b{color:var(--bad)}.ct span{margin-top:7px;font-size:14px;font-weight:600}.ct small{font-size:12px;line-height:1.25;color:var(--mute)}
 .pvs{margin-top:14px}.pvs p{font-size:14px;color:var(--mute)}.pv{display:grid;grid-template-columns:1fr 20px 1fr 1.1fr;align-items:center;margin-top:12px}.pv>svg,.pv>.i{color:var(--mute)}.pv b{display:block;font:700 34px/1 var(--f-title);letter-spacing:-.03em}.pv small{display:block;margin-top:6px;font-size:12.5px;line-height:1.25;color:var(--mute)}.pv .up b{color:var(--ok)}.pv span+span,.pv svg+span{padding-left:12px}.pv .off{border-left:1px solid var(--line);padding-left:16px}

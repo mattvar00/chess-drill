@@ -48,7 +48,7 @@ const num = (n: number, w: boolean, s: string) => esc(`${n}${w ? '.' : '…'}${s
 function askLui(f: Fault): Ask | null {
   const a = afterFault(f), san = quietReply(f), m = a && san ? tryMove(new Chess(a.fen), san) : null; if (!a || !san || !m) return null;
   const mine = (s: string) => num(f.move_no, f.side === 'w', s), real = store.games.find(x => x.id === f.game)?.sans[f.ply + 1];
-  return { title: 'À lui de jouer', from: f.fen, intro: a.move, fen: a.fen, want: uciOf(m), ok: () => false, sub: `Contre ${f.opp}`, why: `Tu viens de te tromper avec ${mine(f.played.san)}. Mets-toi à sa place : quel coup ${f.side === 'w' ? 'noir' : 'blanc'} te punit ? Ni échec, ni prise.`,
+  return { title: 'À lui de jouer', from: f.fen, intro: a.move, fen: a.fen, want: uciOf(m), ok: () => false, sub: 'Ta revanche', why: `Tu viens de te tromper avec ${mine(f.played.san)}. Mets-toi à sa place : quel coup ${f.side === 'w' ? 'noir' : 'blanc'} te punit ? Ni échec, ni prise.`,
     miss: x => [`${x.san} ${x.captured ? 'est une prise' : x.san.includes('+') ? 'est un échec' : 'ne suffit pas'}`, x.captured || x.san.includes('+') ? 'Cherche un coup calme, qui crée une menace.' : 'Que pourrait-il attaquer, ou préparer, en un coup ?'],
     after: () => `<p class="punch">${esc(/^Il /.test(calmWhy(f)) ? calmWhy(f) : up(reasonOf(f)?.you ?? calmWhy(f)))}</p><p>Il fallait jouer ${mine(f.best.san)}.${real ? (real.replace(/[+#]/g, '') === san ? ' Dans la partie, il l\'a trouvé.' : ' Dans la partie, il ne l\'a pas vu.') : ''}</p>`,
     show: demo(f), lines: [{ label: 'Son coup', sans: sanTokens(f.played.refut) }] };
@@ -67,7 +67,7 @@ function demo(f: Fault): Scene[] {
 function askToi(f: Fault): Ask {
   const { from, intro } = before(f), w = f.side === 'w', re = sanTokens(f.played.refut)[0], early = isEarly(f), name = early ? familyNameOf(openingOfGame(f.game)) : '', at = f.played.wp_before;
   const R = reasonOf(f);
-  return { title: 'À toi de jouer', from, intro, fen: f.fen, want: f.best.uci, ok: u => fits(f, u), sub: name || `Contre ${f.opp}`,
+  return { title: 'À toi de jouer', from, intro, fen: f.fen, want: f.best.uci, ok: u => fits(f, u), sub: name || 'Ta revanche',
     why: `Dans la partie, tu as joué ${num(f.move_no, w, f.played.san)}. Trouve mieux.`,
     miss: x => x.from + x.to === f.played.uci.slice(0, 4) ? [`${x.san} est le coup de la partie`, re ? `Il répond ${re}. Trouve mieux.` : 'Trouve mieux.'] : [`Il y a mieux que ${x.san}`, early ? 'Que veut-il faire ? Quelle pièce n\'est pas encore sortie ?' : themeHint(f.theme)],
     after: other => { const mine = num(f.move_no, w, f.played.san), lose = R?.you ? `Avec ${mine}, ${esc(R.you)}` : '';
@@ -91,10 +91,12 @@ export function pick(s: Scope, n?: number): Pos[] {
 }
 export const loopUrl = (s: Scope, back: string) => `#/jouer?${new URLSearchParams({ ...(s.axis ? { a: s.axis } : {}), ...(s.sys ? { o: s.sys } : {}), ...(s.ids ? { f: s.ids.join(',') } : {}), r: back })}`;
 
-/** La carte qui lance une séance, la même partout : la première position, une phrase, un bouton. Vide quand il n'y a rien à jouer. */
-export function playCard(s: Scope, back: string, title: string, text: string): string {
-  const [p] = pick(s, 1); if (!p) return ''; const fen = p.k === 'lui' ? afterFault(p.f)?.fen ?? p.f.fen : p.f.fen;
-  return `<section class="surf today"><div class="today-top"><div class="today-text"><h2>${title}</h2><p>${text}</p></div>${miniFen(fen, p.f.side)}</div><a class="btn pri block" href="${loopUrl(s, back)}">Jouer 5 positions</a></section>`;
+/** « Ansibal, llolosi et 3 autres ». */
+const names = (L: string[], max = 2) => { const N = [...new Set(L)], r = N.length - max; return r > 1 ? `${N.slice(0, max).join(', ')} et ${r} autres` : N.length > 1 ? `${N.slice(0, -1).join(', ')} et ${N[N.length - 1]}` : N[0] ?? ''; };
+/** La carte qui lance une séance, la même partout : la première position, ceux contre qui on la rejoue, un bouton. Vide quand il n'y a rien à jouer. */
+export function playCard(s: Scope, back: string, title: string): string {
+  const L = pick(s), p = L[0]; if (!p) return ''; const fen = p.k === 'lui' ? afterFault(p.f)?.fen ?? p.f.fen : p.f.fen;
+  return `<section class="surf today"><div class="today-top"><div class="today-text"><h2>${title}</h2><p>Contre ${esc(names(L.map(x => x.f.opp)))}. Reprends la partie là où elle t’a échappé.</p></div>${miniFen(fen, p.f.side)}</div><a class="btn pri block" href="${loopUrl(s, back)}">Prendre ma revanche</a></section>`;
 }
 
 /** Les séances en cours : on les retrouve en revenant d'une partie. */
@@ -118,7 +120,7 @@ export function mountLoop(root: HTMLElement, scope: Scope, back: string, header:
   const XS = explorerSlot(board, () => $('#ex', root), () => $('#xp', root), () => ({ fen: Q.fen, orient: F.side, lines: Q.lines }), () => board.set(game, F.side, last));
 
   /** La position `i` devient la question en cours ; faux si on ne sait pas la poser. */
-  const take = (i: number) => { P = S.set[i]; F = P.f; const q = P.k === 'lui' ? askLui(F) : askToi(F); if (q) { Q = q; header(Q.title, Q.sub, S.set.length > 1 ? pips(i) : ''); } return !!q; };
+  const take = (i: number) => { P = S.set[i]; F = P.f; const q = P.k === 'lui' ? askLui(F) : askToi(F); if (q) { Q = q; header(`Contre ${F.opp}`, Q.sub, S.set.length > 1 ? pips(i) : ''); } return !!q; };
   function load() {
     stop(); if (S.i >= S.set.length) return finish(); if (!take(S.i)) { S.i++; return load(); }
     tries = hints = 0; XS.available(false, 'Trouve le coup, ou affiche la solution, pour explorer la position.');
@@ -138,14 +140,14 @@ export function mountLoop(root: HTMLElement, scope: Scope, back: string, header:
   /** La courbe de cette partie jusqu'au coup de la question. */
   const path = () => { const g = store.games.find(x => x.id === F.game), w = g && myWp(g); R.start(w ? w.slice(0, F.ply + 1) : [], F.played.wp_before, F.played.wp_after); };
   function reveal(uci: string | null) {
-    const clean = !!uci && tries === 1 && !hints; record(P, Q.fen, Q.want, !uci ? 'fail' : clean ? 'good' : 'ok', tries); if (clean) S.clean++; if (!uci) S.missed.push(P); S.out.push(!uci ? 'fail' : clean ? 'good' : 'ok'); S.i++; if (S.set.length > 1) header(Q.title, Q.sub, pips(S.i - 1, S.i - 1));
+    const clean = !!uci && tries === 1 && !hints; record(P, Q.fen, Q.want, !uci ? 'fail' : clean ? 'good' : 'ok', tries); if (clean) S.clean++; if (!uci) S.missed.push(P); S.out.push(!uci ? 'fail' : clean ? 'good' : 'ok'); S.i++; if (S.set.length > 1) header(`Contre ${F.opp}`, Q.sub, pips(S.i - 1, S.i - 1));
     S.said = { uci, clean }; answer(uci, clean, true); if (S.set.length === 1) syncSoon();
   }
   /** La réponse, expliquée : ce que fait le bon coup, ce que coûtait le tien, et « Montre-moi » qui joue les deux sur l'échiquier. */
   function answer(uci: string | null, clean: boolean, fresh: boolean) {
     over = true; mine(false); game = new Chess(Q.fen); const n = game.moveNumber(), w = game.turn() === 'w', more = S.i < S.set.length, one = S.set.length === 1, known = !scope.ids && store.games.some(x => x.id === F.game);
     last = tryMove(game, uciToObj(uci ?? Q.want)); board.set(game, F.side, last, fresh); if (last && fresh) { if (uci) board.cheer(last.to); else board.flash(last.to, 'good'); }
-    const end = () => P.k === 'lui' ? 'you' as const : 'best' as const, tell = () => R.say(num(n, w, last?.san ?? ''), `${Q.after(uci && uci !== Q.want ? last : null)}${known ? `<a class="togame" href="${gameUrl(F.game, F.ply + 1, loopUrl(scope, back))}">Voir la partie</a>` : ''}`);
+    const end = () => P.k === 'lui' ? 'you' as const : 'best' as const, tell = () => R.say(`${num(n, w, last?.san ?? '')}${uci ? `<span class="won1">${P.k === 'lui' ? 'bien vu' : 'repris'}</span>` : ''}`, `${Q.after(uci && uci !== Q.want ? last : null)}${known ? `<a class="togame" href="${gameUrl(F.game, F.ply + 1, loopUrl(scope, back))}">Voir la partie</a>` : ''}`);
     if (!fresh) path(); R.number(P.k === 'toi'); if (fresh && P.k === 'toi') R.go('you', 0); tell(); R.go(end(), fresh ? 1100 : 0); coach.onclick = e => { if ((e.target as HTMLElement).closest('.togame')) S.away = true; };
     actions.className = 'actions duo'; actions.innerHTML = `${one ? `<a class="btn pri" href="${back}">Terminer</a>` : `<button class="btn pri" id="bNext">${more ? 'Suivante' : 'Terminer'}</button>`}${Q.show.length ? '<button class="btn" id="bShow">Montre-moi</button>' : ''}`;
     const next = actions.querySelector<HTMLButtonElement>('#bNext'), show = actions.querySelector<HTMLButtonElement>('#bShow'); if (next) next.onclick = load; XS.available(true);
@@ -165,11 +167,11 @@ export function mountLoop(root: HTMLElement, scope: Scope, back: string, header:
     step();
   }
   function finish() {
-    const n = S.set.length, k = S.missed.length, tiles = S.out.map((r, i) => { const f = S.set[i]?.f, g = f && store.games.find(x => x.id === f.game), w = g && myWp(g); if (!f) return ''; const h = w ? w.slice(0, f.ply + 1) : [f.played.wp_before, f.played.wp_before], to = r !== 'fail' && S.set[i].k === 'toi' ? f.played.wp_before : f.played.wp_after, m = Math.max(3, Math.round(h.length * .3));
-      return `<span class="dyg" style="--i:${i}">${curveOf([...h, ...Array.from({ length: m }, (_, j) => f.played.wp_before + (to - f.played.wp_before) * Math.min(1, (j + 1) / 2))], h.length + m - 1)}<small class="${r}">${icon(r === 'fail' ? 'close' : 'check')}</small></span>`; }).join(''); live.delete(id); SFX.done(); syncSoon(); header('Terminé', '', ''); XS.destroy();
-    root.innerHTML = `<div class="endwrap"><section class="endcard">${CURVE_INK}<div class="dyc endc" aria-hidden="true">${tiles}</div><h1><span id="cnt">${S.clean}</span> sur ${n} du premier coup</h1><p>${k ? `${k > 1 ? 'Celles que tu as ratées reviendront' : 'Celle que tu as ratée reviendra'}, et la même idée dans une autre de tes parties.` : 'Rien de raté. Ces positions attendront un moment avant de revenir.'}</p>
-      <div class="row">${scope.ids ? '' : `<button class="btn pri" id="bAgain">Encore 5</button>`}<a class="btn${scope.ids ? ' pri' : ''}" href="${back}">Terminer</a></div></section></div>`;
-    countUp($('#cnt', root), 0, S.clean, 700); const again = root.querySelector<HTMLButtonElement>('#bAgain'); if (again) again.onclick = () => window.dispatchEvent(new HashChangeEvent('hashchange'));
+    const n = S.set.length, left = S.missed.map(p => p.f), k = left.length, tiles = S.out.map((r, i) => { const f = S.set[i]?.f, g = f && store.games.find(x => x.id === f.game), w = g && myWp(g); if (!f) return ''; const h = w ? w.slice(0, f.ply + 1) : [f.played.wp_before, f.played.wp_before], to = r !== 'fail' && S.set[i].k === 'toi' ? f.played.wp_before : f.played.wp_after, m = Math.max(3, Math.round(h.length * .3));
+      return `<span class="dyg" style="--i:${i}">${curveOf([...h, ...Array.from({ length: m }, (_, j) => f.played.wp_before + (to - f.played.wp_before) * Math.min(1, (j + 1) / 2))], h.length + m - 1)}<small class="${r}">${icon(r === 'fail' ? 'close' : 'check')}<span>${esc(f.opp)}</span></small></span>`; }).join(''); live.delete(id); SFX.done(); syncSoon(); header('Terminé', '', ''); XS.destroy();
+    root.innerHTML = `<div class="endwrap"><section class="endcard">${CURVE_INK}<div class="dyc endc" aria-hidden="true">${tiles}</div><h1><span id="cnt">${n - k}</span> ${n - k > 1 ? 'reprises' : 'reprise'} sur ${n}</h1><p>${k ? `${esc(names(left.map(f => f.opp)))} t’échappe${new Set(left.map(f => f.opp)).size > 1 ? 'nt' : ''} encore.` : S.clean === n ? 'Toutes du premier coup.' : 'Tu as eu ta revanche sur tous.'}</p>
+      <div class="row">${k ? `<a class="btn pri" href="${loopUrl({ ids: left.map(f => f.id) }, back)}">Retenter ${k > 1 ? `les ${k}` : 'contre lui'}</a>` : scope.ids ? '' : '<button class="btn pri" id="bAgain">Cinq autres</button>'}<a class="btn${!k && scope.ids ? ' pri' : ''}" href="${back}">Terminer</a></div></section></div>`;
+    countUp($('#cnt', root), 0, n - k, 700); const again = root.querySelector<HTMLButtonElement>('#bAgain'); if (again) again.onclick = () => window.dispatchEvent(new HashChangeEvent('hashchange'));
   }
   // de retour de la partie : on retrouve sa réponse, pas la question suivante
   if (S.away && S.said && S.i && take(S.i - 1)) { S.away = false; answer(S.said.uci, S.said.clean, false); } else { S.away = false; load(); }

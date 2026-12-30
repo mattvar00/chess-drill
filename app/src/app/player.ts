@@ -54,7 +54,7 @@ function detail(card: Card, G: Game[], key: VsKey): string {
     <div class="vs-two"><div><b>${a.fmt(v.me)}</b><span>Toi</span></div><div><b>${a.fmt(v.op)}</b><span>Eux</span></div>${c.before ? `<div class="vs-old"><b>${a.fmt(c.before.me)}</b><span>Toi, avant</span></div>` : ''}</div>
     ${quiet ? `<p class="vs-n">${(10 * quiet / last.length).toFixed(1).replace('.', ',')} gaffes punies par un coup calme, sur 10 parties.</p>` : ''}
     ${v.verdict === 'mieux' || v.verdict === 'moins' ? '' : '<p class="vs-n">Cet écart peut encore venir du hasard.</p>'}
-    ${pick({ axis: key }, 1).length ? `<a class="btn block" href="${loopUrl({ axis: key }, `#/face?a=${key}`)}">Jouer 5 positions</a>` : ''}${also(key, G)}`;
+    ${pick({ axis: key }, 1).length ? `<a class="btn block" href="${loopUrl({ axis: key }, `#/face?a=${key}`)}">Prendre ma revanche</a>` : ''}${also(key, G)}`;
 }
 const SHORT: Record<VsKey, string> = { ouverture: '12 premiers coups', milieu: 'après l’ouverture', finale: 'peu de pièces', conclure: 'finir quand tu gagnes', defendre: 'tenir, moins bien', punir: 'leurs erreurs' };
 /** Ma place parmi 100 joueurs de mon Elo, en six nombres : au-dessus de 50, je fais mieux que la plupart. En couleur quand l'écart n'est pas un hasard. */

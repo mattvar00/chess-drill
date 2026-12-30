@@ -4,7 +4,7 @@
  */
 import { Chess, tryMove, uciOf, type Move } from '../core/chess';
 import type { Color, Game } from '../core/types';
-import defis from '../data/defis.json';
+import phrases from '../data/phrases.json';
 import suivi from '../data/suivi.json';
 import { BILAN, OF, UNTIL, keyOfSys, nameOf, openingTally, screens, type Lesson, type Screen, type Step } from '../core/lecons';
 import { myWpOf, state, verdict, type Rule, type Verdict } from '../core/suivi';
@@ -37,7 +37,8 @@ export const lessonUrl = (key: string, back?: string, idea?: number) => { const 
 /* ---------- le suivi : est-ce que je refais l'erreur ? ---------- */
 const W = suivi as unknown as Record<string, { r: Rule[]; p: string }[]>;
 export interface Seen { key: string; i: number; v: Verdict; ply: number }
-const DEFIS = defis as Record<string, string[]>;
+/** Chaque idée suivie, dite comme une chose à faire. */
+const SAY = phrases as Record<string, string[]>;
 const memo = new Map<string, Seen[]>();
 /** Ce qu'une rapide dit des idées de son ouverture (et de mon pion f). Calculé une fois par partie. */
 export function seenIn(g: Game): Seen[] {
@@ -46,28 +47,15 @@ export function seenIn(g: Game): Seen[] {
   memo.set(id, out); return out;
 }
 /** Où en est chaque idée d'une ouverture : mes cinq dernières fois, et si elle est acquise depuis la leçon. */
-export function progress(key: string, before = Infinity) {
-  const G = store.games.filter(g => g.t > UNTIL && g.t < before && g.wp?.length && !store.state.ignored[g.id]).sort((a, b) => a.t - b.t);
+export function progress(key: string) {
+  const G = store.games.filter(g => g.t > UNTIL && g.wp?.length && !store.state.ignored[g.id]).sort((a, b) => a.t - b.t);
   return (W[key] ?? []).map((x, i) => state(x.p, G.flatMap(g => seenIn(g).filter(s => s.key === key && s.i === i).map(s => s.v))));
 }
 const marks5 = (last: Verdict[]) => `<span class="fm" role="img" aria-label="Tes ${last.length} dernières fois : ${last.map(v => v === 'ok' ? 'réussi' : 'raté').join(', ')}">${last.map(v => `<i class="${v}"></i>`).join('')}</span>`;
-/**
- * Ton défi : une seule erreur à la fois, en une phrase. Celle qui revient le plus souvent, dans mes positions les plus fréquentes, parmi celles
- * que j'ai refaites la dernière fois. Une réussite dans une vraie partie, et le suivant prend la place ; rien à enregistrer.
- */
-interface Defi { key: string; i: number; say: string }
-export function challenge(before = Infinity): Defi | null {
-  let best: Defi | null = null, top = 0;
-  for (const key of Object.keys(W)) progress(key, before).forEach((p, i) => { const say = DEFIS[key]?.[i], w = p.last.filter(v => v === 'ko').length / 5 * W[key][i].p.length; if (say && p.last[p.last.length - 1] === 'ko' && w > top) { top = w; best = { key, i, say }; } });
-  return best;
-}
-/** L'accueil : le défi en cours et, pour la journée affichée, s'il est réussi ou raté. Les journées passées ne montrent que leur résultat. */
-export function challengeCard(day: Game[], today: boolean): string {
-  const G = day.filter(g => g.wp?.length && g.t > UNTIL).sort((a, b) => a.t - b.t), was = G.length ? challenge(G[0].t) : null, now = today ? challenge() : null;
-  const met = was ? G.flatMap(g => seenIn(g).filter(s => s.key === was.key && s.i === was.i).map(s => ({ v: s.v, g }))).pop() : undefined;
-  const row = (d: Defi, sub: string, v: Verdict | '' = '') => `<a class="rowi defi" href="${lessonUrl(d.key, '#/', d.i)}"><span class="lnv ${v}">${icon(v === 'ok' ? 'check' : v === 'ko' ? 'close' : 'target')}</span><span class="body"><b>${rich(d.say)}</b><small>${sub}</small></span>${icon('chev', 'chev')}</a>`;
-  const rows = [met && was && (met.v === 'ok' || !today) ? row(was, `${met.v === 'ok' ? 'Réussi' : 'Raté'} contre ${esc(met.g.opp)}`, met.v) : '', now ? row(now, met?.v === 'ko' && was && was.key === now.key && was.i === now.i ? `Raté contre ${esc(met.g.opp)}. À retenter.` : esc(nameOf(now.key)), '') : ''].filter(Boolean);
-  return rows.length ? `<section class="grp"><h2 class="op-h">${rows.length > 1 ? 'Défi réussi, voici le suivant' : 'Ton défi'}</h2><div class="surf card list">${rows.join('')}</div></section>` : '';
+/** Après une journée : ce que mes parties disent des leçons, l'erreur refaite d'abord. Vide si rien ne s'est présenté. */
+export function lessonNews(day: Game[]): string {
+  const S = day.filter(g => g.wp?.length && g.t > UNTIL).flatMap(g => seenIn(g).map(s => ({ ...s, g }))).sort((a, b) => (a.v === b.v ? b.g.t - a.g.t : a.v === 'ko' ? -1 : 1)).filter((s, i, L) => L.findIndex(x => x.key === s.key && x.i === s.i) === i).slice(0, 2);
+  return S.length ? `<section class="grp"><h2 class="op-h">Tes leçons, dans ces parties</h2><div class="surf card list">${S.map(s => `<a class="rowi lnw" href="${lessonUrl(s.key, '#/', s.i)}"><span class="lnv ${s.v}">${icon(s.v === 'ok' ? 'check' : 'close')}</span><span class="body"><b>${rich(SAY[s.key]?.[s.i] ?? '')}</b><small>${s.v === 'ok' ? 'Réussi' : 'Refait'} contre ${esc(s.g.opp)}</small></span>${icon('chev', 'chev')}</a>`).join('')}</div></section>` : '';
 }
 /** La leçon d'une ouverture du cours : son adresse, et sa première idée. */
 export function lessonOf(sys: string): { key: string; first: string; n: number } | null { const key = OF[sys], l = key && B.lecons[key]; return l ? { key, first: l[0][0], n: l[0].length } : null; }
