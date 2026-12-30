@@ -46,7 +46,7 @@ export class Board {
       if (this.dropped) land(this.img(last.to));
       if (last.san.includes('#')) this.topple(last.color === 'w' ? 'b' : 'w'); else if (last.san.includes('+')) this.glow(this.king(last.color === 'w' ? 'b' : 'w'), 'chk');
       if (!this.dropped) { this.slide(last.from, last.to);
-        if (last.flags.includes('k') || last.flags.includes('q')) { const r = last.color === 'w' ? '1' : '8', k = last.flags.includes('k'); this.slide((k ? 'h' : 'a') + r, (k ? 'f' : 'd') + r); } }
+        if (last.flags.includes('k') || last.flags.includes('q')) { const r = last.color === 'w' ? '1' : '8', k = last.flags.includes('k'); this.slide((k ? 'h' : 'a') + r, (k ? 'f' : 'd') + r, 90); } }
       if (!quiet && lastGesture > this.born) SFX.forMove(last, last.color !== this.orient, this.dropped || calm() ? 0 : PACE * .45, this.byHand);
     }
     this.dropped = false; this.byHand = false;
@@ -134,12 +134,13 @@ export class Board {
     if (this.pin) this.sq(this.pin.sq)?.insertAdjacentHTML('beforeend', `<span class="mvb mvb-${this.pin.cls}" role="img" aria-label="${this.pin.label}">${this.pin.text}</span>`);
     if (this.sel) { this.sq(this.sel)?.classList.add('sel'); for (const m of this.legal) this.sq(m.to)?.classList.add(m.captured ? 'cap' : 'dot'); }
   }
-  private slide(from: string, to: string) {
+  /** `wait` : la tour part après le roi, comme on l'entend. */
+  private slide(from: string, to: string, wait = 0) {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const a = this.sq(from), b = this.sq(to), img = b?.querySelector('img'); if (!a || !b || !img) return;
     const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect(), dx = ra.left - rb.left, dy = ra.top - rb.top; if (!dx && !dy) return;
     img.style.transition = 'none'; img.style.transform = `translate(${dx}px,${dy}px)`; img.style.zIndex = '5'; void img.offsetWidth;
-    img.style.transition = `transform ${PACE}ms cubic-bezier(.25,.9,.35,1)`; img.style.transform = 'translate(0,0)'; setTimeout(() => { img.style.zIndex = ''; }, PACE + 20);
+    img.style.transition = `transform ${PACE}ms cubic-bezier(.25,.9,.35,1) ${wait}ms`; img.style.transform = 'translate(0,0)'; setTimeout(() => { img.style.zIndex = ''; }, PACE + wait + 20);
   }
 
   private select(sq: string) { this.sel = sq; this.legal = this.game.moves({ square: sq as never, verbose: true }); }
