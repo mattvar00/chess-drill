@@ -52,9 +52,8 @@ async function main() {
     const b = await E.eval(c.fen(), D, 4), w = (x: { cp: number | null; mate: number | null }) => { const p = winPct(x.cp, x.mate); return s.g.color === 'w' ? p : 100 - p; }, ls = (b.lines ?? []).filter(l => l.pv.length), top = Math.max(...ls.map(w)); P[i][k] = { best: b.pv, good: ls.filter(l => top - w(l) <= 2).map(l => l.pv[0]) }; E.quit(); } }));
   const plans = S.flatMap((s, i) => planLesson(s, P[i]) ?? []).sort((x, y) => y.n - x.n); for (const p of plans) console.log(`${plans.indexOf(p) < 2 ? '✓' : ' '} ${p.key} : ${p.n} fois · ${p.lesson.i[0].w}`); for (const p of plans.slice(0, 2)) out[p.key] = p.lesson;
   console.log(`${S.length} parties qui filent sans gaffe, ${plans.length} avec un plan oublié`);
-  // une leçon garde sa date de naissance d'une nuit à l'autre : seules les parties jouées après peuvent la battre
-  const was: Record<string, Lesson> = a.input ? {} : await fetch(`${API}/api/progress`, { headers: auth }).then(r => (r.ok ? r.json() : {})).then(p => (p as { neuf?: { value?: Record<string, Lesson> } }).neuf?.value ?? {}, () => ({})), now = Math.max(...games.map(g => g.t));
-  for (const [k, l] of Object.entries(out)) { l.born = was[k]?.born ?? now; l.since = Math.max(l.since ?? 0, l.born); }
+  // les leçons de la nuit d'avant : une phrase déjà redite n'est pas redemandée
+  const was: Record<string, Lesson> = a.input ? {} : await fetch(`${API}/api/progress`, { headers: auth }).then(r => (r.ok ? r.json() : {})).then(p => (p as { neuf?: { value?: Record<string, Lesson> } }).neuf?.value ?? {}, () => ({}));
   if (a.out) await writeFile(a.out, JSON.stringify(out, null, 1));
   if (!a.input) { const said = await retell(out, was), r = await fetch(`${API}/api/progress`, { method: 'PUT', headers: auth, body: JSON.stringify({ neuf: { value: said, updated: Date.now() } }) }); if (!r.ok) throw new Error(`envoi : HTTP ${r.status}`); }
 }

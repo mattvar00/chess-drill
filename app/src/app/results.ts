@@ -4,8 +4,9 @@
  */
 import { exitShift, leaversOf, resultOf, spreadOf } from '../core/result';
 import type { Game } from '../core/types';
-import { icon, plural } from '../ui/dom';
-import { learnedSince, proof } from './trunk';
+import { esc, icon, plural } from '../ui/dom';
+import { rich } from '../ui/notation';
+import { learnedSince, missedLine, proof } from './trunk';
 
 const rapid = (l: Game[]) => l.filter(g => g.tc === 'rapid'), signed = (v: number) => { const r = Math.round(v); return `${r > 0 ? '+' : r < 0 ? '−' : ''}${Math.abs(r)}`; };
 const pc = (n: number, k: number) => (n ? Math.round(100 * k / n) : 0);
@@ -16,9 +17,9 @@ export function proofCard(): string {
   const a = 100 * ak / an, b = bn >= 20 ? 100 * bk / bn : null, n = 100 * nk / nn, one = (v: number) => (v > 99 && v < 100 ? 99 : Math.round(v)), up = b != null && a - b >= 5;
   const say = b != null && b >= 90 && a - b < 5 ? 'Pas encore beaucoup : tu as surtout appris des positions que tu jouais déjà bien.' : up ? `Oui : là où tu as appris, tu te trompes ${100 - one(a) < (100 - one(b!)) / 2 ? 'au moins deux fois moins' : 'moins'} souvent qu’avant.` : a - n >= 5 ? 'On dirait : tu joues mieux là où tu as appris.' : 'Pas encore : rien ne change dans tes parties.';
   // des erreurs sur 100 plutôt que des bons coups : 5, 3 et 8 se comparent d'un coup d'œil, 95, 97 et 92 non
-  const err = (v: number) => 100 - one(v);
+  const err = (v: number) => 100 - one(v), m = missedLine();
   return `<section class="bil"><div class="bil-t"><h2>L’app te sert-elle ?</h2><p>${say}</p></div><div class="surf card padded pvs"><p>Dans tes parties, sur 100 positions du cours, tu te trompes :</p>
-    <div class="pv">${b != null ? `<span><b>${err(b)}</b><small>avant de<br>l’apprendre</small></span>${icon('chev')}` : ''}<span class="${up ? 'up' : ''}"><b>${err(a)}</b><small>depuis que<br>tu la connais</small></span><span class="off"><b>${err(n)}</b><small>si tu ne l’as<br>pas apprise</small></span></div></div></section>`;
+    <div class="pv">${b != null ? `<span><b>${err(b)}</b><small>avant de<br>l’apprendre</small></span>${icon('chev')}` : ''}<span class="${up ? 'up' : ''}"><b>${err(a)}</b><small>depuis que<br>tu la connais</small></span><span class="off"><b>${err(n)}</b><small>si tu ne l’as<br>pas apprise</small></span></div></div>${m ? `<div class="surf card list miss"><a class="rowi" href="${m.href}&r=${encodeURIComponent('#/progres')}"><span class="body"><b>Apprendre celle que tu rates le plus</b><small>${esc(m.where)}, ${rich(m.move)}</small></span>${icon('chev', 'chev')}</a></div>` : ''}</section>`;
 }
 
 /** La page « Tes parties » d'une ouverture : la sortie, qui quitte la ligne, la suite, et ce que l'apprentissage a changé. */

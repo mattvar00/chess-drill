@@ -1,0 +1,23 @@
+{
+"Alapin|1": ["Il pousse e5 : ton cavalier va en d5, pas en g4", "Laisse ton cavalier en d5 : soutiens-le ou échange-le", "Réponds à d4 par …d5, avant …e6"],
+"Albin|0": ["Joue a3 avant e3", "Ton fou va en b2, pas en g5"],
+"Benoni et Benko|0": ["Sors ton fou c1 en dernier, après le roque", "Il joue …a6 : réponds a4"],
+"Bowdler|1": ["Son cavalier va en e5 : défends c6 de la dame", "Fou en b5 : développe-toi avant …a6", "Garde d5 avec ta dame et ton cavalier f6"],
+"Englund et Owen|0": ["Il joue …d6 : occupe-toi d'abord de e5", "Protège e4 avant de jouer Nf3"],
+"Est-Indienne|0": ["Il attaque d4 : avance en d5", "Cavalier noir en d7 : pousse e5"],
+"Fermée|1": ["Il joue Bg5 : protège d5 tout de suite", "Contre c4, vise d4, sans pousser …d5"],
+"Gambit Dame accepté|0": ["Il joue …Bg4 : réponds Qb3", "Il joue …b5 : a4 d'abord, pas b3"],
+"Gambit Dame refusé|0": ["Avant e4, vérifie qu'un pion gardera d4", "Il joue …a6 : avance en c5", "Avant Ne5, vérifie que d4 est gardé par un pion"],
+"Grand Prix|1": ["Contre f4, joue …d5 avant de sortir ton cavalier", "Centre fermé : ouvre avec …b5 ou …f6", "On attaque ton cavalier d5 : soutiens-le avec …e6"],
+"Hollandaise|0": ["Il joue …Bb4 : réponds Bd2"],
+"Londres|1": ["Avant …c5, vérifie la case b5", "Il pousse g4 : mets d'abord ton fou à l'abri", "Il pousse c5 : attaque ce pion avec …b6"],
+"Marshall|0": ["Il joue …Bb4 : protège e4 avec Bd3", "Avant e5, mets ton fou en d3", "Il joue …Nc6 sans …e6 : pousse d5"],
+"Moderne et Pirc|0": ["Il joue …d5 : échange, ne pousse pas e5", "Il joue …Ng4 : réponds Bg5"],
+"Nimzo-Indienne|0": ["Garde ton pion en d4, joue e3 et Bd3", "Il prend en c3 : joue Nd2, puis e4"],
+"Rossolimo|1": ["Après 3…Nd4 : …a6 et …b5 avant …e5", "Il pousse e5 : attaque-le avec …f6"],
+"Semi-Slave|1": ["Il joue 4.Bg5 : prends c4", "Joue …c5 avant de roquer"],
+"Slave|0": ["Pas de cavalier noir en f6 : joue e4, pas e3", "Cavalier noir en f6 : attaque d5 avec Qb3", "Il prend c4 : joue a4"],
+"Smith-Morra|1": ["Attaque son fou c4 avant de reprendre d5", "Sa dame va en e3 : prépare …d5"],
+"Sveshnikov|1": ["Fou en g5 : joue …h6 avant …d5", "Il joue a3 : ton fou b4 prend c3 ou va en e7, jamais en a5", "Pion blanc en d5 : prépare …f5"],
+"Ton pion f|0": ["Avant f4, vérifie e3, f3 et g4"]
+}

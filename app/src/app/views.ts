@@ -12,7 +12,7 @@ import { BR, store } from './store';
 import { lineUrl, startSession } from './session';
 import { playCard } from './loop';
 import { gameRow } from './games';
-import { lessonNews } from './lecons';
+import { challengeCard } from './lecons';
 import { dayPage, playedDays } from './debrief';
 import { arenaUrl, troubleOf } from './arena';
 import { myWp } from '../core/stats';
@@ -34,8 +34,8 @@ export function viewHome(root: HTMLElement, j = 0) {
   const tr = troubleOf(playedDays()[j] ?? []);
   if (tr) { const c = new Chess(); for (const m of tr.g.sans.slice(0, 16)) { try { c.move(m); } catch { break; } }
     rows.push(row(arenaUrl(tr.sys, tr.g.id, '#/'), miniBoard(c, tr.g.color), 'Refaire ton ouverture', `${esc(tr.name)}, sorti à ${tr.w} % contre ${esc(tr.g.opp)}`)); }
-  const news = lessonNews(playedDays()[j] ?? []);
-  // ce que ces parties disent de mes leçons, rejouer, puis l'ouverture du jour s'il y en a une à refaire
+  const news = challengeCard(playedDays()[j] ?? [], !j);
+  // le défi en cours, rejouer, puis l'ouverture du jour s'il y en a une à refaire
   const play = playCard({}, '#/', 'À toi de jouer', 'Cinq moments de tes parties, choisis à ta portée.'), next = news + (play || rows.length ? `<section class="grp dy-next">${play}${rows.length ? `<div class="surf card list">${rows.join('')}</div>` : ''}</section>` : '');
   if (!playedDays().length) { root.innerHTML = `<header class="pagehead dy-h"><h1>Tes parties</h1><span class="dy-t">${tools}</span></header><section class="empty"><p>Tes parties apparaîtront ici juste après les avoir jouées sur Chess.com.</p></section>${next}`; return; }
   dayPage(root, j, next, tools);

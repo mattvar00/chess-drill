@@ -4,6 +4,7 @@
  */
 import { Chess, tryMove, uciOf, type Move } from '../core/chess';
 import type { Color, Game } from '../core/types';
+import defis from '../data/defis.json';
 import suivi from '../data/suivi.json';
 import { BILAN, OF, UNTIL, keyOfSys, nameOf, openingTally, screens, type Lesson, type Screen, type Step } from '../core/lecons';
 import { myWpOf, state, verdict, type Rule, type Verdict } from '../core/suivi';
@@ -16,10 +17,8 @@ import { gameUrl } from './games';
 import { go as goPage } from './nav';
 import { openingOfGame } from './openings';
 import { store } from './store';
-import { missedLine } from './trunk';
-import { gesture } from '../core/neuf';
 
-const B = BILAN, titles = Object.fromEntries(Object.entries(BILAN.lecons).map(([k, l]) => [k, l[0]])) as Record<string, string[]>;
+const B = BILAN;
 let all: Promise<Record<string, Lesson>> | null = null;
 const lessons = () => all ??= import('../data/lecons.json').then(m => m.default as unknown as Record<string, Lesson>);
 
@@ -38,6 +37,7 @@ export const lessonUrl = (key: string, back?: string, idea?: number) => { const 
 /* ---------- le suivi : est-ce que je refais l'erreur ? ---------- */
 const W = suivi as unknown as Record<string, { r: Rule[]; p: string }[]>;
 export interface Seen { key: string; i: number; v: Verdict; ply: number }
+const DEFIS = defis as Record<string, string[]>;
 const memo = new Map<string, Seen[]>();
 /** Ce qu'une rapide dit des idées de son ouverture (et de mon pion f). Calculé une fois par partie. */
 export function seenIn(g: Game): Seen[] {
@@ -46,17 +46,28 @@ export function seenIn(g: Game): Seen[] {
   memo.set(id, out); return out;
 }
 /** Où en est chaque idée d'une ouverture : mes cinq dernières fois, et si elle est acquise depuis la leçon. */
-export function progress(key: string) {
-  const G = store.games.filter(g => g.t > UNTIL && g.wp?.length && !store.state.ignored[g.id]).sort((a, b) => a.t - b.t);
+export function progress(key: string, before = Infinity) {
+  const G = store.games.filter(g => g.t > UNTIL && g.t < before && g.wp?.length && !store.state.ignored[g.id]).sort((a, b) => a.t - b.t);
   return (W[key] ?? []).map((x, i) => state(x.p, G.flatMap(g => seenIn(g).filter(s => s.key === key && s.i === i).map(s => s.v))));
 }
 const marks5 = (last: Verdict[]) => `<span class="fm" role="img" aria-label="Tes ${last.length} dernières fois : ${last.map(v => v === 'ok' ? 'réussi' : 'raté').join(', ')}">${last.map(v => `<i class="${v}"></i>`).join('')}</span>`;
-/** Ce que la partie change pour cette erreur. */
-const won = (s: Seen) => { const p = progress(s.key)[s.i], left = p.need - p.streak; return s.v === 'ko' ? 'Refaite : elle reprend ses vies.' : p.done ? 'Battue !' : `Réussie : ${p.streak ? `encore ${left} fois.` : 'bien joué.'}`; };
-/** Après une journée : ce que mes parties disent des leçons, l'erreur refaite d'abord. Vide si rien ne s'est présenté. */
-export function lessonNews(day: Game[]): string {
-  const S = day.filter(g => g.wp?.length && g.t > UNTIL).flatMap(g => seenIn(g).map(s => ({ ...s, g }))).sort((a, b) => (a.v === b.v ? b.g.t - a.g.t : a.v === 'ko' ? -1 : 1)).filter((s, i, L) => L.findIndex(x => x.key === s.key && x.i === s.i) === i).slice(0, 2);
-  return S.length ? `<section class="grp"><h2 class="op-h">Tes erreurs à battre, dans ces parties</h2><div class="surf card list">${S.map(s => `<a class="rowi lnw" href="${lessonUrl(s.key, '#/', s.i)}"><span class="lnv ${s.v}">${icon(s.v === 'ok' ? 'check' : 'close')}</span><span class="body"><b>${rich(titles[s.key]?.[s.i] ?? '')}</b><small>${won(s)} ${esc(nameOf(s.key))} contre ${esc(s.g.opp)}</small></span>${lives(progress(s.key)[s.i])}</a>`).join('')}</div></section>` : '';
+/**
+ * Ton défi : une seule erreur à la fois, en une phrase. Celle qui revient le plus souvent, dans mes positions les plus fréquentes, parmi celles
+ * que j'ai refaites la dernière fois. Une réussite dans une vraie partie, et le suivant prend la place ; rien à enregistrer.
+ */
+interface Defi { key: string; i: number; say: string }
+export function challenge(before = Infinity): Defi | null {
+  let best: Defi | null = null, top = 0;
+  for (const key of Object.keys(W)) progress(key, before).forEach((p, i) => { const say = DEFIS[key]?.[i], w = p.last.filter(v => v === 'ko').length / 5 * W[key][i].p.length; if (say && p.last[p.last.length - 1] === 'ko' && w > top) { top = w; best = { key, i, say }; } });
+  return best;
+}
+/** L'accueil : le défi en cours et, pour la journée affichée, s'il est réussi ou raté. Les journées passées ne montrent que leur résultat. */
+export function challengeCard(day: Game[], today: boolean): string {
+  const G = day.filter(g => g.wp?.length && g.t > UNTIL).sort((a, b) => a.t - b.t), was = G.length ? challenge(G[0].t) : null, now = today ? challenge() : null;
+  const met = was ? G.flatMap(g => seenIn(g).filter(s => s.key === was.key && s.i === was.i).map(s => ({ v: s.v, g }))).pop() : undefined;
+  const row = (d: Defi, sub: string, v: Verdict | '' = '') => `<a class="rowi defi" href="${lessonUrl(d.key, '#/', d.i)}"><span class="lnv ${v}">${icon(v === 'ok' ? 'check' : v === 'ko' ? 'close' : 'target')}</span><span class="body"><b>${rich(d.say)}</b><small>${sub}</small></span>${icon('chev', 'chev')}</a>`;
+  const rows = [met && was && (met.v === 'ok' || !today) ? row(was, `${met.v === 'ok' ? 'Réussi' : 'Raté'} contre ${esc(met.g.opp)}`, met.v) : '', now ? row(now, met?.v === 'ko' && was && was.key === now.key && was.i === now.i ? `Raté contre ${esc(met.g.opp)}. À retenter.` : esc(nameOf(now.key)), '') : ''].filter(Boolean);
+  return rows.length ? `<section class="grp"><h2 class="op-h">${rows.length > 1 ? 'Défi réussi, voici le suivant' : 'Ton défi'}</h2><div class="surf card list">${rows.join('')}</div></section>` : '';
 }
 /** La leçon d'une ouverture du cours : son adresse, et sa première idée. */
 export function lessonOf(sys: string): { key: string; first: string; n: number } | null { const key = OF[sys], l = key && B.lecons[key]; return l ? { key, first: l[0][0], n: l[0].length } : null; }
@@ -69,32 +80,12 @@ const NEW = 'cd_neuf', lastOf = (L: Lesson) => L.i[0].p.map(p => p[0]).sort().po
 const seenAt = (): Record<string, string> => { try { return JSON.parse(localStorage.getItem(NEW) || '{}'); } catch { return {}; } };
 /** Lue jusqu'au bout, elle ne revient que si je refais l'erreur. */
 const seenNew = (key: string) => { const L = store.state.neuf?.[key]; if (!L) return; try { localStorage.setItem(NEW, JSON.stringify({ ...seenAt(), [key]: lastOf(L) })); } catch { /* stockage indisponible */ } };
-/** Une erreur trouvée la nuit, dans les parties d'après : la même position, ou le même geste, avec ou sans dégât. */
-function sinceNew(key: string, L: Lesson) {
-  const at = (h: string) => { const c = new Chess(); for (const m of h.split(' ').slice(0, -1)) tryMove(c, m); return c.fen().split(' ').slice(0, 4).join(' '); };
-  const spots = new Set(L.i[0].p.map(p => at(p[2]))), move = gesture(key.split(': ')[1].slice(0, -2)), of = key.split(': ')[0] + key.slice(-2), from = L.since ?? Date.parse(lastOf(L) + 'T23:59Z') / 1000, [k, n] = L.i[0].n.split(' sur ').map(Number), V: Verdict[] = [];
-  for (const g of store.games.filter(g => g.tc === 'rapid' && g.t > from && g.wp?.length && !store.state.ignored[g.id] && keyOfGame(g) === of).sort((a, b) => a.t - b.t)) { const c = new Chess(), my = myWpOf(g)!, me = g.color === 'w' ? 0 : 1;
-    for (let i = 0; i < Math.min(30, g.sans.length, my.length - 1); i++) { if (i % 2 === me && i >= 4 && (gesture(g.sans[i]) === move || spots.has(c.fen().split(' ').slice(0, 4).join(' ')))) { V.push(my[i] - my[i + 1] >= 5 ? 'ko' : 'ok'); break; } if (!tryMove(c, g.sans[i])) break; } }
-  return state('k'.repeat(k || 1) + 'o'.repeat(Math.max(0, (n || 1) - (k || 1))), V);
-}
-/** Les vies d'une erreur : une de moins à chaque partie où je la réussis, toutes de retour si je la refais. */
-const lives = (p: { streak: number; need: number }) => `<span class="lv" role="img" aria-label="Encore ${p.need - p.streak} réussites de suite">${Array.from({ length: p.need }, (_, i) => `<i class="${i < p.need - p.streak ? 'on' : ''}"></i>`).join('')}</span>`;
-/**
- * Progrès : mes erreurs à battre, quatre au plus. Celle que la nuit vient de trouver, le plan oublié, puis celles de mes leçons que je refais
- * le plus, dans les ouvertures que je joue le plus ; enfin la position du cours que je rate, s'il reste de la place.
- */
-function todo(): string {
-  const S = seenAt(), N = Object.entries(store.state.neuf ?? {}).filter(([, l]) => l.i?.length), rows: string[] = [], beaten: string[] = [], cut = Math.max(0, ...store.games.map(g => g.t)) - 60 * 86400, count = new Map<string, number>();
-  for (const g of store.games) if (g.tc === 'rapid' && g.t > cut) { const k = keyOfGame(g); count.set(k, (count.get(k) ?? 0) + 1); }
-  const row = (href: string, what: string, sub: string, end = '') => rows.push(`<a class="rowi" href="${href}"><span class="body"><b>${what}</b><small>${sub}</small></span>${end || icon('chev', 'chev')}</a>`);
-  const mine = N.filter(([k]) => !k.startsWith('Plan')).map(([k, l]) => ({ k, l, p: sinceNew(k, l) })), plan = N.find(([k, l]) => k.startsWith('Plan') && !(S[k] >= lastOf(l)));
-  for (const { k, l, p } of mine) { if (p.done) beaten.push(l.i[0].h); else if (rows.length < 2) row(lessonUrl(k), rich(l.i[0].h), `${esc(nameOf(k))}, dans ${l.i[0].n.replace(' sur ', ' de tes ')} parties`, lives(p)); }
-  if (plan) row(lessonUrl(plan[0]), 'Le plan oublié', `Contre ${esc(plan[1].i[0].s[0].g?.[2] ?? '')}, un bon coup ${plan[1].i[0].n}`);
-  const L = Object.keys(W).flatMap(k => progress(k).map((p, i) => ({ k, i, p, w: p.last.filter(v => v === 'ko').length * Math.sqrt(k.startsWith('Ton pion') ? 6 : count.get(k) ?? 0) })));
-  for (const x of L) if (x.p.done) beaten.push(titles[x.k]?.[x.i] ?? '');
-  for (const { k, i, p } of L.filter(x => !x.p.done && x.w && titles[x.k]?.[x.i]).sort((a, b) => b.w - a.w)) { if (rows.length >= 4) break; row(lessonUrl(k, undefined, i), rich(titles[k][i]), `${esc(nameOf(k))}, ratée ${p.last.filter(v => v === 'ko').length} fois sur ${p.last.length}`, lives(p)); }
-  const m = rows.length < 4 ? missedLine() : null; if (m) row(`${m.href}&r=${encodeURIComponent('#/progres')}`, `Oublié : ${rich(m.move)}`, `${esc(m.where)}, ratée ${m.n} fois en partie`);
-  return rows.length ? `<div class="bil-t"><h2>Tes erreurs à battre</h2><p>Réussis-en une dans une vraie partie : elle perd une vie. Refais-la : elle les reprend toutes.</p></div><div class="surf card list todo">${rows.join('')}</div>${beaten.length ? `<p class="won">${icon('check')}<span><b>${beaten.length} battue${beaten.length > 1 ? 's' : ''}</b> ${beaten.slice(-3).map(rich).join(', ')}</span></p>` : ''}` : '';
+/** Progrès : ce que la nuit a trouvé et que je n'ai pas encore lu. Deux erreurs qui reviennent au plus, et un plan oublié. */
+function found(): string {
+  const S = seenAt(), N = Object.entries(store.state.neuf ?? {}).filter(([k, l]) => l.i?.length && !(S[k] >= lastOf(l))), plan = N.find(([k]) => k.startsWith('Plan'));
+  const row = (k: string, what: string, sub: string) => `<a class="rowi" href="${lessonUrl(k)}"><span class="body"><b>${what}</b><small>${sub}</small></span>${icon('chev', 'chev')}</a>`;
+  const rows = [...N.filter(([k]) => !k.startsWith('Plan')).slice(0, 2).map(([k, l]) => row(k, rich(l.i[0].h), `${esc(nameOf(k))}, dans ${l.i[0].n.replace(' sur ', ' de tes ')} parties`)), ...(plan ? [row(plan[0], 'Un plan oublié', `Ta partie contre ${esc(plan[1].i[0].s[0].g?.[2] ?? '')}`)] : [])];
+  return rows.length ? `<div class="bil-t"><h2>À lire</h2></div><div class="surf card list todo">${rows.join('')}</div>` : '';
 }
 
 let side: Color | null = null;
@@ -109,7 +100,7 @@ export function openingsTable(root: HTMLElement): void {
   const groups = GROUPS[me].map(([t, L]) => { const R = L.map((n): [string, number[]] => [`${n}|${c}`, T.get(`${n}|${c}`) ?? []]).filter(x => x[1][0]).sort((a, b) => b[1][0] - a[1][0]);
     return R.length ? `<div class="bil-h"><h3>${t}</h3><span class="wdh"><i>gagnées</i><i>perdues</i></span><span>Elo</span></div>${R.map(([k, r]) => row(k, r)).join('')}` : ''; }).join('');
   const f = 'Ton pion f|0', extra = me === 'w' && B.lecons[f] ? `<a class="bil-x" href="${lessonUrl(f)}"><span><b>Ton pion f</b><small>Dans toutes tes ouvertures : ${rich('f4')} te coûte cher</small></span>${icon('chev', 'chev')}</a>` : '';
-  root.innerHTML = `${todo()}<div class="bil-t"><h2>Tes ouvertures</h2></div><div class="seg" role="group" aria-label="Camp">${(['w', 'b'] as const).map(s => `<button type="button" data-side="${s}" aria-pressed="${s === me}">${s === 'w' ? 'Avec les Blancs' : 'Avec les Noirs'}</button>`).join('')}</div>${extra}${groups}`;
+  root.innerHTML = `${found()}<div class="bil-t"><h2>Tes ouvertures</h2></div><div class="seg" role="group" aria-label="Camp">${(['w', 'b'] as const).map(s => `<button type="button" data-side="${s}" aria-pressed="${s === me}">${s === 'w' ? 'Avec les Blancs' : 'Avec les Noirs'}</button>`).join('')}</div>${extra}${groups}`;
   root.querySelector<HTMLElement>('.seg')!.onclick = e => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-side]'); if (b && b.dataset.side !== side) { side = b.dataset.side as Color; openingsTable(root); } };
 }
 

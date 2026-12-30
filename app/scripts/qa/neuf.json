@@ -132,9 +132,7 @@
     ]
    }
   ],
-  "b": [],
-  "since": 1798481760,
-  "born": 1798481760
+  "b": []
  },
  "Hollandaise: Nd2|0": {
   "t": "Une erreur qui revient : Nd2",
@@ -321,9 +319,7 @@
     ]
    }
   ],
-  "b": [],
-  "since": 1798481760,
-  "born": 1798481760
+  "b": []
  },
  "Semi-Slave: Bf5|1": {
   "t": "Une erreur qui revient : …Bf5",
@@ -524,9 +520,7 @@
     ]
    }
   ],
-  "b": [],
-  "since": 1798481760,
-  "born": 1798481760
+  "b": []
  },
  "Plan: 190984809038|1": {
   "t": "Tes chances ont filé, sans gaffe",
@@ -675,9 +669,7 @@
      ]
     ]
    }
-  ],
-  "born": 1798481760,
-  "since": 1798481760
+  ]
  },
  "Plan: 190983273804|1": {
   "t": "Tes chances ont filé, sans gaffe",
@@ -777,8 +769,6 @@
      ]
     ]
    }
-  ],
-  "born": 1798481760,
-  "since": 1798481760
+  ]
  }
 }
