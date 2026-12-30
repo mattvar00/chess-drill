@@ -118,6 +118,8 @@ const MOTS = (data as unknown as { mots?: Record<string, string> }).mots ?? {};
 const ideaOf = (note: string | undefined) => { const t = (note ?? '').replace(/^\d*[.…]*\s*\S+(\s*[!?]+)?\s*:\s*/, ''); return t ? t[0].toUpperCase() + t.slice(1) : ''; };
 /** La phrase d'une position, par son identifiant. */
 export const ideaAt = (id: string): string => BY_ID.get(id)?.idea ?? MOTS[id] ?? '';
+/** Ce que le cours enseigne dans une position : sa phrase, et son coup quand la fiche est connue. Null hors du cours. */
+export const taught = (side: Color, fen: string): { uci: string | null; idea: string } | null => { const id = hashId(side + fenKey(fen)), c = BY_ID.get(id) ?? DEEP.get(id), idea = c?.idea ?? MOTS[id]; return idea ? { uci: c?.uci ?? null, idea } : null; };
 /** Les lignes d'un cours, telles que l'entraînement les joue. Calculé à la demande, une fois par cours. */
 export function courseLines(sysId: string): CourseLine[] {
   const hit = BY_SYS.get(sysId); if (hit) return hit;

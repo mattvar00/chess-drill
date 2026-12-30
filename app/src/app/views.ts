@@ -14,7 +14,7 @@ import { playCard, rematch } from './loop';
 import { gameRow } from './games';
 import { lessonNews } from './lecons';
 import { dayPage, playedDays } from './debrief';
-import { arenaUrl, troubleOf } from './arena';
+import { botRow } from './bot';
 import { myWp } from '../core/stats';
 import { courseHead, gamesOfSystem, mountTree, type CourseTab } from './course';
 import { go as goTo } from './nav';
@@ -29,11 +29,8 @@ const chev = icon('chev', 'chev');
 export function viewHome(root: HTMLElement, j = 0) {
   const tools = `<a class="hicon" href="#/reglages" aria-label="Réglages">${icon('sliders')}</a>`, rows: string[] = [];
   const row = (href: string, board: string, title: string, sub: string) => `<a class="rowi" href="${href}">${board}<span class="body"><b>${esc(title)}</b><small>${sub}</small></span>${chev}</a>`;
-  // l'ouverture qui a le plus mal tourné ce jour-là, à rejouer contre les mêmes coups
-  const tr = troubleOf(playedDays()[j] ?? []);
-  if (tr) { const c = new Chess(); for (const m of tr.g.sans.slice(0, 16)) { try { c.move(m); } catch { break; } }
-    rows.push(row(arenaUrl(tr.sys, tr.g.id, '#/'), miniBoard(c, tr.g.color), 'Refaire ton ouverture', `${esc(tr.name)}, sorti à ${tr.w} % contre ${esc(tr.g.opp)}`)); }
-  // une seule liste pour mes ouvertures : l'erreur refaite, l'idée réussie, puis celle à rejouer
+  const beast = botRow('#/', row); if (beast) rows.push(beast);
+  // une seule liste pour mes ouvertures : l'erreur refaite, l'idée réussie, puis le bot
   const list = lessonNews(playedDays()[j] ?? []) + rows.join(''), openings = list ? `<section class="surf dcard ops"><h2>Tes ouvertures</h2>${list}</section>` : '';
   const play = (lost?: string[]) => lost ? rematch(lost, j ? `#/?j=${j}` : '#/') : playCard({}, '#/', 'Ta revanche');
   if (!playedDays().length) { root.innerHTML = `<header class="pagehead dy-h"><h1>Tes parties</h1><span class="dy-t">${tools}</span></header><section class="empty"><p>Tes parties apparaîtront ici juste après les avoir jouées sur Chess.com.</p></section>${play()}`; return; }

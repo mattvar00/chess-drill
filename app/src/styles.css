@@ -2037,3 +2037,11 @@ body.fit .trainer>.coach.read{padding-bottom:8px}.read .fl-say{padding:0;min-hei
 .dcard.wait .dc-r i{background-size:0 100%,auto}.dc-r i{transition:background-size .7s cubic-bezier(.2,.8,.2,1)}
 @media(min-width:900px){.dy-next{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}.trail{height:180px}}
 @media(prefers-reduced-motion:reduce){.trail-p,.dc-r i{transition:none}}
+/* le bot : mes bêtes noires, puis le résultat */
+.bt-r{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px}.bt-r+.bt-r{border-top:1px solid var(--line)}.bt-r span{display:flex;flex-direction:column;min-width:0}.bt-r b{font-size:16px;font-weight:600}.bt-r small{font-size:13px;color:var(--mute)}
+.bt-r em{flex:none;display:flex;flex-direction:column;align-items:flex-end;font:700 20px/1.1 var(--f-title);color:var(--bad)}.bt-r em small{font:400 12px/1.3 var(--f-text)}
+.bt-l{width:100%;display:flex;flex-direction:column;gap:22px;margin:22px 0 26px;text-align:left}.bt-e{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:6px 12px}.bt-e b{font-size:17px;font-weight:600}.bt-e em{font:700 24px/1 var(--f-title)}.bt-e em.ok{color:var(--ok)}.bt-e em.bad{color:var(--bad)}.bt-e small{font-size:13px;color:var(--mute)}
+.bt-b{grid-column:1/-1;position:relative;height:10px;border-radius:5px;background:color-mix(in srgb,var(--ink) 9%,transparent)}.bt-b i{display:block;height:100%;border-radius:5px}.bt-b i.ok{background:var(--ok)}.bt-b i.bad{background:var(--bad)}.bt-b u{position:absolute;top:-4px;width:3px;height:18px;margin-left:-1px;border-radius:2px;background:var(--ink);box-shadow:0 0 0 2px var(--ground)}
+.bt-e em{justify-self:end}.botend{width:100%;max-width:560px;margin:auto;padding:24px 0}
+@media(max-width:899px){.endwrap:has(.botend){padding:0 var(--pad)}}.botend .row{width:100%}
+.bt-e p{grid-column:1/-1;margin:2px 0 0;font-size:15px;line-height:1.4;color:var(--ink)}

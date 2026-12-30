@@ -80,6 +80,8 @@ const only = process.argv[2] ? +process.argv[2] : null;
       await L.go(page, '#/finales', 1200); const fl = await page.$('main a[href^="#/finale"], main a[href^="#/fin/"], main a.btn.pri'); if (fl) { await fl.click(); await page.waitForTimeout(1500); await note(page, 'finales, exercice'); }
       // ---- les exercices joués jusqu'au bout : rien ne bouge pendant qu'on joue, et à la fin le bilan et ses boutons sont à l'écran
       // une partie d'Arena arrêtée après un coup, puis son bilan
+      // le bot : la carte, le départ, une erreur montrée, puis reprise
+      { await L.go(page, '#/rep', 900); if (!await page.$('.bot .btn')) flag('ouvertures → la carte du bot manque'); await tap(page, '.bot .btn', 2600); await note(page, 'le bot, départ'); if (!await page.$('.board')) flag('le bot → pas d\'échiquier'); }
       { await L.go(page, '#/arena/C3', 1300); await note(page, 'Arena, départ'); const f0 = await Q.frame(page); await play(page, 'd2', 'd4');
         if (!await until(page, () => /Il joue/.test(document.querySelector('#coach')?.innerText || ''), 30000)) flag('Arena → l\'adversaire ne répond pas');
         await note(page, 'Arena, en partie'); still('Arena, coup après coup', f0, await Q.frame(page));

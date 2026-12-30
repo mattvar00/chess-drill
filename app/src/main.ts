@@ -4,6 +4,7 @@ import { famTitle, familySystems, slipReel, viewOpeningHome, viewOpeningList, vi
 import { getLastOpening, mountTrunkSession, viewLine, viewOpening } from './app/trunk';
 import { mountConvert } from './app/convert';
 import { mountArena } from './app/arena';
+import { mountBot } from './app/bot';
 import { mountFilm } from './app/film';
 import './styles.css';
 import { $, esc, icon } from './ui/dom';
@@ -85,6 +86,9 @@ function routeTo() {
   } else if (p[0] === 'conclure') {
     const id = q.get('g'), backTo = backOf(q, '#/'); if (!id) { redirect('#/progres'); return; }
     endSession(); shell('Finis-la', `Contre ${store.games.find(g => g.id === id)?.opp ?? ''}`, backTo, PROG, '', 'session'); cleanup = mountConvert(view, id, backTo);
+  } else if (p[0] === 'bot') {
+    endSession(); const backTo = backOf(q, '#/rep'); shell('Le bot', '', backTo, TRAIN, '', 'session');
+    cleanup = mountBot(view, backTo, (t, sub) => { $('#title').textContent = t; $('#subtitle').textContent = sub; });
   } else if (p[0] === 'arena' && p[1]) {
     // l'adresse peut nommer une vraie partie (`g`) : l'adversaire en rejoue les coups
     endSession(); const backTo = backOf(q, `#/o/${p[1]}`);
