@@ -4,7 +4,7 @@ on:
   workflow_run: { workflows: [Analyse], types: [completed] }
   push:
     branches: [main]
-    paths: ['app/scripts/nouvelles.ts', 'app/scripts/redire.ts', 'app/src/core/neuf.ts', 'app/src/core/redire.ts', '.github/workflows/nouvelles.yml']
+    paths: ['app/scripts/nouvelles.ts', 'app/scripts/redire.ts', 'app/src/core/neuf.ts', 'app/src/core/plan.ts', 'app/src/core/redire.ts', '.github/workflows/nouvelles.yml']
   workflow_dispatch:
 permissions: { contents: read }
 concurrency: { group: nouvelles, cancel-in-progress: true }

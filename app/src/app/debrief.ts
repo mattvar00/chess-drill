@@ -82,8 +82,8 @@ export function dayPage(root: HTMLElement, j: number, next: string, tools: strin
       ${poster(day, j)}
       <p class="dy-w">${words[0] ?? `${day.length} partie${day.length > 1 ? 's' : ''}, le moteur les lit.`}</p>
       <div class="dy-b">${part(f.w, 'gagnée', 'gagnées', 'w')}${part(f.d, 'nulle', 'nulles', 'd')}${part(f.l, 'perdue', 'perdues', 'l')}</div>
-      <div class="cvgrid">${day.map((g, i) => `<a class="cvt r-${g.res}" style="--i:${i}" href="#/debrief?${q}g=${encodeURIComponent(g.id)}" aria-label="${RES[g.res]} contre ${esc(g.opp)}${g.st?.acc != null ? `, ${g.st.acc} % de précision` : ', pas encore analysée'}">${curve(g, g.st ? momentOf(g) : null)}<span>${g.st?.acc ?? ''}</span></a>`).join('')}</div>
-      <p class="dy-k">${left && !failed.engine ? `Analyse en cours : ${day.length - left} sur ${day.length}.` : 'Tes chances du début à la fin, et ta précision.'}${f.elo ? `<b>${de > 0 ? '+' : de < 0 ? '−' : ''}${Math.abs(de)} Elo, ${f.elo[1]}</b>` : ''}</p>
+      <div class="cvgrid">${day.map((g, i) => `<a class="cvt r-${g.res}" style="--i:${i}" href="#/debrief?${q}g=${encodeURIComponent(g.id)}" aria-label="${RES[g.res]} contre ${esc(g.opp)}${g.st?.acc != null ? `, ${g.st.acc} % de précision` : ', pas encore analysée'}">${curve(g, g.st ? momentOf(g) : null)}<span>${g.st?.acc != null ? `${g.st.acc} %` : ''}</span></a>`).join('')}</div>
+      <p class="dy-k">${left && !failed.engine ? `Analyse en cours : ${day.length - left} sur ${day.length}.` : 'La courbe : tes chances. Le chiffre : ta précision.'}${f.elo ? `<b>${f.elo[1]} Elo (${de > 0 ? '+' : de < 0 ? '−' : ''}${Math.abs(de)})</b>` : ''}</p>
       ${words[1] ? `<p class="dy-w2">${words[1]}</p>` : ''}
     </section>
     ${next}

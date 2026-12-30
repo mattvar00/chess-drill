@@ -1,5 +1,5 @@
 /** La carte joueur, en tête de Progrès : le radar « toi contre tes adversaires ». On touche un axe, il s'explique dessous et ouvre son exercice. */
-import { VS_LAST, versusCard, weakest, type Verdict, type Versus, type VsKey } from '../core/versus';
+import { VS_LAST, centile, versusCard, weakest, type Verdict, type Versus, type VsKey } from '../core/versus';
 import { quietReply } from '../core/calm';
 import { thrown, winLost } from './convert';
 import type { Game } from '../core/types';
@@ -50,19 +50,19 @@ function detail(card: Card, G: Game[], key: VsKey): string {
   if (!v) return `<div class="vs-h"><h2>${c.label}</h2></div><p class="vs-n">Pas encore assez de parties pour comparer.</p>${also(key, G)}`;
   const last = G.slice(-VS_LAST), quiet = key === 'milieu' ? store.faults.filter(f => quietReply(f) && last.some(g => g.id === f.game)).length : 0;
   return `<div class="vs-h"><h2>${c.label}</h2><span class="vs-v ${v.verdict}">${LONG[v.verdict]}</span></div>
-    <p class="vs-n">${a.what}</p>
+    <p class="vs-c"><b>${centile(key, last) ?? '–'}</b><span>Tu fais mieux que ${centile(key, last) ?? '–'} joueurs de ton Elo sur 100</span></p><p class="vs-n">${a.what}</p>
     <div class="vs-two"><div><b>${a.fmt(v.me)}</b><span>Toi</span></div><div><b>${a.fmt(v.op)}</b><span>Eux</span></div>${c.before ? `<div class="vs-old"><b>${a.fmt(c.before.me)}</b><span>Toi, avant</span></div>` : ''}</div>
     ${quiet ? `<p class="vs-n">${(10 * quiet / last.length).toFixed(1).replace('.', ',')} gaffes punies par un coup calme, sur 10 parties.</p>` : ''}
     ${v.verdict === 'mieux' || v.verdict === 'moins' ? '' : '<p class="vs-n">Cet écart peut encore venir du hasard.</p>'}
     ${pick({ axis: key }, 1).length ? `<a class="btn block" href="${loopUrl({ axis: key }, `#/face?a=${key}`)}">Jouer 5 positions</a>` : ''}${also(key, G)}`;
 }
-const SHORT: Record<VsKey, string> = { ouverture: 'Tes 12 premiers coups', milieu: 'Après l’ouverture', finale: 'Avec peu de pièces', conclure: 'Finir quand tu gagnes', defendre: 'Tenir quand tu es moins bien', punir: 'Profiter de leurs erreurs' };
-/** Toi contre tes adversaires, en six lignes : le trait du milieu, c'est eux ; le point, c'est toi. En couleur seulement quand l'écart n'est pas un hasard. Les chiffres sont derrière chaque ligne. */
+const SHORT: Record<VsKey, string> = { ouverture: '12 premiers coups', milieu: 'après l’ouverture', finale: 'peu de pièces', conclure: 'finir quand tu gagnes', defendre: 'tenir, moins bien', punir: 'leurs erreurs' };
+/** Ma place parmi 100 joueurs de mon Elo, en six nombres : au-dessus de 50, je fais mieux que la plupart. En couleur quand l'écart n'est pas un hasard. */
 export function versusTable(G: Game[]): string {
-  const card = versusCard(G); if (!card.some(c => c.now)) return '';
-  const spot = (v: Versus) => Math.max(6, Math.min(94, 50 + v.edge * 220)).toFixed(1);
-  return `<section class="bil"><div class="bil-t"><h2>Toi et tes adversaires</h2><p>${sentence(card)}</p></div><div class="surf card list vt"><div class="vt-k" aria-hidden="true"><span></span><span class="vt-s"><i>moins bien</i><i>eux</i><i>mieux</i></span></div>${card.map(c => { const v = c.now, w = v?.verdict;
-    return `<a class="rowi ${w === 'mieux' ? 'up' : w === 'moins' ? 'dn' : ''}" href="#/face?a=${c.key}"><span class="body"><b>${c.label}</b><small>${SHORT[c.key]}</small></span><span class="vt-l" role="img" aria-label="${w ? LONG[w] : 'Pas encore assez de parties'}">${v ? `<i style="left:${spot(v)}%"></i>` : ''}</span></a>`; }).join('')}</div></section>`;
+  const card = versusCard(G), last = G.slice(-VS_LAST); if (!card.some(c => c.now)) return '';
+  const best = card.filter(c => c.now).map(c => ({ c, n: centile(c.key, last) ?? 50 })), top = best.reduce((a, b) => (b.n > a.n ? b : a), best[0]);
+  return `<section class="bil"><div class="bil-t"><h2>Toi parmi 100 joueurs de ton Elo</h2><p>${top.n > 51 ? `${top.c.label} : ${top.n}. Tu fais mieux que ${top.n} d’entre eux.` : 'À 50, tu es pile au milieu.'}</p></div><div class="ct">${card.map(c => { const w = c.now?.verdict, n = centile(c.key, last);
+    return `<a class="${w === 'mieux' ? 'up' : w === 'moins' ? 'dn' : ''}" href="#/face?a=${c.key}"><b>${n ?? '–'}</b><span>${c.label}</span><small>${SHORT[c.key]}</small></a>`; }).join('')}</div></section>`;
 }
 /** `G` : tes rapides analysées, de la plus ancienne à la plus récente. */
 export function playerCardHtml(G: Game[], key?: VsKey): string { if (key) open = key;

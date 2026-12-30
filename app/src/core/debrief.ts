@@ -68,7 +68,7 @@ export function dayFacts(day: Game[], all: Game[]): DayFacts {
 export function dayWords(f: DayFacts): string[] {
   const out: string[] = [];
   if (f.won) out.push(f.kept === f.won ? (f.won === 1 ? 'Une position gagnante, une victoire.' : `${f.won} positions gagnantes, toutes converties.`) : `Gagnant dans ${f.won} partie${f.won > 1 ? 's' : ''}, tu en as gagné ${f.kept || 'aucune'}.`);
-  if (f.costly) out.push(f.costly === 1 ? 'Un seul coup qui coûte.' : `${f.costly} coups qui coûtent.`);
-  else if (f.ready) out.push('Aucun coup qui coûte vraiment.');
+  const n = f.w + f.d + f.l; if (f.costly) out.push(`${f.costly === 1 ? 'Une seule grosse erreur' : `${f.costly} grosses erreurs`}${n > 1 ? ` en ${n} parties` : ''}.`);
+  else if (f.ready) out.push('Aucune grosse erreur.');
   return out;
 }

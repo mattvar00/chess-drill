@@ -75,6 +75,7 @@ export function purpose(fen: string, uci: string, reply: string[] = []): string 
   if (m.captured) return m.piece === 'p' || m.captured === 'p' ? `${F} règle la tension au centre.` : `${F} échange ${son(m.captured)} ${m.to}.`;
   if (m.piece === 'n' && 'de'.includes(m.to[0]) && '45'.includes(m.to[1])) return `${F} place ton cavalier au centre.`;
   if ('nb'.includes(m.piece) && m.from[1] === (me === 'w' ? '1' : '8')) return `${F} sort ${ton(m.piece)}.`;
+  if (m.piece === 'r' && m.from[0] !== m.to[0]) { const on = (x: Color) => [...'2345678'].some(r => { const p = at(a, m.to[0] + r); return p?.type === 'p' && p.color === x; }); if (!on(me)) return `${F} met ta tour sur ${on(he) ? 'une colonne à demi ouverte' : 'une colonne ouverte'}.`; }
   const push = m.piece === 'p' ? SQ.find(s => { const p = at(b, s); return p?.color === he && attacks(b, m.to, s, me); }) : undefined; if (push) return `${F} attaque ${son(at(b, push)!.type)} ${push}.`;
   return m.piece === 'p' && (me === 'w' ? +m.to[1] >= 5 : +m.to[1] <= 4) ? `${F} prend de l'espace.` : '';
 }
@@ -112,5 +113,5 @@ export function lessonFrom(f: Found, lines: (h: Hit) => Lines | null, taught: (k
   if (!why) return null;   // une règle dit toujours pourquoi : sans raison, pas de leçon
   const idea: Idea = { h: byMove ? `${M} au lieu de ${Y}` : `${M} te coûte cher`, i: `Dans cette ouverture, tu as joué ${M} dans ${f.n} parties. Dans ${f.hits.length} d'entre elles, il t'a coûté cher : ${avg} % de chances de gagner en moyenne. ${reason}`.replace(/ {2,}/g, ' ').trim(), n: `${f.hits.length} sur ${f.n}`,
     r: byMove ? (fix.length * 2 >= same.length ? `Joue ${Y} avant ${M}.` : `Avant ${M}, regarde ${Y}.`) : ruleOf(cause![0], M, reason), ...(why ? { w: why } : {}), s, p: same.map(x => [day(x.h.g), PTS[x.h.g.res], x.h.g.sans.slice(0, x.h.i + 1).join(' '), x.h.g.id]) };
-  return { t: `Une erreur qui revient : ${M}`, i: [idea], b: [] };
+  return { t: `Une erreur qui revient : ${M}`, i: [idea], b: [], since: f.hits[f.hits.length - 1].g.t };
 }

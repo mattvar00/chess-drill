@@ -132,7 +132,9 @@
     ]
    }
   ],
-  "b": []
+  "b": [],
+  "since": 1798481760,
+  "born": 1798481760
  },
  "Hollandaise: Nd2|0": {
   "t": "Une erreur qui revient : Nd2",
@@ -319,7 +321,9 @@
     ]
    }
   ],
-  "b": []
+  "b": [],
+  "since": 1798481760,
+  "born": 1798481760
  },
  "Semi-Slave: Bf5|1": {
   "t": "Une erreur qui revient : …Bf5",
@@ -520,6 +524,261 @@
     ]
    }
   ],
-  "b": []
+  "b": [],
+  "since": 1798481760,
+  "born": 1798481760
+ },
+ "Plan: 190984809038|1": {
+  "t": "Tes chances ont filé, sans gaffe",
+  "b": [],
+  "i": [
+   {
+    "h": "Un bon coup restait là",
+    "i": "Contre SahakHabib, tes chances passent de 67 à 45 % en 6 coups, sans aucune gaffe. Pendant ce temps, un même coup était bon 3 fois, et tu ne l'as pas joué. À toi de le trouver.",
+    "n": "possible 3 fois",
+    "r": "Si rien ne se passe, cherche le coup que tu repousses depuis plusieurs tours : ici, …Rc8.",
+    "w": "…Rc8 met ta tour sur une colonne ouverte.",
+    "s": [
+     {
+      "h": "e4 c5 c3 Nf6 e5 Nd5 d4 cxd4 cxd4 d6 Bc4 Nb6 Bb5+ Nc6 d5 a6 Ba4 Nxa4 Qxa4 Qa5+ Qxa5 Nxa5 exd6 exd6 b3 b5 Be3 Be7 Nd2 Bb7 Bb6 Bd8 Bxd8 Kxd8 Ngf3 Bxd5 O-O Nb7 Rad1",
+      "g": [
+       "2026-12-27",
+       0,
+       "SahakHabib",
+       "190984809038"
+      ],
+      "m": "Rc8",
+      "a": [
+       [
+        "a8c8",
+        "ok"
+       ]
+      ],
+      "k": "ok",
+      "t": "…Rc8 met ta tour sur une colonne ouverte.",
+      "q": [
+       "b7c5",
+       "d8d7",
+       "a8c8",
+       "h8e8"
+      ],
+      "e": {
+       "15": [
+        "?!",
+        7
+       ],
+       "17": [
+        "?!",
+        8
+       ],
+       "20": [
+        "?",
+        13
+       ],
+       "29": [
+        "?!",
+        7
+       ],
+       "32": [
+        "?!",
+        8
+       ],
+       "35": [
+        "?",
+        14
+       ],
+       "36": [
+        "?!",
+        8
+       ],
+       "38": [
+        "?!",
+        5
+       ]
+      }
+     },
+     {
+      "h": "e4 c5 c3 Nf6 e5 Nd5 d4 cxd4 cxd4 d6 Bc4 Nb6 Bb5+ Nc6 d5 a6 Ba4 Nxa4 Qxa4 Qa5+ Qxa5 Nxa5 exd6 exd6 b3 b5 Be3 Be7 Nd2 Bb7 Bb6 Bd8 Bxd8 Kxd8 Ngf3 Bxd5 O-O Nb7 Rad1 Re8 Nb1 Bc6 Nd4 Be4 Nc3",
+      "g": [
+       "2026-12-27",
+       0,
+       "SahakHabib",
+       "190984809038"
+      ],
+      "m": "Kc7",
+      "a": [
+       [
+        "d8c7",
+        "ko"
+       ],
+       [
+        "a8c8",
+        "ok"
+       ]
+      ],
+      "k": "ko",
+      "t": "3 coups plus tard, …Rc8 est encore là. Tu joues …Kc7, et tes chances tombent à 45 %.",
+      "e": {
+       "15": [
+        "?!",
+        7
+       ],
+       "17": [
+        "?!",
+        8
+       ],
+       "20": [
+        "?",
+        13
+       ],
+       "29": [
+        "?!",
+        7
+       ],
+       "32": [
+        "?!",
+        8
+       ],
+       "35": [
+        "?",
+        14
+       ],
+       "36": [
+        "?!",
+        8
+       ],
+       "38": [
+        "?!",
+        5
+       ],
+       "41": [
+        "?",
+        10
+       ],
+       "42": [
+        "?",
+        12
+       ],
+       "46": [
+        "?!",
+        7
+       ]
+      }
+     }
+    ],
+    "p": [
+     [
+      "2026-12-27",
+      0,
+      "e4 c5 c3 Nf6 e5 Nd5 d4 cxd4 cxd4 d6 Bc4 Nb6 Bb5+ Nc6 d5 a6 Ba4 Nxa4 Qxa4 Qa5+ Qxa5 Nxa5 exd6 exd6 b3 b5 Be3 Be7 Nd2 Bb7 Bb6 Bd8 Bxd8 Kxd8 Ngf3 Bxd5 O-O Nb7 Rad1 Re8",
+      "190984809038"
+     ]
+    ]
+   }
+  ],
+  "born": 1798481760,
+  "since": 1798481760
+ },
+ "Plan: 190983273804|1": {
+  "t": "Tes chances ont filé, sans gaffe",
+  "b": [],
+  "i": [
+   {
+    "h": "Un bon coup restait là",
+    "i": "Contre Achille9999, tes chances passent de 60 à 37 % en 6 coups, sans aucune gaffe. Pendant ce temps, un même coup était bon 3 fois, et tu ne l'as pas joué. À toi de le trouver.",
+    "n": "possible 3 fois",
+    "r": "Si rien ne se passe, cherche le coup que tu repousses depuis plusieurs tours : ici, …Re8.",
+    "w": "…Re8 met ta tour sur une colonne ouverte.",
+    "s": [
+     {
+      "h": "e4 c5 Nf3 Nc6 Bc4 e6 O-O d5 exd5 exd5 Bb5 Nf6 d4 Be7 dxc5 O-O Bg5 Bxc5 Bxc6 bxc6 Ne5",
+      "g": [
+       "2026-12-27",
+       0,
+       "Achille9999",
+       "190983273804"
+      ],
+      "m": "Re8",
+      "a": [
+       [
+        "f8e8",
+        "ok"
+       ]
+      ],
+      "k": "ok",
+      "t": "…Re8 met ta tour sur une colonne ouverte.",
+      "q": [
+       "c8a6",
+       "f8e8",
+       "h7h6"
+      ],
+      "e": {
+       "19": [
+        "?!",
+        5
+       ],
+       "21": [
+        "?!",
+        6
+       ]
+      }
+     },
+     {
+      "h": "e4 c5 Nf3 Nc6 Bc4 e6 O-O d5 exd5 exd5 Bb5 Nf6 d4 Be7 dxc5 O-O Bg5 Bxc5 Bxc6 bxc6 Ne5 Qc7 Bxf6 gxf6 Nd3 Bd6 g3 Bh3 Re1 f5 Nc3",
+      "g": [
+       "2026-12-27",
+       0,
+       "Achille9999",
+       "190983273804"
+      ],
+      "m": "f4",
+      "a": [
+       [
+        "f5f4",
+        "ko"
+       ],
+       [
+        "a8e8",
+        "ok"
+       ]
+      ],
+      "k": "ko",
+      "t": "5 coups plus tard, …Re8 est encore là. Tu joues …f4, et tes chances tombent à 37 %.",
+      "e": {
+       "19": [
+        "?!",
+        5
+       ],
+       "21": [
+        "?!",
+        6
+       ],
+       "22": [
+        "?!",
+        8
+       ],
+       "30": [
+        "?",
+        12
+       ],
+       "32": [
+        "?!",
+        5
+       ]
+      }
+     }
+    ],
+    "p": [
+     [
+      "2026-12-27",
+      0,
+      "e4 c5 Nf3 Nc6 Bc4 e6 O-O d5 exd5 exd5 Bb5 Nf6 d4 Be7 dxc5 O-O Bg5 Bxc5 Bxc6 bxc6 Ne5 Qc7",
+      "190983273804"
+     ]
+    ]
+   }
+  ],
+  "born": 1798481760,
+  "since": 1798481760
  }
 }

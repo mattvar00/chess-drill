@@ -38,9 +38,9 @@ export function verdict(rules: Rule[], sans: string[], white: boolean, my: numbe
 /** Combien de fois de suite il faut réussir pour y croire : moins d'une chance sur vingt que ce soit un hasard, vu mon taux d'erreur d'avant. */
 export const needed = (rate: number) => Math.max(3, Math.ceil(Math.log(.05) / Math.log(1 - Math.min(.95, Math.max(.05, rate)))));
 /** L'état d'une idée : ses cinq dernières fois, et si elle est acquise. `past` : avant la leçon (« o » réussi, « k » refait) ; seules les fois d'après, `fresh`, peuvent la rendre acquise. */
-export function state(past: string, fresh: Verdict[]): { last: Verdict[]; streak: number; done: boolean } {
+export function state(past: string, fresh: Verdict[]): { last: Verdict[]; streak: number; done: boolean; /** Combien de fois de suite il faut réussir en tout. */ need: number } {
   let streak = 0; while (streak < fresh.length && fresh[fresh.length - 1 - streak] === 'ok') streak++;
   const rate = past.length ? [...past].filter(c => c === 'k').length / past.length : 1;
-  return { last: [...[...past].map((c): Verdict => c === 'k' ? 'ko' : 'ok'), ...fresh].slice(-5), streak, done: streak >= needed(rate) };
+  return { last: [...[...past].map((c): Verdict => c === 'k' ? 'ko' : 'ok'), ...fresh].slice(-5), streak, done: streak >= needed(rate), need: needed(rate) };
 }
 export const myWpOf = (g: Game) => g.wp?.length ? g.wp.map(w => (g.color === 'w' ? w : 100 - w)) : null;

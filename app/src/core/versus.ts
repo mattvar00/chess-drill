@@ -57,5 +57,14 @@ export function versusCard(games: Game[], last = VS_LAST): { key: VsKey; label: 
   const now = games.slice(-last), old = games.slice(0, -last);
   return VS_AXES.map(([key, label]) => ({ key, label, now: versus(key, now), before: old.length >= 100 ? versus(key, old) : null }));
 }
+/**
+ * Ma place parmi eux : sur 100 joueurs de mon Elo, combien font moins bien que moi dans une partie (à égalité, une moitié). 50 : comme eux.
+ * Chaque adversaire compte pour une partie ; les miennes sont comparées à toutes les leurs.
+ */
+export function centile(key: VsKey, games: Game[]): number | null {
+  const r = [true, false].map(m => games.filter(g => g.wp && g.wp.length > 10).map(g => TALLY[key](g, m)).filter(t => t[1]).map(t => t[0] / t[1])); if (Math.min(r[0].length, r[1].length) < VS_MIN) return null;
+  const op = r[1].sort((a, b) => a - b), below = (v: number, eq: boolean) => { let lo = 0, hi = op.length; while (lo < hi) { const k = (lo + hi) >> 1; if (op[k] < v || (eq && op[k] === v)) lo = k + 1; else hi = k; } return lo; };
+  return Math.round(100 * r[0].reduce((n, v) => n + (op.length - below(v, true)) + (below(v, true) - below(v, false)) / 2, 0) / (r[0].length * op.length));
+}
 /** L'axe à ouvrir d'abord : le plus sûrement en dessous de tes adversaires. */
 export const weakest = (card: { key: VsKey; now: Versus | null }[]): VsKey => [...card].filter(c => c.now).sort((a, b) => a.now!.t - b.now!.t)[0]?.key ?? 'ouverture';
