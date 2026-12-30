@@ -55,7 +55,7 @@ const marks5 = (last: Verdict[]) => `<span class="fm" role="img" aria-label="Tes
 /** Après une journée : ce que mes parties disent des leçons, l'erreur refaite d'abord. Vide si rien ne s'est présenté. */
 export function lessonNews(day: Game[]): string {
   const S = day.filter(g => g.wp?.length && g.t > UNTIL).flatMap(g => seenIn(g).map(s => ({ ...s, g }))).sort((a, b) => (a.v === b.v ? b.g.t - a.g.t : a.v === 'ko' ? -1 : 1)).filter((s, i, L) => L.findIndex(x => x.key === s.key && x.i === s.i) === i).slice(0, 2);
-  return S.length ? `<section class="grp"><h2 class="op-h">Tes leçons, dans ces parties</h2><div class="surf card list">${S.map(s => `<a class="rowi lnw" href="${lessonUrl(s.key, '#/', s.i)}"><span class="lnv ${s.v}">${icon(s.v === 'ok' ? 'check' : 'close')}</span><span class="body"><b>${rich(SAY[s.key]?.[s.i] ?? '')}</b><small>${s.v === 'ok' ? 'Réussi' : 'Refait'} contre ${esc(s.g.opp)}</small></span>${icon('chev', 'chev')}</a>`).join('')}</div></section>` : '';
+  return S.map(s => `<a class="rowi lnw" href="${lessonUrl(s.key, '#/', s.i)}"><span class="lnv ${s.v}">${icon(s.v === 'ok' ? 'check' : 'close')}</span><span class="body"><b>${rich(SAY[s.key]?.[s.i] ?? '')}</b><small>${s.v === 'ok' ? 'Réussi' : 'Refait'} contre ${esc(s.g.opp)}</small></span>${icon('chev', 'chev')}</a>`).join('');
 }
 /** La leçon d'une ouverture du cours : son adresse, et sa première idée. */
 export function lessonOf(sys: string): { key: string; first: string; n: number } | null { const key = OF[sys], l = key && B.lecons[key]; return l ? { key, first: l[0][0], n: l[0].length } : null; }

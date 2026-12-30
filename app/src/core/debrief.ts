@@ -72,3 +72,39 @@ export function dayWords(f: DayFacts): string[] {
   else if (f.ready) out.push('Aucune grosse erreur.');
   return out;
 }
+
+/** Pourquoi une défaite : une seule raison par partie, la première qui s'applique dans cet ordre. */
+export type Cause = 'temps' | 'gagnante' | 'ouverture' | 'coup' | 'erreurs' | 'usure';
+export const CAUSES: Record<Cause, string> = { gagnante: 'Gagnante, puis perdue', coup: 'Basculée sur un seul coup', ouverture: "Mal sortie de l'ouverture", erreurs: 'Plusieurs grosses erreurs', usure: 'Perdue petit à petit', temps: 'Perdue au temps seulement' };
+export function causeOf(g: Game): Cause | null {
+  const w = myWp(g); if (g.res !== 'L' || !w || !g.st) return null;
+  if (g.rr === 'timeout' && w[w.length - 1] >= 40) return 'temps';
+  if (Math.max(...w) >= WON) return 'gagnante';
+  if (lostEarly(g)) return 'ouverture';
+  const d: number[] = []; for (let i = g.color === 'w' ? 0 : 1; i + 1 < w.length && i < g.sans.length; i += 2) if (w[i] - w[i + 1] >= COST) d.push(w[i] - w[i + 1]);
+  d.sort((a, b) => b - a);
+  return !d.length ? 'usure' : d.length === 1 || d[0] >= 2 * d[1] ? 'coup' : 'erreurs';
+}
+/** Les défaites d'une journée rangées par raison, la plus fréquente d'abord. */
+export function whyLost(day: Game[]): { cause: Cause; games: Game[] }[] {
+  const m = new Map<Cause, Game[]>(); for (const g of day) { const c = causeOf(g); if (c) (m.get(c) ?? m.set(c, []).get(c)!).push(g); }
+  return [...m].map(([cause, games]) => ({ cause, games })).sort((a, b) => b.games.length - a.games.length);
+}
+/** Mon classement au fil de la journée, dans sa cadence principale : avant la première partie, puis après chacune (de la plus ancienne à la plus récente). */
+export function eloPath(day: Game[], all: Game[]): { games: Game[]; elo: number[] } | null {
+  const n = new Map<string, number>(); for (const g of day) n.set(g.tc, (n.get(g.tc) ?? 0) + 1); const tc = [...n].sort((a, b) => b[1] - a[1])[0]?.[0];
+  const games = day.filter(g => g.tc === tc && g.myElo).reverse(); if (!games.length) return null;
+  const prev = all.filter(g => g.tc === tc && g.t < games[0].t && g.myElo).sort((a, b) => b.t - a.t)[0];
+  return { games, elo: [prev?.myElo ?? games[0].myElo, ...games.map(g => g.myElo)] };
+}
+const NUM = ['', 'Une', 'Deux', 'Trois', 'Quatre', 'Cinq', 'Six', 'Sept', 'Huit', 'Neuf', 'Dix'], say = (n: number) => NUM[n] ?? String(n);
+/** Le trajet de la journée en une phrase : la plus longue série, sinon le plus haut ou le plus bas, sinon rien de marquant. Des faits, pas une cause. */
+export function dayStory(p: { games: Game[]; elo: number[] }): string {
+  const run = (r: string) => { let best = [0, 0], n = 0; p.games.forEach((g, i) => { n = g.res === r ? n + 1 : 0; if (n > best[0]) best = [n, i]; }); return { n: best[0], from: p.elo[best[1] - best[0] + 1], to: p.elo[best[1] + 1] }; };
+  const L = run('L'), W = run('W'), a = p.elo[0], z = p.elo[p.elo.length - 1], hi = Math.max(...p.elo), lo = Math.min(...p.elo);
+  if (L.n >= 4 && L.n >= W.n && z <= a) return `${say(L.n)} défaites de suite : de ${L.from} à ${L.to}.`;
+  if (W.n >= 4 && z > a) return `${say(W.n)} victoires de suite : de ${W.from} à ${W.to}.`;
+  if (lo <= a - 20 && z - lo >= 20) return `Tombé à ${lo}, remonté à ${z}.`;
+  if (hi >= a + 15 && hi - z >= 20) return `Monté à ${hi}, redescendu à ${z}.`;
+  return z - a >= 10 ? `De ${a} à ${z}.` : a - z >= 10 ? `De ${a} à ${z}, sans longue série.` : `Parti de ${a}, arrivé à ${z}.`;
+}

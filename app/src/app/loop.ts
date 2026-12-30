@@ -99,6 +99,12 @@ export function playCard(s: Scope, back: string, title: string): string {
   return `<section class="surf today"><div class="today-top"><div class="today-text"><h2>${title}</h2><p>Contre ${esc(names(L.map(x => x.f.opp)))}. Reprends la partie là où elle t’a échappé.</p></div>${miniFen(fen, p.f.side)}</div><a class="btn pri block" href="${loopUrl(s, back)}">Prendre ma revanche</a></section>`;
 }
 
+/** Le bouton de la carte des défaites : cinq positions de ces parties-là. S'il n'en reste pas assez à ma portée, la séance habituelle. */
+export function rematch(games: string[], back: string): string {
+  const G = new Set(games), L = loopSet(store.faults.filter(f => G.has(f.game)), store.state.fault, { elo: myElo(), group: f => openingOfGame(f.game) && familyNameOf(openingOfGame(f.game)) }).filter(p => p.k === 'toi');
+  return L.length < 3 && !pick({}).length ? '' : `<a class="btn pri block" href="${loopUrl(L.length < 3 ? {} : { ids: L.map(p => p.f.id) }, back)}">Prendre ma revanche</a>`;
+}
+
 /** Les séances en cours : on les retrouve en revenant d'une partie. */
 interface Live { set: Pos[]; i: number; clean: number; missed: Pos[]; /** Le résultat de chaque position, dans l'ordre. */ out: PosResult[]; /** La réponse donnée à la dernière position, et si l'on est parti voir la partie : on la retrouve en revenant. */ said?: { uci: string | null; clean: boolean }; away?: boolean }
 const live = new Map<string, Live>();

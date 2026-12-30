@@ -81,7 +81,7 @@ function routeTo() {
     const id = decodeURIComponent(p[1]), backTo = backOf(q, '#/'), [t] = reviewTitle(id); endSession(); shell(t, '', backTo, null, '', 'session'); cleanup = mountFilm(view, id, backTo);
   } else if (p[0] === 'debrief') {
     const j = Math.max(0, Math.floor(+(q.get('j') ?? 0)) || 0); endSession(); shell('Débrief', '', j ? `#/?j=${j}` : '#/', '#/');
-    cleanup = viewDebrief(view, j, q.get('g'), (i, n) => { $('#hright').innerHTML = `<span class="dbn">${i} sur ${n}</span>`; });
+    cleanup = viewDebrief(view, j, q.get('g'), (i, n) => { $('#hright').innerHTML = `<span class="dbn">${i} sur ${n}</span>`; }, q.get('c'));
   } else if (p[0] === 'conclure') {
     const id = q.get('g'), backTo = backOf(q, '#/'); if (!id) { redirect('#/progres'); return; }
     endSession(); shell('Finis-la', `Contre ${store.games.find(g => g.id === id)?.opp ?? ''}`, backTo, PROG, '', 'session'); cleanup = mountConvert(view, id, backTo);

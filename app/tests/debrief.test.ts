@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import type { Game } from '../src/core/types';
-import { dayFacts, dayWords, lastDay, lostEarly, momentOf } from '../src/core/debrief';
+import { causeOf, dayFacts, dayStory, dayWords, eloPath, lastDay, lostEarly, momentOf, whyLost } from '../src/core/debrief';
 import { faultTheme } from '../src/core/analysis';
 import { commentMove, reviewGame } from '../src/core/review';
 import { Chess, tryMove } from '../src/core/chess';
@@ -21,6 +21,20 @@ describe('le débrief', () => {
     expect(momentOf(G({ st, wp, res: 'W' }))).toMatchObject({ ply: 1, mine: false, before: 52, after: 70 });
     expect(momentOf(G({ st, wp, color: 'b' }))).toMatchObject({ ply: 1, mine: true, before: 48, after: 30, secs: 10 });
     expect(momentOf(G({ st, wp: [50, 51, 50, 51, 50] }))).toBeNull(); expect(momentOf(G({}))).toBeNull();
+  });
+  it('donne une seule raison à chaque défaite, la plus fréquente d\'abord', () => {
+    const long = (v: number, k: number) => [...Array(20).fill(50), ...Array(k).fill(v)];
+    const won = G({ id: 'w', st, wp: [50, 52, 85, 30, 34] }), one = G({ id: 'o', st, wp: [50, 52, 60, 30, 34] }), slow = G({ id: 's', st, wp: [50, 50, 45, 45, 38] }), time = G({ id: 't', st, rr: 'timeout', wp: [50, 52, 60, 58, 60] });
+    expect([won, one, slow, time].map(causeOf)).toEqual(['gagnante', 'coup', 'usure', 'temps']);
+    expect(causeOf(G({ st, wp: long(20, 12) }))).toBe('ouverture'); expect(causeOf(G({ st, wp: [50, 52, 60, 30, 34], res: 'D' }))).toBeNull(); expect(causeOf(G({}))).toBeNull();
+    expect(whyLost([won, one, G({ id: 'o2', st, wp: [50, 52, 60, 30, 34] })]).map(x => [x.cause, x.games.length])).toEqual([['coup', 2], ['gagnante', 1]]);
+  });
+  it('raconte le trajet de la journée sans inventer', () => {
+    const p = (a: number, l: [Game['res'], number][]) => { const day = l.map(([res, myElo], i) => G({ id: `${i}`, t: noon + i, res, myElo })).reverse(); return eloPath(day, [...day, G({ id: 'v', t: noon - 9, myElo: a })])!; };
+    expect(p(1900, [['W', 1908], ['L', 1900]]).elo).toEqual([1900, 1908, 1900]);
+    expect(dayStory(p(1900, [['W', 1908], ['L', 1900], ['L', 1892], ['L', 1884], ['L', 1876]]))).toBe('Quatre défaites de suite : de 1908 à 1876.');
+    expect(dayStory(p(1900, [['L', 1892], ['L', 1884], ['L', 1876], ['W', 1884], ['W', 1892], ['W', 1900]]))).toBe('Tombé à 1876, remonté à 1900.');
+    expect(dayStory(p(1900, [['W', 1908], ['L', 1900]]))).toBe('Parti de 1900, arrivé à 1900.'); expect(eloPath([], [])).toBeNull();
   });
   it('compte les positions gagnantes, et les grosses erreurs', () => {
     const day = [G({ id: '2', st, wp: [50, 52, 85, 30, 34], myElo: 1892 }), G({ id: '1', t: noon - 60, res: 'W', st, wp: [50, 50, 90, 90, 100], myElo: 1900 }), G({ id: '3', t: noon - 90 })];

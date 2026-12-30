@@ -1,7 +1,7 @@
 /** Le débrief de ta dernière journée : une carte pour la journée, puis une carte par partie, sur son moment. */
 import { drawIn } from '../ui/motion';
 import { buildFault, replay } from '../core/analysis';
-import { dayFacts, dayWords, lostEarly, momentOf, playDays, range, WON, type Moment } from '../core/debrief';
+import { causeOf, CAUSES, dayFacts, dayStory, dayWords, eloPath, lostEarly, momentOf, playDays, range, whyLost, WON, type Moment } from '../core/debrief';
 import type { Game } from '../core/types';
 import { Chess, tryMove, uciOf, uciToObj, type Move } from '../core/chess';
 import { myWp } from '../core/stats';
@@ -66,38 +66,64 @@ function gameCard(g: Game, back: string): string {
     <div class="ftext dbt"><h2>${why(g, m, fens, moves)}</h2>${m ? `<p class="dbs">${m.before} % ${icon('arrow')} ${m.after} % au ${Math.floor(m.ply / 2) + 1}ᵉ coup</p>` : ''}</div>
     <div class="actions"><a class="btn" href="${gameUrl(g.id, undefined, back)}">L'analyse</a></div>`;
 }
-/** La dernière partie analysée de la journée, en film dans la carte (app/film.ts) ; la toucher l'ouvre en grand. */
-function poster(day: Game[], j: number): string {
-  const g = day.find(x => x.st && momentOf(x)); if (!g) return '';
+/** Le film d'une partie, dans sa carte (app/film.ts) ; la toucher l'ouvre en grand. */
+function poster(g: Game | undefined, j: number): string {
+  if (!g) return '';
   return `<a class="poster" href="#/film/${encodeURIComponent(g.id)}${j ? `?r=${encodeURIComponent('#/?j=' + j)}` : ''}" aria-label="Le film en grand : ${RES[g.res].toLowerCase()} contre ${esc(g.opp)}"><b class="po-h">${RES[g.res]} contre ${esc(g.opp)}</b><span class="fl-stage" data-film="${esc(g.id)}"></span></a>`;
 }
-/** La page d'accueil : une journée de parties. Le film de la dernière, les chiffres, ce qu'ils disent, chaque partie à toucher, puis quoi faire ensuite (`next`). */
-export function dayPage(root: HTMLElement, j: number, next: string, tools: string): void {
+/** Au-delà, une vignette par partie ne se lit plus : la journée devient un trajet, qu'on parcourt au doigt. */
+const MANY = 8;
+/** Mon Elo au fil de la journée. Chaque segment est une partie, vert si elle rapporte, rouge si elle coûte. */
+function trail(p: { games: Game[]; elo: number[] }, at: number): string {
+  const n = p.games.length, lo = Math.min(...p.elo), hi = Math.max(...p.elo), y = (v: number) => (8 + 84 * (hi - v) / Math.max(1, hi - lo)).toFixed(1), x = (i: number) => (100 * i / n).toFixed(2);
+  const seg = p.games.map((g, i) => `<path class="${p.elo[i + 1] > p.elo[i] ? 'up' : p.elo[i + 1] < p.elo[i] ? 'dn' : ''}" vector-effect="non-scaling-stroke" d="M${x(i)},${y(p.elo[i])} L${x(i + 1)},${y(p.elo[i + 1])}"/>`).join('');
+  return `<div class="trail" style="--n:${n}"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${seg}</svg><i class="trail-p" style="left:${x(at + 1)}%;top:${y(p.elo[at + 1])}%"></i><input type="range" min="0" max="${n - 1}" value="${at}" aria-label="Parcourir les parties de la journée"></div>`;
+}
+/** Pourquoi les défaites de la journée, puis de quoi y retourner : le constat et le geste dans la même carte. */
+function losses(day: Game[], q: string, again: (lost: string[]) => string): string {
+  const W = whyLost(day), n = W.reduce((a, x) => a + x.games.length, 0); if (n < 2) return '';
+  // quatre lignes au plus : les raisons les plus rares se regroupent
+  const cut = W.length > 4 ? 3 : 4, rows = W.slice(0, cut).map(x => ({ c: x.cause as string, k: x.games.length, t: CAUSES[x.cause] })), rest = W.slice(cut); if (rest.length) rows.push({ c: rest.map(x => x.cause).join(), k: rest.reduce((a, x) => a + x.games.length, 0), t: 'Autres raisons' });
+  return `<section class="surf dcard"><h2>Tes ${n} défaites</h2>${rows.map(x => `<a class="dc-r" href="#/debrief?${q}c=${x.c}"><b>${x.k}</b><span>${x.t}</span>${icon('chev', 'chev')}<i style="--w:${(100 * x.k / n).toFixed(1)}%"></i></a>`).join('')}${again(W.flatMap(x => x.games.map(g => g.id)))}</section>`;
+}
+/**
+ * La page d'accueil : une journée de parties, en quatre blocs. Le film d'une partie, la journée (ses vignettes, ou son trajet quand il y en a
+ * beaucoup), pourquoi j'ai perdu avec ma revanche, puis mes ouvertures. `play` : la revanche, sur les parties perdues qu'on lui donne, ou la carte habituelle.
+ */
+export function dayPage(root: HTMLElement, j: number, play: (lost?: string[]) => string, openings: string, tools: string): void {
   const days = playedDays(); j = Math.max(0, Math.min(days.length - 1, j)); const day = days[j];
   const f = dayFacts(day, store.games), left = j ? 0 : waiting().length, words = f.ready ? dayWords(f) : [], q = j ? `j=${j}&` : '';
   const nav = (k: number, ic: string, label: string, on: boolean) => on ? `<a class="hicon${ic === 'back' ? '' : ' nx'}" href="#/${k ? `?j=${k}` : ''}" aria-label="${label}">${icon(ic)}</a>` : '';
-  const part = (n: number, one: string, many: string, c: string) => n ? `<span class="wdl-${c}" style="flex:${n}"><i></i><b>${n}</b> ${n > 1 ? many : one}</span>` : '', de = f.elo ? f.elo[1] - f.elo[0] : 0;
+  const de = f.elo ? f.elo[1] - f.elo[0] : 0, path = day.length > MANY ? eloPath(day, store.games) : null, long = path && path.games.length > MANY ? path : null;
+  const first = long ? [...long.games].reverse().find(g => g.st && momentOf(g)) : day.find(g => g.st && momentOf(g)), n = (k: number, one: string, many: string) => k ? `<span><b>${k}</b> ${k > 1 ? many : one}</span>` : '';
+  const score = `<p class="dy-k"><span class="dy-r">${n(f.w, 'gagnée', 'gagnées')}${n(f.d, 'nulle', 'nulles')}${n(f.l, 'perdue', 'perdues')}</span>${f.elo ? `<b>${f.elo[1]} Elo (${de > 0 ? '+' : de < 0 ? '−' : ''}${Math.abs(de)})</b>` : ''}</p>`;
+  const reading = left && !failed.engine ? `<p class="dy-k">Analyse en cours : ${day.length - left} sur ${day.length}.</p>` : '';
+  const after = losses(day, q, play) || play();
   root.innerHTML = `${CURVE_INK}<header class="pagehead dy-h"><h1>${when(day[0].t)}</h1><span class="dy-t">${nav(j + 1, 'back', 'Journée précédente', j + 1 < days.length)}${nav(j - 1, 'chev', 'Journée suivante', j > 0)}${tools}</span></header>
     <section class="dy">
-      ${poster(day, j)}
-      <p class="dy-w">${words[0] ?? `${day.length} partie${day.length > 1 ? 's' : ''}, le moteur les lit.`}</p>
-      <div class="dy-b">${part(f.w, 'gagnée', 'gagnées', 'w')}${part(f.d, 'nulle', 'nulles', 'd')}${part(f.l, 'perdue', 'perdues', 'l')}</div>
-      <div class="cvgrid">${day.map((g, i) => `<a class="cvt r-${g.res}" style="--i:${i}" href="#/debrief?${q}g=${encodeURIComponent(g.id)}" aria-label="${RES[g.res]} contre ${esc(g.opp)}${g.st?.acc != null ? `, ${g.st.acc} % de précision` : ', pas encore analysée'}">${curve(g, g.st ? momentOf(g) : null)}<span>${g.st?.acc != null ? `${g.st.acc} %` : ''}</span></a>`).join('')}</div>
-      <p class="dy-k">${left && !failed.engine ? `Analyse en cours : ${day.length - left} sur ${day.length}.` : 'La courbe : tes chances. Le chiffre : ta précision.'}${f.elo ? `<b>${f.elo[1]} Elo (${de > 0 ? '+' : de < 0 ? '−' : ''}${Math.abs(de)})</b>` : ''}</p>
-      ${words[1] ? `<p class="dy-w2">${words[1]}</p>` : ''}
+      ${poster(first, j)}
+      <p class="dy-w">${long ? dayStory(long) : words[0] ?? `${day.length} partie${day.length > 1 ? 's' : ''}, le moteur les lit.`}</p>
+      ${long ? trail(long, Math.max(0, first ? long.games.indexOf(first) : long.games.length - 1)) : `<div class="cvgrid">${day.map((g, i) => `<a class="cvt r-${g.res}" style="--i:${i}" href="#/debrief?${q}g=${encodeURIComponent(g.id)}" aria-label="${RES[g.res]} contre ${esc(g.opp)}${g.st?.acc != null ? '' : ', pas encore analysée'}">${curve(g, g.st ? momentOf(g) : null)}</a>`).join('')}</div>`}
+      ${score}${reading}
     </section>
-    ${next}
+    <div class="dy-next">${after}${openings}</div>
     <a class="quiet dy-all" href="#/progres?v=parties">Toutes tes parties</a>`;
-  const fl = root.querySelector<HTMLElement>('[data-film]'); if (fl) playInline(fl, fl.dataset.film!);
-  drawIn(root, `jour:${day.map(g => g.id + (g.st ? 1 : 0)).join()}`, '.dy-b, .cvt .cv');
+  const film = () => { const fl = root.querySelector<HTMLElement>('[data-film]'); if (fl) playInline(fl, fl.dataset.film!); }; film();
+  const R = root.querySelector<HTMLInputElement>('.trail input'), dot = root.querySelector<HTMLElement>('.trail-p');
+  if (long && R && dot) { let settle: ReturnType<typeof setTimeout> | undefined, now = +R.value; const lo = Math.min(...long.elo), hi = Math.max(...long.elo);
+    // le doigt glisse d'une partie à l'autre : le nom suit tout de suite, le film quand le doigt se pose
+    R.addEventListener('input', () => { const k = +R.value, g = long.games[k]; if (k === now) return; now = k; dot.style.left = `${100 * (k + 1) / long.games.length}%`; dot.style.top = `${8 + 84 * (hi - long.elo[k + 1]) / Math.max(1, hi - lo)}%`;
+      const old = root.querySelector<HTMLElement>('.poster'), h = old?.querySelector('.po-h'); if (h) h.textContent = `${RES[g.res]} contre ${g.opp}`; old?.classList.add('swap'); clearTimeout(settle);
+      settle = setTimeout(() => { if (!root.isConnected || !g.st || !momentOf(g)) return; const t = document.createElement('template'); t.innerHTML = poster(g, j); const next = t.content.firstElementChild!; if (old?.isConnected) old.replaceWith(next); else root.querySelector('.dy')?.prepend(next); film(); }, 260); }); }
+  drawIn(root, `jour:${day.map(g => g.id + (g.st ? 1 : 0)).join()}`, '.cvt .cv, .trail, .dcard');
 }
 
-/** Les cartes d'une journée, une par partie : on glisse de l'une à l'autre. */
-export function viewDebrief(root: HTMLElement, j = 0, at: string | null = null, onCount?: (i: number, n: number) => void): () => void {
+/** Les cartes d'une journée, une par partie : on glisse de l'une à l'autre. `only` : seulement les défaites de ces raisons (séparées par une virgule). */
+export function viewDebrief(root: HTMLElement, j = 0, at: string | null = null, onCount?: (i: number, n: number) => void, only: string | null = null): () => void {
   const html = new Map<string, string>(); const films = new Map<string, (on: boolean) => void>(); let day: Game[] = [], first = true, gone = false, settle: ReturnType<typeof setTimeout> | undefined, later: ReturnType<typeof setTimeout> | undefined;
-  const feed = () => root.querySelector<HTMLElement>('#feed'), dayUrl = () => `#/debrief?${j ? `j=${j}&` : ''}g=`;
+  const feed = () => root.querySelector<HTMLElement>('#feed'), dayUrl = () => `#/debrief?${j ? `j=${j}&` : ''}${only ? `c=${only}&` : ''}g=`;
   const paint = () => {
-    const next = playedDays()[j] ?? [], same = !first && next.length === day.length && next.every((g, i) => g.id === day[i].id); day = next;
+    const all = playedDays()[j] ?? [], next = only ? all.filter(g => only.split(',').includes(causeOf(g) ?? '-')) : all, same = !first && next.length === day.length && next.every((g, i) => g.id === day[i].id); day = next;
     if (!day.length) { root.innerHTML = '<section class="empty"><p>Tes parties apparaîtront ici juste après les avoir jouées.</p></section>'; return; }
     if (!same) { const keep = first ? at : day[Math.round((feed()?.scrollTop ?? 0) / Math.max(1, feed()?.clientHeight ?? 1))]?.id;
       root.innerHTML = `${CURVE_INK}<div class="feed dbf" id="feed">${day.map(g => `<section class="fcard" data-k="${esc(g.id)}"></section>`).join('')}</div>`; html.clear(); films.clear();

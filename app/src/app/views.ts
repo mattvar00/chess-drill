@@ -10,7 +10,7 @@ import { nomTitle, variantTitle } from '../core/names';
 import { Chess } from '../core/chess';
 import { BR, store } from './store';
 import { lineUrl, startSession } from './session';
-import { playCard } from './loop';
+import { playCard, rematch } from './loop';
 import { gameRow } from './games';
 import { lessonNews } from './lecons';
 import { dayPage, playedDays } from './debrief';
@@ -24,8 +24,7 @@ const go = (label: string, pool: string[], back: string) => { goTo(startSession(
 const chev = icon('chev', 'chev');
 
 /**
- * L'accueil : ta dernière journée de parties (ou une plus ancienne, `j`), puis cinq positions à jouer, et l'ouverture du jour à refaire
- * s'il y en a une.
+ * L'accueil : ta dernière journée de parties (ou une plus ancienne, `j`), puis ma revanche et mes ouvertures du jour.
  */
 export function viewHome(root: HTMLElement, j = 0) {
   const tools = `<a class="hicon" href="#/reglages" aria-label="Réglages">${icon('sliders')}</a>`, rows: string[] = [];
@@ -34,11 +33,11 @@ export function viewHome(root: HTMLElement, j = 0) {
   const tr = troubleOf(playedDays()[j] ?? []);
   if (tr) { const c = new Chess(); for (const m of tr.g.sans.slice(0, 16)) { try { c.move(m); } catch { break; } }
     rows.push(row(arenaUrl(tr.sys, tr.g.id, '#/'), miniBoard(c, tr.g.color), 'Refaire ton ouverture', `${esc(tr.name)}, sorti à ${tr.w} % contre ${esc(tr.g.opp)}`)); }
-  const news = lessonNews(playedDays()[j] ?? []);
-  // ce que ces parties disent de mes leçons, rejouer, puis l'ouverture du jour s'il y en a une à refaire
-  const play = playCard({}, '#/', 'Ta revanche'), next = news + (play || rows.length ? `<section class="grp dy-next">${play}${rows.length ? `<div class="surf card list">${rows.join('')}</div>` : ''}</section>` : '');
-  if (!playedDays().length) { root.innerHTML = `<header class="pagehead dy-h"><h1>Tes parties</h1><span class="dy-t">${tools}</span></header><section class="empty"><p>Tes parties apparaîtront ici juste après les avoir jouées sur Chess.com.</p></section>${next}`; return; }
-  dayPage(root, j, next, tools);
+  // une seule liste pour mes ouvertures : l'erreur refaite, l'idée réussie, puis celle à rejouer
+  const list = lessonNews(playedDays()[j] ?? []) + rows.join(''), openings = list ? `<section class="surf dcard ops"><h2>Tes ouvertures</h2>${list}</section>` : '';
+  const play = (lost?: string[]) => lost ? rematch(lost, j ? `#/?j=${j}` : '#/') : playCard({}, '#/', 'Ta revanche');
+  if (!playedDays().length) { root.innerHTML = `<header class="pagehead dy-h"><h1>Tes parties</h1><span class="dy-t">${tools}</span></header><section class="empty"><p>Tes parties apparaîtront ici juste après les avoir jouées sur Chess.com.</p></section>${play()}`; return; }
+  dayPage(root, j, play, openings, tools);
 }
 /** Tes parties jouées dans un système (d'après la ligne du répertoire suivie le plus longtemps), les plus récentes d'abord. */
 /** Ce que tes parties disent de cette ouverture : score, et ce que tu fais de la sortie d'ouverture. */

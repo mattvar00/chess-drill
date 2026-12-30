@@ -27,7 +27,7 @@ La page d'une ouverture : **l'échiquier est le menu.** Il s'ouvre sur la positi
 
 Trois onglets, un rôle chacun : **Parties** (ma journée, l'accueil), **Ouvertures** (apprendre), **Progrès** (où j'en suis). S'exercer n'est pas un endroit : on joue depuis chacun des trois.
 Un seul choix en haut d'un écran avant le contenu. Ce qui est secondaire est une ligne, pas une barre de plus.
-L'accueil finit par « Ta revanche », cinq positions, puis l'ouverture du jour à refaire s'il y en a une.
+L'accueil tient en quatre blocs : le film d'une partie, la journée, « Tes défaites » avec « Prendre ma revanche », « Tes ouvertures ».
 
 ## La boucle
 
@@ -57,7 +57,9 @@ Voir, jouer, retrouver. Un seul écran d'exercice pour toute l'app.
 - Une partie = un seul moment : ma plus grosse erreur si je n'ai pas gagné, la sienne si j'ai gagné. On me l'explique, et le film me laisse chercher le bon coup.
 - C'est l'accueil. Les autres journées sont à une flèche.
 - Toucher une courbe ouvre les films de la journée : je fais défiler, chaque partie se joue quand elle arrive à l'écran.
-- Il s'ouvre sur le film de ma dernière partie, joué tout seul dans sa carte, sans bouton, une seule fois par partie ; ensuite la carte reste sur la question, puis sur le bon coup une fois que j'ai répondu (la toucher l'ouvre en grand) : la partie défile, tout ralentit sur le coup qui a compté, puis on rembobine et c'est à moi. À la fin, un seul bouton jaune au plus : « Finis-la » si je gagnais. Les moments clés des autres parties s'ouvrent en touchant leur courbe.
+- Il s'ouvre sur le film de ma dernière partie, joué tout seul dans sa carte, sans bouton, une seule fois par partie ; ensuite la carte reste sur la question, puis sur le bon coup une fois que j'ai répondu (la toucher l'ouvre en grand) : la partie défile, tout ralentit sur le coup qui a compté, puis on rembobine et c'est à moi. À la fin, un seul bouton jaune au plus : « Finis-la » si je gagnais. Les moments clés des autres parties s'ouvrent en touchant leur vignette.
+- **Une journée longue est un trajet.** Au-delà de huit parties, les vignettes laissent la place à mon Elo de la journée : un segment par partie, vert ou rouge, et une phrase de titre qui dit ce qui s'est passé (la plus longue série, le plus haut, le plus bas), jamais pourquoi. Le doigt parcourt la courbe, le film suit. Remplace 38 vignettes, leur légende et « 66 grosses erreurs » (30 décembre 2026).
+- **Sous les parties, deux cartes.** « Tes défaites » : une seule raison par partie (gagnante puis perdue, un seul coup, mal sortie de l'ouverture, plusieurs erreurs, petit à petit, au temps) ; toucher une raison ouvre les films de ces parties, et la revanche porte sur elles. « Tes ouvertures » : l'idée refaite ou réussie, puis l'ouverture à rejouer, dans la même liste. Rien d'autre ne s'y ajoute sans qu'une ligne parte.
 - Une partie se reconnaît à sa courbe de chances, un moment à sa scène rejouée (mon coup, sa réponse, le bon coup), une ouverture à son échiquier. On montre avant d'écrire.
 
 La page Ouvertures liste les ouvertures qu'on me joue, triées par fréquence : l'échiquier, le nom, mes parties, et une barre qui se remplit de vert quand j'apprends. Ni légende, ni score, ni bouton. La même barre sert sur chaque variante.
