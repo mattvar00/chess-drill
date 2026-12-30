@@ -588,7 +588,7 @@ body.focus.withtabs main{padding-bottom:calc(var(--tabs) + 28px + env(safe-area-
   body.fit .review .bwrap{justify-content:center}
 }
 
-.sndlist{display:flex;flex-direction:column;gap:2px}
+.hint.credit{font-size:12px}
 
 /* ---------- écrans à plateau, en deux colonnes dès que l'écran est large ou couché (comme Lichess) ----------
    Le plateau prend la hauteur disponible, le panneau à côté défile seul ; rien ne dépasse de l'écran. */

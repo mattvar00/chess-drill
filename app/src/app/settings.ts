@@ -1,6 +1,6 @@
 /** Réglages : apparence, pseudo et synchronisation, son, reprise de la progression de l'ancienne version. */
 import { $, esc, plural } from '../ui/dom';
-import { SFX, SOUND_SETS, persoSound, setPersoSound, setSound, setSoundSet, unlockAudio } from '../ui/sound';
+import { SFX, SOUND_SETS, setSound, setSoundSet, unlockAudio } from '../ui/sound';
 import type { BranchState } from '../core/types';
 import { lastSync, sync } from './api';
 import { BR, save, store } from './store';
@@ -8,7 +8,7 @@ import { BOARDS, MODES, PALETTES, applyLook, look, shownMode } from './theme';
 
 const radios = (name: string, list: readonly (readonly [string, string])[], value: string) => list.map(([v, l]) => `<label><input type="radio" name="${name}" value="${v}" ${value === v ? 'checked' : ''}><span>${l}</span></label>`).join('');
 export function viewSettings(root: HTMLElement) {
-  const s = store.state.settings, L = look();
+  const s = store.state.settings, L = look(), now = setSoundSet(String(s.soundSet ?? 'classique'));
   root.innerHTML = `
     <section class="grp"><h2>Apparence</h2><div class="surf card padded stackc">
       <p class="flabel" id="lPal">Fond</p>
@@ -28,18 +28,13 @@ export function viewSettings(root: HTMLElement) {
         <p class="status" id="syncStatus" role="status">${lastSync() ? `Dernière synchronisation le ${new Date(lastSync()).toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' })}.` : ''}</p>
       </form>
     </div></section>
-    <section class="grp"><h2>Son</h2><div class="surf card padded">
-      <label class="check"><input type="checkbox" id="cSound" ${s.son !== false ? 'checked' : ''}> Pièces, notes et vibrations</label>
-      <p class="hint">Coupé par défaut : sur Android, une page web ne voit pas que le téléphone est en silencieux.</p>
-      <p class="flabel" id="lSnd">Son des pièces</p>
-      <div class="sndlist" role="radiogroup" aria-labelledby="lSnd">${SOUND_SETS.map(([v, l]) => `<label class="check"><input type="radio" name="sndset" value="${v}" ${(s.soundSet ?? 'classique') === v ? 'checked' : ''}> ${l}</label>`).join('')}</div>
-      <div class="row"><button type="button" class="btn" id="bHearMove">Écouter un coup</button><button type="button" class="btn" id="bHearCap">Écouter une prise</button></div>
-      <div id="perso" class="stackc" ${(s.soundSet ?? 'classique') === 'perso' ? '' : 'hidden'}>
-        <p class="hint">Choisis un fichier audio court pour un coup et un pour une prise. Ils restent sur cet appareil.</p>
-        <label class="btn">Son d'un coup${persoSound('Move') ? ' (choisi)' : ''}<input type="file" id="fMove" accept="audio/*" hidden></label>
-        <label class="btn">Son d'une prise${persoSound('Capture') ? ' (choisi)' : ''}<input type="file" id="fCap" accept="audio/*" hidden></label>
+    <section class="grp"><h2>Son</h2><div class="surf card padded stackc">
+      <label class="check"><input type="checkbox" id="cSound" ${s.son !== false ? 'checked' : ''}> Son et vibrations</label>
+      <div id="snd" class="stackc" ${s.son !== false ? '' : 'hidden'}>
+        <div class="seg" role="group" aria-label="Bruit des pièces">${SOUND_SETS.map(([v, l]) => `<button type="button" data-snd="${v}" aria-pressed="${v === now}">${l}</button>`).join('')}</div>
+        <p class="hint">Touche un bruit de pièces pour l'écouter. Le mode silencieux du téléphone ne coupe pas ces sons.</p>
+        <p class="hint credit">Bois : PyChess (GPLv3). Net, Piano et 8 bits : Lichess, Enigmahack (AGPLv3+).</p>
       </div>
-      <p class="hint">Sons « classique » : PyChess (GPLv3). Sons Lichess : Enigmahack (AGPLv3+).</p>
     </div></section>
     <section class="grp"><h2>Ancienne version</h2><div class="surf card padded stackc">
       <p class="hint">Dans l'ancienne app, ouvre les réglages et exporte tes données, puis choisis le fichier ici. Seule la progression des lignes est reprise ; pour chaque ligne, le passage le plus récent est conservé.</p>
@@ -58,14 +53,9 @@ export function viewSettings(root: HTMLElement) {
     s[key] = r.value; applyLook({ palette: s.palette ?? L.palette, mode: s.mode ?? L.mode, board: s.board ?? L.board }); save();
     root.querySelectorAll<HTMLElement>('.sw').forEach(sw => { sw.dataset.mode = shownMode(); });
   }));
-  $('#cSound', root).addEventListener('change', e => { s.son = (e.target as HTMLInputElement).checked; setSound(s.son !== false); if (s.son) { unlockAudio(); setTimeout(() => SFX.move(), 300); } save(); });
-  root.querySelectorAll<HTMLInputElement>('input[name=sndset]').forEach(r => r.addEventListener('change', () => {
-    s.soundSet = r.value; unlockAudio(); setSoundSet(r.value); save(); $('#perso', root).hidden = r.value !== 'perso'; setTimeout(() => SFX.move(), 250); }));
-  $('#bHearMove', root).addEventListener('click', () => { unlockAudio(); SFX.move(); });
-  $('#bHearCap', root).addEventListener('click', () => { unlockAudio(); SFX.capture(); });
-  for (const [id, k] of [['#fMove', 'Move'], ['#fCap', 'Capture']] as const) $(id, root).addEventListener('change', e => {
-    const f = (e.target as HTMLInputElement).files?.[0]; if (!f) return; if (f.size > 400_000) return;   // un son de coup fait quelques kilo-octets
-    const rd = new FileReader(); rd.onload = () => { setPersoSound(k, String(rd.result)); unlockAudio(); setTimeout(() => (k === 'Move' ? SFX.move() : SFX.capture()), 300); viewSettings(root); }; rd.readAsDataURL(f); });
+  $('#cSound', root).addEventListener('change', e => { const on = s.son = (e.target as HTMLInputElement).checked; setSound(on); $('#snd', root).hidden = !on; if (on) { unlockAudio(); setTimeout(() => SFX.taste(), 300); } save(); });
+  root.querySelectorAll<HTMLButtonElement>('[data-snd]').forEach(b => b.addEventListener('click', () => {
+    const v = s.soundSet = b.dataset.snd!; unlockAudio(); setSoundSet(v); save(); root.querySelectorAll('[data-snd]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); setTimeout(() => SFX.taste(), 250); }));
   $('#fImport', root).addEventListener('change', async e => {
     const out = $('#importStatus', root), f = (e.target as HTMLInputElement).files?.[0]; if (!f) return;
     try { const n = importLegacy(JSON.parse(await f.text())); out.className = 'status'; out.textContent = n ? `${plural(n, 'ligne reprise', 'lignes reprises')}.` : 'Rien de plus récent à reprendre dans ce fichier.'; }
