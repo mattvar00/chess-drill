@@ -163,7 +163,7 @@ export class Board {
     if (this.sel && (!p || p.color !== side) && ev.pointerType !== 'mouse') { const s2 = this.nearest(ev.clientX, ev.clientY, this.el.getBoundingClientRect()); if (s2) { ev.preventDefault(); this.carried = false; this.play(s2); return; } }
     if (p && p.color !== side && !this.sel) { this.o.onDead?.(sq, side); }
     if (!p || p.color !== side) { this.sel = null; this.legal = []; this.marks(); return; }
-    ev.preventDefault(); const wasSel = this.sel === sq; this.select(sq); this.marks(); if (!wasSel) SFX.lift();
+    ev.preventDefault(); const wasSel = this.sel === sq; this.select(sq); this.marks();
     const e = this.sq(sq)!, img = e.querySelector('img'); if (!img) return; const r = e.getBoundingClientRect();
     const ghost = img.cloneNode() as HTMLElement; ghost.className = 'ghost'; ghost.style.width = ghost.style.height = r.width + 'px'; document.body.appendChild(ghost); img.style.opacity = '0.35';
     this.drag = { from: sq, ghost, img, w: r.width, moved: false, wasSel, x0: ev.clientX, y0: ev.clientY, box: this.el.getBoundingClientRect(), hover: null, x: ev.clientX, y: ev.clientY }; this.place();

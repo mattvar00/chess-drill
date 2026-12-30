@@ -7,7 +7,7 @@ import { mountArena } from './app/arena';
 import { mountFilm } from './app/film';
 import './styles.css';
 import { $, esc, icon } from './ui/dom';
-import { setSound, setSoundSet, touchSounds } from './ui/sound';
+import { setSound } from './ui/sound';
 import { BR, REP, loadStore, store } from './app/store';
 import { viewHome } from './app/views';
 import { viewSettings } from './app/settings';
@@ -163,7 +163,7 @@ function warm() {
 }
 
 async function boot() {
-  await loadStore(); const s = store.state.settings; setSound(s.son !== false); setSoundSet(String(s.soundSet ?? '')); touchSounds(document);
+  await loadStore(); const s = store.state.settings; setSound(s.son !== false);
   if (s.palette || s.mode || s.board) applyLook({ palette: s.palette, mode: s.mode, board: s.board });
   startNav(route); route(); warm();
   // Nouvelles parties et progression des autres appareils : on rafraîchit l'écran d'accueil si quelque chose est arrivé.

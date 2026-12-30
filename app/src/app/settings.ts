@@ -1,6 +1,6 @@
 /** Réglages : apparence, pseudo et synchronisation, son, reprise de la progression de l'ancienne version. */
 import { $, esc, plural } from '../ui/dom';
-import { SFX, SOUND_SETS, setSound, setSoundSet, unlockAudio } from '../ui/sound';
+import { SFX, setSound, unlockAudio } from '../ui/sound';
 import type { BranchState } from '../core/types';
 import { lastSync, sync } from './api';
 import { BR, save, store } from './store';
@@ -8,7 +8,7 @@ import { BOARDS, MODES, PALETTES, applyLook, look, shownMode } from './theme';
 
 const radios = (name: string, list: readonly (readonly [string, string])[], value: string) => list.map(([v, l]) => `<label><input type="radio" name="${name}" value="${v}" ${value === v ? 'checked' : ''}><span>${l}</span></label>`).join('');
 export function viewSettings(root: HTMLElement) {
-  const s = store.state.settings, L = look(), now = setSoundSet(String(s.soundSet ?? ''));
+  const s = store.state.settings, L = look();
   root.innerHTML = `
     <section class="grp"><h2>Apparence</h2><div class="surf card padded stackc">
       <p class="flabel" id="lPal">Fond</p>
@@ -30,10 +30,7 @@ export function viewSettings(root: HTMLElement) {
     </div></section>
     <section class="grp"><h2>Son</h2><div class="surf card padded stackc">
       <label class="check"><input type="checkbox" id="cSound" ${s.son !== false ? 'checked' : ''}> Son et vibrations</label>
-      <div id="snd" class="stackc" ${s.son !== false ? '' : 'hidden'}>
-        <div class="seg" role="group" aria-label="Bruit des pièces">${SOUND_SETS.map(([v, l]) => `<button type="button" data-snd="${v}" aria-pressed="${v === now}">${l}</button>`).join('')}</div>
-        <p class="hint">Touche une matière pour l'écouter. Le mode silencieux du téléphone ne coupe pas ces sons.</p>
-      </div>
+      <p class="hint">Le mode silencieux du téléphone ne coupe pas ces sons.</p>
     </div></section>
     <section class="grp"><h2>Ancienne version</h2><div class="surf card padded stackc">
       <p class="hint">Dans l'ancienne app, ouvre les réglages et exporte tes données, puis choisis le fichier ici. Seule la progression des lignes est reprise ; pour chaque ligne, le passage le plus récent est conservé.</p>
@@ -52,9 +49,7 @@ export function viewSettings(root: HTMLElement) {
     s[key] = r.value; applyLook({ palette: s.palette ?? L.palette, mode: s.mode ?? L.mode, board: s.board ?? L.board }); save();
     root.querySelectorAll<HTMLElement>('.sw').forEach(sw => { sw.dataset.mode = shownMode(); });
   }));
-  $('#cSound', root).addEventListener('change', e => { const on = s.son = (e.target as HTMLInputElement).checked; setSound(on); $('#snd', root).hidden = !on; if (on) { unlockAudio(); setTimeout(() => SFX.taste(), 300); } save(); });
-  root.querySelectorAll<HTMLButtonElement>('[data-snd]').forEach(b => b.addEventListener('click', () => {
-    const v = s.soundSet = b.dataset.snd!; unlockAudio(); setSoundSet(v); save(); root.querySelectorAll('[data-snd]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); setTimeout(() => SFX.taste(), 250); }));
+  $('#cSound', root).addEventListener('change', e => { const on = s.son = (e.target as HTMLInputElement).checked; setSound(on); if (on) { unlockAudio(); setTimeout(() => SFX.taste(), 300); } save(); });
   $('#fImport', root).addEventListener('change', async e => {
     const out = $('#importStatus', root), f = (e.target as HTMLInputElement).files?.[0]; if (!f) return;
     try { const n = importLegacy(JSON.parse(await f.text())); out.className = 'status'; out.textContent = n ? `${plural(n, 'ligne reprise', 'lignes reprises')}.` : 'Rien de plus récent à reprendre dans ce fichier.'; }
