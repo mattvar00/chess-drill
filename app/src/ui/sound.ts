@@ -84,13 +84,39 @@ function tock(modes: readonly (readonly [number, number, number])[], vol = 0.5, 
 }
 const MOVE = [[560, 0.022, 0.9], [830, 0.016, 0.6], [1240, 0.010, 0.35], [380, 0.018, 0.25]] as const;
 const TAKE = [[1350, 0.045, 0.8], [1880, 0.035, 0.55], [2650, 0.025, 0.3], [900, 0.03, 0.35]] as const;
+/**
+ * Les notes de l'app : une lame de bois frappée doucement (une note, deux partiels qui s'éteignent vite), dans une petite pièce. Toujours la
+ * même gamme de cinq notes : quoi qu'on joue, dans n'importe quel ordre, ça sonne juste. Plus basses que le bruit des pièces, jamais l'inverse.
+ */
+const SCALE = [392, 440, 523.25, 587.33, 659.25, 783.99, 880, 1046.5];
+let room: AudioNode | null = null;
+function space(a: AudioContext): AudioNode {
+  if (room && room.context === a) return room;
+  const inp = a.createGain(), lp = a.createBiquadFilter(), d = a.createDelay(.5), fb = a.createGain(), wet = a.createGain(); lp.type = 'lowpass'; lp.frequency.value = 4200; d.delayTime.value = .17; fb.gain.value = .22; wet.gain.value = .26;
+  inp.connect(lp); lp.connect(a.destination); lp.connect(d); d.connect(fb); fb.connect(d); d.connect(wet); wet.connect(a.destination); return room = inp;
+}
+function pluck(f: number, vol = .13, delay = 0, len = .6) {
+  const a = enabled ? unlockAudio() : null; if (!a) return;
+  live(a, () => { const t = a.currentTime + delay, to = space(a);
+    for (const [k, g, d] of [[1, 1, len], [3, .16, len * .35], [6.2, .05, .06]]) { const o = a.createOscillator(), e = a.createGain(); o.type = 'sine'; o.frequency.value = f * k; e.gain.setValueAtTime(.0001, t); e.gain.exponentialRampToValueAtTime(vol * g, t + .004); e.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(e); e.connect(to); o.start(t); o.stop(t + d + .02); } });
+}
+/** Une petite vibration, sur les téléphones qui savent. Suit le réglage du son. */
+const buzz = (p: number | number[]) => { if (enabled) try { navigator.vibrate?.(p); } catch { /* pas de vibreur */ } };
+/** Combien de bons coups de suite : chacun monte d'une note. Une erreur, ou une minute sans rien, et on repart du bas. */
+let run = 0, ranAt = 0;
 export const SFX = {
   move: () => { if (!sample('Move')) tock(MOVE, 1.5); },
   capture: () => { if (!sample('Capture')) { tock(TAKE, 0.65, 0, 0.4); tock(MOVE, 0.7, 0.012); } },
   check: () => { if (!sample('Check')) { tock(MOVE, 1.5); tone(988, 0.1, 'sine', 0.05, 0.03); } },
   castle: () => { if (!sample('Move')) { tock(MOVE, 1.4); tock(MOVE, 1.2, 0.09); } },
-  bad: () => { tone(220, 0.14, 'triangle', 0.07); tone(196, 0.16, 'triangle', 0.06, 0.08); },
-  done: () => [523, 659, 784].forEach((f, i) => tone(f, 0.16, 'sine', 0.07, i * 0.09)),
+  /** Trouvé : deux notes, après le bruit de la pièce. */
+  found: () => { const now = Date.now(); if (now - ranAt > 60_000) run = 0; ranAt = now; const k = Math.min(run++, SCALE.length - 3); pluck(SCALE[k], .11, .09); pluck(SCALE[k + 2], .13, .19, .8); buzz(12); },
+  /** Refusé : une note basse et étouffée. Ça dit non, ça ne punit pas. */
+  bad: () => { run = 0; pluck(146.8, .16, 0, .22); buzz([8, 50, 8]); },
+  /** Fini sans faute : la gamme monte, et se pose. */
+  done: () => { [0, 2, 4, 5].forEach((k, i) => pluck(SCALE[k], .11, i * .1, .7)); pluck(SCALE[0] / 2, .1, .4, 1.2); },
+  /** Le bilan : la séance se rejoue, une note par position, au rythme des courbes qui arrivent. Une ratée reste en bas. */
+  recap: (ok: boolean[], gap = .16) => { let k = 0; run = 0; ok.forEach((v, i) => (v ? pluck(SCALE[k++], .11, .1 + i * gap, .7) : pluck(196, .09, .1 + i * gap, .2))); if (ok.length && ok.every(Boolean)) [0, 2, 5].forEach(x => pluck(SCALE[x], .09, .25 + ok.length * gap, 1.4)); },
   forMove(m: Pick<Move, 'san' | 'flags' | 'captured'>) {
     if (m.san.includes('+') || m.san.includes('#')) SFX.check(); else if (m.flags.includes('k') || m.flags.includes('q')) SFX.castle(); else if (m.captured) SFX.capture(); else SFX.move();
   },

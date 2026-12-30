@@ -67,8 +67,13 @@ export class Board {
   private dim = 0;
   /** « C'est elles qui jouent » : l'autre camp pâlit un instant. */
   only(c: Color) { this.el.dataset.only = c; clearTimeout(this.dim); this.dim = window.setTimeout(() => { delete this.el.dataset.only; }, 750); }
-  /** Trouvé : sa case s'éclaire. */
-  cheer(sq: string) { this.flash(sq, 'good'); }
+  /** Trouvé : sa case s'éclaire, une onde de lumière en part et traverse l'échiquier, deux notes. */
+  cheer(sq: string) { this.flash(sq, 'good'); SFX.found(); this.wave(sq); }
+  private lit = 0;
+  private wave(sq: string) {
+    const e = this.sq(sq); if (!e || calm()) return; const a = this.el.getBoundingClientRect(), r = e.getBoundingClientRect(), w = document.createElement('span'); w.className = 'wave';
+    w.style.left = `${r.left - a.left + r.width / 2}px`; w.style.top = `${r.top - a.top + r.height / 2}px`; w.style.width = w.style.height = `${a.width * 2.4}px`; this.el.append(w); this.el.classList.add('got'); clearTimeout(this.lit); this.lit = window.setTimeout(() => { this.el.classList.remove('got'); this.el.querySelectorAll('.wave').forEach(x => x.remove()); }, 1000);
+  }
   /** Montre un coup à jouer : une seule flèche, fine, qui reste jusqu'au coup. Rien ne bouge. Toucher la case d'arrivée suffit pour jouer. */
   demo(from: string, to: string) {
     this.el.dataset.demo = from + to; this.showing = { from, to }; this.el.querySelectorAll('.hint').forEach(e => e.classList.remove('hint')); this.shown = [];

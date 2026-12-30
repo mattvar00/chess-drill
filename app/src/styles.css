@@ -1594,6 +1594,11 @@ main>.csegs,main>.frow1{margin:0}
 .cvt .cv{height:40px}.cvt>span:last-child{min-height:16px;font:650 13px/16px var(--f-text);font-variant-numeric:tabular-nums}
 .cvt>span:last-child{display:flex;align-items:center;gap:5px;color:var(--ink)}.cvt>span:last-child::before,.acc::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--mute)}.cvt.r-W>span:last-child::before,.acc.a-W::before{background:var(--ok)}.cvt.r-L>span:last-child::before,.acc.a-L::before{background:var(--bad)}.cvt:active{transform:scale(.96)}
 @keyframes cvin{from{opacity:0;transform:translateY(8px)}}
+/* trouvé : la lumière part de la case, le cadre passe du jaune au vert et s'éteint, le point de la séance s'allume */
+.wave{position:absolute;z-index:3;border-radius:50%;pointer-events:none;translate:-50% -50%;mix-blend-mode:soft-light;background:radial-gradient(closest-side,transparent 52%,rgba(190,255,215,.95) 72%,rgba(255,255,255,.55) 80%,transparent 96%);animation:wave .8s cubic-bezier(.22,.7,.3,1) both}
+@keyframes wave{from{transform:scale(.04);opacity:1}55%{opacity:.9}to{transform:scale(1);opacity:0}}
+.board.got::after{content:'';position:absolute;inset:0;border:3px solid var(--ok);pointer-events:none;z-index:6;animation:got 1s ease-out both}@keyframes got{from{border-color:var(--act,#F7E11A)}25%{border-color:var(--ok);opacity:1}to{border-color:var(--ok);opacity:0}}
+@keyframes pipin{from{transform:scale(.4)}60%{transform:scale(1.35)}to{transform:none}}
 /* l'accueil, sans carte autour : la phrase, le partage, les courbes */
 .dy{padding:0;border-radius:0;background:none;gap:16px}.dy-w{margin:0;font:700 28px/1.14 var(--f-title);letter-spacing:-.025em;text-wrap:balance}
 .dy-b{display:flex;gap:4px}.dy-b>span{min-width:max-content;font-size:14px;color:var(--mute)}.dy-b i{display:block;height:8px;margin-bottom:8px;border-radius:4px}.dy-b b{color:var(--ink)}
@@ -1841,9 +1846,9 @@ body.fit .trainer>.coach.read{padding-bottom:8px}.read .fl-say{padding:0;min-hei
 #board.mine::after{content:'';position:absolute;inset:0;border:3px solid var(--act,#F7E11A);pointer-events:none;z-index:6}
 /* le bilan : tes parties, telles que tu les as refaites */
 .endcard h1{text-wrap:balance}.endc{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;width:100%;max-width:420px;margin-bottom:20px}
-.endc .cv{height:64px}.dyg{display:flex;flex-direction:column;gap:12px;animation:cvin .4s calc(var(--i)*90ms) both cubic-bezier(.2,.8,.2,1)}
-.dyg small{display:grid;place-items:center;color:var(--mute)}.dyg small .ic{width:18px;height:18px}.dyg small{gap:4px;font-size:11px;min-width:0}.dyg small span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mute)}.fl-t .lead .won1{display:inline;margin-left:10px;font-size:14px;font-weight:650;color:var(--ok)}.dyg .good{color:var(--ok)}.dyg .fail{color:var(--bad)}.dyg .cv i{box-shadow:0 0 0 2px var(--ground)}
-@media(prefers-reduced-motion:reduce){.dyg{animation:none}}
+.endc .cv{height:64px}.dyg{display:flex;flex-direction:column;gap:12px;animation:cvin .4s calc(var(--i)*160ms) both cubic-bezier(.2,.8,.2,1)}
+.dyg small{display:grid;place-items:center;color:var(--mute)}.dyg small .ic{width:18px;height:18px}.dyg small{gap:4px;font-size:11px;min-width:0}.dyg small span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mute)}.fl-t .lead .won1{display:inline;margin-left:10px;font-size:14px;font-weight:650;color:var(--ok)}.dyg .good,.dyg .ok{color:var(--ok)}.dyg .fail{color:var(--bad)}.dyg .cv i{box-shadow:0 0 0 2px var(--ground)}
+@media(prefers-reduced-motion:reduce){.dyg,.board.got::after{animation:none}.board.got::after{content:none}}
 /* la question d'un film : l'échiquier jouable posé sur la scène. On touche une pièce puis sa case ; le doigt qui glisse fait défiler. */
 .fl-play{position:absolute;inset:0;z-index:4}.fl-play.board{touch-action:pan-y}.fl-play .sq.has{touch-action:none}.fl-play .co{display:none}
 /* l'échiquier du film est à toi : un cadre jaune, tant que tu n'as pas répondu */
@@ -1898,7 +1903,7 @@ body.fit .trainer>.coach.read{padding-bottom:8px}.read .fl-say{padding:0;min-hei
 .pips{display:inline-flex;gap:5px;align-items:center;padding-right:4px}.pips i{width:9px;height:9px;border-radius:50%;background:var(--c-pend)}
 .pips i.cur{background:var(--ink)}.pips i.ok{background:var(--ok)}.pips i.bad{background:var(--bad)}
 @media(prefers-reduced-motion:no-preference){
-  .pips i.cur,.pips i.pop,.stepper i.new{animation:pgin .24s linear}.endcard h1{animation:pgin .24s linear both}
+  .pips i.cur,.stepper i.new{animation:pgin .24s linear}.pips i.pop{animation:pipin .34s cubic-bezier(.2,.8,.2,1)}.endc .cv svg{animation:trace .5s calc(var(--i)*160ms + .1s) both linear}.endc .cv i{animation:dotin .2s calc(var(--i)*160ms + .5s) both}.endc small{animation:pgin .2s calc(var(--i)*160ms + .45s) both}.endcard h1{animation:pgin .24s linear both}
   .cbub{transform-origin:0 24px}
   /* les courbes se tracent de gauche à droite, le point arrive avec elles */
   .cv.wait svg,.chart.elo.wait svg{clip-path:inset(-20% 100% -20% 0)}.cv.wait i{opacity:0}

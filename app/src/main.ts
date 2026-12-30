@@ -163,7 +163,7 @@ function warm() {
 }
 
 async function boot() {
-  await loadStore(); const s = store.state.settings; setSound(s.son === true); setSoundSet(String(s.soundSet ?? 'classique'));
+  await loadStore(); const s = store.state.settings; setSound(s.son !== false); setSoundSet(String(s.soundSet ?? 'classique'));
   if (s.palette || s.mode || s.board) applyLook({ palette: s.palette, mode: s.mode, board: s.board });
   startNav(route); route(); warm();
   // Nouvelles parties et progression des autres appareils : on rafraîchit l'écran d'accueil si quelque chose est arrivé.
