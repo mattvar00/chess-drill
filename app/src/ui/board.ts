@@ -25,6 +25,8 @@ let lastGesture = 0;
 if (typeof window !== 'undefined') for (const ev of ['pointerdown', 'keydown'] as const) window.addEventListener(ev, () => { lastGesture = performance.now(); }, { capture: true, passive: true });
 
 export class Board {
+  /** Le coup vient de mon doigt : il vibre. */
+  private byHand = false;
   /** Moment où l'échiquier est apparu : le coup qu'il joue tout seul en s'ouvrant (premier coup de l'adversaire) reste muet. */
   private born = performance.now();
   private game = new Chess(); private orient: Color = 'w'; private built: Color | null = null;
@@ -45,9 +47,9 @@ export class Board {
       if (last.san.includes('#')) this.topple(last.color === 'w' ? 'b' : 'w'); else if (last.san.includes('+')) this.glow(this.king(last.color === 'w' ? 'b' : 'w'), 'chk');
       if (!this.dropped) { this.slide(last.from, last.to);
         if (last.flags.includes('k') || last.flags.includes('q')) { const r = last.color === 'w' ? '1' : '8', k = last.flags.includes('k'); this.slide((k ? 'h' : 'a') + r, (k ? 'f' : 'd') + r); } }
-      if (!quiet && lastGesture > this.born) SFX.forMove(last);
+      if (!quiet && lastGesture > this.born) SFX.forMove(last, last.color !== this.orient, this.dropped || calm() ? 0 : PACE * .45, this.byHand);
     }
-    this.dropped = false;
+    this.dropped = false; this.byHand = false;
   }
   flash(sq: string, cls: 'good' | 'bad') { const e = this.sq(sq); if (!e) return; e.classList.remove(cls); void e.offsetWidth; e.classList.add(cls); if (cls === 'bad') SFX.bad(); }
   /** Une lueur sur une case, sans son : le roi en échec. */
@@ -149,7 +151,7 @@ export class Board {
   private play(to: string): boolean {
     const c = this.legal.filter(m => m.to === to); if (!c.length) return false;
     const m = c.find(x => x.promotion === 'q') ?? c[0];   // promotion : dame par défaut
-    this.sel = null; this.legal = []; this.o.onMove(m); return true;
+    this.sel = null; this.legal = []; this.byHand = true; this.o.onMove(m); this.byHand = false; return true;
   }
   private down(ev: PointerEvent, sq: string) {
     if (ev.pointerType === 'mouse' && ev.button !== 0) return;
@@ -161,7 +163,7 @@ export class Board {
     if (this.sel && (!p || p.color !== side) && ev.pointerType !== 'mouse') { const s2 = this.nearest(ev.clientX, ev.clientY, this.el.getBoundingClientRect()); if (s2) { ev.preventDefault(); this.carried = false; this.play(s2); return; } }
     if (p && p.color !== side && !this.sel) { this.o.onDead?.(sq, side); }
     if (!p || p.color !== side) { this.sel = null; this.legal = []; this.marks(); return; }
-    ev.preventDefault(); const wasSel = this.sel === sq; this.select(sq); this.marks();
+    ev.preventDefault(); const wasSel = this.sel === sq; this.select(sq); this.marks(); if (!wasSel) SFX.lift();
     const e = this.sq(sq)!, img = e.querySelector('img'); if (!img) return; const r = e.getBoundingClientRect();
     const ghost = img.cloneNode() as HTMLElement; ghost.className = 'ghost'; ghost.style.width = ghost.style.height = r.width + 'px'; document.body.appendChild(ghost); img.style.opacity = '0.35';
     this.drag = { from: sq, ghost, img, w: r.width, moved: false, wasSel, x0: ev.clientX, y0: ev.clientY, box: this.el.getBoundingClientRect(), hover: null, x: ev.clientX, y: ev.clientY }; this.place();

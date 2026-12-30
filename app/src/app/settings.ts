@@ -8,7 +8,7 @@ import { BOARDS, MODES, PALETTES, applyLook, look, shownMode } from './theme';
 
 const radios = (name: string, list: readonly (readonly [string, string])[], value: string) => list.map(([v, l]) => `<label><input type="radio" name="${name}" value="${v}" ${value === v ? 'checked' : ''}><span>${l}</span></label>`).join('');
 export function viewSettings(root: HTMLElement) {
-  const s = store.state.settings, L = look(), now = setSoundSet(String(s.soundSet ?? 'classique'));
+  const s = store.state.settings, L = look(), now = setSoundSet(String(s.soundSet ?? ''));
   root.innerHTML = `
     <section class="grp"><h2>Apparence</h2><div class="surf card padded stackc">
       <p class="flabel" id="lPal">Fond</p>
@@ -32,8 +32,7 @@ export function viewSettings(root: HTMLElement) {
       <label class="check"><input type="checkbox" id="cSound" ${s.son !== false ? 'checked' : ''}> Son et vibrations</label>
       <div id="snd" class="stackc" ${s.son !== false ? '' : 'hidden'}>
         <div class="seg" role="group" aria-label="Bruit des pièces">${SOUND_SETS.map(([v, l]) => `<button type="button" data-snd="${v}" aria-pressed="${v === now}">${l}</button>`).join('')}</div>
-        <p class="hint">Touche un bruit de pièces pour l'écouter. Le mode silencieux du téléphone ne coupe pas ces sons.</p>
-        <p class="hint credit">Bois : PyChess (GPLv3). Net, Piano et 8 bits : Lichess, Enigmahack (AGPLv3+).</p>
+        <p class="hint">Touche une matière pour l'écouter. Le mode silencieux du téléphone ne coupe pas ces sons.</p>
       </div>
     </div></section>
     <section class="grp"><h2>Ancienne version</h2><div class="surf card padded stackc">
