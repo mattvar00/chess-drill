@@ -72,19 +72,26 @@ export function punish(fen: string, san: string, reply: string[]): { steps: Step
   const taken = !mate && y?.captured && H.includes(y.to), guard = !taken && king(x) ? H.find(q => (new Chess(F[key + 2]).attackers(q as never, me) as string[]).includes(x.to)) : undefined, last = key < 0 ? Math.min(3, S.length - 1) : mate ? key : taken ? key + 2 : guard ? key + 1 : key;
   const steps = S.slice(0, last + 1).map((m, k): Step => { const mine = k % 2 === 1, p = S[k - 1], d = !mine && k !== key && back(k) ? (m.captured ? `prend ${own(m.captured, true)} ${m.to}${m.san.includes('+') ? ' et fait échec' : ''}` : m.san.includes('+') ? 'fait échec' : '') : does(F[k], m, mine), n = said(m.san, m.color), re = mine && m.captured && m.to === p.to;
     return { san: m.san, m, me: mine, hit: mine ? [] : [...(m.san.includes('+') ? [new Chess(F[k + 1]).findPiece({ type: 'k', color: me } as never)[0] as string] : []), ...(k === key ? hits(k) : [])], text: re ? (m.piece === 'k' ? 'Ton roi reprend.' : `Tu reprends avec ${own(m.piece, true)}.`) : mine && king(m) ? `Ton roi va en ${m.to}${guard && k === key + 1 ? ` pour garder ${nm(guard)}` : ''}.` : d ? `${up(mine ? 'tu' : 'il')} ${mine ? `joues ${n}` : d}.` : mine ? `Tu joues ${n}.` : `Il joue ${n}.` }; });
+  // la question qu'on se pose : pourquoi ne pas prendre ? parce que la pièce qui pourrait est clouée
+  const K = key < 0 ? null : new Chess(F[key + 1]), q = K && S[key], stuck = q && !mate ? (K!.attackers(q.to as never, me) as string[]).find(s => K!.get(s as never)!.type !== 'k' && !(K!.moves({ verbose: true }) as Move[]).some(x => x.from === s && x.to === q.to)) : undefined;
+  if (q && stuck) { const kg = K!.findPiece({ type: 'k', color: me } as never)[0], had = new Set(K!.attackers(kg, he) as string[]), o = K!.get(stuck as never)!, G = new Chess(F[key + 1]); G.remove(stuck as never); const by = (G.attackers(kg, he) as string[]).find(s => !had.has(s));
+    if (by) steps[key].text += ` ${up(own(o.type, true))} ne peut pas ${'qr'.includes(q.piece) ? 'la' : 'le'} prendre : ${own(G.get(by as never)!.type, false)} ${by} ${'qr'.includes(o.type) ? 'la' : 'le'} cloue.`; }
+  // et si mon roi allait ailleurs ? on essaie toutes mes réponses, et on compte ce que chacune perd
+  let other = ''; if (guard && K) { const L = (K.moves({ verbose: true }) as Move[]).filter(x => !(x.from === S[key + 1].from && x.to === S[key + 1].to)), W = L.map(x => { const g = new Chess(F[key + 1]); g.move(x.san); const t = (g.moves({ verbose: true }) as Move[]).find(y => y.from === S[key].to && y.to === guard && !!y.captured); if (!t) return ''; g.move(t.san); return (g.attackers(guard as never, me) as string[]).length ? '' : haul(fen, g.fen(), he); });
+    if (L.length && W.every(x => x && x === W[0])) other = `Partout ailleurs, il prend ton ${NOM[c.get(guard as never)!.type]}, et tu as perdu ${W[0]}.`; }
   const lost = haul(fen, F[last + 1], he), B = new Chess(F[last + 1]), sq = B.findPiece({ type: 'k', color: me } as never)[0] as string, queen = B.findPiece({ type: 'q', color: he } as never).length > 0, out = steps.some(x => x.me && king(x.m)) && (me === 'w' ? /[KQ]/ : /[kq]/).test(fen.split(' ')[2]);
-  return { steps, key, end: key < 0 ? '' : [mate ? 'C\'est mat.' : taken || S[key]?.captured ? (lost ? `Tu perds ${lost}.` : '') : '', out && !mate && queen ? `Ton roi n'avait pas roqué : ${'cdef'.includes(sq[0]) ? 'il finit à découvert, au centre' : 'il ne le pourra plus'}.` : ''].filter(Boolean).join(' ') };
+  return { steps, key, end: key < 0 ? '' : [mate ? 'C\'est mat.' : taken || S[key]?.captured ? (lost ? `Tu perds ${lost}.` : '') : other, out && !mate && queen ? `Ton roi n'avait pas roqué : ${'cdef'.includes(sq[0]) ? 'il finit à découvert, au centre' : 'il ne le pourra plus'}.` : ''].filter(Boolean).join(' ') };
 }
 /** Ce qui coince : sa réponse et ce qu'elle fait, puis ce que j'y perds. */
 export function troubles(m: Moment): string[] {
   const c = new Chess(m.fen); tryMove(c, m.san); const f = c.fen(), r = m.reply[0] ? tryMove(c, uciToObj(m.reply[0])) : null, d = r ? does(f, r, false) : '', out: string[] = [];
   // il prend, et je peux reprendre : son attaque ne compte pas, c'est la suite qui dit pourquoi
   const z = r && m.reply[1] && m.reply[1].slice(2, 4) === r.to ? punish(m.fen, m.san, m.reply) : null;
-  if (r && z && z.key > 0) { const n = (x: Step) => said(x.san, x.m.color), D = (k: number) => z.steps[k].text.replace(/^Il /, '');
+  if (r && z && z.key > 0) { const n = (x: Step) => said(x.san, x.m.color), D = (k: number) => z.steps[k].text.replace(/^Il /, '').replace(/ T(on|a) [^.]* cloue\.$/, '');
     out.push(`Il répond ${n(z.steps[0])}${r.captured ? ` : il prend ${own(r.captured, true)} ${r.to}` : ''}.`);
     // l'idée d'abord : le coup qui fait mal. Le chemin pour y arriver se regarde sur l'échiquier
     out.push(z.key === 2 ? `Si tu reprends, ${n(z.steps[2])} ${D(2)}` : `${['', '', 'Deux', 'Trois', 'Quatre', 'Cinq'][z.key / 2]} coups plus loin, ${n(z.steps[z.key])} ${D(z.key)}`);
-    if (z.end) out.push(z.end.replace(/ : il [^.]*\./, '.')); return out; }
+    if (z.end.replace(/^Partout ailleurs[^.]*\. ?/, '')) out.push(z.end.replace(/^Partout ailleurs[^.]*\. ?/, '').replace(/ : il [^.]*\./, '.')); return out; }
   if (r) out.push(d ? `Il répond ${said(r.san, r.color)} : il ${d}.` : `Il répond ${said(r.san, r.color)}.`);
   const why = dot(m.why); if (why && !why.startsWith('Il répond') && !(/^Il (attaque|menace)/.test(why) && /attaque|menace/.test(d)) && !(/ prend /.test(why) && /prend/.test(d))) out.push(why);
   // sa menace ne se voit parfois qu'au coup d'après : la fourchette, le mat, la pièce prise

@@ -383,7 +383,7 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
     if (guided && iq < 0) {   // la leçon ne note rien : le bon coup fait avancer, l'échiquier te remontre
       if (uciOf(m) !== C.uci) { board.set(game, C.side, last); board.refuse(m); showMove(); return; }
       last = tryMove(game, m); board.set(game, C.side, last, true); gauge(C.id, 1); marks[ki] = true; phase = 'auto'; ki++; void advance(); return; }
-    if (trunkOk(C, uciOf(m))) { last = tryMove(game, m); board.set(game, C.side, last, true); board.cheer(m.to); settle(tries === 0 && hinted < 2, m); return; }
+    if (trunkOk(C, uciOf(m))) { last = tryMove(game, m); board.set(game, C.side, last, true); if (iq < 0 && ki === R.path.length - 1 && !faults && !tries) board.cheer(m.to); else board.right(m.to); settle(tries === 0 && hinted < 2, m); return; }
     tries++; board.set(game, C.side, last); board.refuse(m);
     if (tries >= 2) return reveal();
     const rf = reflexOf(C.id), why = BR[C.line]?.br.wrong?.[C.k]?.[uciOf(m)] ?? (rf?.uci === uciOf(m) ? trapText(rf) : undefined);   // une faute que tout le monde fait ici : le coach dit pourquoi

@@ -50,7 +50,7 @@ export function replayMoment(board: Board, m: Moment | null, o: Opts, from = m?.
       if (tries >= 2 && best) { hint = best; board.demo(best.slice(0, 2), best.slice(2, 4)); const y = tryMove(new Chess(fen), uciToObj(best)); text(y ? rich(at(game.history().length, y.san)) : 'Regarde la flèche', y ? rich(telling(fen, y, true)) : ''); } else text(`Pas ${rich(at(game.history().length, sent.san))}`, rich(why)); return; }
     // un autre bon coup que celui de la leçon : ses réponses prévues n'ont plus de sens, il répond à celui-là
     if (first && m && u !== good) { game.undo(); last = prev; paint(); turn = me; text('Bon aussi', `Ici, travaillons ${rich(at(m.i, m.good!.san))}.`); return; }
-    mineLeft--; board.cheer(sent.to); if (!mineLeft || game.isGameOver()) { await wait(500); if (!dead) win(); return; } void theirs(); }
+    mineLeft--; if (mineLeft) board.right(sent.to); else board.cheer(sent.to); if (!mineLeft || game.isGameOver()) { await wait(500); if (!dead) win(); return; } void theirs(); }
   start();
   return { movable: () => turn, onMove: x => { void onMove(x); }, stop: () => { dead = true; turn = null; } };
 }

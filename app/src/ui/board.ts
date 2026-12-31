@@ -70,7 +70,9 @@ export class Board {
   /** « C'est elles qui jouent » : l'autre camp pâlit un instant. */
   only(c: Color) { this.el.dataset.only = c; clearTimeout(this.dim); this.dim = window.setTimeout(() => { delete this.el.dataset.only; }, 750); }
   /** Trouvé : sa case s'éclaire, une onde de lumière en part et traverse l'échiquier, deux notes. */
-  cheer(sq: string) { this.flash(sq, 'good'); SFX.found(); this.wave(sq); }
+  cheer(sq: string) { this.right(sq); this.wave(sq); }
+  /** Juste, au milieu d'une suite : la case et le son, sans l'onde. Répétée à chaque coup, elle fatigue ; elle se garde pour la fin. */
+  right(sq: string) { this.flash(sq, 'good'); SFX.found(); }
   private lit = 0;
   private wave(sq: string) {
     const e = this.sq(sq); if (!e || calm()) return; const a = this.el.getBoundingClientRect(), r = e.getBoundingClientRect(), w = document.createElement('span'); w.className = 'wave';
