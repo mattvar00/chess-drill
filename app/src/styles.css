@@ -2001,7 +2001,7 @@ body.fit .trainer>.coach.read{padding-bottom:8px}.read .fl-say{padding:0;min-hei
 .lx.film{display:flex;align-items:flex-start;padding-top:6px}.lx.film p{font:600 20px/1.34 var(--f-title);letter-spacing:-.015em;text-wrap:balance}
 .lfh{margin:0 0 4px;text-align:right;font-size:12.5px;font-weight:500;color:var(--mute)}.lids{margin-top:0}
 .fm{flex:none;display:flex;gap:4px}.fm i{width:10px;height:16px;border-radius:3px;background:var(--bad)}.fm i.ok{background:var(--ok)}
-.lnv{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:10px;color:#fff;background:var(--bad)}.lnv.ok{background:var(--ok)}.lnv .ic{width:20px;height:20px}[data-mode="sombre"] .lnv{color:#0B1626}
+.lnv{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:10px;color:#fff;background:var(--bad)}.lnv.ok{background:var(--ok)}.lnv.wa{background:#8a6a1f}.lnv .ic{width:20px;height:20px}[data-mode="sombre"] .lnv{color:#0B1626}
 /* en deux colonnes, la bande des coups tient sous l'échiquier */
 @media(min-width:900px),(orientation:landscape) and (min-width:600px){ body.focus .lec{--bsz:min(calc(100dvh - var(--top) - 76px),calc(100vw - var(--rail) - 340px - 64px))} }
 /* petit téléphone : la règle, son pourquoi et les parties tiennent ensemble */

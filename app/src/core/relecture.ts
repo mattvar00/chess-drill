@@ -35,7 +35,7 @@ export function habit(m: Moment): string {
   return m.me < RARE ? 'Tu joues rarement ce coup : plutôt un accident qu\'une habitude.' : '';
 }
 const SQUARE = /^[a-h](x[a-h])?[1-8]/, up = (t: string) => (SQUARE.test(t) ? t : t.charAt(0).toUpperCase() + t.slice(1)), NOM: Record<string, string> = { p: 'pion', n: 'cavalier', b: 'fou', r: 'tour', q: 'dame', k: 'roi' };
-const own = (t: string, me: boolean) => `${'rq'.includes(t) ? (me ? 'ta' : 'sa') : me ? 'ton' : 'son'} ${NOM[t]}`;
+export const own = (t: string, me: boolean) => `${'rq'.includes(t) ? (me ? 'ta' : 'sa') : me ? 'ton' : 'son'} ${NOM[t]}`;
 /**
  * Ce que fait un coup, sans sujet : « prend ton pion d4 et attaque ta dame ». Vide quand il n'y a rien de concret : on ne remplit pas.
  * `me` : c'est mon coup.
@@ -51,19 +51,19 @@ export function does(fen: string, m: Move, me: boolean): string {
   if (!out.length) { const r = w.bits.find(t => t.startsWith('occupe')); if (r) out.push(r.replace('occupe', `met ${own('r', me)} sur`)); }
   return out.slice(0, 2).join(' et ').replace(/^fait échec et (attaque à la fois ton roi)/, '$1');
 }
-const said = (san: string, c: string) => (c === 'b' ? '…' : '') + san.replace(/[#]$/, '');
+export const said = (san: string, c: string) => (c === 'b' ? '…' : '') + san.replace(/[#]$/, '');
 /** Un coup raconté en une phrase, ou rien. Les miens : à quoi ils servent. */
 export function telling(fen: string, m: Move, me: boolean): string { const d = does(fen, m, me); return d ? `${said(m.san, m.color)} ${d}.` : me ? up(purpose(fen, uciOf(m))) : ''; }
 /** Un coup de la démonstration : ce qu'il fait, et les cases qu'il attaque. */
 export interface Step { san: string; m: Move; me: boolean; text: string; hit: string[] }
 /**
  * La punition jusqu'au coup où elle se comprend, pas un de moins : un sacrifice sans l'échec qui le rembourse n'explique rien. `key` : ce coup-là, le mat,
- * la pièce gagnée pour de bon, ou l'attaque double que je ne peux pas prendre. -1 si la suite du moteur ne montre rien de net. `end` : ce qui reste.
+ * la pièce gagnée pour de bon, ou l'attaque double que je ne peux pas prendre. -1 si la suite du moteur ne montre rien de net. `end` : ce qui reste. `calm` : la position une fois les prises finies.
  */
-export function punish(fen: string, san: string, reply: string[]): { steps: Step[]; key: number; end: string } {
+export function punish(fen: string, san: string, reply: string[]): { steps: Step[]; key: number; end: string; calm?: string } {
   const a = new Chess(fen), me = a.turn() as Color, he: Color = me === 'w' ? 'b' : 'w', b0 = balance(fen, he); if (!tryMove(a, san)) return { steps: [], key: -1, end: '' };
   const F = [a.fen()], S: Move[] = [], king = (m?: Move) => m?.piece === 'k' && !m.san.startsWith('O'); for (const u of reply.slice(0, 10)) { const m = tryMove(a, uciToObj(u)); if (!m) break; S.push(m); F.push(a.fen()); }
-  const back = (k: number) => (S[k + 1] ? !!S[k + 1].captured && S[k + 1].to === S[k].to : (new Chess(F[k + 1]).attackers(S[k].to as never, me) as string[]).length > 0), bal = (k: number) => balance(F[Math.min(k, S.length - 1) + 1], he) - b0;
+  const back = (k: number) => (S[k + 1] ? !!S[k + 1].captured && S[k + 1].to === S[k].to : (new Chess(F[k + 1]).moves({ verbose: true }) as Move[]).some(x => x.to === S[k].to)), bal = (k: number) => balance(F[Math.min(k, S.length - 1) + 1], he) - b0;
   const hits = (k: number) => { const c = new Chess(F[k + 1]), o = new Chess(F[k]); return c.board().flat().filter(p => p && p.color === me && 'nbrq'.includes(p.type) && (c.attackers(p.square, he) as string[]).includes(S[k].to) && !(o.attackers(p.square, he) as string[]).includes(S[k].from)).map(p => p!.square as string); };
   let key = -1; for (let k = 0; k < S.length && key < 0; k += 2) { const d = does(F[k], S[k], false); if (S[k].san.includes('#') || (!back(k) && (/à la fois/.test(d) || (S[k].san.includes('+') && hits(k).length)))) key = k; else if (S[k].captured && !back(k) && Math.min(bal(k), bal(k + 1), bal(k + 3)) >= 1) key = k; }
   if (!S.length) return { steps: [], key, end: '' };
@@ -82,7 +82,7 @@ export function punish(fen: string, san: string, reply: string[]): { steps: Step
   // le bilan se lit quand les prises sont finies, pas au milieu d'un échange
   let q1 = last + 1; while (S[q1]?.captured) q1++;
   const lost = haul(fen, F[q1], he), B = new Chess(F[last + 1]), sq = B.findPiece({ type: 'k', color: me } as never)[0] as string, queen = B.findPiece({ type: 'q', color: he } as never).length > 0, out = steps.some(x => x.me && king(x.m)) && (me === 'w' ? /[KQ]/ : /[kq]/).test(fen.split(' ')[2]);
-  return { steps, key, end: key < 0 ? '' : [mate ? 'C\'est mat.' : taken || S[key]?.captured ? (lost ? `Tu perds ${lost}.` : '') : other, out && !mate && queen ? `Ton roi n'avait pas roqué : ${'cdef'.includes(sq[0]) ? 'il finit à découvert, au centre' : 'il ne le pourra plus'}.` : ''].filter(Boolean).join(' ') };
+  return { steps, key, calm: F[q1], end: key < 0 ? '' : [mate ? 'C\'est mat.' : taken || S[key]?.captured ? (lost ? `Tu perds ${lost}.` : '') : other, out && !mate && queen ? `Ton roi n'avait pas roqué : ${'cdef'.includes(sq[0]) ? 'il finit à découvert, au centre' : 'il ne le pourra plus'}.` : ''].filter(Boolean).join(' ') };
 }
 /** Ce qui coince : sa réponse et ce qu'elle fait, puis ce que j'y perds. */
 export function troubles(m: Moment): string[] {
@@ -97,14 +97,14 @@ export function troubles(m: Moment): string[] {
   // je reprends sa pièce au coup suivant : ce qu'elle attaquait ne compte pas
   const gone = !!r && !!m.reply[1] && m.reply[1].slice(2, 4) === r.to, D = !gone ? d : r!.captured ? `prend ${own(r!.captured, true)} ${r!.to}, et tu reprends` : '';
   if (r) out.push(D ? `Il répond ${said(r.san, r.color)} : il ${D}.` : `Il répond ${said(r.san, r.color)}.`);
-  const why = dot(m.why); if (why && !why.startsWith('Il répond') && !(/^Il (attaque|menace)/.test(why) && /attaque|menace/.test(d)) && !(/ prend /.test(why) && /prend/.test(d))) out.push(why);
+  const why = /avantage disparaît/.test(m.why) ? '' : dot(m.why); if (why && !why.startsWith('Il répond') && !(/^Il (attaque|menace)/.test(why) && /attaque|menace/.test(d)) && !(/ prend /.test(why) && /prend/.test(d))) out.push(why);
   // sa menace ne se voit parfois qu'au coup d'après : la fourchette, le mat, la pièce prise
   if (!out[1] && r && m.reply[1]) { const y = tryMove(c, uciToObj(m.reply[1])), q = y && c.fen(), z = q && m.reply[2] ? tryMove(c, uciToObj(m.reply[2])) : null, e = z && q ? does(q, z, false) : ''; if (z && /à la fois|mat/.test(e)) out.push(`Puis ${said(z.san, z.color)} ${e}.`); }
   if (!out[1]) { const more = [...reasons(m.fen, m.san, m.reply)].find(([k]) => !k.startsWith('prise')); if (more) out.push(more[1]); }
   // le tort n'est pas toujours ce qu'il répond : souvent, c'est ce que je laisse passer
   const missed = /^(Tu gagnes|C'est mat|Mat en|Ton pion va)/i.test(m.good?.text ?? '') && !out.some(x => /tu perds|mat\b|mate|à la fois|va à dame/i.test(x));
   if (missed) { const t = m.good!.text.replace(/\.$/, ''), w = /^Tu gagnes (.*)/i.exec(t)?.[1]; return [`Tu avais mieux : ${w ? `gagner ${w}` : /^Ton pion/i.test(t) ? 'amener ton pion à dame' : /^C'est/i.test(t) ? 'un mat tout de suite' : `un ${t.charAt(0).toLowerCase()}${t.slice(1)}`}.`]; }
-  if (r && !D && !out[1]) out.push(m.wb >= 55 && m.wa < 55 ? 'Rien ne tombe, mais ton avantage disparaît.' : 'Rien ne tombe tout de suite, mais ses pièces prennent de l\'avance.');
+  if (r && !out[1] && (/et tu reprends$/.test(D) || !/mat|à la fois|dame|prend/.test(D))) out.push(`Rien ne se perd tout de suite, mais ta position baisse : ${Math.round(m.wb)} % avant, ${Math.round(m.wa)} % après.`);
   return out;
 }
 /** La même position, à lui de jouer : ce qu'il ferait si je passais. Vide en échec. */
@@ -147,7 +147,9 @@ export function replies(human: { uci: string; p: number }[] | null, good: string
   return out.length < 2 ? [...new Set([...out, ...good])].slice(0, 2) : out;
 }
 /** La partie en une phrase : ce qui revient, sinon le coup qui a coûté, sinon ce que j'ai trouvé. */
-export function story(L: Moment[], w: number): { h: string; sub: string } {
+export function story(L: Moment[], w: number, high = w): { h: string; sub: string } {
+  // les erreurs reprises ne comptent plus dans la partie. Si aucun coup gardé n'explique la moitié de la baisse, l'histoire est la glissade (`high` : mes chances au plus haut)
+  const fall = high - w, worst = Math.max(0, ...L.filter(m => m.kind === 'slip').map(m => m.loss)); if (fall >= 10 && worst < fall / 2) return { h: `${L.some(m => m.kind === 'miss') ? 'Erreurs reprises' : 'Pas de grosse erreur'}, mais tu as glissé de ${Math.round(high)} à ${Math.round(w)} %`, sub: '' };
   const miss = L.filter(m => m.kind === 'miss' || (m.kind === 'slip' && m.loss >= 7)), redo = L.filter(m => m.kind === 'miss').length, by = (f: (m: Moment) => string) => { const n = new Map<string, Moment[]>(); for (const m of miss) { const k = f(m); if (k) n.set(k, [...(n.get(k) ?? []), m]); } return [...n.values()].sort((a, b) => b.length - a.length)[0] ?? []; };
   const bad = by(m => gesture(m.san)), good = by(m => (m.good ? gesture(m.good.san) : '')), found = L.filter(m => m.kind === 'found').length, N = ['', 'Un', 'Deux', 'Trois', 'Quatre'][Math.min(4, miss.length)], sub = `Tu finis à ${w} %${redo ? `, en reprenant ${redo} coup${redo > 1 ? 's' : ''}` : ''}.`, d = (m: Moment, s: string) => (m.i % 2 ? '…' : '') + s;
   if (bad.length > 1) return { h: `${['', '', 'Deux', 'Trois', 'Quatre'][Math.min(4, bad.length)]} fois la même erreur : ${d(bad[0], bad[0].san)}`, sub };

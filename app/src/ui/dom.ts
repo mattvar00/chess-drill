@@ -10,6 +10,7 @@ const ICONS: Record<string, string> = {
   flame: '<path d="M12.4 2.5c.6 3.4 4.6 5 4.6 9.8a5 5 0 0 1-10 0c0-1.9.8-3.3 1.8-4.3.2 1.4.9 2.3 1.9 2.7-.3-2.9.3-6.1 1.7-8.2z" fill="currentColor" stroke="none"/>',
   sliders: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
   shuffle: '<path d="M4 7h3.5c2 0 3 1 4 2.5l1 2c1 1.5 2 2.5 4 2.5H20M4 17h3.5c1.2 0 2-.4 2.8-1.1M14 8.1c.7-.7 1.5-1.1 2.5-1.1H20M17.5 4.5 20 7l-2.5 2.5M17.5 14.5 20 17l-2.5 2.5"/>',
+  trend: '<path d="M4 7l5.5 5.5L13 9l7 8M20 12v5h-5" stroke-width="2"/>',
   chev: '<path d="M9 6l6 6-6 6" stroke-width="2"/>',
   back: '<path d="M15 6l-6 6 6 6" stroke-width="2"/>',
   first: '<path d="M18 6l-6 6 6 6M7 6v12" stroke-width="2"/>',

@@ -16,6 +16,8 @@ export interface BoardOpts {
   movable(): Color | null;
   /** Une pièce touchée alors qu'elle ne se joue pas : l'autre camp, ou l'échiquier est fermé (`side` vide). On dit pourquoi, au lieu de ne rien faire. */
   onDead?(sq: string, side: Color | null): void;
+  /** Une pièce envoyée là où elle n'a pas le droit d'aller : vrai si on a dit pourquoi. */
+  onBlocked?(from: string, to: string): boolean;
 }
 /** Glisser en cours. `box` : le plateau mesuré au toucher, pour trouver la case sous le doigt sans interroger le DOM à chaque mouvement. */
 interface Drag { from: string; ghost: HTMLElement; img: HTMLElement; w: number; moved: boolean; wasSel: boolean; x0: number; y0: number; box: DOMRect; hover: string | null; x: number; y: number }
@@ -164,6 +166,7 @@ export class Board {
     if (!this.sel && this.showing?.to === sq) { this.select(this.showing.from); if (this.legal.some(m => m.to === sq)) { ev.preventDefault(); this.carried = false; this.play(sq); return; } }
     const p = this.game.get(sq as never);
     if (this.sel && (!p || p.color !== side) && ev.pointerType !== 'mouse') { const s2 = this.nearest(ev.clientX, ev.clientY, this.el.getBoundingClientRect()); if (s2) { ev.preventDefault(); this.carried = false; this.play(s2); return; } }
+    if (this.sel && this.sel !== sq && (!p || p.color !== side) && this.o.onBlocked?.(this.sel, sq)) { ev.preventDefault(); this.sel = null; this.legal = []; this.marks(); return; }
     if (p && p.color !== side && !this.sel) { this.o.onDead?.(sq, side); }
     if (!p || p.color !== side) { this.sel = null; this.legal = []; this.marks(); return; }
     ev.preventDefault(); const wasSel = this.sel === sq; this.select(sq); this.marks();
@@ -207,6 +210,7 @@ export class Board {
     // pièce lâchée à côté d'une case jouable : on la pose sur la plus proche
     if (d.moved && to !== d.from && !(to && this.legal.some(m => m.to === to))) to = this.nearest(ev.clientX, ev.clientY, d.box, 0.75) ?? to;
     if (to && to !== d.from && this.legal.some(m => m.to === to)) { this.dropped = this.carried = d.moved; this.play(to); return; }
+    if (d.moved && to && to !== d.from && this.o.onBlocked?.(d.from, to)) { this.sel = null; this.legal = []; }
     if (to === d.from && !d.moved && d.wasSel) { this.sel = null; this.legal = []; }
     this.marks();
   };
