@@ -1,0 +1,46 @@
+# Mon Némésis : chaque lundi, réapprend ma façon de jouer sur mes dernières parties, cherche où je me trompe et prépare ses pièges.
+# Rien n'est publié si la copie ne devine pas mieux mes coups que Maia. Résultat : branche « nemesis » (un seul commit), lue par l'app via /api/nemesis.
+name: Némésis
+on:
+  schedule:
+    - cron: '43 1 * * 1'   # lundi, 1h43 UTC
+  workflow_dispatch:
+    inputs:
+      positions: { description: 'Positions explorées par camp', required: false, default: '4000' }
+permissions: { contents: write }
+concurrency: { group: nemesis, cancel-in-progress: false }
+jobs:
+  nemesis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - name: Dépendances
+        run: |
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q -r nemesis/requirements.txt
+          sudo apt-get update -qq && sudo apt-get install -y -qq stockfish
+          cd app && npm ci
+      - name: Mes parties
+        run: node app/scripts/copy-maia.mjs && cd nemesis && python parties.py --user "$(echo "${{ vars.USERS || 'matt_chess00' }}" | cut -d, -f1)" --out "$RUNNER_TEMP/d"
+      - name: Apprendre ma façon de jouer
+        run: cd nemesis && python entrainer.py "$RUNNER_TEMP/d"
+      - name: Chercher les pièges
+        env: { STOCKFISH: /usr/games/stockfish }
+        run: |
+          cd nemesis
+          python pieges.py "$RUNNER_TEMP/d" w "${{ inputs.positions || '4000' }}" & W=$!
+          python pieges.py "$RUNNER_TEMP/d" b "${{ inputs.positions || '4000' }}" & B=$!
+          wait $W && wait $B
+      - name: Publier
+        run: |
+          curl -sfL "https://raw.githubusercontent.com/${{ github.repository }}/nemesis/nemesis.json" -o "$RUNNER_TEMP/avant.json" || cp app/src/data/nemesis.json "$RUNNER_TEMP/avant.json"
+          cd nemesis && python livrer.py "$RUNNER_TEMP/d" "$RUNNER_TEMP/pub" "$RUNNER_TEMP/avant.json"
+          cp "$RUNNER_TEMP/d/score.json" "$RUNNER_TEMP/pub/"; cd "$RUNNER_TEMP/pub"
+          git init -q -b nemesis && git add -A
+          git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" commit -qm "Némésis du $(date -u +%F)"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" nemesis

@@ -1,7 +1,7 @@
 /** Le débrief de ta dernière journée : une carte pour la journée, puis une carte par partie, sur son moment. */
 import { drawIn } from '../ui/motion';
 import { buildFault, replay } from '../core/analysis';
-import { causeOf, CAUSES, dayFacts, dayStory, dayWords, eloPath, lostEarly, momentOf, playDays, range, whyLost, WON, type Moment } from '../core/debrief';
+import { causeOf, CAUSES, dayFacts, dayStory, dayWords, eloPath, lostEarly, momentOf, playDays, range, runOf, whyLost, WON, type Moment } from '../core/debrief';
 import type { Game } from '../core/types';
 import { Chess, tryMove, uciOf, uciToObj, type Move } from '../core/chess';
 import { myWp } from '../core/stats';
@@ -71,13 +71,13 @@ function poster(g: Game | undefined, j: number): string {
   if (!g) return '';
   return `<a class="poster" href="#/film/${encodeURIComponent(g.id)}${j ? `?r=${encodeURIComponent('#/?j=' + j)}` : ''}" aria-label="Le film en grand : ${RES[g.res].toLowerCase()} contre ${esc(g.opp)}"><b class="po-h">${RES[g.res]} contre ${esc(g.opp)}</b><span class="fl-stage" data-film="${esc(g.id)}"></span></a>`;
 }
-/** Au-delà, une vignette par partie ne se lit plus : la journée devient un trajet, qu'on parcourt au doigt. */
+/** Au-delà, une vignette par partie ne se lit plus : chaque partie devient un roi, debout s'il a gagné, couché s'il a perdu. */
 const MANY = 8;
-/** Mon Elo au fil de la journée. Chaque segment est une partie, vert si elle rapporte, rouge si elle coûte. */
-function trail(p: { games: Game[]; elo: number[] }, at: number): string {
-  const n = p.games.length, lo = Math.min(...p.elo), hi = Math.max(...p.elo), y = (v: number) => (8 + 84 * (hi - v) / Math.max(1, hi - lo)).toFixed(1), x = (i: number) => (100 * i / n).toFixed(2);
-  const seg = p.games.map((g, i) => `<path class="${p.elo[i + 1] > p.elo[i] ? 'up' : p.elo[i + 1] < p.elo[i] ? 'dn' : ''}" vector-effect="non-scaling-stroke" d="M${x(i)},${y(p.elo[i])} L${x(i + 1)},${y(p.elo[i + 1])}"/>`).join('');
-  return `<div class="trail" style="--n:${n}"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${seg}</svg><i class="trail-p" style="left:${x(at + 1)}%;top:${y(p.elo[at + 1])}%"></i><input type="range" min="0" max="${n - 1}" value="${at}" aria-label="Parcourir les parties de la journée"></div>`;
+const KING = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 2h2v2h2v2h-2v2.2c3.8.2 6.4 1.9 6.4 4.9 0 2.300-1.500 3.700-3 5v2.900H7.600v-2.900c-1.500-1.300-3-2.700-3-5 0-3 2.600-4.700 6.400-4.900V6H9V4h2z"/></svg>';
+/** La journée, un roi par partie, dans l'ordre. Quand le titre parle d'une série, elle seule est en pleine couleur. */
+function kings(p: { games: Game[] }, at: number, story: string): string {
+  const s = /défaites de suite/.test(story) ? runOf(p, 'L') : /victoires de suite/.test(story) ? runOf(p, 'W') : null;
+  return `<div class="kings${s ? ' one' : ''}">${p.games.map((g, i) => `<button type="button" class="kg r-${g.res}${s && i >= s[0] && i <= s[1] ? ' in' : ''}" data-i="${i}" aria-pressed="${i === at}" aria-label="${RES[g.res]} contre ${esc(g.opp)}">${g.res === 'D' ? '<b>½</b>' : KING}</button>`).join('')}</div>`;
 }
 /** Pourquoi les défaites de la journée, puis de quoi y retourner : le constat et le geste dans la même carte. */
 function losses(day: Game[], q: string, again: (lost: string[]) => string): string {
@@ -103,19 +103,21 @@ export function dayPage(root: HTMLElement, j: number, play: (lost?: string[]) =>
     <section class="dy">
       ${poster(first, j)}
       <p class="dy-w">${long ? dayStory(long) : words[0] ?? `${day.length} partie${day.length > 1 ? 's' : ''}, le moteur les lit.`}</p>
-      ${long ? trail(long, Math.max(0, first ? long.games.indexOf(first) : long.games.length - 1)) : `<div class="cvgrid">${day.map((g, i) => `<a class="cvt r-${g.res}" style="--i:${i}" href="#/debrief?${q}g=${encodeURIComponent(g.id)}" aria-label="${RES[g.res]} contre ${esc(g.opp)}${g.st?.acc != null ? '' : ', pas encore analysée'}">${curve(g, g.st ? momentOf(g) : null)}</a>`).join('')}</div>`}
+      ${long ? kings(long, Math.max(0, first ? long.games.indexOf(first) : long.games.length - 1), dayStory(long)) : `<div class="cvgrid">${day.map((g, i) => `<a class="cvt r-${g.res}" style="--i:${i}" href="#/debrief?${q}g=${encodeURIComponent(g.id)}" aria-label="${RES[g.res]} contre ${esc(g.opp)}${g.st?.acc != null ? '' : ', pas encore analysée'}">${curve(g, g.st ? momentOf(g) : null)}</a>`).join('')}</div>`}
       ${score}${reading}
     </section>
     <div class="dy-next">${after}${openings}</div>
     <a class="quiet dy-all" href="#/progres?v=parties">Toutes tes parties</a>`;
   const film = () => { const fl = root.querySelector<HTMLElement>('[data-film]'); if (fl) playInline(fl, fl.dataset.film!); }; film();
-  const R = root.querySelector<HTMLInputElement>('.trail input'), dot = root.querySelector<HTMLElement>('.trail-p');
-  if (long && R && dot) { let settle: ReturnType<typeof setTimeout> | undefined, now = +R.value; const lo = Math.min(...long.elo), hi = Math.max(...long.elo);
-    // le doigt glisse d'une partie à l'autre : le nom suit tout de suite, le film quand le doigt se pose
-    R.addEventListener('input', () => { const k = +R.value, g = long.games[k]; if (k === now) return; now = k; dot.style.left = `${100 * (k + 1) / long.games.length}%`; dot.style.top = `${8 + 84 * (hi - long.elo[k + 1]) / Math.max(1, hi - lo)}%`;
+  const K = root.querySelector<HTMLElement>('.kings');
+  if (long && K) { let settle: ReturnType<typeof setTimeout> | undefined, now = +(K.querySelector<HTMLElement>('[aria-pressed=true]')?.dataset.i ?? -1);
+    // toucher un roi, ou glisser de l'un à l'autre : le nom suit tout de suite, le film quand le doigt se pose
+    const to = (k: number) => { const g = long.games[k]; if (!g || k === now) return; now = k; K.querySelectorAll('.kg').forEach((b, i) => b.setAttribute('aria-pressed', String(i === k)));
       const old = root.querySelector<HTMLElement>('.poster'), h = old?.querySelector('.po-h'); if (h) h.textContent = `${RES[g.res]} contre ${g.opp}`; old?.classList.add('swap'); clearTimeout(settle);
-      settle = setTimeout(() => { if (!root.isConnected || !g.st || !momentOf(g)) return; const t = document.createElement('template'); t.innerHTML = poster(g, j); const next = t.content.firstElementChild!; if (old?.isConnected) old.replaceWith(next); else root.querySelector('.dy')?.prepend(next); film(); }, 260); }); }
-  drawIn(root, `jour:${day.map(g => g.id + (g.st ? 1 : 0)).join()}`, '.cvt .cv, .trail, .dcard');
+      settle = setTimeout(() => { if (!root.isConnected || !g.st || !momentOf(g)) return; const t = document.createElement('template'); t.innerHTML = poster(g, j); const next = t.content.firstElementChild!; if (old?.isConnected) old.replaceWith(next); else root.querySelector('.dy')?.prepend(next); film(); }, 260); };
+    const under = (x: number, y: number) => { const b = document.elementFromPoint(x, y)?.closest<HTMLElement>('.kg'); if (b && K.contains(b)) to(+b.dataset.i!); };
+    K.addEventListener('click', e => { const b = (e.target as HTMLElement).closest<HTMLElement>('.kg'); if (b) to(+b.dataset.i!); }); K.addEventListener('pointermove', e => { if (e.buttons || e.pointerType === 'touch') under(e.clientX, e.clientY); }); }
+  drawIn(root, `jour:${day.map(g => g.id + (g.st ? 1 : 0)).join()}`, '.cvt .cv, .dcard');
 }
 
 /** Les cartes d'une journée, une par partie : on glisse de l'une à l'autre. `only` : seulement les défaites de ces raisons (séparées par une virgule). */

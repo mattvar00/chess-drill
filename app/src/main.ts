@@ -5,6 +5,7 @@ import { getLastOpening, mountTrunkSession, viewLine, viewOpening } from './app/
 import { mountConvert } from './app/convert';
 import { mountArena } from './app/arena';
 import { mountBot } from './app/bot';
+import { refreshNemesis, viewNemesis } from './app/nemesis';
 import { mountFilm } from './app/film';
 import './styles.css';
 import { $, esc, icon } from './ui/dom';
@@ -87,8 +88,10 @@ function routeTo() {
     const id = q.get('g'), backTo = backOf(q, '#/'); if (!id) { redirect('#/progres'); return; }
     endSession(); shell('Finis-la', `Contre ${store.games.find(g => g.id === id)?.opp ?? ''}`, backTo, PROG, '', 'session'); cleanup = mountConvert(view, id, backTo);
   } else if (p[0] === 'bot') {
-    endSession(); const backTo = backOf(q, '#/rep'); shell('Le bot', '', backTo, TRAIN, '', 'session');
-    cleanup = mountBot(view, backTo, (t, sub) => { $('#title').textContent = t; $('#subtitle').textContent = sub; });
+    endSession(); const backTo = backOf(q, '#/rep'); shell('Ton Némésis', '', backTo, TRAIN, '', 'session');
+    cleanup = mountBot(view, backTo, (t, sub) => { $('#title').textContent = t; $('#subtitle').textContent = sub; }, q.get('x'));
+  } else if (p[0] === 'nemesis') {
+    endSession(); const backTo = backOf(q, '#/rep'); shell('Ce qu\'il sait de toi', '', backTo, TRAIN); viewNemesis(view, '#/nemesis');
   } else if (p[0] === 'arena' && p[1]) {
     // l'adresse peut nommer une vraie partie (`g`) : l'adversaire en rejoue les coups
     endSession(); const backTo = backOf(q, `#/o/${p[1]}`);
@@ -172,6 +175,7 @@ async function boot() {
   startNav(route); route(); warm();
   // Nouvelles parties et progression des autres appareils : on rafraîchit l'écran d'accueil si quelque chose est arrivé.
   // (seulement sur les écrans de liste : une revue ou un exercice en cours n'est pas interrompu)
+  void refreshNemesis();
   sync().then(r => { if (r.games) warm(); if ((r.games || r.lines) && /^(#\/?)?(rep|parties|progres)?$/.test(location.hash)) route(); }).catch(() => { /* hors ligne : l'app reste utilisable */ });
   // Tes dernières parties Chess.com, puis leur analyse sur l'appareil, sans attendre la nuit : à l'ouverture et quand tu reviens dans l'app.
   const listed = () => /^(#\/?)?(progres|parties|finales)?$/.test(location.hash);

@@ -8,7 +8,7 @@ import data from '../data/critiques.json';
 import type { Color } from './types';
 
 /** Une partie contre le bot : l'ouverture, la ligne, mes chances à la fin, les coups repris, et le bon coup que je n'ai pas trouvé avec sa raison. */
-export interface BotRec { t: number; key: string; line: string; w: number; redo: number; note?: string }
+export interface BotRec { t: number; key: string; line: string; w: number; redo: number; note?: string; /** Les pièges du Némésis rencontrés, et si j'y suis tombé ; combien de mes coups il avait prévus, sur combien. */ met?: [string, boolean][]; guess?: [number, number] }
 /** Une ligne critique : `hard` compte mes coups où presque rien d'autre ne tient, `moves` mes coups en tout, `ply` sa longueur en demi-coups. */
 export interface Target { id: string; hard: number; moves: number; ply: number }
 export interface Family { key: string; name: string; sys: string[]; side: Color; games: number; /** Mes chances après 12 coups dans mes vraies parties. */ exit: number | null }

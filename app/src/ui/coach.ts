@@ -22,6 +22,11 @@ export function pawn(mood: Mood = 'idle'): string {
     ${mood === 'party' ? '<path class="crown" d="M17 12.4l-1.6-8 4.9 3.4L24 2.6l3.7 5.2 4.9-3.4-1.6 8z"/>' : ''}
     <g class="face">${EYES[mood]}${MOUTH[mood]}</g></svg>`;
 }
+/** Le Némésis : le même pion, noir, sourcils froncés, sourire en coin. Il sourit quand je me trompe, il grimace quand je trouve. */
+export type Foe = 'smirk' | 'grin' | 'grr';
+const FOE: Record<Foe, string> = { smirk: '<path class="ln" d="M19.6 26.6q4.6 2 9-1.8"/>', grin: '<path d="M18.2 24.6q6.4 1.6 11.6 0q-1.6 5.4-5.8 5.4t-5.8-5.4z"/>', grr: '<path class="ln" d="M19.4 27.8q2.3-2.2 4.6 0t4.6 0"/>' };
+export const nemesis = (m: Foe = 'smirk'): string => `<svg class="pawnc nemc m-${m}" viewBox="0 0 48 48" aria-hidden="true"><g class="body"><path d="M9 48c0-7 6.5-8.6 8.4-13h13.2c1.9 4.4 8.4 6 8.4 13z"/><rect x="13.5" y="32.6" width="21" height="4.8" rx="2.4"/><circle cx="24" cy="21" r="13.4"/></g><g class="face">${DOTS(20.6)}<path class="ln br" d="M13.6 14.6l9 4M34.4 14.6l-9 4"/>${FOE[m]}</g></svg>`;
+export const nemesisSay = (m: Foe, html: string) => `<div class="crow">${nemesis(m)}<div class="cbub">${tight(html)}</div></div>`;
 /** Jamais un « ? » ni un « % » seul en début de ligne. */
 export const tight = (html: string) => html.replace(/ ([?!:;%])/g, '\u00a0$1').replace(/…(?=[\wÀ-ÿ])/g, '…\u2060');
 /** Le coach parle : le pion à gauche, ce qu'il dit dans une bulle. */

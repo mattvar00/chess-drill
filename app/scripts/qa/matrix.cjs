@@ -64,7 +64,7 @@ const only = process.argv[2] ? +process.argv[2] : null;
       // la ligne qu'une de tes parties a jouée autrement que le cours (carte de l'accueil « vu dans tes parties »)
       await L.go(page, '#/seance?rv=slips&r=%23%2F', 1500); await note(page, 'révision, erreurs vues en partie');
       // l'accueil sur une journée plus ancienne, puis le débrief : une carte par partie
-      { await L.go(page, '#/?j=1', 1200); if (!await page.$('.dy .cvt, .dy .trail')) flag('accueil → la journée manque'); await note(page, 'accueil, journée précédente'); await L.go(page, '#/debrief', 1500); await note(page, 'débrief, première partie');
+      { await L.go(page, '#/?j=1', 1200); if (!await page.$('.dy .cvt, .dy .kings')) flag('accueil → la journée manque'); await note(page, 'accueil, journée précédente'); await L.go(page, '#/debrief', 1500); await note(page, 'débrief, première partie');
         const n = await page.$$eval('.dbf .fcard', l => l.length); for (let i = 1; i < Math.min(n, 9); i++) { await page.evaluate(i => document.querySelector('#feed').children[i].scrollIntoView({ block: 'start', behavior: 'instant' }), i); await page.waitForTimeout(150); await note(page, 'débrief, une partie');
           const over = await page.evaluate(i => { const c = document.querySelector('#feed').children[i]; return c.scrollHeight - c.clientHeight; }, i); if (over > 1) flag('débrief, une partie → la carte déborde de ' + over + ' px'); } }
       // la revue d'une partie, coup par coup, puis « Le bon coup » : bon ou mauvais essai, solution
@@ -81,7 +81,7 @@ const only = process.argv[2] ? +process.argv[2] : null;
       // ---- les exercices joués jusqu'au bout : rien ne bouge pendant qu'on joue, et à la fin le bilan et ses boutons sont à l'écran
       // une partie d'Arena arrêtée après un coup, puis son bilan
       // le bot : la carte, le départ, une erreur montrée, puis reprise
-      { await L.go(page, '#/rep', 900); if (!await page.$('.bot .btn')) flag('ouvertures → la carte du bot manque'); await tap(page, '.bot .btn', 2600); await note(page, 'le bot, départ'); if (!await page.$('.board')) flag('le bot → pas d\'échiquier'); }
+      { await L.go(page, '#/rep', 900); if (!await page.$('.bot .btn')) flag('ouvertures → la carte du bot manque'); await tap(page, '.bot .btn', 2600); await note(page, 'le bot, départ'); if (!await page.$('.board')) flag('le bot → pas d\'échiquier');  await L.go(page, '#/nemesis', 1000); await note(page, 'ce qu\'il sait de moi'); if (!await page.$('.nem-t .rowi')) flag('némésis → aucun piège'); }
       { await L.go(page, '#/arena/C3', 1300); await note(page, 'Arena, départ'); const f0 = await Q.frame(page); await play(page, 'd2', 'd4');
         if (!await until(page, () => /Il joue/.test(document.querySelector('#coach')?.innerText || ''), 30000)) flag('Arena → l\'adversaire ne répond pas');
         await note(page, 'Arena, en partie'); still('Arena, coup après coup', f0, await Q.frame(page));

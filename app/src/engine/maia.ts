@@ -7,14 +7,14 @@ import { MAIA_MODEL } from './maia-files';
 
 export interface MaiaMove { uci: string; p: number }
 const BASE = new URL((import.meta as { env?: { BASE_URL?: string } }).env?.BASE_URL || './', location.href).href;
-let w: Worker | null = null, seq = 0, ready: Promise<void> | null = null;
+let w: Worker | null = null, seq = 0, ready: Promise<void> | null = null, mine: { url: string; p: Promise<void> } | null = null;
 const wait = new Map<number, { res: (v: { ok?: boolean; moves?: [string, number][] }) => void; rej: (e: Error) => void }>();
 
 function ask(msg: Record<string, unknown>): Promise<{ ok?: boolean; moves?: [string, number][] }> {
   if (!w) {
     w = new Worker(new URL('./maia.worker.ts', import.meta.url), { type: 'module' });
     w.onmessage = e => { const d = e.data as { id: number; error?: string; ok?: boolean; moves?: [string, number][] }, p = wait.get(d.id); if (!p) return; wait.delete(d.id); if (d.error) p.rej(new Error(d.error)); else p.res(d); };
-    w.onerror = e => { e.preventDefault(); for (const p of wait.values()) p.rej(new Error('Maia : ' + (e.message || 'erreur'))); wait.clear(); w = null; ready = null; };
+    w.onerror = e => { e.preventDefault(); for (const p of wait.values()) p.rej(new Error('Maia : ' + (e.message || 'erreur'))); wait.clear(); w = null; ready = null; mine = null; };
   }
   const id = ++seq; return new Promise((res, rej) => { wait.set(id, { res, rej }); w!.postMessage({ id, ...msg }); });
 }
@@ -32,6 +32,15 @@ export async function maiaMoves(fen: string, prior: string[], elo: number, timeo
     const out = await Promise.race([maiaLoad().then(() => ask({ type: 'predict', fen, prior, elo })), late]);
     return out?.moves ? out.moves.map(([uci, p]) => ({ uci, p })) : null;
   } catch { return null; }
+}
+/** Charge ma copie : le modèle de base et ses écarts (`delta`). Une seule fois ; un échec se retente au prochain appel. */
+export function moiLoad(delta: string): Promise<void> {
+  if (mine?.url === delta) return mine.p; const p = ask({ type: 'moi', model: BASE + MAIA_MODEL, delta: new URL(delta, BASE).href }).then(() => { /* prêt */ }, e => { mine = null; throw e; }); mine = { url: delta, p }; return p;
+}
+/** Les coups que JE jouerais ici. Ma copie a appris avec 150 points de plus que mon Elo Chess.com (l'échelle de Lichess) : on lui parle pareil. */
+export async function moiMoves(delta: string, fen: string, prior: string[], elo: number, timeoutMs = 6000): Promise<MaiaMove[] | null> {
+  const late = new Promise<null>(r => setTimeout(() => r(null), timeoutMs));
+  try { const out = await Promise.race([moiLoad(delta).then(() => ask({ type: 'predict', who: 'moi', fen, prior, elo: elo + 150 })), late]); return out?.moves ? out.moves.map(([uci, p]) => ({ uci, p })) : null; } catch { return null; }
 }
 /** Tire un coup : le plus probable (`sure`), ou au sort selon les probabilités parmi les coups qu'un humain joue vraiment (au moins `floor`). */
 export function pickMaia(moves: MaiaMove[], sure: boolean, floor = 0.04, rnd = Math.random): MaiaMove | null {

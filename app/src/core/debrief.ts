@@ -97,10 +97,12 @@ export function eloPath(day: Game[], all: Game[]): { games: Game[]; elo: number[
   const prev = all.filter(g => g.tc === tc && g.t < games[0].t && g.myElo).sort((a, b) => b.t - a.t)[0];
   return { games, elo: [prev?.myElo ?? games[0].myElo, ...games.map(g => g.myElo)] };
 }
+/** La plus longue série de victoires ou de défaites, de telle partie à telle partie. */
+export function runOf(p: { games: Game[] }, r: 'W' | 'L'): [number, number] { let best = [0, 0], n = 0; p.games.forEach((g, i) => { n = g.res === r ? n + 1 : 0; if (n > best[0]) best = [n, i]; }); return [best[1] - best[0] + 1, best[1]]; }
 const NUM = ['', 'Une', 'Deux', 'Trois', 'Quatre', 'Cinq', 'Six', 'Sept', 'Huit', 'Neuf', 'Dix'], say = (n: number) => NUM[n] ?? String(n);
 /** Le trajet de la journée en une phrase : la plus longue série, sinon le plus haut ou le plus bas, sinon rien de marquant. Des faits, pas une cause. */
 export function dayStory(p: { games: Game[]; elo: number[] }): string {
-  const run = (r: string) => { let best = [0, 0], n = 0; p.games.forEach((g, i) => { n = g.res === r ? n + 1 : 0; if (n > best[0]) best = [n, i]; }); return { n: best[0], from: p.elo[best[1] - best[0] + 1], to: p.elo[best[1] + 1] }; };
+  const run = (r: 'W' | 'L') => { const [i, k] = runOf(p, r); return { n: k - i + 1, from: p.elo[i], to: p.elo[k + 1] }; };
   const L = run('L'), W = run('W'), a = p.elo[0], z = p.elo[p.elo.length - 1], hi = Math.max(...p.elo), lo = Math.min(...p.elo);
   if (L.n >= 4 && L.n >= W.n && z <= a) return `${say(L.n)} défaites de suite : de ${L.from} à ${L.to}.`;
   if (W.n >= 4 && z > a) return `${say(W.n)} victoires de suite : de ${W.from} à ${W.to}.`;

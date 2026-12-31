@@ -21,7 +21,7 @@ export interface AppState {
   neuf?: Record<string, import('../core/lecons').Lesson>;
   /** Parties Arena : les plus récentes d'abord (voir app/arena.ts). */
   /** Mes parties contre le bot, la dernière d'abord (core/torpille.ts). */
-  bot?: { t: number; key: string; line: string; w: number; redo: number; note?: string }[];
+  bot?: import('../core/torpille').BotRec[];
   arena?: { t: number; sys: string; mode: 'r' | 'p'; w: number; verdict: string; dev: number | null; errs: number; moves: string[]; g?: string }[];
 }
 export const emptyState = (): AppState => ({ br: {}, fault: {}, ignored: {}, pref: {}, fixed: {}, settings: { user: 'matt_chess00', depth: 12, movetime: 350 } });

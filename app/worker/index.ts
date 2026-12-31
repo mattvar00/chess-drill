@@ -4,6 +4,7 @@
  *  - /api/maia         la passe Maia d'une partie (probabilité de chaque coup à cinq niveaux), envoyée par l'analyse de nuit
  *  - /api/journal      le journal d'entraînement (ajout seul) : chaque coup cherché, sur tous les appareils
  *  - /api/explorer     les coups des joueurs 1800-2200 sur Lichess (blitz, rapide) dans une position, pour Arena (mis en cache)
+ *  - /api/nemesis/*   le modèle de ma façon de jouer et ses pièges, refaits chaque semaine (branche « nemesis »)
  *  - l'import des analyses, « analyser maintenant » et l'ajout de pseudos suivis exigent « Authorization: Bearer <APP_TOKEN> » (le job d'analyse)
  *  - le reste est ouvert, sans code (choix de Matthieu, nov. 2026) : un seul compte pour l'instant (« me »)
  */
@@ -56,6 +57,12 @@ async function explorer(url: URL, env: Env, ctx: ExecutionContext): Promise<Resp
   return res;
 }
 
+/** Mon Némésis : le modèle et ses pièges, publiés chaque semaine sur la branche « nemesis » du dépôt. Un modèle porte sa date dans son nom : il ne change jamais. */
+async function nemesis(file: string, env: Env): Promise<Response> {
+  if (!/^(nemesis\.json|moi-\d{8}\.bin)$/.test(file)) return err('inconnu', 404); const r = await fetch(`https://raw.githubusercontent.com/${env.GH_REPO || 'mattvar00/chess-drill'}/nemesis/${file}`, { headers: { 'User-Agent': UA } }); if (!r.ok) return err('pas encore publié', 404);
+  return new Response(r.body, { headers: file.endsWith('.json') ? { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } : { 'Content-Type': 'application/octet-stream', 'Cache-Control': 'public, max-age=31536000, immutable' } });
+}
+
 async function chesscom(url: URL, ctx: ExecutionContext): Promise<Response> {
   const target = 'https://api.chess.com/pub/' + url.pathname.slice('/api/chesscom/'.length) + url.search;
   const cache = caches.default, key = new Request(target);
@@ -105,6 +112,7 @@ async function analyseNow(env: Env, account: string, user: string): Promise<Resp
 async function api(req: Request, env: Env, ctx: ExecutionContext, url: URL): Promise<Response> {
   const p = url.pathname, q = url.searchParams;
   if (p.startsWith('/api/chesscom/') && req.method === 'GET') return chesscom(url, ctx);
+  if (p.startsWith('/api/nemesis/') && req.method === 'GET') return nemesis(p.slice('/api/nemesis/'.length), env);
   if (p === '/api/explorer' && req.method === 'GET') return explorer(url, env, ctx);
   if (p === '/api/health') return json({ ok: true });
   const account = 'me';

@@ -20,7 +20,7 @@ Je joue un coup moins de 10 secondes après avoir ouvert l'app.
 **Voir, jouer, mesurer.** Chaque onglet commence par une chose à voir ou à jouer, tirée de mes parties. Les listes, les lignes et les chiffres viennent après.
 
 - **Parties** : le film de ma dernière partie.
-- **Ouvertures** : « Le bot te torpille », trois parties.
+- **Ouvertures** : « Ton Némésis », trois parties.
 - **Progrès** : mes ouvertures, ce qu'elles me rapportent, et ce que je n'y comprends pas encore. Toucher une ouverture ouvre sa leçon. Au-dessus, « À lire » : ce que la nuit a trouvé et que je n'ai pas lu, trois lignes au plus. Dessous, « Toi parmi 100 joueurs de ton Elo », puis « L'app te sert-elle ? ».
 
 La page d'une ouverture : **l'échiquier est le menu.** Il s'ouvre sur la position où elle se sépare ; dessous, la liste de ce que mes adversaires y ont joué contre moi, le plus fréquent d'abord. Je touche un coup ou je le joue, l'échiquier y va, ma réponse suit, « Apprendre » suit aussi. **Rien n'est dessiné sur l'échiquier** : ni flèche, ni pièce fantôme, ni chiffre. Dessous : mes parties dans cette ouverture (positions à rejouer, liste, toutes les lignes). Remplace le film du dérapage, le chiffre à la sortie et la grille de courbes en tête de page.
@@ -58,23 +58,28 @@ Voir, jouer, retrouver. Un seul écran d'exercice pour toute l'app.
 - C'est l'accueil. Les autres journées sont à une flèche.
 - Toucher une courbe ouvre les films de la journée : je fais défiler, chaque partie se joue quand elle arrive à l'écran.
 - Il s'ouvre sur le film de ma dernière partie, joué tout seul dans sa carte, sans bouton, une seule fois par partie ; ensuite la carte reste sur la question, puis sur le bon coup une fois que j'ai répondu (la toucher l'ouvre en grand) : la partie défile, tout ralentit sur le coup qui a compté, puis on rembobine et c'est à moi. À la fin, un seul bouton jaune au plus : « Finis-la » si je gagnais. Les moments clés des autres parties s'ouvrent en touchant leur vignette.
-- **Une journée longue est un trajet.** Au-delà de huit parties, les vignettes laissent la place à mon Elo de la journée : un segment par partie, vert ou rouge, et une phrase de titre qui dit ce qui s'est passé (la plus longue série, le plus haut, le plus bas), jamais pourquoi. Le doigt parcourt la courbe, le film suit. Remplace 38 vignettes, leur légende et « 66 grosses erreurs » (30 décembre 2026).
-- **Sous les parties, deux cartes.** « Tes défaites » : une seule raison par partie (gagnante puis perdue, un seul coup, mal sortie de l'ouverture, plusieurs erreurs, petit à petit, au temps) ; toucher une raison ouvre les films de ces parties, et la revanche porte sur elles. « Tes ouvertures » : l'idée refaite ou réussie, puis le bot, dans la même liste. Rien d'autre ne s'y ajoute sans qu'une ligne parte.
+- **Une journée longue, c'est un roi par partie.** Au-delà de huit parties, une grille dans l'ordre : roi debout et vert si je gagne, couché et rouge si je perds, ½ pour une nulle. Le titre dit ce qui s'est passé (la plus longue série, le plus haut, le plus bas), jamais pourquoi ; la série dont il parle est seule en pleine couleur. Toucher un roi joue son film au-dessus. Remplace la courbe d'Elo de la journée (essayée le 30 décembre 2026, pas aimée) et les 38 vignettes d'avant.
+- **Sous les parties, deux cartes.** « Tes défaites » : une seule raison par partie (gagnante puis perdue, un seul coup, mal sortie de l'ouverture, plusieurs erreurs, petit à petit, au temps) ; toucher une raison ouvre les films de ces parties, et la revanche porte sur elles. « Tes ouvertures » : l'idée refaite ou réussie, puis mon Némésis, dans la même liste. Rien d'autre ne s'y ajoute sans qu'une ligne parte.
 - Une partie se reconnaît à sa courbe de chances, un moment à sa scène rejouée (mon coup, sa réponse, le bon coup), une ouverture à son échiquier. On montre avant d'écrire.
 
 La page Ouvertures liste les ouvertures qu'on me joue, triées par fréquence : l'échiquier, le nom, mes parties, et une barre qui se remplit de vert quand j'apprends. Ni légende, ni score, ni bouton. La même barre sert sur chaque variante.
 Une ouverture douteuse s'apprend par sa réfutation, pour la punir plus fort.
 
-## Le bot
+## Mon Némésis
 
-Demandé le 30 décembre 2026 : une session contre un bot, le résultat à la fin, « je jouerais quasi que ça » ; puis : « j'aimerais qu'il me torpille, les lignes théoriques et complexes, pour que je progresse vraiment ». C'est l'entraînement principal des ouvertures.
+Demandé les 30 et 31 décembre 2026 : une session contre un bot, le résultat à la fin, « je jouerais quasi que ça » ; « j'aimerais qu'il me torpille, les lignes théoriques et complexes » ; puis « ça serait mon Némésis ». C'est l'entraînement principal des ouvertures.
 
-- **Il me torpille.** D'abord la ligne la plus critique de mon cours (`core/torpille.ts`) : il n'y fait pas d'erreur, je n'y suis pas déjà gagnant, et le plus de mes coups possible y sont presque forcés. Ensuite, parmi ses coups à moins de 4 % du meilleur, celui où un joueur de mon niveau perd le plus : Maia dit ce qu'il jouerait, Stockfish ce que ça lui coûte. Essayé avant et refusé : un bot de mon niveau, sur les débuts où je perds.
-- Trois ouvertures que je joue vraiment, celles où je souffre d'abord. La partie va quatre coups au-delà de la théorie. Une ligne tenue laisse la place à une autre, et revient dans les trois semaines.
-- **L'explication vient quand j'en ai besoin.** Un coup qui coûte 8 % ou plus, relu plus profond avant de le contester, arrête la partie : ce qu'il coûte, pourquoi, « Montre-moi », et je reprends. Un coup difficile et trouvé se dit aussi, avec sa raison et combien de joueurs de mon niveau le trouvent. Le reste du temps, il se tait.
-- **L'analyse, après chaque partie** : la courbe, puis quatre coups au plus, trouvés ou manqués. En toucher un l'amène sur l'échiquier, avec le bon coup et sa raison. Puis le résultat des trois ; tenu à 45 % ou plus, un trait marque mes chances d'habitude dans l'ouverture.
-- **Tout s'écrit seul.** Les raisons viennent, dans l'ordre, du cours, de la suite du moteur, puis de l'échiquier (`core/explique.ts`) : 239 de mes 249 vraies erreurs d'ouverture ont la leur. Des règles, pas un modèle de langue : ceux qui sont gratuits se trompent trop aux échecs. Le bon coup de ma plus grosse erreur devient la leçon de cette ouverture, et le bot me la redit la fois d'après.
-- Remplace « Ta revanche en ouverture » (toujours dans Progrès, axe Ouverture) et « Refaire ton ouverture » sur l'accueil.
+- **Il sait où je me trompe.** Une copie de ma façon de jouer : Maia-3 affiné sur mes parties (dossier `nemesis/`). Mesuré sur 160 parties jamais vues, 566 erreurs : elle devine mon erreur exacte 34 fois sur 100, contre 27 pour Maia seul ; dans l'ouverture, 32 contre 18. Affinée sur mes adversaires, elle ne gagne rien. Elle ne sait pas mieux que Maia *quand* je vais craquer : elle sait *quel* coup je jouerai.
+- **Un piège passe trois tests** : ses coups sont bons (Stockfish), on me les joue vraiment (mes parties, Maia), et c'est là que moi je me trompe. Jamais un mauvais coup pour me piéger, jamais une position que je ne verrai pas.
+- **Trois parties** : deux pièges et une ligne critique du cours (`core/torpille.ts`), trois ouvertures différentes. Hors de sa ligne, parmi ses bons coups, celui où je perds le plus. La carte dit l'ouverture, jamais où est le piège.
+- **Il devine avant que je joue**, et le dit après : « 4…Ng4. 8 fois en 18 parties. » À la fin, combien de mes coups il avait prévus. Un coup dit prévu l'était vraiment.
+- **Il chambre, il n'explique pas.** Un pion noir, sourcils froncés ; il sourit quand je tombe, grimace quand je trouve. Il parle au début, quand je tombe dans un piège, quand je l'évite, à la fin (`core/piques.ts`). Les coups, les chiffres et les raisons viennent du calcul, jamais de sa voix.
+- **L'explication vient quand j'en ai besoin.** Un coup qui coûte 8 % ou plus, relu plus profond avant de le contester, arrête la partie : ce qu'il coûte, pourquoi, « Montre-moi », et je reprends. Un coup difficile et trouvé se dit aussi. Le reste du temps, il se tait.
+- **L'analyse, après chaque partie** : la courbe, puis quatre coups au plus, trouvés ou manqués. En toucher un l'amène sur l'échiquier, avec le bon coup et sa raison. Puis le résultat des trois.
+- **« Ce qu'il sait de toi »** est la carte de mes points faibles : le coup que je joue à tort, son ouverture, combien de fois sur 10, ce qu'il coûte. Toucher une ligne la joue. Évité deux fois à deux jours différents, ou deux fois sans y retomber dans mes vraies parties, un piège passe dans « Corrigés ».
+- **Il se réentraîne chaque lundi** sur mes nouvelles parties (`.github/workflows/nemesis.yml`). S'il ne me devine pas mieux que Maia, rien n'est publié.
+- **Tout s'écrit seul.** Les raisons viennent, dans l'ordre, du cours, de la suite du moteur, puis de l'échiquier (`core/explique.ts`). Des règles, pas un modèle de langue : ceux qui sont gratuits se trompent trop aux échecs.
+- Remplace « Le bot te torpille », « Ta revanche en ouverture » (toujours dans Progrès, axe Ouverture) et « Refaire ton ouverture ».
 
 ## À toi de jouer (les ouvertures)
 
