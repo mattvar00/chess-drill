@@ -2088,3 +2088,4 @@ body.fit .trainer>.coach.read{padding-bottom:8px}.read .fl-say{padding:0;min-hei
 /* Le Némésis en partie : les coups sous l'échiquier, un conseil à portée de pouce */
 .bt-s{min-height:42px;border-bottom:1px solid var(--line);align-items:center}.bt-s .mc{flex:none;padding:0 7px;color:var(--mute);font-size:15px;font-weight:500;background:none}.bt-s .mc.cur{color:var(--ink);font-weight:700}
 .bt-c1{display:flex;align-items:center;justify-content:center;gap:10px}.bt-c1 .coachc{width:30px;height:32px;margin:-4px 0}.bt-c1:disabled{opacity:.45}
+.cbub .why{color:var(--ink)}.cbub .jab{color:var(--mute)}

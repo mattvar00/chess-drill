@@ -3,28 +3,23 @@
  * (en haut de sa page), et le bilan d'une leçon. Une ouverture = une réponse à un plan adverse, 6 cases au plus ;
  * le pion avance d'une case par leçon réussie, la dame au bout. Une dame gagnée reste gagnée.
  */
-import { earnedQueen, freshFromGames, ownLines, passed, unitOf, unitsOf, type Lesson, type Unit } from '../core/path';
+import { earnedQueen, ownLines, passed, unitOf, unitsOf, type Lesson, type Unit } from '../core/path';
 import type { Bloc, System } from '../core/types';
 import { syncSoon } from './api';
-import { recommend, type Facts, type Reco, type RecoKind } from '../core/reco';
-import { scanExits } from '../core/scan';
-import { myWp } from '../core/stats';
 import type { Game } from '../core/types';
-import { chapParts, lineTitle, varLabel } from '../core/names';
-import { recentDeviations, refBranch } from '../core/drill';
+import { chapParts, varLabel } from '../core/names';
+import { refBranch } from '../core/drill';
 import { lineUrl } from './session';
 import { isDue } from '../core/schedule';
 import { meetCounts } from '../core/rank';
 import { miniBoard, pieceSrc } from '../ui/board';
-import { confetti } from '../ui/fx';
 import { Chess, tryMove, uciToObj } from '../core/chess';
 import { esc, icon, plural } from '../ui/dom';
-import { BR, REP, lastLesson, planLines, save, store } from './store';
+import { BR, REP, save, store } from './store';
 import { startSession } from './session';
-import { go as goTo, redirect } from './nav';
+import { go as goTo } from './nav';
 
 const SIDE_KEY = 'cd_rep_side', LAST_KEY = 'cd_last_sys';
-const getLS = (k: string) => { try { return localStorage.getItem(k) || ''; } catch { return ''; } };
 const setLS = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* stockage bloqué */ } };
 /** Nom court d'une ouverture : le titre du système sans ses précisions entre parenthèses ni après le tiret. */
 export const shortName = (t: string) => t.replace(/\s*\(.*?\)\s*/g, ' ').split(/\s[—–-]\s/)[0].replace(/\s+/g, ' ').trim();
@@ -36,11 +31,6 @@ function allUnits(): Unit[] {
   let fresh = false; for (const u of out) if (earnedQueen(u, queens())) { (store.state.queens ??= {})[u.sys.id] = Date.now(); fresh = true; }
   if (fresh) { save(); syncSoon(); return REP.blocs.flatMap(b => unitsOf(b, store.state.br, meet, Date.now(), queens())); }
   return out;
-}
-const played = (u: Unit) => u.sys.statut !== 'alternatif';
-/** L'ouverture mise en avant (porte Ouvertures de S'entraîner) : celle que l'appli recommande de travailler. */
-function currentUnit(units = allUnits()): Unit {
-  return recommend(factsOf(units)).todo[0]?.f.u ?? units.find(played) ?? units[0];
 }
 
 /** Les lignes à jouer quand on (re)lance une case : celles qui ne sont pas encore sues pour la case en cours,
@@ -111,11 +101,6 @@ const pathCells = (u: Unit) => { const sel = selOf(u), open = u.lessons.some(l =
   // dame déjà gagnée et nouvelles lignes ajoutées : la dame reste au bout du chemin, après la nouvelle case
   const kept = u.promoted && open ? `<div class="prow isgoal"><span class="psq goal won done" role="img" aria-label="Dame gagnée"><img src="${pieceSrc('q')}" alt=""></span></div>` : '';
   return u.lessons.map((L, i) => step(u, L, i, sel)).join('') + kept; };
-/** Petite bande des cases d'une ouverture, pour les listes : or réussie, rouge à revoir, pion en cours, dame au bout. */
-export function strip(u: Unit) {
-  return `<span class="estrip mini">${u.lessons.map((l, i) => { const last = i === u.lessons.length - 1;
-    return `<span class="ecell ${l.state}${l.state === 'cur' ? ' pawn' : ''}">${l.state === 'cur' ? `<img src="${pieceSrc('p')}" alt="">` : last && !u.promoted && l.state === 'lock' ? `<img class="qghost" src="${pieceSrc('q')}" alt="">` : ''}</span>`; }).join('')}</span>`;
-}
 
 /** Les variantes à revoir d'un cours (déjà jouées, et dues). */
 const dueIds = (u: Unit) => ownLines(u.sys).map(b => b.id).filter(id => { const s = store.state.br[id]; return s?.runs && isDue(s); });
@@ -188,58 +173,7 @@ export function bindPath(root: HTMLElement, u: Unit) {
 /** L'ouverture d'une page, avec sa progression (pour `pathBlock`). */
 export const unitFor = (bloc: Bloc, sys: System) => allUnits().find(u => u.sys.id === sys.id) ?? unitOf(bloc, sys, store.state.br, {}, Date.now(), queens());
 
-/** Ce qu'on sait de chaque ouverture d'après tes parties et ta progression : la matière des recommandations. */
-function factsOf(units: Unit[]): Facts[] {
-  const bySys: Record<string, Game[]> = {};
-  for (const g of store.games) { if (store.state.ignored[g.id]) continue; const id = refBranch(g, BR), s = id ? BR[id].sys : null; if (s && s.statut !== 'plan') (bySys[s.id] ??= []).push(g); }
-  const devBy: Record<string, number> = {};
-  for (const g of recentDeviations(store.games, store.state.fixed, BR, Date.now(), 30, 50)) { const s = BR[refBranch(g, BR)!]?.sys.id; if (s && !devBy[s]) devBy[s] = 1; else if (s && passed(store.state.br[refBranch(g, BR)!])) devBy[s]++; }   // quitter une variante jamais apprise ne s'additionne pas : avec beaucoup de lignes, ça arrive à chaque partie
-  const punBy: Record<string, number> = {};
-  for (const c of scanExits(store.games, store.state.ignored).punir) { if (!c.missed) continue; const s = c.branches.map(id => BR[id]).find(Boolean)?.sys.id; if (s) punBy[s] = (punBy[s] || 0) + 1; }
-  return units.map(u => {
-    const gs = bySys[u.sys.id] ?? [], an = gs.filter(g => g.st && myWp(g));
-    const at = (g: Game, ply: number) => { const w = myWp(g)!; return w[Math.min(ply, w.length - 1)]; };
-    return { u, games: gs.length, score: gs.length ? (100 * gs.reduce((a, g) => a + (g.res === 'W' ? 1 : g.res === 'D' ? 0.5 : 0), 0)) / gs.length : null,
-      devs: devBy[u.sys.id] || 0, due: ownLines(u.sys).filter(b => { const s = store.state.br[b.id]; return s?.runs && isDue(s); }).length,
-      fresh: freshFromGames(u.sys, store.state.br), punir: punBy[u.sys.id] || 0,
-      drop: an.length >= 3 ? an.reduce((a, g) => a + at(g, 40) - at(g, 20), 0) / an.length : null, plans: planLines(u.sys.id) };
-  });
-}
-/** La raison d'une recommandation, en une phrase, sans chiffres. */
-const WHY: Record<RecoKind, (f: Facts) => string> = {
-  oubli: f => f.devs > 1 ? 'Tu en es sorti plusieurs fois en partie.' : 'Tu en es sorti dans une partie récente.',
-  punir: () => 'Un adversaire s\'y est trompé, et tu ne l\'as pas puni.',
-  revoir: () => 'À revoir avant d\'oublier.',
-  fragile: () => 'Tu la rencontres souvent et tu y perds des points.',
-  milieu: () => 'Tu sors bien de l\'ouverture, puis tu perds le fil.',
-  nouveau: f => f.games ? 'Vue dans tes parties, pas encore apprise.' : 'La suite de cette ouverture.',
-  avancer: f => f.games ? 'Tu la joues souvent.' : 'La suite de cette ouverture.',
-  apprendre: () => 'Tu n\'as pas encore de réponse ici.',
-};
-/** L'action qui va avec une recommandation : son libellé, et soit un lien, soit un geste. */
-function actionOf(r: Reco): { label: string; href?: string; run?: () => void } {
-  const u = r.f.u, i = u.lessons.findIndex(l => l.state === 'cur' || l.state === 'crack');
-  const go = `#/seance?a=${u.sys.id}&r=%23%2F`;   // tout passe par le même entraînement : la séance de cette ouverture
-  const lesson = i >= 0 ? { label: 'Apprendre', href: go } : { label: 'Voir l\'ouverture', href: openingUrl(u) };
-  if (r.kind === 'oubli') { const g = recentDeviations(store.games, store.state.fixed, BR, Date.now(), 30, 50).find(x => BR[refBranch(x, BR)!]?.sys.id === u.sys.id);
-    return g ? { label: 'Rejouer la ligne', href: `#/seance?l=${refBranch(g, BR)!}&r=%23%2F` } : lesson; }
-  if (r.kind === 'revoir') { const ids = ownLines(u.sys).map(b => b.id).filter(id => { const s = store.state.br[id]; return s?.runs && isDue(s); });
-    return ids.length ? { label: 'Réviser', href: `#/seance?rv=${u.sys.id}&r=%23%2F` } : lesson; }
-  return lesson;
-}
-const sideWord = (u: Unit) => `${u.bloc.titre}, ${u.bloc.side === 'w' ? 'avec les Blancs' : 'avec les Noirs'}`;
 
-/** Quoi faire maintenant : le cours que les recommandations mettent en tête, sa raison et son action. Le seul endroit qui en décide. */
-export function nextUp(): { u: Unit; why: string; side: string; label: string; line?: string; href?: string; run?: () => void } | null {
-  const top = recommend(factsOf(allUnits())).todo[0]; if (!top) return null;
-  // une partie récente est passée par une variante précise : c'est elle qu'on lance, pas le chapitre en cours
-  if (top.kind === 'oubli') { const g = recentDeviations(store.games, store.state.fixed, BR, Date.now(), 30, 50).find(x => BR[refBranch(x, BR)!]?.sys.id === top.f.u.sys.id), id = g ? refBranch(g, BR)! : null;
-    if (g && id) { const br = BR[id].br, known = passed(store.state.br[id]), name = lineTitle(br.titre);
-      return { u: top.f.u, side: sideWord(top.f.u), line: id, href: `#/seance?l=${id}&r=%23%2F`, label: known ? 'Rejouer cette ligne' : 'Apprendre cette ligne',
-        why: `${known ? 'Tu la connaissais et tu l\'as quittée' : br.role === 'erreur' ? 'Ton adversaire a joué ce piège et tu n\'as pas trouvé la punition' : 'Tu l\'as rencontrée et tu ne la connais pas encore'} contre ${esc(g.opp)} : ${esc(name)}.` }; } }
-  const L = top.f.u.lessons.find(l => l.state === 'cur' || l.state === 'crack');
-  return { u: top.f.u, why: WHY[top.kind](top.f), side: sideWord(top.f.u), line: L ? lessonIds(L)[0] ?? L.ids[0] : undefined, ...actionOf(top) };
-}
 
 /** Ouvertures : la liste des cours, rangés par couleur puis par premier coup adverse, avec l'avancement de chacun. Rien d'autre. */
 /** La vignette d'un cours : la position où ses variantes se séparent, vue de ton côté. */
@@ -251,45 +185,6 @@ export function courseBoard(u: Unit): string {
 }
 /** Fait de ce cours le cours en cours (celui que montre l'onglet Ouvertures). */
 export const setCurrentCourse = (sysId: string) => setLS(LAST_KEY, sysId);
-let showCourse: (root: HTMLElement, bloc: Bloc, sys: System, tab: 'chemin' | 'arbre', base: string) => void = () => {};
-/** Branché par la page du cours (pour éviter une dépendance circulaire). */
-export const setCourseView = (f: typeof showCourse) => { showCourse = f; };
 
-/** Une ligne quittée en partie : contre qui, ce que tu as joué, ce que dit ta ligne. Mène au drill de cette ligne. */
-export function devRow(g: import('../core/types').Game) {
-  const id = refBranch(g, BR)!, exp = (g.a.expected || []).map(e => e.san).slice(0, 2);
-  const when = new Date(g.t * 1000).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
-  return `<a class="rowi" href="${lineUrl(id, 'drill', g.id)}"><span class="body"><b>${esc(lineTitle(BR[id].br.titre))}</b>
-    <small>Contre ${esc(g.opp)}, ${when} : tu as joué <span class="mv no">${esc(g.a.played ?? '')}</span>${exp.length ? `, ta ligne dit ${exp.map(x => `<span class="mv yes">${esc(x)}</span>`).join(' ou ')}` : ''}</small></span>${icon('chev', 'chev')}</a>`;
-}
 
-/** Bilan d'une leçon : le pion avance (ou pas encore), et la promotion si l'ouverture est finie. */
-export function viewLessonEnd(root: HTMLElement) {
-  const L = lastLesson; if (!L) { redirect('#/rep'); return; }
-  const u = allUnits().find(x => x.sys.id === L.sys); if (!u) { redirect('#/rep'); return; }
-  const back = openingUrl(u), moved = u.done > L.doneBefore, name = shortName(u.sys.titre), tsec = Math.round(L.ms / 1000), mins = Math.floor(tsec / 60), secs = tsec % 60;
-  const time = `${mins}:${String(secs).padStart(2, '0')}`;
-  if (u.promoted && moved) {
-    confetti(90);
-    root.innerHTML = `<div class="lend unitdone"><p class="kick">Promotion</p><img class="bigq" src="${pieceSrc('q')}" alt="">
-      <h1>${esc(name)} : cours terminé</h1><p class="sub">Les ${plural(ownLines(u.sys).length, 'variante')} sont acquises. Elles reviendront de temps en temps pour ne pas s'effacer.</p>
-      <div class="etiles"><div><b>${ownLines(u.sys).length}</b><span>variantes</span></div>${u.meet ? `<div><b>${u.meet}</b><span>de tes parties couvertes</span></div>` : ''}<div><b>${time}</b><span>pour la dernière case</span></div></div>
-      </div><div class="lend-act"><a class="btn pri block" href="${back}">Voir le cours</a></div>`;
-    return;
-  }
-  const strip = u.lessons.map((l, i) => { const isPawn = l.state === 'cur', last = i === u.lessons.length - 1;
-    return `<span class="ecell ${l.state}${isPawn ? ' pawn' : ''}">${isPawn ? `<img src="${pieceSrc('p')}" alt="">` : last && l.state === 'lock' ? `<img class="qghost" src="${pieceSrc('q')}" alt="">` : ''}</span>`; }).join('');
-  const left = u.lessons.length - u.done;
-  // la case suivante est prête : on y va d'ici, sans repasser par la page de l'ouverture
-  const ni = moved ? u.lessons.findIndex(l => l.state === 'cur') : -1, nx = ni >= 0 ? u.lessons[ni] : null;
-  root.innerHTML = `<div class="lend"><h1>${moved ? 'Le pion avance' : 'Presque'}</h1>
-    <div class="estrip${moved ? ' moved' : ''}">${strip}</div>
-    <p class="sub">${moved ? `${esc(name)} : ${left === 1 ? 'plus qu\'une case avant la dame' : `plus que ${left} cases avant la dame`}` : 'Rejoue sans faute les lignes ratées pour passer à la case suivante.'}</p>
-    <div class="etiles"><div><b class="ok">${L.clean}/${L.lines}</b><span>variantes sans faute</span></div><div><b class="combo">×${L.best}</b><span>meilleur combo</span></div><div><b>${time}</b><span>temps</span></div></div></div>
-    <div class="lend-act">${nx ? `<button class="btn pri block" id="bNext">${nx.name ? `Chapitre suivant : ${esc(nx.name)}` : `Jouer la case ${ni + 1}`}</button><a class="btn block" href="${back}">Voir le cours</a>` : `<a class="btn pri block" href="${back}">Continuer</a>`}</div>`;
-  if (moved) confetti(36);
-  root.querySelector('#bNext')?.addEventListener('click', () => startLesson(u, ni));
-}
 
-/** Le cours en cours (celui que montre #/cours). */
-export const courseNow = () => { const u = allUnits(); return (u.find(x => x.sys.id === getLS(LAST_KEY)) ?? nextUp()?.u ?? currentUnit(u))?.sys ?? null; };

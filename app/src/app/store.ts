@@ -6,7 +6,7 @@ import { devCounts } from '../core/drill';
 import { addDay } from '../core/streak';
 import type { Fault } from '../core/analysis';
 import { emptyState, getAllGames, getAllGFaults, getFlag, getJournal, getState, migrateLegacy, putGFaults, putGames, putJournal, putState, setFlag, type AppState } from '../storage/db';
-import { foldCards, seedFromBranch, seedFromFault, type Card, type Ev } from '../core/journal';
+import { seedFromBranch, seedFromFault, type Card, type Ev } from '../core/journal';
 import { meetings, type Meet } from '../core/played';
 
 export const REP = rep as unknown as Repertoire;
@@ -15,8 +15,6 @@ export const BR = indexBranches(REP);
 export const BOOK = buildBook(REP);
 const rematch = (g: Game): Game => { try { return { ...g, a: analyseGame(BOOK, BR, g.sans, g.color) }; } catch { return g; } };
 
-/** Nombre de variantes « Le milieu de jeu » d'un cours : le plan joué au-delà de l'ouverture. */
-export const planLines = (sysId: string) => REP.blocs.flatMap(b => b.systemes).find(x => x.id === sysId)?.branches.filter(b => b.plan).length ?? 0;
 
 /** Les anciens cycles chronométrés : on ne les joue plus, on garde leur trace. */
 export interface WoodCycle { date: number; time: number; solved: number; n: number; label: string }
@@ -31,8 +29,6 @@ export async function loadStore() {
 
 /* ---------- Journal et cartes (voir core/journal.ts) ---------- */
 let cardMemo: Map<string, Card> | null = null;
-/** Les cartes de révision, recalculées à partir du journal quand il change. */
-export const cards = () => (cardMemo ??= foldCards(store.journal));
 /** Ajoute des lignes au journal (ou remplace celles de même identifiant, reçues du serveur). */
 export async function logEvents(evs: Ev[]) {
   if (!evs.length) return; const byId = new Map(store.journal.map(e => [e.id, e])); for (const e of evs) byId.set(e.id, e);

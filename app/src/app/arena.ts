@@ -55,11 +55,6 @@ export function troubleIn(g: Game): Trouble | null {
   const w = openingWp(g), id = nearBranch(g, BR); if (w == null || w > TROUBLE || !id) return null;
   const sys = BR[id].sys.id; return { g, sys, name: nameOf(g, sys), w };
 }
-/** Celle de la journée qui a le plus mal tourné, tant que tu ne l'as pas rejouée ici. */
-export function troubleOf(day: Game[]): Trouble | null {
-  const done = (t: Trouble) => (store.state.arena ?? []).some(r => r.g === t.g.id || (r.sys === t.sys && r.t > t.g.t * 1000));
-  return day.map(troubleIn).filter((t): t is Trouble => !!t && !done(t)).sort((a, b) => a.w - b.w)[0] ?? null;
-}
 
 /** Le verdict sur la position finale, d'après tes chances de gain (0-100). */
 export function verdictOf(w: number): { label: string; cls: string } {
@@ -90,17 +85,6 @@ function draw<T extends { n: number }>(pool: T[], mode: ArenaMode): T {
 }
 const raw = (e: EngineResult): RawEval => ({ cp: e.cp, mate: e.mate, best: e.best, pv: e.pv.length ? e.pv : [e.best].filter((u): u is string => !!u) });
 
-/**
- * Le coup d'un joueur de mon niveau : tiré de la base Lichess si elle a assez de parties, sinon Maia, sinon le moteur.
- * `sure` : le plus joué plutôt qu'un tirage.
- */
-export async function levelMove(game: Chess, ucis: string[], level: number, sure = false): Promise<{ uci: string; note: string } | null> {
-  const h = await humanMoves(ucis);
-  if (h && h.tot >= MIN_GAMES && h.moves.length) { const pick = draw(sure ? [h.moves[0]] : h.moves.filter(m => m.n >= h.tot * 0.02), sure ? 'p' : 'r'); return { uci: castleFix(game, pick.uci), note: `${Math.round(100 * pick.n / h.tot)} % des joueurs de ton niveau jouent ce coup.` }; }
-  const mm = await maiaMoves(game.fen(), ucis, level), pick = mm ? pickMaia(mm, sure) : null;
-  if (pick) return { uci: pick.uci, note: `${Math.max(1, Math.round(100 * pick.p))} % des joueurs de ton niveau joueraient ce coup.` };
-  try { const u = (await (await mainEngine()).eval(game.fen(), OPP_DEPTH, OPP_TIME, 1)).best; return u ? { uci: u, note: '' } : null; } catch { return null; }
-}
 /** Les coups de l'adversaire qui mènent dans l'ouverture : position → coups du cours. */
 function entryBook(ids: string[], side: Color): Map<string, Set<string>> {
   const out = new Map<string, Set<string>>();

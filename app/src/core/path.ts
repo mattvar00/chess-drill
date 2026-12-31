@@ -78,8 +78,6 @@ export function unitsOf(bloc: Bloc, st: Record<string, BranchState | undefined>,
 }
 /** Toutes les cases réussies, dame pas encore notée : c'est le moment de la noter. */
 export const earnedQueen = (u: Unit, queens: Record<string, number> = {}) => u.done === u.lessons.length && !queens[u.sys.id];
-/** Lignes « Bon coup » tirées de tes parties pas encore jouées : ce qu'il y a de neuf dans une ouverture. */
-export const freshFromGames = (sys: System, st: Record<string, BranchState | undefined>) => sys.branches.filter(b => b.type === 'bon' && !st[b.id]?.runs).length;
 /** Lignes du répertoire qui passent par ces coups (ou dont tout le texte est déjà joué, plus court que la position). */
 export function linesThrough(blocs: Bloc[], sans: string[]) {
   const through: { bloc: Bloc; sys: System; br: System['branches'][number] }[] = [], next: Record<string, number> = {};

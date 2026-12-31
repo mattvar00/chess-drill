@@ -7,6 +7,8 @@ import { Chess, tryMove, uciOf, uciToObj, type Move } from './chess';
 import type { Trap } from './nemesis';
 import { threat } from './calm';
 import { causeRule, gesture, purpose, reasons } from './neuf';
+import { balance } from './puzzle';
+import { haul } from './reason';
 import { whatMove } from './review';
 import type { Color } from './types';
 
@@ -47,14 +49,42 @@ export function does(fen: string, m: Move, me: boolean): string {
   if (!out.length && 'nb'.includes(m.piece) && 'cfbg'.includes(m.from[0]) && m.from[1] === (m.color === 'w' ? '1' : '8')) out.push(`sort ${own(m.piece, me)}`);
   if (!out.length && w.bits.some(t => t.includes('centre'))) out.push('prend de la place au centre');
   if (!out.length) { const r = w.bits.find(t => t.startsWith('occupe')); if (r) out.push(r.replace('occupe', `met ${own('r', me)} sur`)); }
-  return out.slice(0, 2).join(' et ');
+  return out.slice(0, 2).join(' et ').replace(/^fait échec et (attaque à la fois ton roi)/, '$1');
 }
 const said = (san: string, c: string) => (c === 'b' ? '…' : '') + san.replace(/[#]$/, '');
 /** Un coup raconté en une phrase, ou rien. Les miens : à quoi ils servent. */
 export function telling(fen: string, m: Move, me: boolean): string { const d = does(fen, m, me); return d ? `${said(m.san, m.color)} ${d}.` : me ? up(purpose(fen, uciOf(m))) : ''; }
+/** Un coup de la démonstration : ce qu'il fait, et les cases qu'il attaque. */
+export interface Step { san: string; m: Move; me: boolean; text: string; hit: string[] }
+/**
+ * La punition jusqu'au coup où elle se comprend, pas un de moins : un sacrifice sans l'échec qui le rembourse n'explique rien. `key` : ce coup-là, le mat,
+ * la pièce gagnée pour de bon, ou l'attaque double que je ne peux pas prendre. -1 si la suite du moteur ne montre rien de net. `end` : ce qui reste.
+ */
+export function punish(fen: string, san: string, reply: string[]): { steps: Step[]; key: number; end: string } {
+  const a = new Chess(fen), me = a.turn() as Color, he: Color = me === 'w' ? 'b' : 'w', b0 = balance(fen, he); if (!tryMove(a, san)) return { steps: [], key: -1, end: '' };
+  const F = [a.fen()], S: Move[] = [], king = (m?: Move) => m?.piece === 'k' && !m.san.startsWith('O'); for (const u of reply.slice(0, 10)) { const m = tryMove(a, uciToObj(u)); if (!m) break; S.push(m); F.push(a.fen()); }
+  const back = (k: number) => (S[k + 1] ? !!S[k + 1].captured && S[k + 1].to === S[k].to : (new Chess(F[k + 1]).attackers(S[k].to as never, me) as string[]).length > 0), bal = (k: number) => balance(F[Math.min(k, S.length - 1) + 1], he) - b0;
+  const hits = (k: number) => { const c = new Chess(F[k + 1]), o = new Chess(F[k]); return c.board().flat().filter(p => p && p.color === me && 'nbrq'.includes(p.type) && (c.attackers(p.square, he) as string[]).includes(S[k].to) && !(o.attackers(p.square, he) as string[]).includes(S[k].from)).map(p => p!.square as string); };
+  let key = -1; for (let k = 0; k < S.length && key < 0; k += 2) { const d = does(F[k], S[k], false); if (S[k].san.includes('#') || (!back(k) && (/à la fois/.test(d) || (S[k].san.includes('+') && hits(k).length)))) key = k; else if (S[k].captured && !back(k) && Math.min(bal(k), bal(k + 1), bal(k + 3)) >= 1) key = k; }
+  if (!S.length) return { steps: [], key, end: '' };
+  const H = key < 0 ? [] : hits(key), c = new Chess(F[key + 1]), x = S[key + 1], y = S[key + 2], mate = key >= 0 && S[key].san.includes('#'), nm = (sq: string) => own(c.get(sq as never)!.type, true) + ' ' + sq;
+  // on va jusqu'à la prise quand elle suit ; sinon jusqu'à ma parade, si c'est mon roi qui doit s'en charger
+  const taken = !mate && y?.captured && H.includes(y.to), guard = !taken && king(x) ? H.find(q => (new Chess(F[key + 2]).attackers(q as never, me) as string[]).includes(x.to)) : undefined, last = key < 0 ? Math.min(3, S.length - 1) : mate ? key : taken ? key + 2 : guard ? key + 1 : key;
+  const steps = S.slice(0, last + 1).map((m, k): Step => { const mine = k % 2 === 1, p = S[k - 1], d = !mine && k !== key && back(k) ? (m.captured ? `prend ${own(m.captured, true)} ${m.to}${m.san.includes('+') ? ' et fait échec' : ''}` : m.san.includes('+') ? 'fait échec' : '') : does(F[k], m, mine), n = said(m.san, m.color), re = mine && m.captured && m.to === p.to;
+    return { san: m.san, m, me: mine, hit: mine ? [] : [...(m.san.includes('+') ? [new Chess(F[k + 1]).findPiece({ type: 'k', color: me } as never)[0] as string] : []), ...(k === key ? hits(k) : [])], text: re ? (m.piece === 'k' ? 'Ton roi reprend.' : `Tu reprends avec ${own(m.piece, true)}.`) : mine && king(m) ? `Ton roi va en ${m.to}${guard && k === key + 1 ? ` pour garder ${nm(guard)}` : ''}.` : d ? `${up(mine ? 'tu' : 'il')} ${mine ? `joues ${n}` : d}.` : mine ? `Tu joues ${n}.` : `Il joue ${n}.` }; });
+  const lost = haul(fen, F[last + 1], he), B = new Chess(F[last + 1]), sq = B.findPiece({ type: 'k', color: me } as never)[0] as string, queen = B.findPiece({ type: 'q', color: he } as never).length > 0, out = steps.some(x => x.me && king(x.m)) && (me === 'w' ? /[KQ]/ : /[kq]/).test(fen.split(' ')[2]);
+  return { steps, key, end: key < 0 ? '' : [mate ? 'C\'est mat.' : taken || S[key]?.captured ? (lost ? `Tu perds ${lost}.` : '') : '', out && !mate && queen ? `Ton roi n'avait pas roqué : ${'cdef'.includes(sq[0]) ? 'il finit à découvert, au centre' : 'il ne le pourra plus'}.` : ''].filter(Boolean).join(' ') };
+}
 /** Ce qui coince : sa réponse et ce qu'elle fait, puis ce que j'y perds. */
 export function troubles(m: Moment): string[] {
   const c = new Chess(m.fen); tryMove(c, m.san); const f = c.fen(), r = m.reply[0] ? tryMove(c, uciToObj(m.reply[0])) : null, d = r ? does(f, r, false) : '', out: string[] = [];
+  // il prend, et je peux reprendre : son attaque ne compte pas, c'est la suite qui dit pourquoi
+  const z = r && m.reply[1] && m.reply[1].slice(2, 4) === r.to ? punish(m.fen, m.san, m.reply) : null;
+  if (r && z && z.key > 0) { const n = (x: Step) => said(x.san, x.m.color), D = (k: number) => z.steps[k].text.replace(/^Il /, '');
+    out.push(`Il répond ${n(z.steps[0])}${r.captured ? ` : il prend ${own(r.captured, true)} ${r.to}` : ''}.`);
+    // l'idée d'abord : le coup qui fait mal. Le chemin pour y arriver se regarde sur l'échiquier
+    out.push(z.key === 2 ? `Si tu reprends, ${n(z.steps[2])} ${D(2)}` : `${['', '', 'Deux', 'Trois', 'Quatre', 'Cinq'][z.key / 2]} coups plus loin, ${n(z.steps[z.key])} ${D(z.key)}`);
+    if (z.end) out.push(z.end.replace(/ : il [^.]*\./, '.')); return out; }
   if (r) out.push(d ? `Il répond ${said(r.san, r.color)} : il ${d}.` : `Il répond ${said(r.san, r.color)}.`);
   const why = dot(m.why); if (why && !why.startsWith('Il répond') && !(/^Il (attaque|menace)/.test(why) && /attaque|menace/.test(d)) && !(/ prend /.test(why) && /prend/.test(d))) out.push(why);
   // sa menace ne se voit parfois qu'au coup d'après : la fourchette, le mat, la pièce prise
@@ -116,4 +146,3 @@ export function learn(m: Moment, sans: string[], side: Color): Trap | null {
   if (m.kind !== 'miss' || !isReflex(m) || !m.good || m.i < 6 || m.i > 30 || m.good.uci === m.uci) return null; const id = trapId(side, m.fen);
   return { id, side, sans: sans.slice(0, m.i), bad: m.san, badU: m.uci, p: +m.me!.toFixed(2), p0: +m.me!.toFixed(2), loss: +m.loss.toFixed(1), top: +m.wb.toFixed(1), pv: [m.uci, ...m.reply.slice(0, 5)], best: m.good.san, bestU: m.good.uci, good: [m.good.uci], seen: 1, did: 1, s: +(m.me! * m.loss * .5).toFixed(2) };
 }
-export const uciAt = (fen: string, san: string) => { const m = tryMove(new Chess(fen), san); return m ? uciOf(m) : ''; };

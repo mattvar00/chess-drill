@@ -4,21 +4,17 @@
  * - la page d'une ouverture : le film du dernier dérapage, cinq positions à jouer, les autres films, puis ses lignes, une partie, tes parties.
  */
 import { figs } from '../ui/notation';
-import { mainLines, registerFamilies, knownBar, slipPlan } from './trunk';
+import { mainLines, registerFamilies } from './trunk';
 import { filOf } from '../core/trunk';
 import { refBranch } from '../core/drill';
-import { isEarly, meanCurve, usualFen, usualSlip } from '../core/early';
+import { isEarly, usualFen } from '../core/early';
 import type { Fault } from '../core/analysis';
-import type { Moment } from '../core/debrief';
 import { miniFen } from '../ui/board';
-import { playInline, slipMoment } from './film';
 import { loopUrl, pick } from './loop';
 import { keyMoment, myWp } from '../core/stats';
-import { PHASE_LABEL, type Phase } from '../core/phase';
 import type { Bloc, Game, System } from '../core/types';
 import { $, esc, icon, plural } from '../ui/dom';
 import { BR, REP, store } from './store';
-import { lossPhase } from './course';
 import { arenaUrl } from './arena';
 import { bindPath, courseBoard, courseDock, pathBlock, setCurrentCourse, shortName, unitFor } from './path';
 import { gameUrl } from './games';
@@ -61,11 +57,6 @@ export const familyNameOf = (sysId: string | null): string => { const f = sysId 
 export function slipsIn(sysId: string | null): Fault[] {
   const ids = sysId ? new Set(familySystems(sysId).map(x => x.id)) : null, by = sysOf();
   return store.faults.filter(f => isEarly(f) && (ids ? ids.has(by.get(f.game) ?? '') : by.has(f.game))).sort((a, b) => b.id.localeCompare(a.id, undefined, { numeric: true }));
-}
-/** Les films de ces fautes : une seule par partie, la première, celle qui fait sortir de la route. */
-export function slipReel(sysId: string): { g: Game; m: Moment; f: Fault }[] {
-  const games = new Map(store.games.map(g => [g.id, g])), first = new Map<string, Fault>(); for (const f of slipsIn(sysId)) { const x = first.get(f.game); if (!x || f.ply < x.ply) first.set(f.game, f); }
-  return [...first.values()].flatMap(f => { const g = games.get(f.game); return g && myWp(g) ? [{ g, m: slipMoment(g, f), f }] : []; }).sort((a, b) => b.g.t - a.g.t);
 }
 
 /* ---------- la liste ---------- */

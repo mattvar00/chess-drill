@@ -4,7 +4,7 @@
  */
 import { exitShift, leaversOf, resultOf, spreadOf } from '../core/result';
 import type { Game } from '../core/types';
-import { esc, icon, plural } from '../ui/dom';
+import { icon, plural } from '../ui/dom';
 import { learnedSince, proof } from './trunk';
 
 const rapid = (l: Game[]) => l.filter(g => g.tc === 'rapid'), signed = (v: number) => { const r = Math.round(v); return `${r > 0 ? '+' : r < 0 ? '−' : ''}${Math.abs(r)}`; };

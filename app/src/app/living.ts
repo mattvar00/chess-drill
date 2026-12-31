@@ -6,7 +6,7 @@
  */
 import { rich } from '../ui/notation';
 import { tight } from '../ui/coach';
-import { Chess, fenKey, tryMove, uciOf, uciToObj, type Move } from '../core/chess';
+import { Chess, fenKey, tryMove, uciOf, uciToObj } from '../core/chess';
 import { courseAt, filOf, openingLines, type OpeningLine } from '../core/trunk';
 import { chapParts, lineTitle } from '../core/names';
 import type { Color, Game } from '../core/types';

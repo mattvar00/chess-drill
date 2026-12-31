@@ -12,8 +12,6 @@ let current: Session | null = null;
 const KEY = 'cd.session';
 /** La séance survit à un rechargement de la page ou à un aller-retour dans l'historique (elle reste dans l'onglet). */
 export function persistSession() { try { if (current) sessionStorage.setItem(KEY, JSON.stringify({ ...current, done: [...current.done] })); else sessionStorage.removeItem(KEY); } catch { /* stockage indisponible */ } }
-function restore(): Session | null { try { const r = sessionStorage.getItem(KEY); if (!r) return null; const o = JSON.parse(r); return Array.isArray(o.pool) ? { ...o, done: new Set<string>(o.done) } : null; } catch { return null; } }
-export const session = () => current ??= restore();
 /** Démarre une séance et renvoie l'adresse de la première ligne. */
 export function startSession(label: string, pool: string[], back: string, first?: string, extra: { exit?: string; lesson?: LessonRef; ordered?: boolean } = {}): string {
   current = { label, pool, done: new Set(), back, ...extra, clean: 0, combo: 0, best: 0, t0: Date.now() }; persistSession(); return lineUrl(first && pool.includes(first) ? first : pickNext(pool, weightStates()), 'drill');

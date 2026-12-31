@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { chanceAt, inReach, isQuestion, loopSet, onAxis, posKey } from '../src/core/loop';
+import { chanceAt, inReach, isQuestion, loopSet, mixCalm, onAxis, posKey } from '../src/core/loop';
 import type { Fault } from '../src/core/analysis';
+import { Chess, tryMove, uciOf } from '../src/core/chess';
+import CALMES from '../src/data/calmes.json';
 const NOW = Date.parse('2026-12-23');
 const f = (id: string, o: Partial<Fault> = {}, wb = 60): Fault => ({ id, game: 'g' + id, fen: '', side: 'w', ply: 40, theme: 'Tactique ratée', phase: 'milieu de partie', mat: 0, opp: '', date: '2026.12.20', result: 'L', move_no: 21, opening: '',
   best: { san: 'Rg1', uci: 'h1g1', score: '', desc: '', suite: '', reply: null }, played: { san: 'Qe5+', uci: 'd4e5', score: '', wp_before: wb, wp_after: 30, refut: '' }, ...o });
@@ -25,4 +27,11 @@ describe('la séance', () => {
     const L = [...['a', 'b', 'c'].map(id => f(id, {}, 90)), f('l1', calm), f('l2', calm)]; expect(loopSet(L, {}, { elo: 1900, clear }, 5, NOW).map(p => p.k)).toEqual(['toi', 'lui', 'toi', 'lui', 'toi']); expect(loopSet(L, {}, { elo: 1900, clear, mine: true }, 5, NOW).every(p => p.k === 'toi')).toBe(true); });
   it('chaque axe a ses positions', () => { expect(onAxis(f('a', { ply: 10 }), 'ouverture')).toBe(true); expect(onAxis(f('a', {}, 80), 'conclure')).toBe(true); expect(onAxis(f('a', {}, 30), 'defendre')).toBe(true); expect(onAxis(f('a', {}, 30), 'conclure')).toBe(false); expect(onAxis(f('a'), 'punir')).toBe(true); });
   it('une faute d\'ouverture garde sa propre date', () => { expect(posKey({ f: f('a', { ply: 10 }), k: 'toi' })).toBe('ouv:a'); expect(posKey({ f: f('a'), k: 'toi' })).toBe('a'); expect(posKey({ f: f('a'), k: 'lui' })).toBe('calme:a'); });
+});
+describe('les positions tranquilles', () => {
+  const S = ['a', 'b', 'c', 'd', 'e'].map(id => ({ f: f(id), k: 'toi' as const })), C = Array.from({ length: 6 }, (_, i) => f('t' + i));
+  it('deux sur cinq, jamais annoncées, et elles changent de place', () => { const R = [0, 1, 2, 3, 4].map(n => mixCalm(S, C, n)); for (const r of R) { expect(r).toHaveLength(5); expect(r.filter(p => p.k === 'calme')).toHaveLength(2); }
+    expect(new Set(R.map(r => r.map(p => (p.k === 'calme' ? 1 : 0)).join(''))).size).toBe(5); expect(R[0].find(p => p.k === 'calme')!.f.id).not.toBe(R[1].find(p => p.k === 'calme')!.f.id); });
+  it('trop peu d\'erreurs : on ne mélange pas', () => { expect(mixCalm(S.slice(0, 2), C, 0)).toHaveLength(2); });
+  it('chaque position se joue, et les coups acceptés sont légaux', () => { for (const c of CALMES) { const g = new Chess(c.avant); expect(tryMove(g, c.il), c.g).toBeTruthy(); expect(g.fen().split(' ')[0]).toBe(c.fen.split(' ')[0]); const L = new Chess(c.fen).moves({ verbose: true }).map(uciOf); for (const u of c.ok) expect(L).toContain(u); expect(c.ok).toContain(uciOf(tryMove(new Chess(c.fen), c.moi)!)); expect(c.ok.length).toBeGreaterThanOrEqual(6); } });
 });

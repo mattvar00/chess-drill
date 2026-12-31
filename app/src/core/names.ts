@@ -40,17 +40,6 @@ export function tell(m: { san: string; uci: string }): string {
 /** Étiquette d'une ligne tirée de tes parties. */
 export const typeLabel = (t?: 'punir' | 'bon') => t === 'punir' ? 'Punir' : t === 'bon' ? 'Bon coup' : '';
 
-const GENERIC = /^(ligne principale|ligne moderne|variante (moderne|classique|normale|calme|positionnelle|d'échange|du fianchetto|de retrait)|ouverte|fermée|ancienne|traditionnelle|système classique|défense (classique|moderne)|formation classique|ordre accéléré|échange moderne|par transposition|avec g3)$/;
-/** Le nom officiel en titre : sa dernière partie (« Défense McDonnell »), précédée de la précédente quand elle ne dit rien seule (« Slave, variante d'échange »). */
-export function nomTitle(nom: string): string {
-  const p = nom.split(', '), last = p[p.length - 1], t = p.length > 1 && GENERIC.test(last) ? `${p[p.length - 2]}, ${last}` : last;
-  return t.charAt(0).toUpperCase() + t.slice(1);
-}
-/** Titre et sous-titre d'une variante : son nom officiel d'abord, ce que fait l'adversaire en mots dessous. Sans nom officiel, l'idée seule. */
-export function variantTitle(br: { titre: string; nom?: string }): { title: string; sub: string } {
-  const idea = plainName(br.titre).title;
-  return br.nom ? { title: nomTitle(br.nom), sub: idea } : { title: idea, sub: '' };
-}
 
 /** Le nom d'une variante, le même partout : le coup qui la définit (« 6…Bc8 »), puis l'idée en mots (« Il rentre le fou »). */
 export function varLabel(br: { titre: string }): { key: string; idea: string } {

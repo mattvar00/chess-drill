@@ -10,7 +10,7 @@ import { whyBad, whyGood } from '../core/explique';
 import { exitOf } from '../core/result';
 import { pickTraps, plausible, plyLabel, type Trap } from '../core/nemesis';
 import { pique, type Occasion } from '../core/piques';
-import { advice, does, learn, parried, passed, type Moment } from '../core/relecture';
+import { punish, advice, does, learn, parried, passed, type Moment } from '../core/relecture';
 import { lastNote, program, route, trap, type BotRec, type Family, type Target } from '../core/torpille';
 import { briefing, nudge, planAt } from '../core/conseil';
 import { filOf, taught } from '../core/trunk';
@@ -150,7 +150,7 @@ export function mountBot(root: HTMLElement, back: string, head: (t: string, sub:
     if (!inBook) { let [a, b] = await Promise.all([p0, p1]); if (dead || my !== turn) return; let wb = chances(a, new Chess(fen)), wa = chances(b, game);
       // avant de contester un coup, on relit plus profond, avant et après : un calcul rapide se trompe de quelques points
       if (wb != null && wa != null && wb - wa >= SLIP && wb - wa < 25) { const [a2, b2] = await Promise.all([evalOf(fen, 17, 900), evalOf(game.fen(), 17, 900)]); if (dead || my !== turn) return; if (a2 && b2) { a = a2; b = b2; wb = chances(a, new Chess(fen)); wa = chances(b, game); p1 = Promise.resolve(b2); } }
-      if (a && b && wb != null && wa != null && wb - wa >= SLIP) { const m = explain(i, fen, sent, prev, a, b, wb, wa); if (wb - wa >= STOP) return stop(m, wb, wa, seen, here); if (!tries) moments.push(m); } }
+      if (a && b && wb != null && wa != null && wb - wa >= SLIP) { const m = explain(i, fen, sent, prev, a, b, wb, wa); if (wb - wa >= STOP) { m.reply = await further(m); if (dead || my !== turn) return; return stop(m, wb, wa, seen, here); } if (!tries) moments.push(m); } }
     else if (book === i || book === i - 1) book = i + 1;
     ucis.push(u); evs.push(p1); const again = tries > 0; if (again) board.cheer(sent.to);
     if (aided.has(i)) { board.cheer(sent.to); if (!teased) { teased = true; hello = said('aide'); } if (game.isGameOver() || n() >= limit) return finish(); void his(500, true); return; }
@@ -162,6 +162,10 @@ export function mountBot(root: HTMLElement, back: string, head: (t: string, sub:
       const wb = chances(await p0, new Chess(fen)), h = (await finds.get(i))?.h ?? null; if (wb != null) why.set(i, stakes(fen, u, wb, h)); const t = (await soon(why.get(i) ?? Promise.resolve(null), 2000)); if (dead || my !== turn) return;
       const T = t?.menace ? parried({ fen, menace: t.menace, good: { uci: u, san: sent.san, text: '' } } as Moment).join(' ') : ''; if (T && !(inBook && taught(side, fen)?.idea)) { say('happy', `${num(i, sent.san)} : trouvé`, esc(T)); read = 3600; } }
     if (game.isGameOver() || n() >= limit) return finish(); void his(hard ? read || 1200 : again ? 700 : 200);
+  }
+  /** Une vraie erreur mérite un calcul plus long : c'est sa punition que je vais lire. Et si la suite est coupée trop court pour dire pourquoi, on la prolonge. */
+  async function further(m: Moment): Promise<string[]> {
+    const at = new Chess(m.fen); tryMove(at, m.san); const deep = await evalOf(at.fen(), 20, 1400); const w = chances(deep, at); if (deep && w != null && m.wb - w >= STOP) { m.wa = w; m.loss = m.wb - w; } let L = deep ? pvOf(deep) : m.reply; for (let k = 0; k < 2 && punish(m.fen, m.san, L).key < 0 && L.length < 9; k++) { const c = new Chess(m.fen); tryMove(c, m.san); if (!L.every(u => tryMove(c, uciToObj(u))) || c.isGameOver()) break; const e = await evalOf(c.fen(), 16, 700); if (!e) break; L = [...L, ...pvOf(e)]; } return L;
   }
   /** Pourquoi un coup était nécessaire : ce qu'il menaçait (on lui laisse un coup de plus), et le coup tentant qui perdait, avec sa punition. */
   async function stakes(fen: string, u: string, w: number, h: Human | null): Promise<Pick<Moment, 'menace' | 'lure'>> {
@@ -180,13 +184,17 @@ export function mountBot(root: HTMLElement, back: string, head: (t: string, sub:
     if (!tries) { redo++; moments.push(m); } tries++; const G = m.good, cls = m.loss >= 20 ? 'blunder' : m.loss >= 10 ? 'mistake' : 'inacc', sign = cls === 'blunder' ? '??' : cls === 'mistake' ? '?' : '?!';
     board.mark({ sq: last!.to, text: sign, cls, label: cls === 'blunder' ? 'Gaffe' : cls === 'mistake' ? 'Erreur' : 'Imprécision' }); SFX.bad();
     if (G && m.loss > cost) { cost = m.loss; const at = `${Math.floor(m.i / 2) + 1}${m.i % 2 ? '' : '.'}`; note = G.text.replace(/^…/, '').startsWith(G.san) ? `${at}${G.text}` : `${at}${m.i % 2 ? '…' : ''}${G.san}${G.text ? `. ${G.text}` : ''}`; }
-    say('oops', `${num(m.i, m.san)} : de ${Math.round(wb)} à ${Math.round(wa)} %`, `${explained(side, m).ko.map(esc).join(' ')}${jab ? `<i class="jab">${jab}</i>` : ''}`); const refut = game.fen();
+    // la pique passe après l'explication : elle ne vient que s'il reste de la place
+    const ko = explained(side, m).ko.map(esc).join(' '); say('oops', `<span>${num(m.i, m.san)} : ${cls === 'blunder' ? 'gaffe' : cls === 'mistake' ? 'erreur' : 'imprécision'}</span>`, `${ko}${jab && ko.length < 100 ? `<i class="jab">${jab}</i>` : ''}`); const refut = game.fen();
     const again = (show: boolean) => { game = new Chess(); for (const u of ucis) tryMove(game, uciToObj(u)); last = m.prev; paint(); busy = false; buttons('');
       if (show && G) { board.demo(G.uci.slice(0, 2), G.uci.slice(2, 4)); say('talk', num(m.i, G.san), esc(explained(side, m).ok[0] || 'Le plus sûr ici.')); }
       else { say('talk', 'Trouve mieux', `Pas ${esc(m.san)}. ${tries > 1 ? 'Échecs, prises, menaces.' : 'Que veut-il faire ?'}`); buttons('<button class="btn" id="bSol">Voir le coup</button>', { bSol: () => again(true) }); } };
-    const see = async () => { const my = turn, c = new Chess(refut), after = await evalOf(refut); buttons(''); for (const u of (after ? pvOf(after) : []).slice(0, 4)) { await wait(650); const x = dead || my !== turn ? null : tryMove(c, uciToObj(u)); if (!x) break; board.set(c, side, x, true); } await wait(500); if (!dead && my === turn) two(false); };
-    const two = (line: boolean) => { buttons(`${line ? '<button class="btn" id="bSee">Montre-moi</button>' : ''}<button class="btn pri" id="bBack">Reprendre mon coup</button>`, { bSee: () => void see(), bBack: () => again(tries >= 3) }); if (line) acts.className = 'actions tduo'; };
-    two(true);
+    // la même suite que l'explication, un coup à la fois et à mon rythme, jusqu'à celui qui dit pourquoi
+    const P = punish(m.fen, m.san, m.reply), see = (k = 0, c = new Chess(refut)) => { const x = P.steps[k], y = x && tryMove(c, x.san); if (!y) return two(true); const end = k === P.steps.length - 1;
+      board.set(c, side, y, true); if (x.hit.length) setTimeout(() => { if (!dead) board.hint(x.hit); }, 260); say(k === P.key ? 'oops' : 'talk', num(m.i + 1 + k, x.san), esc(`${x.text}${end && P.end ? ` ${P.end}` : ''}`));
+      if (end) { two(true); acts.querySelector('#bSee')!.textContent = 'Revoir'; } else { buttons('<button class="btn" id="bBack">Reprendre</button><button class="btn pri" id="bNext">Coup suivant</button>', { bNext: () => see(k + 1, c), bBack: () => again(tries >= 3) }); acts.className = 'actions tduo'; } };
+    const two = (line: boolean) => { buttons(`${line ? '<button class="btn" id="bSee">Montre-moi</button>' : ''}<button class="btn pri" id="bBack">Reprendre mon coup</button>`, { bSee: () => see(), bBack: () => again(tries >= 3) }); if (line) acts.className = 'actions tduo'; };
+    two(P.steps.length > 0);
   }
   let leave = () => { /* aucune relecture ouverte */ };
   /** La partie est finie : on la relit comme une leçon. */

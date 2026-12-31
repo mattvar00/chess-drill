@@ -13,9 +13,3 @@ export function keyMoment(g: Game): { ply: number; san: string; before: number; 
   return best ? { ply: best.ply, san: g.sans[best.ply], before: Math.round(w[best.ply]), after: Math.round(w[best.ply + 1]) } : null;
 }
 
-/** Nombre de parties et de victoires pour chacun des `days` derniers jours (le dernier est aujourd'hui). */
-export function byDay(list: Game[], days = 28, now = Date.now()): { n: number; w: number }[] {
-  const out = Array.from({ length: days }, () => ({ n: 0, w: 0 })), start = new Date(now); start.setHours(0, 0, 0, 0);
-  for (const g of list) { const d = new Date(g.t * 1000); d.setHours(0, 0, 0, 0); const k = days - 1 - Math.round((start.getTime() - d.getTime()) / 864e5); if (k >= 0 && k < days) { out[k].n++; if (g.res === 'W') out[k].w++; } }
-  return out;
-}

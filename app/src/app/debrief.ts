@@ -148,15 +148,3 @@ export function viewDebrief(root: HTMLElement, j = 0, at: string | null = null, 
   return () => { gone = true; clearTimeout(settle); clearTimeout(later); films.forEach(run => run(false)); window.removeEventListener(DEBRIEF, paint); };
 }
 
-/** Des moments choisis, chacun en film, à faire défiler : les dérapages d'une ouverture se regardent comme une journée. */
-export function viewReel(root: HTMLElement, items: { g: Game; m: Moment }[], at: string | null, backOf: (id: string) => string, onCount: (i: number, n: number) => void): () => void {
-  if (!items.length) { root.innerHTML = '<section class="empty"><p>Rien à montrer ici pour l\'instant.</p></section>'; return () => { /* rien à nettoyer */ }; }
-  root.innerHTML = `${CURVE_INK}<div class="feed dbf" id="feed">${items.map(() => '<section class="fcard"></section>').join('')}</div>`;
-  const F = root.querySelector<HTMLElement>('#feed')!, runs: (((on: boolean) => void) | null | undefined)[] = []; let settle: ReturnType<typeof setTimeout> | undefined, later: ReturnType<typeof setTimeout> | undefined;
-  const k = () => Math.max(0, Math.min(items.length - 1, Math.round(F.scrollTop / Math.max(1, F.clientHeight)))), put = (i: number) => { if (runs[i] === undefined) runs[i] = filmCard(F.children[i] as HTMLElement, items[i].g, gameKick(items[i].g), backOf(items[i].g.id), items[i].m); };
-  const near = () => { clearTimeout(later); later = setTimeout(() => { const c = k(), all = innerWidth >= 900, i = items.map((_, i) => i).sort((a, b) => Math.abs(a - c) - Math.abs(b - c)).find(i => runs[i] === undefined && (all || Math.abs(i - c) <= 1)); if (i != null && F.isConnected) { put(i); near(); } }, 120); };
-  const play = () => { put(k()); here(backOf(items[k()].g.id)); runs.forEach((run, i) => run?.(i === k())); near(); }, count = () => onCount(k() + 1, items.length);
-  const i0 = items.findIndex(x => x.g.id === at); if (i0 > 0) F.children[i0].scrollIntoView({ block: 'start' });
-  F.addEventListener('scroll', () => { count(); put(k()); clearTimeout(settle); settle = setTimeout(play, 160); }, { passive: true }); count(); play();
-  return () => { clearTimeout(settle); clearTimeout(later); runs.forEach(run => run?.(false)); };
-}

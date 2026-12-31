@@ -15,8 +15,8 @@ import { isClear } from './reason';
 import { posDue, posPriority } from './schedule';
 import type { VsKey } from './versus';
 
-/** « À toi » : trouver mieux que ton coup. « À lui » : trouver son coup, juste après ta gaffe. */
-export type Kind = 'toi' | 'lui';
+/** « À toi » : trouver mieux que ton coup. « À lui » : trouver son coup, juste après ta gaffe. « Calme » : il n'y a rien à trouver, et on ne le dit pas. */
+export type Kind = 'toi' | 'lui' | 'calme';
 export interface Pos { f: Fault; k: Kind }
 /** Les niveaux où Maia est interrogé, du tien à bien plus fort. */
 export const LEVELS = [1900, 2100, 2300, 2500, 2700];
@@ -73,4 +73,14 @@ export function loopSet(faults: Fault[], st: PosStates, o: Ask, n = SET, now = D
     out.push(p); games.add(p.f.game);
   }
   return out;
+}
+
+/**
+ * Les cinq du moment : deux positions tranquilles mêlées à trois autres. Dans une partie, rien ne prévient qu'il faut s'arrêter ; ici non plus.
+ * Mesuré le 31 décembre 2026 : l'erreur qui coûte une partie est jouée en 9 secondes, deux fois sur trois sur un coup calme.
+ * `n` avance d'une séance à l'autre : les tranquilles tournent, et leur place change.
+ */
+export function mixCalm(set: Pos[], calm: Fault[], n: number): Pos[] {
+  if (set.length < 3 || calm.length < 2) return set; const at = [[0, 3], [1, 3], [2, 4], [1, 4], [0, 2]][n % 5], out = set.slice(0, SET - 2);
+  at.forEach((i, k) => out.splice(i, 0, { f: calm[(n * 2 + k) % calm.length], k: 'calme' })); return out;
 }

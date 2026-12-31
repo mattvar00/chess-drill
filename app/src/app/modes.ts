@@ -20,7 +20,7 @@ export function modes(): Card[] {
   const b = botToday(), e = errorsToday(MODES), l = lessonsToday(), f = endToday();
   return [
     { m: 'nemesis', name: 'Némésis', what: 'Un bot qui joue sur tes points faibles.', now: b, href: '#/nemesis', go: 'Affronter' },
-    { m: 'erreurs', name: 'Erreurs', what: 'Retrouve le coup que tu as raté.', now: e?.now ?? 'Rien à rejouer pour l’instant', href: e?.href ?? '#/jouer', go: 'Rejouer' },
+    { m: 'erreurs', name: 'Erreurs', what: 'Tes pièges, mêlés à des coups tranquilles.', now: e?.now ?? 'Rien à rejouer pour l’instant', href: e?.href ?? '#/jouer', go: 'Rejouer' },
     { m: 'lecons', name: 'Leçons', what: 'Comprends ce que tu refais souvent.', now: l ? plural(l, 'nouvelle', 'nouvelles') : 'Tout est lu', href: '#/lecons', go: 'Lire' },
     { m: 'finales', name: 'Finales', what: 'Apprends à gagner, et à tenir.', now: f, href: '#/finales', go: 'Apprendre' },
   ];

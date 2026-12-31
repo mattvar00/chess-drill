@@ -13,7 +13,6 @@ import { replay } from '../core/analysis';
 import { momentOf, type Moment } from '../core/debrief';
 import { myWp } from '../core/stats';
 import { plyTimes } from '../core/clock';
-import type { Fault } from '../core/analysis';
 import type { Color, Game } from '../core/types';
 import { fits } from '../core/early';
 import { reasonOf } from '../core/reason';
@@ -51,8 +50,6 @@ function hurried(g: Game, m: Moment): string {
   return m.secs != null && m.secs <= 10.5 && left >= 3 ? `. Il te restait ${left} min` : '';
 }
 
-/** Une faute d'ouverture racontée comme le moment de sa partie : le film s'arrête là, même si la partie a basculé ailleurs. */
-export const slipMoment = (g: Game, f: Fault): Moment => ({ ply: f.ply, mine: true, before: Math.round(f.played.wp_before), after: Math.round(f.played.wp_after), secs: plyTimes(g.clocks, g.tcs, g.sans.length)[f.ply] });
 function scenario(g: Game, m0?: Moment): Film | null {
   const w = myWp(g); if (!w) return null;
   const { fens, moves } = replay(g.sans), m = m0 ?? momentIn(g), all = Math.min(moves.length, w.length - 1), n = m ? Math.min(all, Math.max(m0 ? 30 : 0, Math.ceil(m.ply * 1.35) + 4)) : all, stop = m ? m.ply : all, S = m ? sceneOf(g, m, fens[m.ply]) : null;

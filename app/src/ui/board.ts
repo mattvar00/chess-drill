@@ -237,8 +237,6 @@ function arrowShapes(orient: Color, arrows: { from: string; to: string; cls: str
     const ex = x2 - (dx / L) * 34, ey = y2 - (dy / L) * 34, nx = -dy / L, ny = dx / L;   // la tige s'arrête sous la pointe
     return `<g class="arr arr-${a.cls}"><line x1="${x1}" y1="${y1}" x2="${ex}" y2="${ey}"/><polygon points="${x2},${y2} ${ex + nx * 26},${ey + ny * 26} ${ex - nx * 26},${ey - ny * 26}"/></g>`; }).join('');
 }
-/** Les mêmes flèches, à poser sur un petit échiquier. */
-export const arrowsSvg = (orient: Color, arrows: { from: string; to: string; cls: string }[]) => `<svg class="arrows" viewBox="0 0 800 800" aria-hidden="true">${arrowShapes(orient, arrows)}</svg>`;
 
 /** Petit échiquier à partir d'une position écrite (FEN). `only` : ne montrer que ces pièces, par exemple « p » pour la structure de pions. */
 export function miniFen(fen: string, orient: Color, only?: string): string {

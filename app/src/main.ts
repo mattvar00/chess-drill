@@ -1,6 +1,6 @@
 /** Point d'entrée : coquille de l'app et navigation par adresse (#/…), pour que le bouton retour du téléphone fonctionne. */
 import '@fontsource-variable/onest';
-import { famTitle, familySystems, slipReel, viewOpeningHome, viewOpeningList, viewOpeningPage } from './app/openings';
+import { famTitle, familySystems, viewOpeningHome, viewOpeningList, viewOpeningPage } from './app/openings';
 import { getLastOpening, mountTrunkSession, viewLine, viewOpening } from './app/trunk';
 import { mountConvert } from './app/convert';
 import { mountArena } from './app/arena';
@@ -19,13 +19,12 @@ import { VS_AXES } from './core/versus';
 import { endSession } from './app/session';
 import { sync } from './app/api';
 import { DEBRIEF, refreshGames } from './app/quick';
-import { viewDebrief, viewReel } from './app/debrief';
+import { viewDebrief } from './app/debrief';
 import { applyLook, restoreLook } from './app/theme';
 import { mountReview, reviewTitle, viewFace, viewGames } from './app/games';
 import { LESSONS, endgameStart, lessonDrill, mountDrill, turnDrill, viewCourse, viewEndgame, viewEndgames } from './app/endgame';
 import { isCalm } from './core/calm';
 import { mountFreeExplorer, mountTool, setTool } from './app/explorer';
-import { courseNow, viewLessonEnd } from './app/path';
 import { mountLesson, viewLessons } from './app/lecons';
 import { MODES, viewModes } from './app/modes';
 import { redirect, settle, startNav } from './app/nav';
@@ -111,10 +110,6 @@ function routeTo() {
     const a = q.get('a'), scope: Scope = { axis: VS_AXES.find(x => x[0] === a)?.[0], sys: q.get('o') ?? undefined, ids: q.get('f')?.split(',') }, backTo = backOf(q, '#/'); endSession(); shell('Erreurs', '', backTo, null, '', 'session');
     cleanup = mountLoop(view, scope, backTo, (t, sub, count) => { $('#title').textContent = t; $('#subtitle').textContent = sub; $('#hright').innerHTML = count ? `<span class="dbn">${count}</span>` : ''; });
   } else if (['wood', 'calme', 'atoi'].includes(p[0])) { redirect(p[0] === 'wood' ? PROG : '#/jouer');   // les anciennes adresses
-  } else if (p[0] === 'accrocs' && q.get('o')) {
-    const o = q.get('o')!, fam = familySystems(o); if (!fam.length) { redirect(TRAIN); return; }
-    endSession(); shell(famTitle(fam[0].titre), '', `#/o/${o}`, TRAIN);
-    cleanup = viewReel(view, slipReel(o), q.get('g'), id => `#/accrocs?o=${o}&g=${encodeURIComponent(id)}`, (i, n) => { $('#hright').innerHTML = `<span class="dbn">${i} sur ${n}</span>`; });
   } else {
     if (p[0] !== 'plans') endSession();   // les plans se consultent entre deux variantes sans quitter le cours
     const bloc = p[0] === 'rep' ? REP.blocs.find(b => b.id === p[1]) : undefined, sys = bloc?.systemes.find(s => s.id === p[2]);
@@ -122,7 +117,7 @@ function routeTo() {
     // une seule page par ouverture : #/o/<cours> (les anciennes adresses y mènent)
     const vOf = (v: string | null) => (v === 'parties' || v === 'lignes' ? `?v=${v}` : '');
     if (bloc && sys) { redirect(`#/o/${sys.id}${vOf(q.get('v'))}`); return; }
-    else if (p[0] === 'cours') { const o = q.get('o') ?? courseNow()?.id; redirect(o ? `#/o/${o}${vOf(q.get('v'))}` : '#/rep'); return; }
+    else if (p[0] === 'cours') { const o = q.get('o'); redirect(o ? `#/o/${o}${vOf(q.get('v'))}` : '#/rep'); return; }
     else if ((p[0] === 'rep' && (p[1] === 'sorties' || p[1] === 'choisir')) || p[0] === 'entrainer') { redirect(MODES); return; }
     else if (p[0] === 'o' && p[1]) { const so = REP.blocs.flatMap(b => b.systemes).find(x => x.id === p[1]), v = q.get('v');
       if (prevSeg === '' || prevSeg === 'rep') oFrom = prevSeg === 'rep' ? '#/rep' : `#/${prevSeg}`;
@@ -153,9 +148,6 @@ function routeTo() {
       if (p[2]) { shell('Rejoue ce moment', `contre ${g.opp}`, back, FIN, '', 'session'); let off = () => { /* pas encore monté */ }, gone = false; cleanup = () => { gone = true; off(); };
         turnDrill(g, +p[2]).then(d => { if (gone) return; if (!d) { redirect(back); return; } off = mountDrill(view, d); }); }
       else { shell('Ta finale', `contre ${g.opp}`, '#/finales', FIN); cleanup = viewEndgame(view, g); } }
-    else if (p[0] === 'lecon') { shell('Bilan', '', null, null); viewLessonEnd(view); }
-    else if (p[0] === 'explorer') { const back = backOf(q, TRAIN); shell('Explorer une position', q.get('fen') ? 'Le moteur montre le meilleur coup' : '', back, TRAIN, '', 'board');
-      cleanup = mountFreeExplorer(view, back, false, q.get('fen') ?? undefined, q.get('o') === 'b' ? 'b' : 'w'); }
     else if (p[0] === 'progres' || p[0] === 'parties') { const v = q.get('v'), tab = p[0] === 'parties' || v === 'parties' ? 'parties' : 'bilan';
       if (tab === 'parties') shell('Toutes les parties', '', '#/', '#/'); else shell('Progrès', '', null, PROG); viewGames(view, tab); }
     else if (p[0] === 'profil') redirect(PROG);
