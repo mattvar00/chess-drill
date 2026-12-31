@@ -12,6 +12,8 @@ import { $, esc, icon } from '../ui/dom';
 import { move, rich } from '../ui/notation';
 import { calm, swapIn } from '../ui/motion';
 import { explorerSlot } from './explorer';
+import { playFrom, replayMoment, type Replayed } from './rejoue';
+import { evalBar, setChances } from '../ui/evalbar';
 
 /** Les explications écrites à la main pour les pièges connus : ce qui coince, le conseil, la règle. */
 const NOTES = notes as unknown as Record<string, { k: string; o: string; /** Mon coup. */ m: string; /** Le bon coup dont parle le conseil : si le cours en préfère un autre, c'est sa raison qui compte. */ b: string; r: string }>;
@@ -21,28 +23,30 @@ export function explained(side: Color, m: Moment): { ko: string[]; ok: string[];
   return { ko: own ? [N.k] : troubles(m), ok: same && N.o ? [N.o] : advice(m), rule: own && (same || !m.good || !N.r.includes(m.good.san)) ? N.r : rule(m) };
 }
 /** `W` : mes chances après chaque demi-coup ; `aim` : ce que le Némésis espérait de moi après son coup. */
-export interface Replay { side: Color; sans: string[]; W: number[]; moments: Moment[]; ideas: Map<number, string>; aim: Map<number, { san: string; p: number }>; face: Foe; jab: string; next: string; onNext: () => void; head: (sub: string) => void }
-type View = { k: 'une' } | { k: 'ko' | 'ok'; m: Moment };
+export interface Replay { side: Color; sans: string[]; W: number[]; moments: Moment[]; ideas: Map<number, string>; aim: Map<number, { san: string; p: number }>; face: Foe; jab: string; next: string; onNext: () => void; head: (sub: string) => void; level: number; known: (fen: string, uci: string) => boolean }
+type View = { k: 'une' } | { k: 'ko' | 'ok' | 'jeu' | 'lu'; m: Moment };
 const signOf = (loss: number): [string, string, string] => (loss >= 20 ? ['??', 'blunder', 'Gaffe'] : loss >= 10 ? ['?', 'mistake', 'Erreur'] : ['?!', 'inacc', 'Imprécision']);
 
 export function mountRelecture(host: HTMLElement, R: Replay): () => void {
-  const S: View[] = [{ k: 'une' }, ...R.moments.flatMap((m): View[] => (m.kind === 'found' ? [{ k: 'ok', m }] : [{ k: 'ko', m }, ...(m.good && m.good.uci !== m.uci ? [{ k: 'ok' as const, m }] : [])]))], St = story(R.moments, R.W[R.W.length - 1]);
-  host.innerHTML = `<div class="trainer lec rel"><div class="tboard"><div id="rBoard"></div><div class="rl-s"><button type="button" id="rB" aria-label="Coup précédent">${icon('chev')}</button><div class="mstrip" id="rS" role="group" aria-label="Les coups"></div><button type="button" id="rF" aria-label="Coup suivant">${icon('chev')}</button></div></div>
+  const S: View[] = [{ k: 'une' }, ...R.moments.flatMap((m): View[] => (m.kind === 'found' ? [{ k: 'ok', m }, ...(m.lure ? [{ k: 'lu' as const, m }] : [])] : [{ k: 'ko', m }, ...(m.good && m.good.uci !== m.uci ? [{ k: 'ok' as const, m }, ...(m.kind === 'miss' ? [{ k: 'jeu' as const, m }] : [])] : [])]))], St = story(R.moments, R.W[R.W.length - 1]);
+  host.innerHTML = `<div class="trainer lec rel"><div class="tboard">${evalBar(R.side)}<div id="rBoard"></div><div class="rl-s"><button type="button" id="rB" aria-label="Coup précédent">${icon('chev')}</button><div class="mstrip" id="rS" role="group" aria-label="Les coups"></div><button type="button" id="rF" aria-label="Coup suivant">${icon('chev')}</button></div></div>
     <div class="tside"><div class="lmain" id="rM"><div class="lx" id="rX" aria-live="polite"></div><nav class="lnav"><button type="button" class="btn" id="lp" aria-label="Étape précédente">${icon('back')}</button><div class="lpg" id="rP" role="img"></div><button type="button" class="btn pri" id="rN"></button></nav></div><div id="rE" hidden></div></div></div>`;
   const strip = $('#rS', host), X = $('#rX', host), next = $<HTMLButtonElement>('#rN', host), prev = $<HTMLButtonElement>('#lp', host), nav = $('.lnav', host);
-  let n = 0, line = R.sans, cut = 0, target = R.sans.length, ply = target, last: Move | null = null, timer = 0, arrow: { from: string; to: string; cls: string } | null = null, sign: { at: number; s: [string, string, string] } | null = null, html = '', dead = false;
+  let n = 0, line = R.sans, cut = 0, target = R.sans.length, ply = target, last: Move | null = null, timer = 0, arrow: { from: string; to: string; cls: string } | null = null, sign: { at: number; s: [string, string, string] } | null = null, html = '', dead = false, play: Replayed | null = null, after: number | null = null, threatens: { from: string; to: string; cls: string } | null = null;
   const firsts = new Map(R.moments.filter(m => m.kind !== 'found').map(m => [m.i + 1, m]));
-  const board = new Board($('#rBoard', host), { movable: () => XS.active()?.movable() ?? null, onMove: m => XS.active()?.onMove(m) });
+  const board = new Board($('#rBoard', host), { movable: () => (XS.active() ? XS.active()!.movable() : play?.movable() ?? null), onMove: m => (XS.active() ? XS.active()!.onMove(m) : play?.onMove(m)) });
   const XS = explorerSlot(board, () => $('#rM', host), () => $('#rE', host), () => { stop(); $('.rl-s', host).hidden = true; return { fen: new Chess().fen(), orient: R.side, lines: [{ label: 'La partie', sans: line }], start: ply }; }, () => { $('.rl-s', host).hidden = false; show(ply); });
-  const stop = () => { clearTimeout(timer); timer = 0; };
+  const stop = () => { clearTimeout(timer); timer = 0; play?.stop(); play = null; };
   /** Ce que dit un coup qu'on parcourt : ce qu'il fait, ce qu'il espérait de moi, ou ce que j'avais d'abord joué. */
   function told(k: number): string {
-    if (!k) return '<p class="lo">Le début de la partie.</p>'; const c = new Chess(); for (const s of line.slice(0, k - 1)) tryMove(c, s); const fen = c.fen(), m = tryMove(c, line[k - 1]); if (!m) return ''; const me = m.color === R.side, inGame = line === R.sans || k <= cut, a = inGame ? R.aim.get(k) : undefined, f = inGame ? firsts.get(k) : undefined, t = (inGame && me ? R.ideas.get(k) : '') || telling(fen, m, me);
-    return `<h2>${rich(at(k - 1, m.san))}${inGame && R.W[k] != null ? `<em>${Math.round(R.W[k])} %</em>` : ''}</h2>${t ? `<p>${rich(t)}</p>` : ''}${a ? `<p class="rl-a">Mon idée : que tu joues ${rich(at(k, a.san))}, comme ${Math.max(1, Math.round(a.p * 10))} fois sur 10.</p>` : ''}${f ? `<p class="lo">Tu avais d'abord joué ${rich(at(k - 1, f.san))}.</p>` : ''}`;
+    const here = `<button type="button" class="btn rl-j" data-from="${k}">Jouer d'ici</button>`; if (!k) return `<p class="lo">Le début de la partie.</p>${here}`; const c = new Chess(); for (const s of line.slice(0, k - 1)) tryMove(c, s); const fen = c.fen(), m = tryMove(c, line[k - 1]); if (!m) return ''; const me = m.color === R.side, inGame = line === R.sans || k <= cut, a = inGame ? R.aim.get(k) : undefined, f = inGame ? firsts.get(k) : undefined, t = (inGame && me ? R.ideas.get(k) : '') || telling(fen, m, me);
+    return `<h2>${rich(at(k - 1, m.san))}</h2>${t ? `<p>${rich(t)}</p>` : ''}${a ? `<p class="rl-a">Mon idée : que tu joues ${rich(at(k, a.san))}, comme ${Math.max(1, Math.round(a.p * 10))} fois sur 10.</p>` : ''}${f ? `<p class="lo">Tu avais d'abord joué ${rich(at(k - 1, f.san))}.</p>` : ''}${c.isGameOver() ? '' : here}`;
   }
   function show(k: number, slide = false): void {
     const c = new Chess(); last = null; for (const s of line.slice(0, k)) last = tryMove(c, s); ply = k; board.set(c, R.side, last, slide, !slide);
-    const s = sign && k === sign.at && last ? { sq: last.to, text: sign.s[0], cls: sign.s[1], label: sign.s[2] } : null; board.overlay({ badge: s, arrows: arrow && k === target ? [arrow] : [] });
+    const s = sign && k === sign.at && last ? { sq: last.to, text: sign.s[0], cls: sign.s[1], label: sign.s[2] } : null; board.overlay({ badge: s, arrows: arrow && k === target ? [arrow] : threatens && k === cut ? [threatens] : [] });
+    // la barre : mes chances ici ; dans une suite montrée, celles que donne le coup dont on parle
+    setChances(host, line === R.sans || k <= cut ? R.W[k] ?? null : after, R.side);
     strip.querySelectorAll<HTMLElement>('.mc').forEach((b, i) => { b.classList.toggle('cur', i + 1 === k); if (i + 1 === k) strip.scrollTo({ left: b.offsetLeft - strip.clientWidth / 2 + b.offsetWidth / 2, behavior: slide && !calm() ? 'smooth' : 'auto' }); }); if (!k) strip.scrollTo({ left: 0 });
     $<HTMLButtonElement>('#rB', host).disabled = !k; $<HTMLButtonElement>('#rF', host).disabled = k >= line.length;
   }
@@ -50,17 +54,29 @@ export function mountRelecture(host: HTMLElement, R: Replay): () => void {
   function walk(k: number): void { stop(); if (k < 0 || k > line.length) return; const back = k === target || (k > cut && S[n].k !== 'une'); show(k, Math.abs(k - ply) === 1); X.className = `lx k-${back ? S[n].k : 'coup'}`; X.innerHTML = back ? html : told(k); X.scrollTop = 0; if (back) label(); else { nav.classList.remove('two'); next.textContent = S[n].k === 'une' ? 'Revenir au bilan' : 'Revenir à l\'idée'; next.onclick = () => go(n); prev.innerHTML = icon('back'); prev.disabled = !n; prev.onclick = () => go(n - 1); } }
   function label(): void { const s = S[n], one = s.k === 'une'; nav.classList.toggle('two', one && S.length > 1); prev.hidden = false;
     if (one && S.length > 1) { prev.disabled = false; prev.className = 'btn'; prev.textContent = R.next; prev.onclick = R.onNext; next.textContent = 'Revoir'; next.onclick = () => go(1); return; }
-    prev.className = 'btn'; prev.innerHTML = icon('back'); prev.disabled = !n; prev.onclick = () => go(n - 1); const end = n === S.length - 1; next.textContent = end ? R.next : s.k === 'ko' && S[n + 1]?.k === 'ok' ? 'Le bon coup' : 'Suivant'; next.onclick = () => (end ? R.onNext() : go(n + 1)); }
+    prev.className = 'btn'; prev.innerHTML = icon('back'); prev.disabled = !n; prev.onclick = () => go(n - 1); const end = n === S.length - 1; next.textContent = end ? R.next : s.k === 'ko' && S[n + 1]?.k === 'ok' ? 'Le bon coup' : S[n + 1]?.k === 'jeu' ? 'À toi' : S[n + 1]?.k === 'lu' ? 'Le coup tentant' : 'Suivant'; next.onclick = () => (end ? R.onNext() : go(n + 1)); }
   function go(k: number): void {
-    stop(); n = k; const s = S[n]; arrow = null; sign = null;
+    stop(); n = k; const s = S[n]; arrow = null; sign = null; after = null; threatens = null; next.classList.add('pri'); $('.rl-s', host).hidden = false; $('#rBoard', host).classList.remove('mine');
     if (s.k === 'une') { line = R.sans; cut = line.length; target = line.length; R.head('');
       html = `<div class="rl-h">${nemesis(R.face)}<div><h1>${rich(St.h)}</h1><p>${esc(R.jab)}</p></div></div>${R.moments.length ? `<div class="lids">${R.moments.map(m => `<button type="button" data-go="${S.findIndex(v => v.k !== 'une' && v.m === m)}"><span class="lnv ${m.kind === 'found' ? 'ok' : 'ko'}">${icon(m.kind === 'found' ? 'check' : 'close')}</span><b>${rich(at(m.i, m.san))}${m.kind !== 'found' && m.good && m.good.uci !== m.uci ? ` <small>au lieu de ${rich(m.good.san)}</small>` : ''}${isReflex(m) ? '<small class="rfx">Un réflexe</small>' : m.kind === 'found' ? '<small class="rfx">Difficile, et trouvé</small>' : ''}</b>${m.kind === 'found' ? '' : `<em>−${Math.round(m.loss)} %</em>`}</button>`).join('')}</div>` : ''}<p class="lo">${esc(St.sub)}</p>`; paint(); show(target); return; }
-    const m = s.m, Z = explained(R.side, m); cut = m.i; const hist = R.sans.slice(0, m.i);
-    if (s.k === 'ko') { const tail = sanLine(m.fen, [m.uci, ...m.reply], 4), h = habit(m); line = [...hist, ...tail]; target = line.length; sign = { at: cut + 1, s: signOf(m.loss) }; const r = m.reply[0]; arrow = r && tail.length < 3 ? { from: r.slice(0, 2), to: r.slice(2, 4), cls: 'ko' } : null;
+    const m = s.m, bare = s.k === 'jeu'; $('.rl-s', host).hidden = bare; $('#rBoard', host).classList.toggle('mine', bare);
+    if (s.k === 'jeu') { R.head('Rejoue la position'); html = ''; paint(); XS.available(false, 'L\'explorateur s\'ouvre après.'); next.classList.remove('pri'); next.textContent = 'Passer';
+      play = replayMoment(board, m, { side: R.side, sans: R.sans, level: R.level, known: R.known, gauge: w => setChances(host, w), say: h => { X.className = 'lx k-jeu'; X.innerHTML = h; swapIn(X); }, done: (held, of) => { X.innerHTML = `<div class="rj-e"><b>${held}</b><span>réponse${held > 1 ? 's' : ''} tenue${held > 1 ? 's' : ''} sur ${of},<br>du premier coup</span></div><p>${held === of ? 'Tu connais la position, pas seulement le coup.' : isReflex(m) ? 'Refais-la, ou continue : elle reviendra.' : 'Refais-la tant que c\'est frais.'}</p><button type="button" class="btn" data-re>Recommencer</button>`; next.classList.add('pri'); label(); } }); return; }
+    const Z = explained(R.side, m); cut = m.i; const hist = R.sans.slice(0, m.i);
+    if (s.k === 'ko') { const tail = sanLine(m.fen, [m.uci, ...m.reply], 4), h = habit(m); line = [...hist, ...tail]; target = line.length; after = m.wa; sign = { at: cut + 1, s: signOf(m.loss) }; const r = m.reply[0]; arrow = r && tail.length < 3 ? { from: r.slice(0, 2), to: r.slice(2, 4), cls: 'ko' } : null;
       html = `<h2>${rich(at(m.i, m.san))}<em class="bad">${Math.round(m.wb)} → ${Math.round(m.wa)} %</em></h2><div class="lt ko">${Z.ko.map(t => `<p>${rich(t)}</p>`).join('')}</div>${h ? `<div class="rl-r">${nemesis('grin')}<p>${esc(h)}</p></div>` : ''}`; R.head('Ce qui coince'); }
-    else { const tail = m.kind === 'found' ? R.sans.slice(m.i, m.i + 3) : sanLine(m.fen, [m.good!.uci, ...m.line.slice(1)], 3), g = m.good!; line = [...hist, ...tail]; target = line.length; const L = Z.ok, q = Z.rule;
+    else if (s.k === 'lu') { const u = m.lure!, tail = sanLine(m.fen, [u.uci, ...u.reply], 4), L = troubles({ ...m, kind: 'miss', san: u.san, uci: u.uci, reply: u.reply, why: '', wa: u.wa, loss: m.wb - u.wa }), p = Math.max(1, Math.min(9, Math.round(u.p * 10))); line = [...hist, ...tail]; target = line.length; after = u.wa; sign = { at: cut + 1, s: signOf(m.wb - u.wa) };
+      html = `<h2>${rich(at(m.i, u.san))}<em class="bad">${Math.round(m.wb)} → ${Math.round(u.wa)} %</em></h2><div class="lt ko">${L.map(t => `<p>${rich(t)}</p>`).join('')}</div><p class="lo">${p > 1 ? `${p} joueurs de ton niveau sur 10 le jouent ici.` : 'Un joueur de ton niveau sur 10 le joue ici.'}</p>`; R.head('Le coup tentant'); }
+    else { after = m.wb; const tail = m.kind === 'found' ? R.sans.slice(m.i, m.i + 3) : sanLine(m.fen, [m.good!.uci, ...m.line.slice(1)], 3), g = m.good!; line = [...hist, ...tail]; target = line.length; const L = Z.ok, q = Z.rule; if (m.menace && m.kind === 'found') threatens = { from: m.menace.slice(0, 2), to: m.menace.slice(2, 4), cls: 'ko' };
       html = `<h2>${rich(at(m.i, g.san))}${m.kind === 'found' ? '' : `<em class="ok">${Math.round(m.wb)} %</em>`}</h2><div class="lt ok">${L.map(t => `<p>${rich(t)}</p>`).join('')}${m.kind === 'found' && m.find != null ? `<p>${m.find < .07 ? 'Presque personne ne le trouve à ton niveau.' : `${Math.max(1, Math.round(m.find * 10))} joueur${Math.round(m.find * 10) > 1 ? 's' : ''} de ton niveau sur 10 le trouve${Math.round(m.find * 10) > 1 ? 'nt' : ''}.`}</p>` : ''}</div>${q ? `<div class="lr"><h3>À retenir</h3><p>${rich(q)}</p></div>` : ''}`; R.head(m.kind === 'found' ? 'Bien joué' : 'Le conseil'); }
     paint(); roll(cut, target);
+  }
+  /** Jouer d'ici : je reprends la partie à ce coup, contre lui, et je reviens quand je veux. */
+  function resume(k: number): void {
+    stop(); board.overlay({ badge: null, arrows: [] }); $('.rl-s', host).hidden = true; $('#rBoard', host).classList.add('mine'); XS.available(false, 'L\'explorateur s\'ouvre après.'); R.head('Tu joues d\'ici'); nav.classList.remove('two');
+    const out = () => { stop(); $('.rl-s', host).hidden = false; $('#rBoard', host).classList.remove('mine'); R.head(''); XS.available(true); next.classList.add('pri'); walk(k); };
+    next.classList.remove('pri'); next.textContent = 'Arrêter'; next.onclick = out; prev.className = 'btn'; prev.innerHTML = icon('back'); prev.disabled = false; prev.onclick = out;
+    play = playFrom(board, { side: R.side, sans: line, level: R.level, known: R.known, gauge: w => setChances(host, w), say: h => { X.className = 'lx k-jeu'; X.innerHTML = h; swapIn(X); }, done: () => { next.textContent = 'Revenir'; next.classList.add('pri'); } }, k);
   }
   function paint(): void {
     strip.innerHTML = line.map((s, i) => { const f = line === R.sans ? firsts.get(i + 1) : undefined, z = sign?.at === i + 1 ? sign.s : f ? signOf(f.loss) : null; return `<button type="button" class="mc${i < cut ? '' : ' key'}" data-k="${i + 1}">${i % 2 ? (i === cut ? `<span class="n">${(i + 1) / 2}…</span>` : '') : `<span class="n">${i / 2 + 1}.</span>`}${move(s)}${z ? `<i class="sg-${z[1]}">${z[0]}</i>` : ''}</button>`; }).join('');
@@ -71,8 +87,8 @@ export function mountRelecture(host: HTMLElement, R: Replay): () => void {
   function roll(from: number, to: number): void { if (calm() || from >= to) { show(to); return; } let k = from; const step = () => { if (dead) return; k++; show(k, true); if (k < to) timer = window.setTimeout(step, 950); }; show(k); timer = window.setTimeout(step, 700); }
   $('#rB', host).onclick = () => walk(ply - 1); $('#rF', host).onclick = () => walk(ply + 1);
   strip.onclick = e => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-k]'); if (b) walk(+b.dataset.k!); };
-  X.onclick = e => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-go]'); if (b) go(+b.dataset.go!); };
-  const keys = (e: KeyboardEvent) => { if (XS.active()) return; if (e.key === 'ArrowLeft') walk(ply - 1); if (e.key === 'ArrowRight') walk(ply + 1); }; window.addEventListener('keydown', keys);
+  X.onclick = e => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-go],[data-re],[data-from]'); if (b?.dataset.from) resume(+b.dataset.from); else if (b) go(b.dataset.go ? +b.dataset.go : n); };
+  const keys = (e: KeyboardEvent) => { if (XS.active() || play) return; if (e.key === 'ArrowLeft') walk(ply - 1); if (e.key === 'ArrowRight') walk(ply + 1); }; window.addEventListener('keydown', keys);
   go(0);
   return () => { dead = true; stop(); XS.destroy(); window.removeEventListener('keydown', keys); board.destroy(); host.remove(); };
 }

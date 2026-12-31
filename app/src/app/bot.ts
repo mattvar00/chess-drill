@@ -10,7 +10,7 @@ import { whyBad, whyGood } from '../core/explique';
 import { exitOf } from '../core/result';
 import { pickTraps, plausible, plyLabel, type Trap } from '../core/nemesis';
 import { pique, type Occasion } from '../core/piques';
-import { does, learn, type Moment } from '../core/relecture';
+import { does, learn, parried, passed, type Moment } from '../core/relecture';
 import { lastNote, program, route, trap, type BotRec, type Family, type Target } from '../core/torpille';
 import { taught } from '../core/trunk';
 import { winPct } from '../core/winpct';
@@ -28,7 +28,7 @@ import { BOOK, BR, REP, markActive, save, store } from './store';
 
 const ROUND = 3, KEEP = 120, DEPTH = 13, TIME = 420;
 /** Une perte (points de chances) qui arrête la partie ; une plus petite, notée pour l'analyse ; la part de joueurs sous laquelle un coup est dit difficile. */
-const STOP = 8, SLIP = 4, HARD = .45;
+const STOP = 8, SLIP = 4, HARD = .45, /** Une menace : ce que je perdrais à passer mon tour. */ THREAT = 14;
 /** Après la fin de la ligne, il insiste encore quelques coups. Bornes de la partie, en demi-coups. */
 const BEYOND = 8, SHORTEST = 24, LONGEST = 46;
 const wait = (ms: number) => new Promise<void>(r => setTimeout(r, ms));
@@ -79,7 +79,8 @@ export function mountBot(root: HTMLElement, back: string, head: (t: string, sub:
   let it = set[0], side = it.fam.side, game = new Chess(), last: Move | null = null, ucis: string[] = [], evs: Promise<EngineResult | null>[] = [], finds = new Map<number, Promise<{ find: number; h: Human } | null>>(), road = new Map<string, string>();
   let busy = true, redo = 0, tries = 0, turn = 0, limit = SHORTEST, book = 0, note = '', cost = 0, hello = '', moments: Moment[] = [];
   /** Ce qu'il devine de mes coups, demandé avant que je joue ; mon premier coup à chaque endroit ; où est son piège, et si j'y suis tombé. */
-  let guess = new Map<number, Promise<Human | null>>(), aim = new Map<number, { san: string; p: number }>(), first = new Map<number, string>(), nest = new Map<string, Trap>(), trapAt = new Map<number, Trap>(), met = new Map<string, boolean>();
+  let guess = new Map<number, Promise<Human | null>>(), aim = new Map<number, { san: string; p: number }>(), first = new Map<number, string>(), nest = new Map<string, Trap>(), trapAt = new Map<number, Trap>(), met = new Map<string, boolean>(), why = new Map<number, Promise<Pick<Moment, 'menace' | 'lure'>>>();
+  const soon = <X>(p: Promise<X>, ms: number) => Promise.race([p, wait(ms).then(() => null)]);
   const base = (store.state.bot ?? []).length, times = new Map<Occasion, number>(), said = (o: Occasion, f = {}) => { const k = times.get(o) ?? 0; times.set(o, k + 1); return esc(pique(o, f, base + k)); }, factsOf = (t: Trap) => ({ coup: plyLabel(t.sans.length, t.bad), fois: t.did, sur: t.seen });
   const mePlays = (fen: string, prior: string[], ms: number) => moiMoves(delta, fen, prior, level, ms).then(h => h ?? maiaMoves(fen, prior, level, ms));
   const board = new Board($('#board', root), { movable: () => (busy ? null : side), onMove: m => { void mine(m); } });
@@ -97,7 +98,7 @@ export function mountBot(root: HTMLElement, back: string, head: (t: string, sub:
     it = set[k]; side = it.fam.side; const path = pathOf(it), len = path.length;
     // s'il me laisse sortir de son chemin, un autre de ses pièges peut encore se présenter
     const mine = traps(families()).filter(x => x.trap.side === side).map(x => x.trap); road = new Map([...[...mine].reverse().flatMap(t => [...route(t.sans, side)]), ...route(path, side)]);
-    nest = new Map(mine.map(t => { const c = new Chess(); for (const x of t.sans) tryMove(c, x); return [fenKey(c.fen()), t]; })); guess = new Map(); aim = new Map(); first = new Map(); trapAt = new Map(); met = new Map(); limit = Math.min(LONGEST, Math.max(SHORTEST, len + BEYOND)); limit += limit % 2;
+    nest = new Map(mine.map(t => { const c = new Chess(); for (const x of t.sans) tryMove(c, x); return [fenKey(c.fen()), t]; })); guess = new Map(); aim = new Map(); first = new Map(); trapAt = new Map(); met = new Map(); why = new Map(); limit = Math.min(LONGEST, Math.max(SHORTEST, len + BEYOND)); limit += limit % 2;
     game = new Chess(); last = null; ucis = []; redo = tries = book = cost = 0; note = ''; moments = []; finds = new Map(); turn++; leave(); T.hidden = false; evs = [evalOf(game.fen())]; buttons(''); paint(); title();
     const L = lastNote(store.state.bot ?? [], it.fam.key); hello = it.trap ? said('debut') : L ? `La dernière fois : ${esc(L)}` : said('theorie'); say('idle', esc(it.fam.name), hello);
     if (side === 'w') busy = false; else void his(900);
@@ -135,9 +136,19 @@ export function mountBot(root: HTMLElement, back: string, head: (t: string, sub:
     ucis.push(u); evs.push(p1); const again = tries > 0; if (again) board.cheer(sent.to);
     if (here) { met.set(here.id, false); board.cheer(sent.to); say('happy', `${num(i, sent.san)} : piège évité`, said('evite', factsOf(here))); if (game.isGameOver() || n() >= limit) return finish(); void his(2600); return; }
     // un coup difficile et trouvé se fête, avec sa raison ; on n'attend pas si le calcul n'est pas fini
-    const f = again ? null : (await Promise.race([finds.get(i) ?? Promise.resolve(null), wait(700).then(() => null)]))?.find ?? null; if (dead || my !== turn) return; const hard = f != null && f < HARD;
-    if (hard) { board.cheer(sent.to); say('happy', `${num(i, sent.san)} : trouvé`, `${people(f, 'tient ici', 'tiennent ici', 'ne tient ici')}.${inBook ? ` ${esc(taught(side, fen)?.idea ?? '')}` : ''}`); }
-    if (game.isGameOver() || n() >= limit) return finish(); void his(hard ? 2200 : again ? 700 : 200);
+    const f = again ? null : (await Promise.race([finds.get(i) ?? Promise.resolve(null), wait(700).then(() => null)]))?.find ?? null; if (dead || my !== turn) return; const hard = f != null && f < HARD; let read = 0;
+    if (hard) { board.cheer(sent.to); say('happy', `${num(i, sent.san)} : trouvé`, `${people(f, 'tient ici', 'tiennent ici', 'ne tient ici')}.${inBook ? ` ${esc(taught(side, fen)?.idea ?? '')}` : ''}`);
+      // pourquoi il était nécessaire : cherché maintenant, dit dès que c'est trouvé, gardé pour la relecture
+      const wb = chances(await p0, new Chess(fen)), h = (await finds.get(i))?.h ?? null; if (wb != null) why.set(i, stakes(fen, u, wb, h)); const t = (await soon(why.get(i) ?? Promise.resolve(null), 2000)); if (dead || my !== turn) return;
+      const T = t?.menace ? parried({ fen, menace: t.menace, good: { uci: u, san: sent.san, text: '' } } as Moment).join(' ') : ''; if (T && !(inBook && taught(side, fen)?.idea)) { say('happy', `${num(i, sent.san)} : trouvé`, esc(T)); read = 3600; } }
+    if (game.isGameOver() || n() >= limit) return finish(); void his(hard ? read || 1200 : again ? 700 : 200);
+  }
+  /** Pourquoi un coup était nécessaire : ce qu'il menaçait (on lui laisse un coup de plus), et le coup tentant qui perdait, avec sa punition. */
+  async function stakes(fen: string, u: string, w: number, h: Human | null): Promise<Pick<Moment, 'menace' | 'lure'>> {
+    const f = passed(fen), out: Pick<Moment, 'menace' | 'lure'> = { menace: null, lure: null };
+    if (f) { const e = await evalOf(f, 13, 450), v = chances(e, new Chess(f)); if (e?.best && v != null && w - v >= THREAT) out.menace = e.best; }
+    for (const x of [...(h ?? [])].sort((a, b) => b.p - a.p).filter(x => x.uci !== u && x.p >= .12).slice(0, 2)) { const g = new Chess(fen), m = tryMove(g, uciToObj(x.uci)); if (!m) continue; const e = await evalOf(g.fen(), 13, 450), wa = chances(e, g); if (e && wa != null && w - wa >= STOP) { out.lure = { uci: x.uci, san: m.san, p: x.p, wa, reply: pvOf(e) }; break; } }
+    return out;
   }
   function explain(i: number, fen: string, sent: Move, prev: Move | null, a: EngineResult, b: EngineResult, wb: number, wa: number): Moment {
     const f = buildFault({ id: 'bot', sans: [...game.history()], opp: 'Le bot', t: 0, res: 'L' }, i, fen, sent, raw(a), raw(b), wb, wa, prev), L = pvOf(b), c = new Chess(fen); tryMove(c, sent.san); const r = L[0] ? tryMove(c, uciToObj(L[0])) : null;
@@ -160,20 +171,21 @@ export function mountBot(root: HTMLElement, back: string, head: (t: string, sub:
   let leave = () => { /* aucune relecture ouverte */ };
   /** La partie est finie : on la relit comme une leçon. */
   async function finish(): Promise<void> {
-    busy = true; const my = turn; title(); buttons(''); say('talk', 'Fin de la partie', "Je relis la partie."); const soon = <X>(p: Promise<X>, ms: number) => Promise.race([p, wait(ms).then(() => null)]), E = await Promise.all(evs), F = new Map(await Promise.all([...finds].map(async ([i, p]) => [i, await soon(p, 1500)] as const))), H = new Map(await Promise.all([...guess].map(async ([i, p]) => [i, await soon(p, 800)] as const))); if (dead || my !== turn) return;
+    busy = true; const my = turn; title(); buttons(''); say('talk', 'Fin de la partie', "Je relis la partie."); const E = await Promise.all(evs), F = new Map(await Promise.all([...finds].map(async ([i, p]) => [i, await soon(p, 1500)] as const))), H = new Map(await Promise.all([...guess].map(async ([i, p]) => [i, await soon(p, 800)] as const))); if (dead || my !== turn) return;
     const c = new Chess(), W: number[] = [], S = game.history(), ideas = new Map<number, string>(), share = (h: Human | null | undefined, u: string) => (h?.length ? h.find(x => x.uci === u)?.p ?? 0 : null); let v = 50;
     for (let i = 0; i <= S.length; i++) { v = chances(E[i] ?? null, c) ?? v; W.push(v); if (i === S.length) break; const fen = c.fen(), prev = c.history({ verbose: true }).pop() ?? null, f = F.get(i)?.find, t = c.turn() === side ? taught(side, fen) : null, m = tryMove(c, S[i])!; if (t && t.uci === uciOf(m)) ideas.set(i + 1, t.idea);
       const had = moments.find(x => x.i === i); if (had) { had.find = f ?? null; had.me = share(H.get(i), had.uci); had.level = share(F.get(i)?.h, had.uci); }
       else if (f != null && f < HARD) moments.push({ i, kind: 'found', fen, prev, san: S[i], uci: uciOf(m), good: { uci: uciOf(m), san: S[i], text: t?.idea ?? '' }, wb: v, wa: v, loss: 0, find: f, why: '', reply: [], line: [], me: null, level: null }); }
     // le bon coup de mon cours n'est pas toujours celui du moteur : la suite montrée est la sienne
     await Promise.all(moments.map(async m => { if (m.good && m.line[0] !== m.good.uci) { const g = new Chess(m.fen); if (tryMove(g, uciToObj(m.good.uci))) { const e = await evalOf(g.fen()); m.line = [m.good.uci, ...(e ? pvOf(e) : [])]; } } })); if (dead || my !== turn) return;
-    const w = Math.round(W[W.length - 1]), hard = moments.filter(m => m.find != null && m.find < HARD).length, found = moments.filter(m => m.kind === 'found').length, told = [...H].filter(([i, h]) => first.has(i) && h?.length), hits = told.filter(([i, h]) => h![0].uci === first.get(i)).length, theo = Math.ceil(book / 2), G = moments.filter(m => m.kind === 'found' && (m.good!.text || does(m.fen, tryMove(new Chess(m.fen), m.san)!, true))).sort((a, b) => a.find! - b.find!).slice(0, 2), show = [...moments.filter(m => m.kind !== 'found'), ...G].sort((a, b) => (b.loss || 6 * (1 - b.find!)) - (a.loss || 6 * (1 - a.find!))).slice(0, 4).sort((a, b) => a.i - b.i);
+    for (const m of moments.filter(m => m.kind === 'found' || (m.good && !m.good.text))) Object.assign(m, await soon(why.get(m.i) ?? stakes(m.fen, m.good!.uci, m.wb, F.get(m.i)?.h ?? null), 2500) ?? {}); if (dead || my !== turn) return;
+    const w = Math.round(W[W.length - 1]), hard = moments.filter(m => m.find != null && m.find < HARD).length, found = moments.filter(m => m.kind === 'found').length, told = [...H].filter(([i, h]) => first.has(i) && h?.length), hits = told.filter(([i, h]) => h![0].uci === first.get(i)).length, theo = Math.ceil(book / 2), G = moments.filter(m => m.kind === 'found' && (m.good!.text || m.menace || m.lure || does(m.fen, tryMove(new Chess(m.fen), m.san)!, true))).sort((a, b) => a.find! - b.find!).slice(0, 2), show = [...moments.filter(m => m.kind !== 'found'), ...G].sort((a, b) => (b.loss || 6 * (1 - b.find!)) - (a.loss || 6 * (1 - a.find!))).slice(0, 4).sort((a, b) => a.i - b.i);
     // un réflexe qui coûte entre dans ses pièges : il m'y ramènera
     const news = moments.map(m => learn(m, S, side)).filter((t): t is Trap => !!t && !met.has(t.id)); for (const t of news) met.set(t.id, true);
     const rec: BotRec = { t: Date.now(), key: it.fam.key, line: idOf(it), w, redo, ...(note ? { note } : {}), ...(met.size ? { met: [...met] } : {}), ...(news.length ? { learnt: news } : {}), guess: [hits, told.length] };
     const fell = [...met.values()].some(x => x) ? true : met.size ? false : undefined; out.push({ it, w, redo, note, hard, found, book: theo, fell, guess: rec.guess! }); store.state.bot = [rec, ...(store.state.bot ?? [])].slice(0, KEEP); save(); markActive(); k++;
     const ok = w >= 45; if (ok) SFX.done(); const host = document.createElement('div'); host.className = 'rl-host'; T.after(host); T.hidden = true;
-    const un = mountRelecture(host, { side, sans: S, W: [...W.slice(0, -1), w], moments: show, ideas, aim, face: ok && !fell ? 'grr' : fell ? 'grin' : 'smirk', jab: pique(ok && !fell ? 'gagne' : 'perdu', {}, base + k), next: k < set.length ? 'Partie suivante' : 'Le résultat', onNext: () => (k < set.length ? begin() : recap()), head: sub => head(it.fam.name, sub || `Partie ${k} sur ${set.length}, relue`) }); leave = () => { un(); leave = () => { /* fermée */ }; };
+    const un = mountRelecture(host, { side, sans: S, W: [...W.slice(0, -1), w], moments: show, ideas, aim, level, known: taughtHere, face: ok && !fell ? 'grr' : fell ? 'grin' : 'smirk', jab: pique(ok && !fell ? 'gagne' : 'perdu', {}, base + k), next: k < set.length ? 'Partie suivante' : 'Le résultat', onNext: () => (k < set.length ? begin() : recap()), head: sub => head(it.fam.name, sub || `Partie ${k} sur ${set.length}, relue`) }); leave = () => { un(); leave = () => { /* fermée */ }; };
   }
   function recap(): void {
     const good = (d: Done) => d.w >= 45 && !d.fell, ok = out.filter(good).length, H = out.reduce((a, d) => a + d.guess[0], 0), N = out.reduce((a, d) => a + d.guess[1], 0); leave(); head('Le résultat', ''); board.destroy();

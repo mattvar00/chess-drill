@@ -14,6 +14,8 @@ import type { Color } from './types';
 export interface Moment {
   i: number; kind: 'miss' | 'slip' | 'found'; fen: string; prev: Move | null; san: string; uci: string; good: { uci: string; san: string; text: string } | null;
   wb: number; wa: number; loss: number; find: number | null; why: string; reply: string[]; line: string[]; me: number | null; level: number | null;
+  /** Ce qu'il menaçait si je n'avais rien fait ; le coup tentant qui perdait, et sa punition. */
+  menace?: string | null; lure?: { uci: string; san: string; p: number; wa: number; reply: string[] } | null;
 }
 const REFLEX = .35, RARE = .1, dot = (t: string) => (t && !/[.!?]$/.test(t) ? t + '.' : t);
 const tenth = (p: number) => Math.max(1, Math.min(9, Math.round(p * 10)));
@@ -61,11 +63,22 @@ export function troubles(m: Moment): string[] {
   if (r && !d && !out[1]) out.push(m.wb >= 55 && m.wa < 55 ? 'Rien ne tombe, mais ton avantage disparaît.' : 'Rien ne tombe tout de suite, mais ses pièces prennent de l\'avance.');
   return out;
 }
+/** La même position, à lui de jouer : ce qu'il ferait si je passais. Vide en échec. */
+export function passed(fen: string): string { const c = new Chess(fen); if (c.isCheck()) return ''; const p = fen.split(' '); p[1] = p[1] === 'w' ? 'b' : 'w'; p[3] = '-'; try { return new Chess(p.join(' ')).fen(); } catch { return ''; } }
+/** « Il menaçait …Nxf2, qui attaque à la fois ta dame et ta tour. », puis comment mon coup y répond. Vide sans menace. */
+export function parried(m: Moment): string[] {
+  const f = m.menace ? passed(m.fen) : '', t = f ? tryMove(new Chess(f), uciToObj(m.menace!)) : null, c = new Chess(m.fen), x = m.good && tryMove(c, uciToObj(m.good.uci)); if (!t || !x) return []; const d = does(f, t, false), a = new Chess(m.fen), S = said(x.san, x.color), on = (g: Chess) => g.attackers(t.to as never, x.color) as string[];
+  const how = x.to === t.from ? `${S} prend ${own(t.piece, false)} avant` : x.from === t.to ? `${S} met ${own(x.piece, true)} à l'abri` : on(c).includes(x.to) && !on(a).includes(x.from) ? `${S} garde ${t.to}` : on(c).length > on(a).length ? `${S} fait garder ${t.to}` : !tryMove(new Chess(c.fen()), uciToObj(m.menace!)) ? `${S} l'en empêche` : '';
+  return [`Il menaçait ${said(t.san, t.color)}${d ? ` : il ${d}` : ''}.`, ...(how ? [how + '.'] : [])];
+}
 /** Le conseil : la raison du bon coup. */
 export function advice(m: Moment): string[] {
   if (!m.good) return []; const x = tryMove(new Chess(m.fen), uciToObj(m.good.uci)); if (!x) return []; const t = m.good.text, d = does(m.fen, x, true), S = said(x.san, x.color);
-  const out = [/^(Tu gagnes|C'est mat|Mat en|Ton pion va)/.test(t) ? (d ? `${S} ${d}. ${dot(t)}` : `${S} : ${t.charAt(0).toLowerCase()}${dot(t.slice(1))}`) : t ? dot(up(t)) : d ? `${S} ${d}.` : `${S} tient la position.`];
-  return out;
+  const out = [/^(Tu gagnes|C'est mat|Mat en|Ton pion va)/.test(t) ? (d ? `${S} ${d}. ${dot(t)}` : `${S} : ${t.charAt(0).toLowerCase()}${dot(t.slice(1))}`) : t ? dot(up(t)) : d ? `${S} ${d}.` : ''], p = m.kind === 'found' || !out[0] ? parried(m) : [];
+  // un coup trouvé se comprend par ce qu'il évite : la menace d'abord ; sa parade remplace une raison vague
+  if (p.length && t && m.menace && t.includes(sanLine(passed(m.fen), [m.menace], 1)[0]?.replace(/[+#]$/, '') || '\0')) return out;
+  if (p.length) return out[0] && (p.length < 2 || /prend|attaque|échec|mat|cloue|gagne/.test(out[0]) || t) ? [p[0], out[0]] : p;
+  return out[0] ? out : m.kind === 'found' ? [] : [`${S} tient la position.`];
 }
 /** La règle à retenir : une question à se poser avant de jouer. Vide si le coup n'en donne pas une vraie. */
 export function rule(m: Moment): string {
@@ -80,6 +93,14 @@ export function rule(m: Moment): string {
   if (good.san.startsWith('O-O')) return 'Quand le centre s\'ouvre, roque d\'abord.';
   const [k, why] = [...reasons(m.fen, m.san, m.reply)][0] ?? []; if (k && !k.startsWith('prise')) return causeRule(k, M, why!);
   return R ? `Avant ${M}, regarde s'il peut répondre ${R}.` : '';
+}
+/**
+ * Ses réponses au bon coup, trois au plus et toutes différentes : ce que jouent les gens de mon niveau (au moins une fois sur douze), dans l'ordre,
+ * et toujours la meilleure du moteur, pour que je ne m'entraîne pas que contre des fautes.
+ */
+export function replies(human: { uci: string; p: number }[] | null, good: string[], best: string | null): string[] {
+  const H = [...(human ?? [])].filter(h => h.p >= .08).sort((a, b) => b.p - a.p).map(h => h.uci), top = best ?? good[0], out = [...new Set([...H.slice(0, 3), ...(H.length ? [] : good.slice(0, 2))])]; if (top && !out.includes(top)) { if (out.length === 3) out[2] = top; else out.push(top); }
+  return out.length < 2 ? [...new Set([...out, ...good])].slice(0, 2) : out;
 }
 /** La partie en une phrase : ce qui revient, sinon le coup qui a coûté, sinon ce que j'ai trouvé. */
 export function story(L: Moment[], w: number): { h: string; sub: string } {
