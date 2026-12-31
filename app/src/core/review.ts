@@ -136,7 +136,7 @@ export function reviewGame(g: Pick<Game, 'sans' | 'color' | 'clocks' | 'tcs' | '
     }
     R.push({ i, m, me, wb, wa, loss, k, t: times[i], only });
   }
-  const acc = (col: Color) => { const L = R.filter(r => r.me === col && r.k !== 'book' && r.k !== 'forced'); return L.length ? accOf(L.reduce((s, r) => s + r.loss, 0) / L.length) : null; };
+  const acc = (col: Color) => { /* tous les coups, comme l'analyse de la nuit (core/analysis.ts) : une partie n'a qu'une précision, partout */ const L = R.filter(r => r.me === col); return L.length ? accOf(L.reduce((s, r) => s + r.loss, 0) / L.length) : null; };
   const pieces = (f: string) => f.split(' ')[0].replace(/[^nbrqNBRQ]/g, '').length;
   const phase = (i: number) => (i < 20 ? 'o' : pieces(F[i]) <= 6 ? 'e' : 'm');
   const byPhase = (mine: boolean) => Object.fromEntries((['o', 'm', 'e'] as const).map(p => { const L = R.filter(r => (r.me === g.color) === mine && phase(r.i) === p && r.k !== 'book');
