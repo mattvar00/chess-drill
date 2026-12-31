@@ -22,6 +22,7 @@ export function haul(from: string, to: string, side: Color): string {
   if (got.r === 1 && paid.b + paid.n === 1 && n(got) - got.p === 1 && n(paid) - paid.p === 1 && got.p >= paid.p) return got.p > paid.p ? `la qualité et ${list({ p: got.p - paid.p })}` : 'la qualité';
   const g = list(got), d = list(paid); return !g ? '' : d ? `${g} contre ${d}` : g;
 }
+const lastTo = (fen: string, san: string) => { const m = tryMove(new Chess(fen), san); return m?.captured ? m.to : null; };
 interface End { mate: boolean; queen: boolean; gain: number; what: string; line: string[] }
 /** Ce que `side` obtient en suivant une suite : un mat, une dame, du matériel qui n'est pas repris au coup d'après. Dix demi-coups au plus. */
 function harvest(fen: string, side: Color, line: string[]): End | null {
@@ -30,7 +31,10 @@ function harvest(fen: string, side: Color, line: string[]): End | null {
     if (c.isCheckmate()) return me ? { mate: true, queen: false, gain: bal[bal.length - 1], what: '', line: ok } : null; }
   let best: End | null = null;
   // un gain compte s'il tient encore après la réponse et le coup suivant ; on garde le premier, sauf si un bien plus gros suit de près
-  for (let k = 0; k < Math.min(ok.length, 8); k++) { if (!mine[k]) continue; const had: End | null = best, e: number = k + 1 < ok.length && bal[k + 1] < bal[k] ? k + 1 : k, kept = Math.min(bal[k], bal[e], ...(k + 3 < bal.length ? [bal[k + 3]] : []));
+  for (let k = 0; k < Math.min(ok.length, 8); k++) { if (!mine[k]) continue; 
+    // la suite s'arrête sur cette prise, et il peut reprendre : on n'en sait rien
+    if (k === ok.length - 1) { const z = new Chess(at[k]), sq = lastTo(k ? at[k - 1] : fen, ok[k]); if (sq && (z.attackers(sq as never, side === 'w' ? 'b' : 'w') as string[]).length) continue; }
+    const had: End | null = best, e: number = k + 1 < ok.length && bal[k + 1] < bal[k] ? k + 1 : k, kept = Math.min(bal[k], bal[e], ...(k + 3 < bal.length ? [bal[k + 3]] : []));
     if (kept >= 1 && (!had || kept >= (had as End).gain + 2)) { const what = haul(fen, at[e], side), queen: boolean = ok[k].includes('=Q') || !!(had as End | null)?.queen; if (what || queen) best = { mate: false, queen, gain: kept, what, line: ok.slice(0, e + 1) }; } }
   return best;
 }

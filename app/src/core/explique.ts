@@ -8,7 +8,7 @@ import { purpose, reasons } from './neuf';
 import { reasonOf } from './reason';
 import { taught } from './trunk';
 
-const up = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+const up = (t: string) => /^[a-h](x[a-h])?[1-8]/.test(t) ? t : t.charAt(0).toUpperCase() + t.slice(1);
 /** Pourquoi mon coup est mauvais ; `reply` : sa punition, en coordonnées. */
 export function whyBad(f: Fault | null, fen: string, san: string, reply: string[]): string { const R = f ? reasonOf(f) : null; return R?.you ? up(R.you) : [...reasons(fen, san, reply).values()][0] ?? ''; }
 /** Le bon coup et sa raison : celui du cours s'il en a un ici (`book` : les coups du cours), sinon celui du moteur. */

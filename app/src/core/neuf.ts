@@ -81,7 +81,7 @@ export function purpose(fen: string, uci: string, reply: string[] = []): string 
 }
 
 /** La règle, quand le bon coup change d'une partie à l'autre. */
-const ruleOf = (cause: string, M: string, why: string) => cause === 'chassée' ? `Avant ${M}, regarde si une pièce moins chère peut attaquer la tienne.` : cause === 'recul' ? 'Ton cavalier est bien au centre : ne le recule pas sans raison.' : cause === 'garde' ? `Avant ${M}, regarde ce que ta pièce défendait.` : cause === 'traque' ? `Avant ${M}, prévois une case pour ton fou.` : `Avant ${M}, regarde s'il peut répondre ${/répond ([^\s,]+)/.exec(why)?.[1] ?? cause.replace('prise ', '')}.`;
+export const causeRule = (cause: string, M: string, why: string) => cause === 'chassée' ? `Avant ${M}, regarde si une pièce moins chère peut attaquer la tienne.` : cause === 'recul' ? 'Ton cavalier est bien au centre : ne le recule pas sans raison.' : cause === 'garde' ? `Avant ${M}, regarde ce que ta pièce défendait.` : cause === 'traque' ? `Avant ${M}, prévois une case pour ton fou.` : `Avant ${M}, regarde s'il peut répondre ${/répond ([^\s,]+)/.exec(why)?.[1] ?? cause.replace('prise ', '')}.`;
 
 /* ---------- la leçon ---------- */
 /** Ce que dit le moteur : la meilleure suite avant mon coup, les coups qui la valent, et sa réponse après. */
@@ -112,6 +112,6 @@ export function lessonFrom(f: Found, lines: (h: Hit) => Lines | null, taught: (k
   const use = byMove ? same.map(x => purpose(x.fen, [x.L.best[0], ...x.L.good].find(u => gesture(sanLine(x.fen, [u])[0] ?? '') === better![0]) ?? x.L.best[0], x.L.reply)).filter(Boolean) : [], fix = use.filter(t => t.includes('qui allait prendre')), why = reason || (fix.length * 2 >= same.length ? fix : use).slice(-1)[0] || '';
   if (!why) return null;   // une règle dit toujours pourquoi : sans raison, pas de leçon
   const idea: Idea = { h: byMove ? `${M} au lieu de ${Y}` : `${M} te coûte cher`, i: `Dans cette ouverture, tu as joué ${M} dans ${f.n} parties. Dans ${f.hits.length} d'entre elles, il t'a coûté cher : ${avg} % de chances de gagner en moyenne. ${reason}`.replace(/ {2,}/g, ' ').trim(), n: `${f.hits.length} sur ${f.n}`,
-    r: byMove ? (fix.length * 2 >= same.length ? `Joue ${Y} avant ${M}.` : `Avant ${M}, regarde ${Y}.`) : ruleOf(cause![0], M, reason), ...(why ? { w: why } : {}), s, p: same.map(x => [day(x.h.g), PTS[x.h.g.res], x.h.g.sans.slice(0, x.h.i + 1).join(' '), x.h.g.id]) };
+    r: byMove ? (fix.length * 2 >= same.length ? `Joue ${Y} avant ${M}.` : `Avant ${M}, regarde ${Y}.`) : causeRule(cause![0], M, reason), ...(why ? { w: why } : {}), s, p: same.map(x => [day(x.h.g), PTS[x.h.g.res], x.h.g.sans.slice(0, x.h.i + 1).join(' '), x.h.g.id]) };
   return { t: `Une erreur qui revient : ${M}`, i: [idea], b: [] };
 }

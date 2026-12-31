@@ -1,0 +1,78 @@
+/**
+ * La partie contre mon Némésis, relue comme une leçon de Progrès : l'histoire en une phrase, puis chaque coup qui a compté (ce qui coince, le
+ * conseil, la règle). Sous l'échiquier, tous les coups : deux flèches pour avancer et reculer, ou toucher un coup. Chaque coup se raconte.
+ */
+import { Chess, tryMove, type Move } from '../core/chess';
+import { advice, at, habit, isReflex, rule, sanLine, story, telling, trapId, troubles, type Moment } from '../core/relecture';
+import type { Color } from '../core/types';
+import notes from '../data/pieges.json';
+import { Board } from '../ui/board';
+import { nemesis, type Foe } from '../ui/coach';
+import { $, esc, icon } from '../ui/dom';
+import { move, rich } from '../ui/notation';
+import { calm, swapIn } from '../ui/motion';
+import { explorerSlot } from './explorer';
+
+/** Les explications écrites à la main pour les pièges connus : ce qui coince, le conseil, la règle. */
+const NOTES = notes as unknown as Record<string, { k: string; o: string; /** Mon coup. */ m: string; /** Le bon coup dont parle le conseil : si le cours en préfère un autre, c'est sa raison qui compte. */ b: string; r: string }>;
+/** L'explication d'un coup : celle écrite pour ce piège, sinon celle des règles. */
+export function explained(side: Color, m: Moment): { ko: string[]; ok: string[]; rule: string } {
+  const N = NOTES[trapId(side, m.fen)], own = N && m.kind !== 'found' && m.uci === N.m, same = own && m.good?.uci === N.b;
+  return { ko: own ? [N.k] : troubles(m), ok: same && N.o ? [N.o] : advice(m), rule: own && (same || !m.good || !N.r.includes(m.good.san)) ? N.r : rule(m) };
+}
+/** `W` : mes chances après chaque demi-coup ; `aim` : ce que le Némésis espérait de moi après son coup. */
+export interface Replay { side: Color; sans: string[]; W: number[]; moments: Moment[]; ideas: Map<number, string>; aim: Map<number, { san: string; p: number }>; face: Foe; jab: string; next: string; onNext: () => void; head: (sub: string) => void }
+type View = { k: 'une' } | { k: 'ko' | 'ok'; m: Moment };
+const signOf = (loss: number): [string, string, string] => (loss >= 20 ? ['??', 'blunder', 'Gaffe'] : loss >= 10 ? ['?', 'mistake', 'Erreur'] : ['?!', 'inacc', 'Imprécision']);
+
+export function mountRelecture(host: HTMLElement, R: Replay): () => void {
+  const S: View[] = [{ k: 'une' }, ...R.moments.flatMap((m): View[] => (m.kind === 'found' ? [{ k: 'ok', m }] : [{ k: 'ko', m }, ...(m.good && m.good.uci !== m.uci ? [{ k: 'ok' as const, m }] : [])]))], St = story(R.moments, R.W[R.W.length - 1]);
+  host.innerHTML = `<div class="trainer lec rel"><div class="tboard"><div id="rBoard"></div><div class="rl-s"><button type="button" id="rB" aria-label="Coup précédent">${icon('chev')}</button><div class="mstrip" id="rS" role="group" aria-label="Les coups"></div><button type="button" id="rF" aria-label="Coup suivant">${icon('chev')}</button></div></div>
+    <div class="tside"><div class="lmain" id="rM"><div class="lx" id="rX" aria-live="polite"></div><nav class="lnav"><button type="button" class="btn" id="lp" aria-label="Étape précédente">${icon('back')}</button><div class="lpg" id="rP" role="img"></div><button type="button" class="btn pri" id="rN"></button></nav></div><div id="rE" hidden></div></div></div>`;
+  const strip = $('#rS', host), X = $('#rX', host), next = $<HTMLButtonElement>('#rN', host), prev = $<HTMLButtonElement>('#lp', host), nav = $('.lnav', host);
+  let n = 0, line = R.sans, cut = 0, target = R.sans.length, ply = target, last: Move | null = null, timer = 0, arrow: { from: string; to: string; cls: string } | null = null, sign: { at: number; s: [string, string, string] } | null = null, html = '', dead = false;
+  const firsts = new Map(R.moments.filter(m => m.kind !== 'found').map(m => [m.i + 1, m]));
+  const board = new Board($('#rBoard', host), { movable: () => XS.active()?.movable() ?? null, onMove: m => XS.active()?.onMove(m) });
+  const XS = explorerSlot(board, () => $('#rM', host), () => $('#rE', host), () => { stop(); $('.rl-s', host).hidden = true; return { fen: new Chess().fen(), orient: R.side, lines: [{ label: 'La partie', sans: line }], start: ply }; }, () => { $('.rl-s', host).hidden = false; show(ply); });
+  const stop = () => { clearTimeout(timer); timer = 0; };
+  /** Ce que dit un coup qu'on parcourt : ce qu'il fait, ce qu'il espérait de moi, ou ce que j'avais d'abord joué. */
+  function told(k: number): string {
+    if (!k) return '<p class="lo">Le début de la partie.</p>'; const c = new Chess(); for (const s of line.slice(0, k - 1)) tryMove(c, s); const fen = c.fen(), m = tryMove(c, line[k - 1]); if (!m) return ''; const me = m.color === R.side, inGame = line === R.sans || k <= cut, a = inGame ? R.aim.get(k) : undefined, f = inGame ? firsts.get(k) : undefined, t = (inGame && me ? R.ideas.get(k) : '') || telling(fen, m, me);
+    return `<h2>${rich(at(k - 1, m.san))}${inGame && R.W[k] != null ? `<em>${Math.round(R.W[k])} %</em>` : ''}</h2>${t ? `<p>${rich(t)}</p>` : ''}${a ? `<p class="rl-a">Mon idée : que tu joues ${rich(at(k, a.san))}, comme ${Math.max(1, Math.round(a.p * 10))} fois sur 10.</p>` : ''}${f ? `<p class="lo">Tu avais d'abord joué ${rich(at(k - 1, f.san))}.</p>` : ''}`;
+  }
+  function show(k: number, slide = false): void {
+    const c = new Chess(); last = null; for (const s of line.slice(0, k)) last = tryMove(c, s); ply = k; board.set(c, R.side, last, slide, !slide);
+    const s = sign && k === sign.at && last ? { sq: last.to, text: sign.s[0], cls: sign.s[1], label: sign.s[2] } : null; board.overlay({ badge: s, arrows: arrow && k === target ? [arrow] : [] });
+    strip.querySelectorAll<HTMLElement>('.mc').forEach((b, i) => { b.classList.toggle('cur', i + 1 === k); if (i + 1 === k) strip.scrollTo({ left: b.offsetLeft - strip.clientWidth / 2 + b.offsetWidth / 2, behavior: slide && !calm() ? 'smooth' : 'auto' }); }); if (!k) strip.scrollTo({ left: 0 });
+    $<HTMLButtonElement>('#rB', host).disabled = !k; $<HTMLButtonElement>('#rF', host).disabled = k >= line.length;
+  }
+  /** On quitte l'explication pour se promener : le texte suit le coup, et le bouton ramène. */
+  function walk(k: number): void { stop(); if (k < 0 || k > line.length) return; const back = k === target || (k > cut && S[n].k !== 'une'); show(k, Math.abs(k - ply) === 1); X.className = `lx k-${back ? S[n].k : 'coup'}`; X.innerHTML = back ? html : told(k); X.scrollTop = 0; if (back) label(); else { nav.classList.remove('two'); next.textContent = S[n].k === 'une' ? 'Revenir au bilan' : 'Revenir à l\'idée'; next.onclick = () => go(n); prev.innerHTML = icon('back'); prev.disabled = !n; prev.onclick = () => go(n - 1); } }
+  function label(): void { const s = S[n], one = s.k === 'une'; nav.classList.toggle('two', one && S.length > 1); prev.hidden = false;
+    if (one && S.length > 1) { prev.disabled = false; prev.className = 'btn'; prev.textContent = R.next; prev.onclick = R.onNext; next.textContent = 'Revoir'; next.onclick = () => go(1); return; }
+    prev.className = 'btn'; prev.innerHTML = icon('back'); prev.disabled = !n; prev.onclick = () => go(n - 1); const end = n === S.length - 1; next.textContent = end ? R.next : s.k === 'ko' && S[n + 1]?.k === 'ok' ? 'Le bon coup' : 'Suivant'; next.onclick = () => (end ? R.onNext() : go(n + 1)); }
+  function go(k: number): void {
+    stop(); n = k; const s = S[n]; arrow = null; sign = null;
+    if (s.k === 'une') { line = R.sans; cut = line.length; target = line.length; R.head('');
+      html = `<div class="rl-h">${nemesis(R.face)}<div><h1>${rich(St.h)}</h1><p>${esc(R.jab)}</p></div></div>${R.moments.length ? `<div class="lids">${R.moments.map(m => `<button type="button" data-go="${S.findIndex(v => v.k !== 'une' && v.m === m)}"><span class="lnv ${m.kind === 'found' ? 'ok' : 'ko'}">${icon(m.kind === 'found' ? 'check' : 'close')}</span><b>${rich(at(m.i, m.san))}${m.kind !== 'found' && m.good && m.good.uci !== m.uci ? ` <small>au lieu de ${rich(m.good.san)}</small>` : ''}${isReflex(m) ? '<small class="rfx">Un réflexe</small>' : m.kind === 'found' ? '<small class="rfx">Difficile, et trouvé</small>' : ''}</b>${m.kind === 'found' ? '' : `<em>−${Math.round(m.loss)} %</em>`}</button>`).join('')}</div>` : ''}<p class="lo">${esc(St.sub)}</p>`; paint(); show(target); return; }
+    const m = s.m, Z = explained(R.side, m); cut = m.i; const hist = R.sans.slice(0, m.i);
+    if (s.k === 'ko') { const tail = sanLine(m.fen, [m.uci, ...m.reply], 4), h = habit(m); line = [...hist, ...tail]; target = line.length; sign = { at: cut + 1, s: signOf(m.loss) }; const r = m.reply[0]; arrow = r && tail.length < 3 ? { from: r.slice(0, 2), to: r.slice(2, 4), cls: 'ko' } : null;
+      html = `<h2>${rich(at(m.i, m.san))}<em class="bad">${Math.round(m.wb)} → ${Math.round(m.wa)} %</em></h2><div class="lt ko">${Z.ko.map(t => `<p>${rich(t)}</p>`).join('')}</div>${h ? `<div class="rl-r">${nemesis('grin')}<p>${esc(h)}</p></div>` : ''}`; R.head('Ce qui coince'); }
+    else { const tail = m.kind === 'found' ? R.sans.slice(m.i, m.i + 3) : sanLine(m.fen, [m.good!.uci, ...m.line.slice(1)], 3), g = m.good!; line = [...hist, ...tail]; target = line.length; const L = Z.ok, q = Z.rule;
+      html = `<h2>${rich(at(m.i, g.san))}${m.kind === 'found' ? '' : `<em class="ok">${Math.round(m.wb)} %</em>`}</h2><div class="lt ok">${L.map(t => `<p>${rich(t)}</p>`).join('')}${m.kind === 'found' && m.find != null ? `<p>${m.find < .07 ? 'Presque personne ne le trouve à ton niveau.' : `${Math.max(1, Math.round(m.find * 10))} joueur${Math.round(m.find * 10) > 1 ? 's' : ''} de ton niveau sur 10 le trouve${Math.round(m.find * 10) > 1 ? 'nt' : ''}.`}</p>` : ''}</div>${q ? `<div class="lr"><h3>À retenir</h3><p>${rich(q)}</p></div>` : ''}`; R.head(m.kind === 'found' ? 'Bien joué' : 'Le conseil'); }
+    paint(); roll(cut, target);
+  }
+  function paint(): void {
+    strip.innerHTML = line.map((s, i) => { const f = line === R.sans ? firsts.get(i + 1) : undefined, z = sign?.at === i + 1 ? sign.s : f ? signOf(f.loss) : null; return `<button type="button" class="mc${i < cut ? '' : ' key'}" data-k="${i + 1}">${i % 2 ? (i === cut ? `<span class="n">${(i + 1) / 2}…</span>` : '') : `<span class="n">${i / 2 + 1}.</span>`}${move(s)}${z ? `<i class="sg-${z[1]}">${z[0]}</i>` : ''}</button>`; }).join('');
+    X.className = `lx k-${S[n].k}`; X.innerHTML = html; X.scrollTop = 0; X.classList.toggle('sm', X.scrollHeight > X.clientHeight + 2); swapIn(X); label(); const bar = $('#rP', host), M = R.moments; bar.setAttribute('aria-label', `Étape ${n + 1} sur ${S.length}`);
+    bar.innerHTML = M.map(m => { const I = S.flatMap((v, i) => (v.k !== 'une' && v.m === m ? [i] : [])); return `<i style="flex:1"><u style="width:${100 * Math.max(0, Math.min(1, (n - I[0] + 1) / I.length))}%"></u></i>`; }).join(''); XS.available(true);
+  }
+  /** Le coup et sa suite se jouent, un par un. */
+  function roll(from: number, to: number): void { if (calm() || from >= to) { show(to); return; } let k = from; const step = () => { if (dead) return; k++; show(k, true); if (k < to) timer = window.setTimeout(step, 950); }; show(k); timer = window.setTimeout(step, 700); }
+  $('#rB', host).onclick = () => walk(ply - 1); $('#rF', host).onclick = () => walk(ply + 1);
+  strip.onclick = e => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-k]'); if (b) walk(+b.dataset.k!); };
+  X.onclick = e => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-go]'); if (b) go(+b.dataset.go!); };
+  const keys = (e: KeyboardEvent) => { if (XS.active()) return; if (e.key === 'ArrowLeft') walk(ply - 1); if (e.key === 'ArrowRight') walk(ply + 1); }; window.addEventListener('keydown', keys);
+  go(0);
+  return () => { dead = true; stop(); XS.destroy(); window.removeEventListener('keydown', keys); board.destroy(); host.remove(); };
+}

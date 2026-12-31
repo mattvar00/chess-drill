@@ -18,6 +18,8 @@ import { BOOK, BR, store } from './store';
 const KEY = 'cd_nemesis'; let now: Nemesis | null = null;
 const ok = (x: unknown): x is Nemesis => !!x && typeof (x as Nemesis).v === 'string' && typeof (x as Nemesis).model === 'string' && Array.isArray((x as Nemesis).traps);
 export function knows(): Nemesis { if (now) return now; const base = first as unknown as Nemesis; try { const x = JSON.parse(localStorage.getItem(KEY) ?? 'null'); if (ok(x) && x.v > base.v) return now = x; } catch { /* celui de l'app */ } return now = base; }
+/** Ses pièges : ceux de la semaine, et les réflexes vus dans nos parties depuis. */
+export function allTraps(): Trap[] { const T = knows().traps, ids = new Set(T.map(t => t.id)); return [...T, ...(store.state.bot ?? []).flatMap(r => r.learnt ?? []).filter(t => !ids.has(t.id) && ids.add(t.id)).slice(0, 30)]; }
 /** A-t-il appris quelque chose depuis ? Une fois par ouverture de l'app ; sans réseau, on garde ce qu'on a. */
 export async function refreshNemesis(): Promise<void> { const r = await fetch('/api/nemesis/nemesis.json').catch(() => null); if (!r?.ok) return; const x = await r.json().catch(() => null); if (ok(x) && x.v > knows().v) { now = x; try { localStorage.setItem(KEY, JSON.stringify(x)); } catch { /* repris la prochaine fois */ } } }
 
@@ -30,7 +32,7 @@ export function trapFamily(t: Trap, F: Family[]): Family {
 
 const scene = (t: Trap) => { const c = new Chess(); for (const s of t.sans) tryMove(c, s); return miniBoard(c, t.side); };
 export function viewNemesis(root: HTMLElement, back: string): void {
-  const N = knows(), recs = store.state.bot ?? [], by = (s: string[]) => N.traps.filter(t => s.includes(statusOf(t.id, recs))), open = by(['open', 'fell', 'dodged']), solved = by(['solved']), gone = N.fixed ?? [], TOP = 8;
+  const N = knows(), recs = store.state.bot ?? [], T = allTraps(), by = (s: string[]) => T.filter(t => s.includes(statusOf(t.id, recs))), open = by(['open', 'fell', 'dodged']), solved = by(['solved']), gone = N.fixed ?? [], TOP = 8;
   const row = (t: Trap, done = false) => { const s = statusOf(t.id, recs), note = done && t.p0 && t.p < t.p0 ? `${often(t.p0)} avant` : esc(trapFamily(t, []).name);
     return `<a class="rowi" href="#/bot?${new URLSearchParams({ x: t.id, r: back })}">${scene(t)}<span class="body"><b>${esc(plyLabel(t.sans.length, t.bad))}</b><small>${note}</small>${done || s === 'open' ? '' : `<small class="${s === 'fell' ? 'bad' : 'ok'}">${s === 'fell' ? 'Tombé la dernière fois' : 'Évité une fois'}</small>`}</span><em>−${Math.round(t.loss)} %<small>${t.p < .1 ? 'presque plus' : often(t.p)}</small></em></a>`; };
   const list = (L: Trap[], done = false) => `<div class="surf card list nem-t">${L.map(t => row(t, done)).join('')}</div>`, fixed = [...solved, ...gone.filter(g => !solved.some(s => s.id === g.id))];

@@ -17,7 +17,7 @@ const SAY: Record<Occasion, Line[]> = {
   surpris: ['Ça, je ne l\'avais pas prévu. Tu innoves.', 'Même moi je n\'aurais pas osé te le souhaiter.', 'Une erreur inédite. Je l\'ajoute à ma liste.'],
   evite: [f => `J'attendais ${f.coup}. Bon.`, real(f => `D'habitude tu joues ${f.coup}. Qui t'a prévenu ?`), f => `Pas ${f.coup} ? Je vais devoir travailler.`, 'Tu as appris quelque chose. C\'est agaçant.', 'Une fois, c\'est de la chance. Reviens demain.'],
   gagne: ['Je note tout. On se reverra.', 'Profites-en, je me réentraîne lundi.', 'D\'accord. Celle-là est à toi.', 'Tu n\'étais pas censé savoir ça.'],
-  perdu: ['Comme prévu.', 'Même heure demain ?', 'Relis le coup rouge. Moi, je le connais déjà.', 'Garde la partie, elle me servira d\'exemple.'],
+  perdu: ['Comme prévu.', 'Même heure demain ?', 'Relis la partie. Moi, je la connais déjà.', 'Garde la partie, elle me servira d\'exemple.'],
   bilanOk: ['Toutes. Il va falloir que je te relise.', 'Rien à dire. Et je déteste ça.'],
   bilanKo: ['Je te connais mieux que toi. On y travaille ?', 'Aucune. Je t\'envoie la facture.'],
   bilanMix: ['Partagé. Je garde mes pièges, tu gardes tes excuses.', 'Tu progresses. Lentement. Je surveille.'],

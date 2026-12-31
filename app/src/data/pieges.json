@@ -1,0 +1,422 @@
+{
+"w:r2qkbnr/pp2pppp/2n5/3p1b2/3P4/1QN5/PP2PPPP/R1B1KBNR w KQkq": {
+"k": "…Nxd4 prend ton pion, et tu ne peux pas reprendre : sa dame prendrait la tienne en d4. Ensuite …Nc2+ attaque à la fois ton roi et ta tour.",
+"o": "Nf3 garde d4. Le pion b7 est toujours en prise : tu le prends au coup suivant, sans rien lâcher.",
+"m": "b3d5",
+"b": "g1f3",
+"r": "Avant de prendre un pion avec ta dame, regarde ce que tu lâches. Ici, d4."
+},
+"b:r1bqkb1r/pp1ppppp/2n2n2/2p1P3/8/2P2N2/PP1P1PPP/RNBQKB1R b KQkq": {
+"k": "…Ng4 vise e5, mais d4 le soutient aussitôt. Puis h3 chasse ton cavalier en h6, son fou l'y prend, et tes pions h sont doublés.",
+"o": "…Nd5 met ton cavalier au centre. Pour le chasser, il doit dépenser un coup, et tu recules en b6 sans dégât.",
+"m": "f6g4",
+"b": "f6d5",
+"r": "e5 attaque ton cavalier : il va en d5. En g4, h3 le chasse au bord."
+},
+"w:r1bqk1nr/ppp2ppp/2n5/4P3/1bP5/4pN2/PP1B1PPP/RN1QKB1R w KQkq": {
+"k": "…exf2+ prend avec échec : ton roi doit bouger, et tu ne peux plus roquer. Il échange ensuite les dames, reprend en b4, et garde un pion de plus.",
+"o": "fxe3 reprend tout de suite. Tes pions e sont doublés, mais il n'a plus d'échec en f2, et la position est égale.",
+"m": "d2b4",
+"b": "f2e3",
+"r": "Avant de prendre une pièce, regarde s'il a un échec au milieu. Ici, …exf2+."
+},
+"w:rnbqk2r/pppp1ppp/8/2b1P3/2P3n1/5N2/PP2PPPP/RNBQKB1R w KQkq": {
+"k": "…Bxf2+ fait échec, et ton roi ne peut pas prendre : le cavalier g4 garde f2. Il part en d2, puis …Ne3 attaque ta dame.",
+"o": "e3 ferme la diagonale du fou vers f2. Il reprendra son pion en e5, et tu restes un peu mieux.",
+"m": "h2h3",
+"b": "e2e3",
+"r": "Fou en c5 et cavalier en g4 visent f2 : joue e3 avant de chasser le cavalier."
+},
+"w:r2qkbnr/ppp2ppp/2n5/4P3/2Pp2b1/P4N2/1P2PPPP/RNBQKB1R w KQkq": {
+"k": "…Nxe5 profite du clouage : si ton cavalier f3 prend e5, son fou prend ta dame. Tu rends le pion, et tes pions f sont cassés.",
+"o": "h3 oblige son fou à choisir. S'il prend en f3, tu reprends du pion e : il retrouve son pion en e5, mais tu gardes tes deux fous.",
+"m": "e2e3",
+"b": "h2h3",
+"r": "Ton cavalier f3 garde e5. S'il est cloué, règle ça avant de jouer e3."
+},
+"w:r1bqkb1r/pppp1ppp/2n5/4P3/2P3n1/5N2/PP2PPPP/RNBQKB1R w KQkq": {
+"k": "…Bc5 et le cavalier g4 visent f2. Avec ton pion en e4, tu ne peux plus fermer la diagonale : …Bxf2+ arrive, et ton roi reste au centre.",
+"o": "Bf4 défend e5 une deuxième fois, et ton fou sort avant que e3 l'enferme.",
+"m": "e2e4",
+"b": "c1f4",
+"r": "Contre le Budapest, garde e3 en réserve : il ferme la diagonale vers f2."
+},
+"w:r2qkb1r/pQ1n1ppp/4pn2/3p1b2/3P4/2N2N2/PP2PPPP/R1B1KB1R w KQkq": {
+"k": "…Rb8 chasse ta dame, et il ne lui reste que a7. Tu gagnes un pion, mais elle est presque enfermée pendant qu'il sort ses pièces.",
+"o": "Bf4 surveille b8 : si sa tour y va, ton fou la prend. Tu gardes le pion b7, et ta dame peut ressortir.",
+"m": "c1g5",
+"b": "c1f4",
+"r": "Ta dame a pris b7 : joue Bf4 d'abord, pour garder b8."
+},
+"w:rnbqk1nr/ppp2ppp/4p3/8/1bBPP3/8/PP3PPP/RNBQK1NR w KQkq": {
+"k": "En d2, ton fou se met entre ta dame et ton pion d4. …Qxd4 le prend, et attaque ton fou c4.",
+"o": "Nc3 pare l'échec, et ta dame garde toujours d4.",
+"m": "c1d2",
+"b": "b1c3",
+"r": "Avant de parer un échec, regarde quelle ligne tu fermes. Ici, ta dame ne garde plus d4."
+},
+"w:r2qkbnr/ppp2ppp/2n5/3p1b2/3P4/1QN5/PP2PPPP/R1B1KBNR w KQkq": {
+"k": "…Nxd4 prend ton pion, et tu ne peux pas reprendre : sa dame prendrait la tienne en d4. Il menace …Nc2+, qui attaque ton roi et ta tour.",
+"o": "Nf3 garde d4. Ta dame vise toujours b7 et d5 : il ne pourra pas garder les deux longtemps.",
+"m": "b3d5",
+"b": "g1f3",
+"r": "Dame en b3 contre un cavalier en c6 : protège d4 avant de prendre d5."
+},
+"w:rnbqk2r/pp2bpp1/2p1pn1p/3p2B1/2PP4/2N1PN2/PP3PPP/R2QKB1R w KQkq": {
+"k": "Son pion h6 attaquait ton fou : …hxg5 le prend. Ton cavalier reprend un pion, mais il te manque une pièce.",
+"o": "Bh4 garde ton fou, et continue de viser son cavalier f6.",
+"m": "f1e2",
+"b": "g5h4",
+"r": "Avant de sortir une pièce, regarde si une autre est attaquée. Un simple pion suffit."
+},
+"b:r1bqkb1r/pp1p1ppp/2n1pn2/2p3B1/2B1P3/2NP4/PPP2PPP/R2QK1NR b KQkq": {
+"k": "exd5 exd5 Nxd5 : ton cavalier f6 est cloué par son fou g5, il ne peut pas reprendre sans donner ta dame. Tu perds un pion.",
+"o": "…a6 attend, et prépare …b5. Tu joueras …d5 quand ton cavalier ne sera plus cloué.",
+"m": "d7d5",
+"b": "a7a6",
+"r": "Tant que ton cavalier f6 est cloué, il ne garde pas vraiment d5."
+},
+"b:r1bqk2r/pp1pbppp/2n2n2/4P3/2Bp4/5N2/PP3PPP/RNBQ1RK1 b kq": {
+"k": "Son pion e5 attaque ton cavalier. …d5 attaque son fou, mais il prend d'abord : exf6, puis son fou se met à l'abri. Tu perds une pièce.",
+"o": "…Ng4 met ton cavalier à l'abri, et il attaque e5 avec celui de c6.",
+"m": "d7d5",
+"b": "f6g4",
+"r": "Une pièce attaquée ? Une contre-attaque ne marche que si elle menace plus gros, ou avec échec."
+},
+"w:r1bq1rk1/ppp2pbp/3p1np1/2nPp3/2P1P3/2N2N2/PP2BPPP/R1BQ1RK1 w -": {
+"k": "b4 ne chasse pas le cavalier : …Ncxe4 prend, tu reprends, …Nxe4 reprend. Deux attaquants contre un seul défenseur : tu perds e4.",
+"o": "Qc2 défend e4 une deuxième fois. Tu prépareras b4 ensuite.",
+"m": "b2b4",
+"b": "d1c2",
+"r": "Avant de chasser son cavalier c5, compte les défenseurs de e4."
+},
+"b:r1bqk2r/pp2bppp/2n2n2/1Bpp4/8/5N2/PPPPQPPP/RNB1R1K1 b kq": {
+"k": "Sa dame et sa tour visent ton fou e7. En roquant, ton roi ne le garde plus, et Bxc6 enlève le cavalier qui le gardait aussi. Tu perds une pièce.",
+"o": "…Bg4 cloue son cavalier f3 devant sa dame et sort une pièce. Ton roi garde encore e7.",
+"m": "e8g8",
+"b": "c8g4",
+"r": "Colonne e ouverte : avant de roquer, compte qui garde e7 sans ton roi."
+},
+"b:r1bq1b1r/pp3kpp/2n5/3np3/2Bp4/2P2Q2/PP3PPP/RNB1K2R b KQ": {
+"k": "Bxd5+ prend le cavalier qui te protégeait, avec échec. Tu reprends, sa dame reprend avec échec, et …Be6 ne fait que retarder le mat.",
+"o": "…Ke6 défend ton cavalier d5. Ton roi est au centre, mais tu as une pièce de plus et il n'a pas de mat.",
+"m": "f7g8",
+"b": "f7e6",
+"r": "Ton cavalier d5 est cloué et tout tient sur lui : défends-le, même avec le roi."
+},
+"b:r1bqkb1r/1p3ppp/p1np4/3Qp3/4P3/2N5/PPP2PPP/R1B1KB1R b KQkq": {
+"k": "…Be6 chasse sa dame, mais elle rentre en d1 sans rien perdre. Tu avais mieux.",
+"o": "Sa dame n'est plus en d1, donc c2 n'est pas gardé. …Nd4 menace …Nc2+, qui attaque son roi et sa tour : il doit s'en occuper tout de suite.",
+"m": "c8e6",
+"b": "c6d4",
+"r": "Sa dame a quitté d1 ? Regarde tout de suite …Nd4 et la case c2."
+},
+"b:r1bqk2r/p2p1ppp/2p2n2/4p3/1b2P3/2NB4/PPP2PPP/R1BQ1RK1 b kq": {
+"k": "exd5 cxd5, puis Qe2 et Re1 visent e5 : ton roi est encore sur la colonne e.",
+"o": "…O-O d'abord. Tu joueras …d5 ensuite, avec ton roi à l'abri.",
+"m": "d7d5",
+"b": "e8g8",
+"r": "Avant d'ouvrir le centre avec …d5, roque."
+},
+"b:r1bqkb1r/pp2pppp/1nnp4/4P3/3P4/1B3N2/PP3PPP/RNBQK2R b KQkq": {
+"k": "Bxf7+ ! Si ton roi prend, Ng5+ fait échec et sa dame attaque ton fou g4. Il récupère sa pièce, avec un pion de plus et ton roi au centre.",
+"o": "…dxe5 prend la pointe de son centre. S'il joue d5, ton cavalier va en a5 et attaque son fou b3.",
+"m": "c8g4",
+"b": "d6e5",
+"r": "Son fou est en b3 : avant …Bg4, regarde Bxf7+ suivi de Ng5+."
+},
+"b:r1b1kb1r/pp2pppp/1qn2n2/3p4/3P1B2/1QN2N2/PP2PPPP/R3KB1R b KQkq": {
+"k": "Nxd4 reprend. Si tu échanges les dames en b3, son cavalier d4 reprend et il a une pièce de plus. Si tu prends d4, sa dame prend b7 et attaque ta tour.",
+"o": "…Qxb3 d'abord. Il reprend du pion a, ses pions b sont doublés, et la position est égale.",
+"m": "c6d4",
+"b": "b6b3",
+"r": "Dames face à face en b6 et b3 : échange-les avant de prendre d4."
+},
+"w:r1bqk1nr/ppp2ppp/2n5/2b5/2BpP3/5N2/PP3PPP/RNBQ1RK1 w kq": {
+"k": "…Kxf7, et il garde ta pièce. Ton fou était ton seul attaquant près de son roi : tu n'as pas de suite.",
+"o": "Ng5 attaque f7 avec ton fou : deux attaquants. Il doit jouer …Nh6 pour le défendre.",
+"m": "c4f7",
+"b": "f3g5",
+"r": "Avant de sacrifier en f7, amène un deuxième attaquant."
+},
+"b:r1bqkb1r/pp1ppppp/2n5/3nP3/3P4/2N5/PP3PPP/R1BQKBNR b KQkq": {
+"k": "Son cavalier c3 attaque le tien en d5, et rien ne le garde. Nxd5 gagne une pièce.",
+"o": "…Nxc3 échange le cavalier attaqué. Ensuite, …d6 attaque e5 tranquillement.",
+"m": "d7d6",
+"b": "d5c3",
+"r": "Nc3 attaque ton cavalier d5 : échange-le ou soutiens-le avec …e6, puis joue …d6."
+},
+"w:r2qkb1r/ppp1pppp/2n2n2/8/2BPP3/5Q2/PP3PPP/RNB1K2R w KQkq": {
+"k": "e5 attaque son cavalier, mais plus rien ne garde d4 : …Qxd4 prend le pion et attaque ton fou c4.",
+"o": "d5 pousse le pion menacé et attaque son cavalier c6.",
+"m": "e4e5",
+"b": "d4d5",
+"r": "Ton cavalier f3 est échangé : d4 a perdu son gardien. Occupe-toi de lui d'abord."
+},
+"w:rn2kbnr/ppp1pppp/8/8/3P4/5N2/qP2PPPP/1RBQKB1R w Kkq": {
+"k": "Bf4 ne gêne pas sa dame : il joue …e6, sort ses pièces, et ton avance disparaît.",
+"o": "Bd2 empêche …Qa5+. Ta tour ira en c1 viser c7, pendant que sa dame est seule chez toi.",
+"m": "c1f4",
+"b": "c1d2",
+"r": "Sa dame a pris a2 : empêche l'échec …Qa5+, puis sors tes pièces vite."
+},
+"b:r1bqkb1r/pp2pppp/1nnp4/1B2P3/3P4/5N2/PP3PPP/RNBQK2R b KQkq": {
+"k": "d5 attaque ton cavalier c6, et il ne peut pas bouger : le fou b5 le cloue devant ton roi. Tu perds du matériel.",
+"o": "…dxe5 attaque son centre tout de suite. S'il reprend avec le cavalier, …Bd7 lève le clouage.",
+"m": "c8g4",
+"b": "d6e5",
+"r": "Ton cavalier c6 est cloué : prends au centre ou joue …Bd7 avant de sortir l'autre fou."
+},
+"b:r1bqkb1r/pp2pppp/2np4/3nP3/3P4/2N2N2/PP3PPP/R1BQKB1R b KQkq": {
+"k": "e6 ! Ton cavalier parti, son pion vient ouvrir ton roi. Si tu prends, tes pions e sont doublés et ton fou f8 est enfermé.",
+"o": "…e6 soutient ton cavalier d5 et bloque son pion e5. S'il prend en d5, tu reprends du pion.",
+"m": "d5b6",
+"b": "e7e6",
+"r": "Nc3 contre ton cavalier d5 : soutiens-le ou échange-le, ne recule pas."
+},
+"b:r1bqk2r/p4ppp/5n2/3pp1B1/1b6/2NB4/PPP2PPP/R2Q1RK1 b kq": {
+"k": "Bxf6 enlève le cavalier qui gardait d5. Tu reprends, puis Nxd5 attaque ta dame et ton fou b4. Tu perds un pion et ton centre.",
+"o": "…Be6 garde d5 une deuxième fois. La position reste difficile, mais ton centre tient.",
+"m": "e8g8",
+"b": "c8e6",
+"r": "Son fou g5 vise ton cavalier f6 : compte les défenseurs de d5 sans lui."
+},
+"w:rn1qk1nr/pbpp1ppp/1p2p3/8/1bPPP3/2N5/PP3PPP/R1BQKBNR w KQkq": {
+"k": "…Bxe4 prend un pion : ton cavalier c3 est cloué par le fou b4, il ne peut pas reprendre.",
+"o": "Bd3 garde e4. Puis Ne2 soutiendra ton cavalier c3.",
+"m": "g1f3",
+"b": "f1d3",
+"r": "Ses fous b7 et b4 visent e4 : garde-le avec Bd3 avant de sortir ton cavalier."
+},
+"b:r1bqk2r/p3bppp/2p2n2/2pp4/8/5N2/PPPPQPPP/RNB1R1K1 b kq": {
+"k": "Sa dame et sa tour visent ton fou e7. Une fois ton roi parti, seule ta dame le garde : Qxe7 gagne une pièce.",
+"o": "…Be6 ferme la colonne e. Ensuite seulement, tu roques.",
+"m": "e8g8",
+"b": "c8e6",
+"r": "Colonne e ouverte sur ton fou e7 : ferme-la avec …Be6 avant de roquer."
+},
+"b:r1bqk2r/p4ppp/2p2n2/3Pp3/1bB5/2N5/PPPB1PPP/R2QK2R b KQkq": {
+"k": "Bxc3 reprend et attaque e5. Après …cxd5, il échange les fous avec Bb5+, et ton pion e5 tombe.",
+"o": "…cxd5 reprend au centre et attaque son fou c4 : c'est lui qui doit répondre.",
+"m": "b4c3",
+"b": "c6d5",
+"r": "Reprends au centre d'abord. L'échange en c3 peut attendre."
+},
+"b:r1bqkbnr/pp1ppppp/2n5/8/3PP3/8/PP3PPP/RNBQKBNR b KQkq": {
+"k": "d5 chasse ton cavalier c6, puis f4 le chasse encore de e5. Il prend tout le centre en gagnant des coups.",
+"o": "…d5 arrête son centre. Après exd5 …Qxd5, ta dame et ton cavalier visent d4.",
+"m": "g8f6",
+"b": "d7d5",
+"r": "Deux pions blancs en d4 et e4 : frappe avec …d5 avant qu'ils avancent."
+},
+"w:rnbqkb1r/pp3p2/2p1pn1p/6p1/2pPP2B/2N2N2/PP3PPP/R2QKB1R w KQkq": {
+"k": "…hxg5 Bxg5 : tu as deux pions pour une pièce. …Be7 enlève le clouage, et ton attaque s'arrête là.",
+"o": "Bg3 garde ta pièce. Son roi est affaibli par …g5 : tu en profiteras plus tard.",
+"m": "f3g5",
+"b": "h4g3",
+"r": "Nxg5 marche quand ton pion e5 attaque déjà son cavalier f6. Ici, pas encore."
+},
+"b:r1bq1rk1/p3bppp/2p2n2/2ppN3/3P4/8/PPP2PPP/RNBQR1K1 b -": {
+"k": "Nxc6 attaque à la fois ta dame et ton fou e7. Tu perds une pièce.",
+"o": "…Bd6 sort ton fou de la fourchette et attaque son cavalier e5.",
+"m": "c5d4",
+"b": "e7d6",
+"r": "Un cavalier en e5 vise c6 : avant de prendre, regarde la fourchette."
+},
+"w:r3kbnr/ppp1pppp/2n5/3q4/3P4/5N2/PP2PPPP/1RBQKB1R w Kkq": {
+"k": "…e5 attaque ton fou et frappe d4. Il échange au centre, et ton avance disparaît.",
+"o": "e3 garde d4. S'il joue …e5, tu prends, et tu pares …Bb4+ avec Bd2.",
+"m": "c1f4",
+"b": "e2e3",
+"r": "Sa dame est sortie tôt : garde d4 avec e3, puis gagne des coups en l'attaquant."
+},
+"b:rnbqkb1r/pp2pppp/8/3PN3/8/2P5/P4PPP/R1BQKB1R b KQkq": {
+"k": "Bb5+ t'oblige à bloquer, puis Qh5 attaque f7 avec son cavalier e5. Ton roi est au centre, sans pièces autour de lui.",
+"o": "…Nd7 attaque son cavalier e5 et sort une pièce. C'est difficile, mais tu peux encore roquer.",
+"m": "e7e6",
+"b": "b8d7",
+"r": "Toutes tes pièces sont chez elles : attaque son cavalier e5 avant tout."
+},
+"w:rn1qk1nr/pbpp2pp/1p2p3/5p2/1bPPP3/2NB4/PP3PPP/R1BQK1NR w KQkq": {
+"k": "…fxe4 attaque ton fou d3 et ton cavalier f3 avec un seul pion. Tu perds une pièce.",
+"o": "d5 ferme la diagonale de son fou b7. S'il prend e4, tu reprends avec ton fou.",
+"m": "g1f3",
+"b": "d4d5",
+"r": "Avant Nf3, regarde …fxe4 : un pion attaquerait tes deux pièces."
+},
+"b:r1bqkb1r/pp2pppp/1nn5/3Pp3/8/1B3N2/PP3PPP/RNBQK2R b KQkq": {
+"k": "Nxd4 échange, et ton pion arrivé en d4 tombe : sa dame le prend et domine le centre.",
+"o": "…Na5 attaque son fou b3 : tu mets ton cavalier à l'abri en gagnant un temps.",
+"m": "c6d4",
+"b": "c6a5",
+"r": "d5 chasse ton cavalier c6 : en a5, il attaque le fou. En d4, il s'échange mal."
+},
+"w:rnbqk2r/ppp2ppp/5n2/8/1bpNP3/2N5/PP3PPP/R1BQKB1R w KQkq": {
+"k": "…Qe7 garde son fou b4 et attaque e4. Le bon moment est passé.",
+"o": "Qa4+ attaque son roi et son fou b4 en même temps. Il s'en sort, mais sa dame va courir pendant que tu sors tes pièces.",
+"m": "c1g5",
+"b": "d1a4",
+"r": "Son fou b4 n'est pas défendu : regarde toujours Qa4+."
+},
+"b:r1bq1rk1/p4pp1/2p2n1p/3Pp3/1b5B/2NB4/PPP2PPP/R2Q1RK1 b -": {
+"k": "Bxf6 enlève le gardien de d5. Tu reprends, puis Nxd5 attaque ta dame et ton fou b4. Tu perds un pion et ton centre.",
+"o": "…g5 chasse d'abord son fou : ton cavalier est libre. Tu reprendras en d5 ensuite.",
+"m": "c6d5",
+"b": "g7g5",
+"r": "Ton cavalier f6 est cloué : chasse le fou avant de reprendre en d5."
+},
+"w:r2qk1nr/ppp1ppbp/2np2p1/8/2PPP1b1/2N2N2/PP3PPP/R1BQKB1R w KQkq": {
+"k": "…Bxf3 enlève le cavalier qui gardait d4, puis …Nxd4 prend le pion.",
+"o": "d5 chasse son cavalier c6 avant qu'il prenne d4.",
+"m": "f1e2",
+"b": "d4d5",
+"r": "Son fou g4 et son cavalier c6 visent d4 : pousse d5 tout de suite."
+},
+"b:r1b1kb1r/pp2pp1p/2np3p/qB2P3/3P4/2N2N1P/PP3PP1/R2QK2R b KQkq": {
+"k": "Nxe5 attaque ton cavalier c6 une deuxième fois. Il tombe, et ton roi est au centre.",
+"o": "…Bg7 sort au moins une pièce. La position est déjà mauvaise : l'erreur, c'était 4…Ng4.",
+"m": "d6e5",
+"b": "f8g7",
+"r": "Le vrai remède vient plus tôt : 4…Nd5 au lieu de 4…Ng4."
+},
+"b:r1bqk2r/p3bppp/2p2n2/2ppN3/8/8/PPPP1PPP/RNBQR1K1 b kq": {
+"k": "Nxc6 prend un pion et attaque à la fois ta dame et ton fou e7. Avec sa tour en e1, e7 tombe.",
+"o": "…Qc7 garde c6 et attaque son cavalier e5. Tu roques au coup suivant.",
+"m": "e8g8",
+"b": "d8c7",
+"r": "Son cavalier est en e5 : garde c6 avant de roquer."
+},
+"b:rnbqkb1r/pp2pppp/3p4/2pnP3/3P1P2/5N2/PPP3PP/RNBQKB1R b KQkq": {
+"k": "c4 chasse ton cavalier d5, puis d5 attaque l'autre. Tes deux cavaliers courent, et tu perds du matériel.",
+"o": "…cxd4 échange d'abord. S'il reprend avec la dame, …Nc6 l'attaquera avec un temps de plus.",
+"m": "b8c6",
+"b": "c5d4",
+"r": "Avant …Nc6, échange en d4 : son pion ne pourra plus avancer en d5."
+},
+"b:r1bqkb1r/pp1p1ppp/2n2n2/4p3/2BpP3/2P2N2/PP3PPP/RNBQ1RK1 b kq": {
+"k": "exd5 ouvre la colonne e, et sa tour arrive en e1 alors que ton roi est encore au centre.",
+"o": "…Bc5 garde ton pion d4 et prépare le roque.",
+"m": "d7d5",
+"b": "f8c5",
+"r": "Il a roqué, pas toi : n'ouvre pas la colonne e."
+},
+"w:r1bqk2r/pp2ppbp/2n3p1/2p5/3PP3/2P2N2/PB3PPP/R2QKB1R w KQkq": {
+"k": "…cxd4 casse ton centre. Si tu reprends du pion, …Qa5+ fait échec et attaque ton fou b5.",
+"o": "d5 avance et chasse son cavalier : ton centre gagne de la place au lieu d'être échangé.",
+"m": "f1b5",
+"b": "d4d5",
+"r": "…c5 et …Nc6 attaquent d4 : avance-le ou soutiens-le avant de sortir une pièce."
+},
+"b:rn1qkb1r/1p1b1ppp/p2p4/1N1Pp3/2P5/Q7/PP3PPP/R1B1KB1R b KQkq": {
+"k": "Nxd6+ prend un pion avec échec. Ton roi va en f8, tu ne roques plus, et c5 soutient son cavalier.",
+"o": "",
+"m": "f8e7",
+"b": "d7f5",
+"r": "Dame en a3 et cavalier en b5 visent d6 : compte ses défenseurs à chaque coup."
+},
+"b:r1bqk2r/pp1pbppp/2n1pn2/2p3B1/2B1P3/2NP4/PPP1NPPP/R2QK2R b KQkq": {
+"k": "Bxf6 enlève un défenseur de d5, puis exd5 attaque ton cavalier c6. Tu es un peu moins bien, alors que tu pouvais gagner un pion.",
+"o": "…Nxe4 prend un pion. Si son fou prend e7, ton cavalier prend en c3 et attaque sa dame.",
+"m": "d7d5",
+"b": "f6e4",
+"r": "Son fou g5 fait face à ton fou e7 : regarde si …Nxe4 gagne un pion."
+},
+"b:rnbqkb1r/pp2pppp/1n1p4/2p1P3/8/1BP2N2/PP1P1PPP/RNBQK2R b KQkq": {
+"k": "Bxf7+ ! Si ton roi prend, Ng5+ fait échec et sa dame attaque ton fou g4. Il récupère sa pièce, et ton roi reste au centre.",
+"o": "…c4 chasse son fou de la diagonale de f7. Ensuite, tu prends e5 tranquillement.",
+"m": "c8g4",
+"b": "c5c4",
+"r": "Son fou est en b3 : avant …Bg4, regarde Bxf7+ suivi de Ng5+."
+},
+"b:r1bqkb1r/pp3ppp/2n5/3np1NQ/2Bp4/2P5/PP3PPP/RNB1K2R b KQkq": {
+"k": "Nxe6, et ton pion f7 ne peut pas reprendre : sa dame h5 le cloue devant ton roi. Tu perds une pièce.",
+"o": "…g6 attaque sa dame et ferme la route de f7, où il menaçait mat.",
+"m": "c8e6",
+"b": "g7g6",
+"r": "Dame en h5 et cavalier en g5 visent f7 : joue …g6 d'abord."
+},
+"b:r1bqkb1r/pp3pp1/2n1pn1p/2ppP3/7B/2PP1N2/PP3PPP/RN1QKB1R b KQkq": {
+"k": "exf6 prend ton cavalier et attaque ton fou e7. Il était attaqué par un pion et cloué : il ne pouvait plus attendre.",
+"o": "…g5 attaque son fou et coupe le clouage. S'il prend f6, tu prends h4.",
+"m": "f8e7",
+"b": "g7g5",
+"r": "Un cavalier cloué et attaqué par un pion : réponds …g5 tout de suite."
+},
+"w:rn1qk1nr/pbpp2pp/1p2p3/5p2/2PPP3/2PB4/P4PPP/R1BQK1NR w KQkq": {
+"k": "…fxe4 prend. Tu reprends, il roque, et ton avantage a disparu.",
+"o": "Qh5+ l'oblige à jouer …g6, qui affaiblit son roi. Puis Qe2 garde e4.",
+"m": "d4d5",
+"b": "d1h5",
+"r": "…f5 ouvre son roi : regarde l'échec Qh5+ avant tout."
+},
+"b:r1bqkbnr/3p1ppp/p7/1p6/3pP3/1B6/PP1P1PPP/RNBQ1RK1 b kq": {
+"k": "e5 attaque ton cavalier. S'il recule en g8, Qf3 attaque f7 et ta tour a8 en même temps.",
+"o": "…Bb7 protège ta tour a8 et attaque e4. La position reste difficile.",
+"m": "g8f6",
+"b": "c8b7",
+"r": "Avant …Nf6, regarde si e5 peut le chasser."
+},
+"w:r1b1k2r/pp1n1ppp/2p1pn2/q2p2B1/1bPP4/2NBPN2/PP3PPP/R2QK2R w KQkq": {
+"k": "…dxc4 Bxc4 …Ne4 : ton cavalier c3 est attaqué trois fois. Ton avantage disparaît.",
+"o": "O-O met ton roi à l'abri : ton cavalier c3 n'est plus cloué. S'il prend c3, tu reprends et ton centre grossit.",
+"m": "d1c2",
+"b": "e1g1",
+"r": "Cavalier c3 cloué par …Bb4 et …Qa5 : roque, et le clouage disparaît."
+},
+"b:r2qk2r/pp2bppp/2n2n2/1Bpp4/6b1/5N1P/PPPPQPP1/RNB1R1K1 b kq": {
+"k": "g4 chasse ton fou en g6, puis Ne5 attaque ton cavalier c6, déjà cloué par son fou b5.",
+"o": "…Bxf3 échange ton fou attaqué contre le cavalier qui allait en e5. S'il prend c6 avec échec, tu reprends du pion b.",
+"m": "g4h5",
+"b": "g4f3",
+"r": "h3 attaque ton fou g4 : échange-le en f3 avant que son cavalier saute en e5."
+},
+"b:r1bqkb1r/pp3ppp/2n2n2/3NpN2/4P3/8/PPP2PPP/R1BQKB1R b KQkq": {
+"k": "Nxf6+ s'intercale : il prend ton cavalier avec échec, et s'occupe de f5 ensuite.",
+"o": "…Nxe4 prend un pion au centre, et son cavalier f5 doit déjà repartir.",
+"m": "c8f5",
+"b": "f6e4",
+"r": "Avant de prendre une pièce, regarde s'il a un échec au milieu. Ici, Nxf6+."
+},
+"b:r2qkb1r/p4ppp/2p2n2/4pb2/8/2N2Q2/PPP2PPP/R1B1KB1R b KQkq": {
+"k": "…e4 attaque sa dame, mais elle prend ton fou f5 en partant. Il n'était pas défendu.",
+"o": "",
+"m": "e5e4",
+"b": "d8d7",
+"r": "Attaquer sa dame ne suffit pas si elle peut prendre quelque chose en partant."
+},
+"b:r2qkbnr/pp3ppp/2n5/2pp4/6b1/1B1P1N2/PPP2PPP/RNBQ1RK1 b kq": {
+"k": "Qe1+ sort du clouage avec échec. Il échange en d4, puis sa dame va en e5 attaquer tes pions d4 et d5.",
+"o": "…Nf6 garde d5 et prépare le roque.",
+"m": "c6d4",
+"b": "g8f6",
+"r": "Ton roi est encore au centre : sors tes pièces avant d'attaquer."
+},
+"w:rnbqk2r/pp2nppp/8/2p5/2BpP3/5N2/PP1Q1PPP/RN3RK1 w kq": {
+"k": "…Kxf7, et après Ng5+ son roi va en e8. Tu as donné un fou pour un pion, et il n'y a pas de mat.",
+"o": "Qg5 attaque g7 et c5 en même temps : tu récupères ton pion.",
+"m": "c4f7",
+"b": "d2g5",
+"r": "Avant de sacrifier en f7, cherche ta deuxième menace, une fois son roi en e8."
+},
+"w:r3kbnr/ppp2ppp/2n5/3qp3/3P4/4PN2/PP3PPP/1RBQKB1R w Kkq": {
+"k": "…Qxb5 prend ton fou : rien ne le gardait.",
+"o": "dxe5 prend un pion. S'il donne échec en b4, tu pares avec Bd2.",
+"m": "f1b5",
+"b": "d4e5",
+"r": "Avant de clouer une pièce, regarde si sa dame peut prendre ton fou."
+},
+"b:r2qk2r/p3bppp/2p1bn2/2pp2N1/8/8/PPPPQPPP/RNB1R1K1 b kq": {
+"k": "Nxe6 fxe6 Qxe6+ : ton pion e6 tombe avec échec, et ton roi est découvert.",
+"o": "…Bg4 attaque sa dame : ton fou s'échappe en gagnant un temps.",
+"m": "e8g8",
+"b": "e6g4",
+"r": "Un cavalier en g5 vise ton fou e6 : bouge-le avant de roquer."
+},
+"b:r2qk2r/pp2bppp/2n1bn2/1Bpp2N1/8/8/PPPPQPPP/RNB1R1K1 b kq": {
+"k": "Bxc6 bxc6, puis Nxe6 fxe6 Qxe6+ : ton pion e6 tombe avec échec, et ton roi est découvert.",
+"o": "…Bg4 attaque sa dame : ton fou s'échappe en gagnant un temps.",
+"m": "e8g8",
+"b": "e6g4",
+"r": "Un cavalier en g5 vise ton fou e6 : bouge-le avant de roquer."
+}
+}
