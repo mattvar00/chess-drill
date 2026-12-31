@@ -2084,3 +2084,7 @@ body.fit .trainer>.coach.read{padding-bottom:8px}.read .fl-say{padding:0;min-hei
 .eff .pvs h3{margin:0 0 3px;font:700 17px/1.2 var(--f-title);color:var(--ink)}.pv-u{margin-top:12px;font-size:13px}.nem .bot{margin-bottom:26px}
 .op-k button{display:flex;align-items:center;gap:3px;min-height:36px;margin:-10px -6px -10px 0;padding:0 6px;border:0;background:none;color:inherit;font:600 12px/1 var(--f-text);cursor:pointer}.op-k button .ic{width:13px;height:13px;transform:rotate(90deg)}.op-k button[aria-pressed=true]{color:var(--mark-c)}
 .tabs:not(:has([aria-current])) .tabi{opacity:0}
+
+/* Le Némésis en partie : les coups sous l'échiquier, un conseil à portée de pouce */
+.bt-s{min-height:42px;border-bottom:1px solid var(--line);align-items:center}.bt-s .mc{flex:none;padding:0 7px;color:var(--mute);font-size:15px;font-weight:500;background:none}.bt-s .mc.cur{color:var(--ink);font-weight:700}
+.bt-c1{display:flex;align-items:center;justify-content:center;gap:10px}.bt-c1 .coachc{width:30px;height:32px;margin:-4px 0}.bt-c1:disabled{opacity:.45}

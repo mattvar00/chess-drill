@@ -7,7 +7,8 @@ from collections import defaultdict,Counter
 from ox import Ox; from parties import tok,hist8,idx as mi
 torch.set_num_threads(1)
 D=sys.argv[1].rstrip('/')+'/'; col=sys.argv[2]; BUDGET=int(sys.argv[3]); SF=os.environ.get('STOCKFISH','/usr/games/stockfish'); ME=chess.WHITE if col=='w' else chess.BLACK
-G=json.load(open(D+'parties.json')); ELO=G[-1]['elo']; base=Ox(); twin=Ox(); [twin.P[a].data.copy_(b) for a,b in torch.load(D+'moi.pt').items()]
+G=json.load(open(D+'parties.json')); ELO=G[-1]['elo']; FORCE=3.5   # il ne me fait jamais de cadeau : ses coups valent le meilleur, à ce nombre de points de chances près (demandé le 31 décembre 2026)
+base=Ox(); twin=Ox(); [twin.P[a].data.copy_(b) for a,b in torch.load(D+'moi.pt').items()]
 # ce qu'on me joue vraiment, et ce que je joue, par position
 real=defaultdict(Counter)
 for g in G:
@@ -54,7 +55,7 @@ while q and n<BUDGET:
         if not C: continue
         R0=eng.go(b,1,50000); best=next(iter(R0)); K=list(set(C+[best])); R=eng.go(b,len(K),30000*len(K),K); top=max(v[0] for v in R.values())
         for u in C:
-            if u in R and top-R[u][0]<=(8 if ply<8 else 5): tie+=1; heapq.heappush(q,(-(me*(opp*P[u])**.6),tie,path+(u,),me,opp*P[u]))
+            if u in R and top-R[u][0]<=FORCE: tie+=1; heapq.heappush(q,(-(me*(opp*P[u])**.6),tie,path+(u,),me,opp*P[u]))
     if n%250==0: print(col,n,'file',len(q),'pièges',len(tr),int(time.time()-t0),'s',flush=True); json.dump(tr,open(D+f'brut_{col}.json','w'))
 # relecture profonde des meilleurs, un piège par position : le bon coup et le mien sont joués, puis relus à effort égal
 def after(b,u):

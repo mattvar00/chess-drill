@@ -10,14 +10,17 @@ import { whyBad, whyGood } from '../core/explique';
 import { exitOf } from '../core/result';
 import { pickTraps, plausible, plyLabel, type Trap } from '../core/nemesis';
 import { pique, type Occasion } from '../core/piques';
-import { does, learn, parried, passed, type Moment } from '../core/relecture';
+import { advice, does, learn, parried, passed, type Moment } from '../core/relecture';
 import { lastNote, program, route, trap, type BotRec, type Family, type Target } from '../core/torpille';
-import { taught } from '../core/trunk';
+import { briefing, nudge, planAt } from '../core/conseil';
+import { filOf, taught } from '../core/trunk';
+import { mainLines } from './trunk';
+import { move, rich } from '../ui/notation';
 import { winPct } from '../core/winpct';
 import { mainEngine, type EngineResult } from '../engine/stockfish';
 import { maiaLoad, maiaMoves, moiLoad, moiMoves } from '../engine/maia';
 import { Board } from '../ui/board';
-import { coachUnderBoard, nemesis, nemesisSay, type Foe } from '../ui/coach';
+import { coachSay, coachUnderBoard, nemesis, nemesisSay, pawn, type Foe } from '../ui/coach';
 import { $, esc, plural } from '../ui/dom';
 import { SFX } from '../ui/sound';
 import { myElo } from './loop';
@@ -28,7 +31,7 @@ import { BOOK, BR, REP, markActive, save, store } from './store';
 
 const ROUND = 3, KEEP = 120, DEPTH = 13, TIME = 420;
 /** Une perte (points de chances) qui arrête la partie ; une plus petite, notée pour l'analyse ; la part de joueurs sous laquelle un coup est dit difficile. */
-const STOP = 8, SLIP = 4, HARD = .45, /** Une menace : ce que je perdrais à passer mon tour. */ THREAT = 14;
+const STOP = 8, SLIP = 4, /** Le Némésis ne joue jamais un coup qui lui coûte plus que ça. */ FORCE = 2, HARD = .45, /** Une menace : ce que je perdrais à passer mon tour. */ THREAT = 14;
 /** Après la fin de la ligne, il insiste encore quelques coups. Bornes de la partie, en demi-coups. */
 const BEYOND = 8, SHORTEST = 24, LONGEST = 46;
 const wait = (ms: number) => new Promise<void>(r => setTimeout(r, ms));
@@ -60,12 +63,12 @@ export function botCard(back: string): string {
   return `<section class="surf dcard bot">${L.map(x => `<div class="bt-r"><span><b>${esc(x.fam.name)}</b><small>Avec les ${x.fam.side === 'w' ? 'Blancs' : 'Noirs'}</small></span><em>${x.trap ? '<small>un piège t\'attend</small>' : `<small>${Math.ceil(x.target!.ply / 2)} coups de théorie</small>`}</em></div>`).join('')}<a class="btn pri block" href="${botUrl(back)}">Affronter</a></section>`;
 }
 
-interface Done { it: Item; w: number; redo: number; note: string; hard: number; found: number; book: number; fell?: boolean; guess: [number, number] }
+interface Done { it: Item; w: number; redo: number; note: string; hard: number; found: number; book: number; fell?: boolean; guess: [number, number]; help: number }
 
 export function mountBot(root: HTMLElement, back: string, head: (t: string, sub: string) => void, only?: string | null): () => void {
   const one = only ? traps(families()).find(x => x.trap.id === only) : undefined, set: Item[] = one ? [one] : today(), delta = knows().model, out: Done[] = []; let dead = false, k = 0;
   if (!set.length) { root.innerHTML = `<section class="empty"><p>Il faut quelques rapides analysées dans tes ouvertures pour que ton Némésis te connaisse.</p><a class="btn pri block" href="${back}">Retour</a></section>`; return () => { /* rien à nettoyer */ }; }
-  root.innerHTML = `<div class="trainer cours"><div class="tboard"><div id="board"></div></div><div class="tside"><div class="tmain"><div class="coach" id="coach" aria-live="polite"></div><div class="actions" id="actions"></div></div></div></div>`;
+  root.innerHTML = `<div class="trainer cours"><div class="tboard"><div id="board"></div><div class="mstrip bt-s" id="bS" role="list" aria-label="Les coups"></div></div><div class="tside"><div class="tmain"><div class="coach" id="coach" aria-live="polite"></div><div class="actions" id="actions"></div></div></div></div>`;
   coachUnderBoard($('.trainer', root), $('#coach', root));
   const coach = $('#coach', root), acts = $('#actions', root), T = $('.trainer', root), level = myElo();
   const FACE = { idle: 'smirk', talk: 'smirk', happy: 'grr', oops: 'grin' } as const satisfies Record<string, Foe>;
@@ -82,7 +85,9 @@ export function mountBot(root: HTMLElement, back: string, head: (t: string, sub:
   const mePlays = (fen: string, prior: string[], ms: number) => moiMoves(delta, fen, prior, level, ms).then(h => h ?? maiaMoves(fen, prior, level, ms));
   const board = new Board($('#board', root), { movable: () => (busy ? null : side), onMove: m => { void mine(m); } });
   const evalOf = (fen: string, depth = DEPTH, time = TIME, lines = 1) => mainEngine().then(e => e.eval(fen, depth, time, lines)).catch(() => null);
-  const paint = (anim = false) => board.set(game, side, last, anim), n = () => game.history().length, mySide = (w: number) => (side === 'w' ? w : 100 - w);
+  /** Les coups de la partie, sous l'échiquier : on sait toujours où on en est. */
+  const strip = () => { const L = game.history(), el = $('#bS', root); el.innerHTML = L.length ? L.map((s, i) => `<span class="mc${i === L.length - 1 ? ' cur' : ''}" role="listitem">${i % 2 ? '' : `<span class="n">${i / 2 + 1}.</span>`}${move(s)}</span>`).join('') : '<span class="mc">Départ</span>'; el.scrollLeft = el.scrollWidth; };
+  const paint = (anim = false) => { board.set(game, side, last, anim); strip(); }, n = () => game.history().length, mySide = (w: number) => (side === 'w' ? w : 100 - w);
   const chances = (e: EngineResult | null, at: Chess) => { if (at.isGameOver()) return at.isCheckmate() ? (at.turn() === side ? 0 : 100) : 50; return e ? mySide(winPct(e.cp, e.mate)) : null; };
   const raw = (e: EngineResult): RawEval => ({ cp: e.cp, mate: e.mate, best: e.best, pv: e.pv.length ? e.pv : [e.best].filter((u): u is string => !!u) });
   const pvOf = (e: EngineResult) => (e.pv.length ? e.pv : [e.best].filter((u): u is string => !!u));
@@ -95,35 +100,52 @@ export function mountBot(root: HTMLElement, back: string, head: (t: string, sub:
     it = set[k]; side = it.fam.side; const path = pathOf(it), len = path.length;
     // s'il me laisse sortir de son chemin, un autre de ses pièges peut encore se présenter
     const mine = traps(families()).filter(x => x.trap.side === side).map(x => x.trap); road = new Map([...[...mine].reverse().flatMap(t => [...route(t.sans, side)]), ...route(path, side)]);
-    nest = new Map(mine.map(t => { const c = new Chess(); for (const x of t.sans) tryMove(c, x); return [fenKey(c.fen()), t]; })); guess = new Map(); aim = new Map(); first = new Map(); trapAt = new Map(); met = new Map(); why = new Map(); limit = Math.min(LONGEST, Math.max(SHORTEST, len + BEYOND)); limit += limit % 2;
+    nest = new Map(mine.map(t => { const c = new Chess(); for (const x of t.sans) tryMove(c, x); return [fenKey(c.fen()), t]; })); guess = new Map(); aim = new Map(); first = new Map(); trapAt = new Map(); met = new Map(); why = new Map(); aided = new Set(); teased = false; limit = Math.min(LONGEST, Math.max(SHORTEST, len + BEYOND)); limit += limit % 2;
     game = new Chess(); last = null; ucis = []; redo = tries = book = cost = 0; note = ''; moments = []; finds = new Map(); turn++; leave(); T.hidden = false; evs = [evalOf(game.fen())]; buttons(''); paint(); title();
     const L = lastNote(store.state.bot ?? [], it.fam.key); hello = it.trap ? said('debut') : L ? `La dernière fois : ${esc(L)}` : said('theorie'); say('idle', esc(it.fam.name), hello);
-    if (side === 'w') busy = false; else void his(900);
+    // une ouverture que je connais peu : le coach en dit l'idée avant le premier coup. Il ne dit pas où est le piège
+    const M = mainLines(it.fam.sys), seen = (store.state.bot ?? []).filter(r => r.key === it.fam.key).length, idea = M.length && M.filter(m => m.ok).length / M.length < .4 && seen < 3 ? briefing(filOf(it.fam.sys), path) : null;
+    const start = () => { buttons(''); say('idle', esc(it.fam.name), hello); if (side === 'w') { busy = false; offer(); } else void his(900); };
+    if (!idea) return start(); coach.innerHTML = coachSay('talk', `<p class="lead">Tu la connais peu</p><p class="why">${rich(idea.idee)}</p>`); buttons('<button class="btn pri" id="bGo">Jouer</button>', { bGo: start });
   }
   /** Hors de la ligne : parmi ses coups à peine moins bons que le meilleur, celui où je risque le plus de me tromper. Le cours d'abord s'il en connaît. */
   async function torpedo(): Promise<string | null> {
-    const fen = game.fen(), his = (w: number) => 100 - mySide(w), e = await evalOf(fen, 12, 480, 4); if (!e) return null;
-    const L = linesOf(e, his), top = Math.max(...L.map(l => l.w)), h0 = await maiaMoves(fen, ucis.slice(), level, 1500), fair = plausible(L.filter(l => top - l.w <= 4), h0), known = BOOK[side][fenKey(fen)]?.opp, pool = (known && fair.some(l => known.has(l.uci)) ? fair.filter(l => known.has(l.uci)) : fair).slice(0, 3); if (pool.length < 2) return pool[0]?.uci ?? e.best;
+    const fen = game.fen(), his = (w: number) => 100 - mySide(w), e = await evalOf(fen, 16, 900, 5); if (!e) return null;
+    const L = linesOf(e, his), top = Math.max(...L.map(l => l.w)), h0 = await maiaMoves(fen, ucis.slice(), level, 1500), fair = plausible(L.filter(l => top - l.w <= FORCE), h0), known = BOOK[side][fenKey(fen)]?.opp, pool = (known && fair.some(l => known.has(l.uci)) ? fair.filter(l => known.has(l.uci)) : fair).slice(0, 3); if (pool.length < 2) return pool[0]?.uci ?? e.best;
     let best = pool[0].uci, bestV = -1, hope: { san: string; p: number } | null = null;
     for (const c of pool) { const g = new Chess(fen), m = tryMove(g, uciToObj(c.uci)); if (!m) continue; if (g.isCheckmate()) return c.uci; const [r, h] = await Promise.all([evalOf(g.fen(), 10, 200, 5), mePlays(g.fen(), [...ucis, uciOf(m)], 2500)]), t = trap(h ?? [], linesOf(r)), v = t.loss - (top - c.w); if (v > bestV) { bestV = v; best = c.uci; hope = hopeOf(g.fen(), h ?? [], linesOf(r)); } }
     if (hope) aim.set(ucis.length + 1, hope); return best;
   }
   /** Le coup qu'il espère de moi : le plus probable parmi ceux qui me coûtent. */
   function hopeOf(fen: string, h: Human, L: { uci: string; w: number }[]): { san: string; p: number } | null { if (!L.length) return null; const W = new Map(L.map(l => [l.uci, l.w])), top = Math.max(...L.map(l => l.w)), low = Math.min(...L.map(l => l.w)), x = h.filter(m => m.p >= .15 && top - (W.get(m.uci) ?? low) >= STOP).sort((a, b) => b.p - a.p)[0], m = x && tryMove(new Chess(fen), uciToObj(x.uci)); return m ? { san: m.san, p: x.p } : null; }
-  async function his(ms = 260): Promise<void> {
+  async function his(ms = 260, tease = false): Promise<void> {
     busy = true; const my = turn, i = n(), line = road.get(fenKey(game.fen())); await wait(ms); if (dead || my !== turn) return;
-    let m = line ? tryMove(game, line) : null; if (!m) { const u = await torpedo(); if (dead || my !== turn) return; m = u ? tryMove(game, uciToObj(u)) : null; }
+    let m = line ? tryMove(game, line) : null;
+    // même un coup du cours se vérifie : il ne joue pas une erreur pour me faire réviser
+    if (m) { const f = new Chess(); for (const u of ucis) tryMove(f, uciToObj(u)); const [a, b] = await Promise.all([evs[evs.length - 1] ?? evalOf(f.fen()), evalOf(game.fen())]), x = chances(a, f), y = chances(b, game); if (dead || my !== turn) return; if (x != null && y != null && y - x > FORCE + 2) { game.undo(); m = null; } }
+    if (!m) { const u = await torpedo(); if (dead || my !== turn) return; m = u ? tryMove(game, uciToObj(u)) : null; }
     if (!m) { say('oops', 'Le moteur ne répond pas', 'Réessaie dans un instant : il se charge la première fois.'); buttons('<button class="btn" id="bRe">Réessayer</button>', { bRe: () => void his(0) }); return; }
     ucis.push(uciOf(m)); last = m; paint(true); const fen = game.fen(), e = evalOf(fen, DEPTH, TIME, 4); evs.push(e);
     // à quel point c'est difficile : ce que jouerait quelqu'un de mon niveau, et ce que ça lui coûterait
     if (i >= 6) finds.set(n(), Promise.all([e, maiaMoves(fen, ucis.slice(), level, 5000)]).then(([x, h]) => (x && h ? { find: trap(h, linesOf(x)).find, h } : null)).catch(() => null));
     // ce que je vais jouer, d'après lui : demandé maintenant, avant mon coup
     if (i >= 5) guess.set(n(), moiMoves(delta, fen, ucis.slice(), level, 5000)); const T = nest.get(fenKey(fen)); if (T) { trapAt.set(n(), T); aim.set(n(), { san: T.bad, p: T.p }); }
-    say('idle', num(i, m.san), i < 2 ? hello : ''); if (game.isGameOver() || n() >= limit) return finish();
-    busy = false; tries = 0; title();
+    say('idle', num(i, m.san), i < 2 || tease ? hello : 'À toi.'); if (tease) hello = ''; if (game.isGameOver() || n() >= limit) return finish();
+    busy = false; tries = 0; title(); offer();
+  }
+  /** Le conseil : trois marches. Une phrase, puis la pièce, puis le coup et sa raison. */
+  let step = 0, danger: string | null = null, aided = new Set<number>(), teased = false;
+  const offer = () => { step = 0; danger = null; const F = game.fen(); buttons(`<button class="btn bt-c1" id="bCs">${pawn('idle')}<span>Conseil</span></button>`, { bCs: () => void advise(F) }); if (last && taught(side, F)) say('idle', num(n() - 1, last!.san), n() < 3 && hello ? hello : 'Ton cours connaît cette position.'); };
+  async function advise(fen: string): Promise<void> {
+    if (busy || game.fen() !== fen) return; const my = turn, i = n(), B = $<HTMLButtonElement>('#bCs', root), s = ++step; B.disabled = true; const e = await evs[evs.length - 1]; if (dead || my !== turn || n() !== i) return;
+    const t = taught(side, fen), best = t?.uci ?? e?.best, x = best ? tryMove(new Chess(fen), uciToObj(best)) : null; if (!best || !x) { B.disabled = false; return; }
+    const next = (label: string) => { B.disabled = false; B.querySelector('span')!.textContent = label; }, tell = (lead: string, text: string) => { coach.innerHTML = coachSay('talk', `<p class="lead">${lead}</p><p class="why">${rich(text)}</p>`); };
+    if (s === 1) { const w = chances(e, new Chess(fen)), k = w == null ? null : await stakes(fen, best, w, null); if (dead || my !== turn || n() !== i) return; danger = k?.menace ?? null; tell('Conseil', nudge(fen, best, danger, planAt(filOf(it.fam.sys), game.history()))); next('La pièce'); return; }
+    aided.add(i); if (s === 2) { board.hint([best.slice(0, 2)]); next('Le coup'); return; }
+    board.demo(best.slice(0, 2), best.slice(2, 4)); tell(num(i, x.san), advice({ i, kind: t?.idea ? 'miss' : 'found', menace: danger, fen, prev: last, san: x.san, uci: best, good: { uci: best, san: x.san, text: t?.idea ?? '' }, wb: 50, wa: 50, loss: 0, find: null, why: '', reply: [], line: [], me: null, level: null }).join(' ') || 'Le plus sûr ici.'); next('Joue-le'); $('#bCs', root).setAttribute('disabled', '');
   }
   async function mine(x: Move): Promise<void> {
-    if (busy) return; busy = true; const my = turn, fen = game.fen(), i = n(), prev = last, sent = tryMove(game, { from: x.from, to: x.to, promotion: x.promotion ?? 'q' }); if (!sent) { busy = false; return; }
+    if (busy) return; busy = true; $<HTMLButtonElement>('#bCs', root)?.setAttribute('disabled', ''); const my = turn, fen = game.fen(), i = n(), prev = last, sent = tryMove(game, { from: x.from, to: x.to, promotion: x.promotion ?? 'q' }); if (!sent) { busy = false; return; }
     const u = uciOf(sent), inBook = taughtHere(fen, u); last = sent; paint(true); const fresh = !first.has(i), here = fresh ? trapAt.get(i) : undefined, G = here ? null : await Promise.race([guess.get(i) ?? Promise.resolve(null), wait(60).then(() => null)]), seen = here ? here.badU === u : G?.[0]?.uci === u; if (fresh) first.set(i, u); if (dead || my !== turn) return; const p0 = evs[evs.length - 1]; let p1 = evalOf(game.fen());
     if (!inBook) { let [a, b] = await Promise.all([p0, p1]); if (dead || my !== turn) return; let wb = chances(a, new Chess(fen)), wa = chances(b, game);
       // avant de contester un coup, on relit plus profond, avant et après : un calcul rapide se trompe de quelques points
@@ -131,6 +153,7 @@ export function mountBot(root: HTMLElement, back: string, head: (t: string, sub:
       if (a && b && wb != null && wa != null && wb - wa >= SLIP) { const m = explain(i, fen, sent, prev, a, b, wb, wa); if (wb - wa >= STOP) return stop(m, wb, wa, seen, here); if (!tries) moments.push(m); } }
     else if (book === i || book === i - 1) book = i + 1;
     ucis.push(u); evs.push(p1); const again = tries > 0; if (again) board.cheer(sent.to);
+    if (aided.has(i)) { board.cheer(sent.to); if (!teased) { teased = true; hello = said('aide'); } if (game.isGameOver() || n() >= limit) return finish(); void his(500, true); return; }
     if (here) { met.set(here.id, false); board.cheer(sent.to); say('happy', `${num(i, sent.san)} : piège évité`, said('evite', factsOf(here))); if (game.isGameOver() || n() >= limit) return finish(); void his(2600); return; }
     // un coup difficile et trouvé se fête, avec sa raison ; on n'attend pas si le calcul n'est pas fini
     const f = again ? null : (await Promise.race([finds.get(i) ?? Promise.resolve(null), wait(700).then(() => null)]))?.find ?? null; if (dead || my !== turn) return; const hard = f != null && f < HARD; let read = 0;
@@ -172,22 +195,22 @@ export function mountBot(root: HTMLElement, back: string, head: (t: string, sub:
     const c = new Chess(), W: number[] = [], S = game.history(), ideas = new Map<number, string>(), share = (h: Human | null | undefined, u: string) => (h?.length ? h.find(x => x.uci === u)?.p ?? 0 : null); let v = 50;
     for (let i = 0; i <= S.length; i++) { v = chances(E[i] ?? null, c) ?? v; W.push(v); if (i === S.length) break; const fen = c.fen(), prev = c.history({ verbose: true }).pop() ?? null, f = F.get(i)?.find, t = c.turn() === side ? taught(side, fen) : null, m = tryMove(c, S[i])!; if (t && t.uci === uciOf(m)) ideas.set(i + 1, t.idea);
       const had = moments.find(x => x.i === i); if (had) { had.find = f ?? null; had.me = share(H.get(i), had.uci); had.level = share(F.get(i)?.h, had.uci); }
-      else if (f != null && f < HARD) moments.push({ i, kind: 'found', fen, prev, san: S[i], uci: uciOf(m), good: { uci: uciOf(m), san: S[i], text: t?.idea ?? '' }, wb: v, wa: v, loss: 0, find: f, why: '', reply: [], line: [], me: null, level: null }); }
+      else if (f != null && f < HARD && !aided.has(i)) moments.push({ i, kind: 'found', fen, prev, san: S[i], uci: uciOf(m), good: { uci: uciOf(m), san: S[i], text: t?.idea ?? '' }, wb: v, wa: v, loss: 0, find: f, why: '', reply: [], line: [], me: null, level: null }); }
     // le bon coup de mon cours n'est pas toujours celui du moteur : la suite montrée est la sienne
     await Promise.all(moments.map(async m => { if (m.good && m.line[0] !== m.good.uci) { const g = new Chess(m.fen); if (tryMove(g, uciToObj(m.good.uci))) { const e = await evalOf(g.fen()); m.line = [m.good.uci, ...(e ? pvOf(e) : [])]; } } })); if (dead || my !== turn) return;
     for (const m of moments.filter(m => m.kind === 'found' || (m.good && !m.good.text))) Object.assign(m, await soon(why.get(m.i) ?? stakes(m.fen, m.good!.uci, m.wb, F.get(m.i)?.h ?? null), 2500) ?? {}); if (dead || my !== turn) return;
     const w = Math.round(W[W.length - 1]), hard = moments.filter(m => m.find != null && m.find < HARD).length, found = moments.filter(m => m.kind === 'found').length, told = [...H].filter(([i, h]) => first.has(i) && h?.length), hits = told.filter(([i, h]) => h![0].uci === first.get(i)).length, theo = Math.ceil(book / 2), G = moments.filter(m => m.kind === 'found' && (m.good!.text || m.menace || m.lure || does(m.fen, tryMove(new Chess(m.fen), m.san)!, true))).sort((a, b) => a.find! - b.find!).slice(0, 2), show = [...moments.filter(m => m.kind !== 'found'), ...G].sort((a, b) => (b.loss || 6 * (1 - b.find!)) - (a.loss || 6 * (1 - a.find!))).slice(0, 4).sort((a, b) => a.i - b.i);
     // un réflexe qui coûte entre dans ses pièges : il m'y ramènera
     const news = moments.map(m => learn(m, S, side)).filter((t): t is Trap => !!t && !met.has(t.id)); for (const t of news) met.set(t.id, true);
-    const rec: BotRec = { t: Date.now(), key: it.fam.key, line: idOf(it), w, redo, ...(note ? { note } : {}), ...(met.size ? { met: [...met] } : {}), ...(news.length ? { learnt: news } : {}), guess: [hits, told.length] };
-    const fell = [...met.values()].some(x => x) ? true : met.size ? false : undefined; out.push({ it, w, redo, note, hard, found, book: theo, fell, guess: rec.guess! }); (store.state.nem ??= {})[rec.key] ??= rec.t; store.state.bot = [rec, ...(store.state.bot ?? [])].slice(0, KEEP); save(); markActive(); k++;
+    const rec: BotRec = { t: Date.now(), key: it.fam.key, line: idOf(it), w, redo, ...(note ? { note } : {}), ...(met.size ? { met: [...met] } : {}), ...(news.length ? { learnt: news } : {}), guess: [hits, told.length], ...(aided.size ? { help: aided.size } : {}) };
+    const fell = [...met.values()].some(x => x) ? true : met.size ? false : undefined; out.push({ it, w, redo, note, hard, found, book: theo, fell, guess: rec.guess!, help: aided.size }); (store.state.nem ??= {})[rec.key] ??= rec.t; store.state.bot = [rec, ...(store.state.bot ?? [])].slice(0, KEEP); save(); markActive(); k++;
     const ok = w >= 45; if (ok) SFX.done(); const host = document.createElement('div'); host.className = 'rl-host'; T.after(host); T.hidden = true;
     const un = mountRelecture(host, { side, sans: S, W: [...W.slice(0, -1), w], moments: show, ideas, aim, level, known: taughtHere, face: ok && !fell ? 'grr' : fell ? 'grin' : 'smirk', jab: pique(ok && !fell ? 'gagne' : 'perdu', {}, base + k), next: k < set.length ? 'Partie suivante' : 'Le résultat', onNext: () => (k < set.length ? begin() : recap()), head: sub => head(it.fam.name, sub || `Partie ${k} sur ${set.length}, relue`) }); leave = () => { un(); leave = () => { /* fermée */ }; };
   }
   function recap(): void {
     const good = (d: Done) => d.w >= 45 && !d.fell, ok = out.filter(good).length, H = out.reduce((a, d) => a + d.guess[0], 0), N = out.reduce((a, d) => a + d.guess[1], 0); leave(); head('Le résultat', ''); board.destroy();
     root.innerHTML = `<div class="endwrap"><section class="endcard botend"><h1>${ok === out.length ? 'Tu as tout tenu' : ok ? `Tu as tenu ${ok} fois sur ${out.length}` : 'Il t\'a eu'}</h1>
-      <div class="nem-q">${nemesis(ok === out.length ? 'grr' : ok ? 'smirk' : 'grin')}<p>${said(ok === out.length ? 'bilanOk' : ok ? 'bilanMix' : 'bilanKo')}</p></div>${N >= 5 ? `<p class="nem-g"><b>${H}</b> de tes ${N} coups devinés avant que tu les joues</p>` : ''}
+      <div class="nem-q">${nemesis(ok === out.length ? 'grr' : ok ? 'smirk' : 'grin')}<p>${said(ok === out.length ? 'bilanOk' : ok ? 'bilanMix' : 'bilanKo')}</p></div>${N >= 5 || out.some(d => d.help) ? `<p class="nem-g">${[N >= 5 ? `<b>${H}</b> de tes ${N} coups devinés avant que tu les joues.` : '', out.some(d => d.help) ? `<b>${out.reduce((a, d) => a + d.help, 0)}</b> avec un conseil.` : ''].filter(Boolean).join(' ')}</p>` : ''}
       <div class="bt-l">${out.map(d => `<div class="bt-e"><b>${esc(d.it.fam.name)}</b><em class="${d.w >= 45 ? 'ok' : 'bad'}">${d.w} %</em><span class="bt-b"><i class="${d.w >= 45 ? 'ok' : 'bad'}" style="width:${d.w}%"></i>${d.it.fam.exit != null ? `<u style="left:${d.it.fam.exit}%"></u>` : ''}</span><small>${d.fell != null ? (d.fell ? 'Tombé dans son piège' : 'Piège évité') : d.hard ? `${d.found} coup${d.found > 1 ? 's' : ''} difficile${d.found > 1 ? 's' : ''} sur ${d.hard}` : d.redo ? plural(d.redo, 'coup repris', 'coups repris') : 'Rien repris'}</small><small>${d.it.fam.exit != null ? `d'habitude ${d.it.fam.exit} %` : ''}</small>${d.note ? `<p>${esc(d.note)}</p>` : ''}</div>`).join('')}</div>
       <div class="row"><button class="btn pri" id="bMore">${only ? 'Affronte-le' : 'Trois autres'}</button><a class="btn" href="${back}">Terminer</a></div></section></div>`;
     SFX.recap(out.map(good)); $('#bMore', root).addEventListener('click', () => { stopAll(); stopAll = mountBot(root, back, head); });
