@@ -2089,3 +2089,6 @@ body.fit .trainer>.coach.read{padding-bottom:8px}.read .fl-say{padding:0;min-hei
 .bt-s{min-height:42px;border-bottom:1px solid var(--line);align-items:center}.bt-s .mc{flex:none;padding:0 7px;color:var(--mute);font-size:15px;font-weight:500;background:none}.bt-s .mc.cur{color:var(--ink);font-weight:700}
 .bt-c1{display:flex;align-items:center;justify-content:center;gap:10px}.bt-c1 .coachc{width:30px;height:32px;margin:-4px 0}.bt-c1:disabled{opacity:.45}
 .cbub .why{color:var(--ink)}.cbub .jab{color:var(--mute)}
+/* l'explication du coach : toute la largeur, et les chances se lisent sur la courbe */
+.read .fl-t .nb,.fl-t span .nb{display:inline;margin:0;font:inherit;color:inherit}
+.read:has(.told) .fl-n{display:none}.read .told p:not(.punch){color:var(--ink);font-size:14.5px;line-height:1.38;margin-top:4px;text-wrap:pretty}.read:has(.told) .fl-t{position:relative}.read:has(.told) .togame{position:absolute;right:0;top:3px;margin:0}.read:has(.told) .fl-cv{flex:0 0 26px;min-height:0;height:26px;margin-top:5px}

@@ -6,6 +6,7 @@ import { Chess, tryMove, type Move } from '../core/chess';
 import { advice, at, habit, isReflex, rule, sanLine, story, telling, trapId, troubles, type Moment } from '../core/relecture';
 import type { Color } from '../core/types';
 import notes from '../data/pieges.json';
+import { told } from '../core/coach';
 import { Board } from '../ui/board';
 import { nemesis, type Foe } from '../ui/coach';
 import { $, esc, icon } from '../ui/dom';
@@ -20,7 +21,8 @@ const NOTES = notes as unknown as Record<string, { k: string; o: string; /** Mon
 /** L'explication d'un coup : celle écrite pour ce piège, sinon celle des règles. */
 export function explained(side: Color, m: Moment): { ko: string[]; ok: string[]; rule: string } {
   const N = NOTES[trapId(side, m.fen)], own = N && m.kind !== 'found' && m.uci === N.m, same = own && m.good?.uci === N.b;
-  return { ko: own ? [N.k] : troubles(m), ok: same && N.o ? [N.o] : advice(m), rule: own && (same || !m.good || !N.r.includes(m.good.san)) ? N.r : rule(m) };
+  const C = own || m.kind === 'found' ? null : told(m.fen, m.uci);
+  return { ko: own ? [N.k] : C ? [C.mal] : troubles(m), ok: same && N.o ? [N.o] : C && m.good?.uci === C.b ? [C.bon] : advice(m), rule: own && (same || !m.good || !N.r.includes(m.good.san)) ? N.r : rule(m) };
 }
 /** `W` : mes chances après chaque demi-coup ; `aim` : ce que le Némésis espérait de moi après son coup. */
 export interface Replay { side: Color; sans: string[]; W: number[]; moments: Moment[]; ideas: Map<number, string>; aim: Map<number, { san: string; p: number }>; face: Foe; jab: string; next: string; onNext: () => void; head: (sub: string) => void; level: number; known: (fen: string, uci: string) => boolean }

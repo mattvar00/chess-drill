@@ -16,6 +16,7 @@ import { plyTimes } from '../core/clock';
 import type { Color, Game } from '../core/types';
 import { fits } from '../core/early';
 import { reasonOf } from '../core/reason';
+import { told } from '../core/coach';
 import { inReach, isQuestion, posKey, type Pos } from '../core/loop';
 import { Board, pieceImg } from '../ui/board';
 import { $, esc } from '../ui/dom';
@@ -76,7 +77,7 @@ function scenario(g: Game, m0?: Moment): Film | null {
     if (i % 2 === 0 && i >= 12) F.cues.push({ t, head: `Coup ${i / 2 + 1}`, text: op }); t += d; }
   if (!m || !S) { F.cues.push({ t, head: why(g, m, fens, moves), text: '' }); F.end = t + 700; return F; }
   // 2. le moment : la caméra s'approche, le coup part lentement, les chances s'effondrent (ou s'envolent si l'erreur est la sienne)
-  const num = (ply: number, san: string) => `${Math.floor(ply / 2) + 1}${ply % 2 ? '…' : '.'}${esc(san)}`, bad = m.mine, fault = bad ? store.faults.find(f => f.id === `${g.id}:${m.ply}`) ?? retryFault(g.id, m.ply) : null, R = fault && reasonOf(fault), up = (t: string) => esc(t.charAt(0).toUpperCase() + t.slice(1));
+  const num = (ply: number, san: string) => `${Math.floor(ply / 2) + 1}${ply % 2 ? '…' : '.'}${esc(san)}`, bad = m.mine, fault = bad ? store.faults.find(f => f.id === `${g.id}:${m.ply}`) ?? retryFault(g.id, m.ply) : null, R = fault && reasonOf(fault), Z = fault && told(fault.fen, fault.played.uci), up = (t: string) => esc(t.charAt(0).toUpperCase() + t.slice(1));
   F.focus.push({ t0: t, t1: t, a: S.played.to, b: S.played.to }); F.zoom.push({ t0: t, t1: t + 900, a: 1, b: 1.42 }); t += 650;
   F.cues.push({ t, head: num(m.ply, S.played.san), text: m.mine ? 'Tu joues…' : `${esc(g.opp)} joue…` });
   const p1 = move(S.played, t, 850); F.hot.push({ t0: t, t1: Infinity, sq: [S.played.from, S.played.to], cls: 'last' }); t += 850;
@@ -86,7 +87,7 @@ function scenario(g: Game, m0?: Moment): Film | null {
   // 3. la réponse qui le punit
   let p2: ReturnType<typeof move> | null = null;
   if (S.reply) { F.hot[F.hot.length - 1].t1 = t; F.badge[0].t1 = t; p2 = move(S.reply, t, 700); F.focus.push({ t0: t - 200, t1: t + 600, a: S.played.to, b: S.reply.to }); F.hot.push({ t0: t, t1: Infinity, sq: [S.reply.from, S.reply.to], cls: 'last' });
-    F.cues.push({ t, head: num(m.ply + 1, S.reply.san), text: m.mine ? (R?.you ? up(R.you) : 'Et c\'est puni.') : 'Et tu en profites.' }); t += 700 + 900; }
+    F.cues.push({ t, head: num(m.ply + 1, S.reply.san), text: m.mine ? (Z ? `${up(Z.cle)}${R?.you ? ` : ${esc(R.you.charAt(0).toLowerCase() + R.you.slice(1))}` : '.'}` : R?.you ? up(R.you) : 'Et c\'est puni.') : 'Et tu en profites.' }); t += 700 + (Z ? 1700 : 900); }
   // 4. on rembobine, et le bon coup apparaît : les chances remontent
   if (S.best && m.mine) {
     F.hot[F.hot.length - 1].t1 = t; F.badge[0].t1 = Math.min(F.badge[0].t1, t); if (p2) rewind(p2, t, 380); rewind(p1, t + (p2 ? 320 : 0), 380); F.cues.push({ t, head: 'On rembobine', text: '' });

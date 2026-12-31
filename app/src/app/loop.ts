@@ -12,6 +12,8 @@ import { evId } from '../core/journal';
 import { loopSet, mixCalm, posKey, type Pos } from '../core/loop';
 import CALMES from '../data/calmes.json';
 import { reasonOf } from '../core/reason';
+import { told } from '../core/coach';
+import { rich } from '../ui/notation';
 import { schedulePos, type PosResult } from '../core/schedule';
 import { themeHint } from '../core/wood';
 import type { VsKey } from '../core/versus';
@@ -45,6 +47,8 @@ interface Ask {
 }
 /** Une suite à rejouer sous tes yeux depuis la position de la faute, et ce qu'on en retient. */
 interface Scene { title: string; sans: string[]; end: string }
+/** Ce que le coach en a écrit : la raison en deux mots, pourquoi mon coup coûte, puis ce que fait le bon. */
+const said = (f: Fault) => { const t = told(f.fen, f.played.uci); return t && t.b === f.best.uci ? `<div class="told"><p>${rich(t.mal)}</p><p>${rich(t.bon)}</p></div>` : ''; };
 const up = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 const num = (n: number, w: boolean, s: string) => esc(`${n}${w ? '.' : '…'}${s}`);
 
@@ -54,7 +58,7 @@ function askLui(f: Fault): Ask | null {
   const mine = (s: string) => num(f.move_no, f.side === 'w', s), real = store.games.find(x => x.id === f.game)?.sans[f.ply + 1];
   return { title: 'À lui de jouer', from: f.fen, intro: a.move, fen: a.fen, want: uciOf(m), ok: () => false, sub: 'Erreurs', why: `Tu viens de te tromper avec ${mine(f.played.san)}. Mets-toi à sa place : quel coup ${f.side === 'w' ? 'noir' : 'blanc'} te punit ? Ni échec, ni prise.`,
     miss: x => [`${x.san} ${x.captured ? 'est une prise' : x.san.includes('+') ? 'est un échec' : 'ne suffit pas'}`, x.captured || x.san.includes('+') ? 'Cherche un coup calme, qui crée une menace.' : 'Que pourrait-il attaquer, ou préparer, en un coup ?'],
-    after: () => `<p class="punch">${esc(/^Il /.test(calmWhy(f)) ? calmWhy(f) : up(reasonOf(f)?.you ?? calmWhy(f)))}</p><p>Il fallait jouer ${mine(f.best.san)}.${real ? (real.replace(/[+#]/g, '') === san ? ' Dans la partie, il l\'a trouvé.' : ' Dans la partie, il ne l\'a pas vu.') : ''}</p>`,
+    after: () => said(f) || `<p class="punch">${esc(/^Il /.test(calmWhy(f)) ? calmWhy(f) : up(reasonOf(f)?.you ?? calmWhy(f)))}</p><p>Il fallait jouer ${mine(f.best.san)}.${real ? (real.replace(/[+#]/g, '') === san ? ' Dans la partie, il l\'a trouvé.' : ' Dans la partie, il ne l\'a pas vu.') : ''}</p>`,
     think: 'Quelle pièce viens-tu d\'affaiblir ? Cherche le coup qui la vise, sans échec ni prise.', show: demo(f), lines: [{ label: 'Son coup', sans: sanTokens(f.played.refut) }] };
 }
 /** Le coup adverse qui mène à la position, et la position d'avant. */
@@ -87,7 +91,7 @@ function askToi(f: Fault, mixed: boolean): Ask {
   return { title: 'À toi de jouer', from, intro, fen: f.fen, want: f.best.uci, ok: u => fits(f, u), sub: name || 'Erreurs',
     why: mixed ? MIXED : `Dans la partie, tu as joué ${num(f.move_no, w, f.played.san)}. Trouve mieux.`,
     miss: x => x.from + x.to === f.played.uci.slice(0, 4) ? [`${x.san} est le coup de la partie`, re ? `Il répond ${re}. Trouve mieux.` : 'Trouve mieux.'] : [`Il y a mieux que ${x.san}`, early ? 'Que veut-il faire ? Quelle pièce n\'est pas encore sortie ?' : themeHint(f.theme)],
-    after: other => { const mine = num(f.move_no, w, f.played.san), lose = R?.you ? `Avec ${mine}, ${esc(R.you)}` : '';
+    after: other => { if (!other) { const t = said(f); if (t) return t; } const mine = num(f.move_no, w, f.played.san), lose = R?.you ? `Avec ${mine}, ${esc(R.you)}` : '';
       return other ? `<p class="punch">Aussi bon que ${num(f.move_no, w, f.best.san)}.</p>${lose ? `<p>${lose}</p>` : ''}` : R?.best ? `<p class="punch">${esc(up(R.best))}</p>${lose ? `<p>${lose}</p>` : ''}` : lose ? `<p class="punch">${lose}</p><p>Ce coup l'évite.</p>` : `<p class="punch">Rien à gagner tout de suite, mais ce coup garde tes ${Math.round(at)} %.</p>`; },
     think: early ? 'Que veut-il faire avec son dernier coup ? Et quelle pièce à toi n\'est pas encore sortie ?' : themeHint(f.theme), show: demo(f),
     lines: [{ label: 'Le bon coup', sans: [f.best.san, ...sanTokens(f.best.suite)] }, { label: 'Ton coup dans la partie', sans: [f.played.san, ...sanTokens(f.played.refut)] }] };
@@ -175,7 +179,7 @@ export function mountLoop(root: HTMLElement, scope: Scope, back: string, header:
   function answer(uci: string | null, clean: boolean, fresh: boolean) {
     over = true; mine(false); game = new Chess(Q.fen); const n = game.moveNumber(), w = game.turn() === 'w', more = S.i < S.set.length, one = S.set.length === 1, known = !scope.ids && store.games.some(x => x.id === F.game);
     last = tryMove(game, uciToObj(uci ?? Q.want)); board.set(game, F.side, last, fresh); if (last && fresh) { if (uci) P.k === 'calme' ? board.flash(last.to, 'good') : board.cheer(last.to); else board.flash(last.to, 'good'); }
-    const end = () => P.k === 'lui' ? 'you' as const : 'best' as const, tell = () => R.say(`${num(n, w, last?.san ?? '')}${uci ? `<span class="won1">${P.k === 'lui' ? 'bien vu' : P.k === 'calme' ? 'solide' : 'repris'}</span>` : ''}`, `${Q.after(uci && uci !== Q.want ? last : null)}${known ? `<a class="togame" href="${gameUrl(F.game, F.ply + 1, loopUrl(scope, back))}">Voir la partie</a>` : ''}`);
+    const end = () => P.k === 'lui' ? 'you' as const : 'best' as const, tell = () => R.say(`${num(n, w, last?.san ?? '')}${uci ? `<span class="won1">${P.k === 'lui' ? 'bien vu' : P.k === 'calme' ? 'solide' : (Q.want === uci && told(F.fen, F.played.uci)?.b === uci && told(F.fen, F.played.uci)!.cle.toLowerCase()) || 'repris'}</span>` : ''}`, `${Q.after(uci && uci !== Q.want ? last : null)}${known ? `<a class="togame" href="${gameUrl(F.game, F.ply + 1, loopUrl(scope, back))}">Voir la partie</a>` : ''}`);
     if (!fresh) path(); R.number(P.k === 'toi'); if (fresh && P.k === 'toi') R.go('you', 0); tell(); R.go(end(), fresh ? 1100 : 0); coach.onclick = e => { if ((e.target as HTMLElement).closest('.togame')) S.away = true; };
     actions.className = 'actions duo'; actions.innerHTML = `${one ? `<a class="btn pri" href="${back}">Terminer</a>` : `<button class="btn pri" id="bNext">${more ? 'Suivante' : 'Terminer'}</button>`}${Q.show.length ? '<button class="btn" id="bShow">Montre-moi</button>' : ''}`;
     const next = actions.querySelector<HTMLButtonElement>('#bNext'), show = actions.querySelector<HTMLButtonElement>('#bShow'); if (next) next.onclick = load; XS.available(true);
