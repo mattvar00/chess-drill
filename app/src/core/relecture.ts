@@ -79,7 +79,9 @@ export function punish(fen: string, san: string, reply: string[]): { steps: Step
   // et si mon roi allait ailleurs ? on essaie toutes mes réponses, et on compte ce que chacune perd
   let other = ''; if (guard && K) { const L = (K.moves({ verbose: true }) as Move[]).filter(x => !(x.from === S[key + 1].from && x.to === S[key + 1].to)), W = L.map(x => { const g = new Chess(F[key + 1]); g.move(x.san); const t = (g.moves({ verbose: true }) as Move[]).find(y => y.from === S[key].to && y.to === guard && !!y.captured); if (!t) return ''; g.move(t.san); return (g.attackers(guard as never, me) as string[]).length ? '' : haul(fen, g.fen(), he); });
     if (L.length && W.every(x => x && x === W[0])) other = `Partout ailleurs, il prend ton ${NOM[c.get(guard as never)!.type]}, et tu as perdu ${W[0]}.`; }
-  const lost = haul(fen, F[last + 1], he), B = new Chess(F[last + 1]), sq = B.findPiece({ type: 'k', color: me } as never)[0] as string, queen = B.findPiece({ type: 'q', color: he } as never).length > 0, out = steps.some(x => x.me && king(x.m)) && (me === 'w' ? /[KQ]/ : /[kq]/).test(fen.split(' ')[2]);
+  // le bilan se lit quand les prises sont finies, pas au milieu d'un échange
+  let q1 = last + 1; while (S[q1]?.captured) q1++;
+  const lost = haul(fen, F[q1], he), B = new Chess(F[last + 1]), sq = B.findPiece({ type: 'k', color: me } as never)[0] as string, queen = B.findPiece({ type: 'q', color: he } as never).length > 0, out = steps.some(x => x.me && king(x.m)) && (me === 'w' ? /[KQ]/ : /[kq]/).test(fen.split(' ')[2]);
   return { steps, key, end: key < 0 ? '' : [mate ? 'C\'est mat.' : taken || S[key]?.captured ? (lost ? `Tu perds ${lost}.` : '') : other, out && !mate && queen ? `Ton roi n'avait pas roqué : ${'cdef'.includes(sq[0]) ? 'il finit à découvert, au centre' : 'il ne le pourra plus'}.` : ''].filter(Boolean).join(' ') };
 }
 /** Ce qui coince : sa réponse et ce qu'elle fait, puis ce que j'y perds. */
@@ -92,12 +94,17 @@ export function troubles(m: Moment): string[] {
     // l'idée d'abord : le coup qui fait mal. Le chemin pour y arriver se regarde sur l'échiquier
     out.push(z.key === 2 ? `Si tu reprends, ${n(z.steps[2])} ${D(2)}` : `${['', '', 'Deux', 'Trois', 'Quatre', 'Cinq'][z.key / 2]} coups plus loin, ${n(z.steps[z.key])} ${D(z.key)}`);
     if (z.end.replace(/^Partout ailleurs[^.]*\. ?/, '')) out.push(z.end.replace(/^Partout ailleurs[^.]*\. ?/, '').replace(/ : il [^.]*\./, '.')); return out; }
-  if (r) out.push(d ? `Il répond ${said(r.san, r.color)} : il ${d}.` : `Il répond ${said(r.san, r.color)}.`);
+  // je reprends sa pièce au coup suivant : ce qu'elle attaquait ne compte pas
+  const gone = !!r && !!m.reply[1] && m.reply[1].slice(2, 4) === r.to, D = !gone ? d : r!.captured ? `prend ${own(r!.captured, true)} ${r!.to}, et tu reprends` : '';
+  if (r) out.push(D ? `Il répond ${said(r.san, r.color)} : il ${D}.` : `Il répond ${said(r.san, r.color)}.`);
   const why = dot(m.why); if (why && !why.startsWith('Il répond') && !(/^Il (attaque|menace)/.test(why) && /attaque|menace/.test(d)) && !(/ prend /.test(why) && /prend/.test(d))) out.push(why);
   // sa menace ne se voit parfois qu'au coup d'après : la fourchette, le mat, la pièce prise
   if (!out[1] && r && m.reply[1]) { const y = tryMove(c, uciToObj(m.reply[1])), q = y && c.fen(), z = q && m.reply[2] ? tryMove(c, uciToObj(m.reply[2])) : null, e = z && q ? does(q, z, false) : ''; if (z && /à la fois|mat/.test(e)) out.push(`Puis ${said(z.san, z.color)} ${e}.`); }
   if (!out[1]) { const more = [...reasons(m.fen, m.san, m.reply)].find(([k]) => !k.startsWith('prise')); if (more) out.push(more[1]); }
-  if (r && !d && !out[1]) out.push(m.wb >= 55 && m.wa < 55 ? 'Rien ne tombe, mais ton avantage disparaît.' : 'Rien ne tombe tout de suite, mais ses pièces prennent de l\'avance.');
+  // le tort n'est pas toujours ce qu'il répond : souvent, c'est ce que je laisse passer
+  const missed = /^(Tu gagnes|C'est mat|Mat en|Ton pion va)/i.test(m.good?.text ?? '') && !out.some(x => /tu perds|mat\b|mate|à la fois|va à dame/i.test(x));
+  if (missed) { const t = m.good!.text.replace(/\.$/, ''), w = /^Tu gagnes (.*)/i.exec(t)?.[1]; return [`Tu avais mieux : ${w ? `gagner ${w}` : /^Ton pion/i.test(t) ? 'amener ton pion à dame' : /^C'est/i.test(t) ? 'un mat tout de suite' : `un ${t.charAt(0).toLowerCase()}${t.slice(1)}`}.`]; }
+  if (r && !D && !out[1]) out.push(m.wb >= 55 && m.wa < 55 ? 'Rien ne tombe, mais ton avantage disparaît.' : 'Rien ne tombe tout de suite, mais ses pièces prennent de l\'avance.');
   return out;
 }
 /** La même position, à lui de jouer : ce qu'il ferait si je passais. Vide en échec. */
