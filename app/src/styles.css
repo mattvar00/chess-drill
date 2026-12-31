@@ -864,7 +864,7 @@ button.quiet{border:0;background:none;width:100%}
 .pawnc .body{fill:#F7E11A}.pawnc .face{fill:#161616}
 .pawnc .ln{fill:none;stroke:#161616;stroke-width:2.2;stroke-linecap:round}
 .pawnc .eye{fill:#fff}
-.pawnc .crown{fill:#fff;stroke:#161616;stroke-width:1.2;stroke-linejoin:round}
+.coachc{flex:none;width:48px;height:52px;overflow:visible}.coachc .body{fill:#F7E11A}.coachc .back{fill:#CFB40A}.coachc .face{fill:#15181F}.coachc .eye{fill:#fff}.coachc .ln{fill:none;stroke:#15181F;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.coachc .crown{fill:#fff;stroke:#15181F;stroke-width:1.4;stroke-linejoin:round}
 .pawnc.nemc{background:#E8E4DA}.pawnc.nemc .body{fill:#1B1B1D}.pawnc.nemc .face{fill:#F4F1E8}.pawnc.nemc .face .eye{fill:#D62B2B}.pawnc.nemc .ln{stroke:#F4F1E8}.pawnc.nemc .face .br{stroke:#1B1B1D;stroke-width:4.4}
 .pawnc.m-happy,.pawnc.m-party{--mood:var(--ok)}.pawnc.m-oops{--mood:var(--bad)}
 .cbub{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:4px 16px 16px 16px;background:var(--surface)}

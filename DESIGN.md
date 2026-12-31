@@ -115,6 +115,9 @@ Demandé les 30 et 31 décembre 2026 : une session contre un bot, le résultat �
 - **Le plan oublié.** Entre le 8e et le 30e coup, je laisse filer la position sans gaffe dans 22 % de mes rapides, mes adversaires dans 15 % (452 parties, décembre 2026). Une fois sur deux, un même bon coup restait possible à trois de mes tours ou plus. La nuit, l'app en fait une leçon (`core/plan.ts`) ; le titre ne donne pas le coup.
 - **L'explorateur est aussi dans les leçons**, par le même bouton qu'ailleurs ; fermé tant que je cherche.
 - **Un nom dit ce que c'est, en un mot ; la phrase dessous dit ce que je fais** (31 décembre 2026). Testé par quelqu'un qui ne connaît pas l'app : « Toi contre toi », « Tes lignes apprises » et « Les retourner » n'étaient compris par personne. Un lieu porte un nom (Erreurs), un bouton porte un verbe (Rejouer). Un mot veut dire une seule chose, partout. Un seul nom propre : Némésis, toujours avec sa phrase. Jamais une question de sondage.
+- **Un coup s'écrit d'une seule façon** : la pièce dessinée, puis la case (31 décembre 2026 ; avant : lettres anglaises, françaises, ou figurines selon l'écran). `figs`, dans `ui/notation.ts`.
+- **Le premier indice est une question**, pas la pièce : celle que je devrais me poser. Puis la pièce, puis la case.
+- **La carte de l'accueil ouvre la journée**, une partie par écran. Le film seul ne s'ouvre plus que depuis l'analyse : deux vues presque pareilles, c'était une de trop.
 - **Un titre répond ou nomme, il n'intrigue pas.** Si je dois demander ce qu'un écran veut dire, c'est l'écran qui a tort.
 
 ## Revenir

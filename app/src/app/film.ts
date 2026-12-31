@@ -6,6 +6,7 @@
  * Tout est une fonction du temps : `scenario` calcule une fois les trajectoires (pièces, chances, caméra, textes), `draw(t)` peint
  * l'instant `t`. Passer, revoir ou tester le film revient à choisir `t`.
  */
+import { figs, rich } from '../ui/notation';
 import { isTurning, settled } from './morph';
 import { Chess, tryMove, type Move } from '../core/chess';
 import { replay } from '../core/analysis';
@@ -126,7 +127,7 @@ function stage(root: HTMLElement, g: Game, F: Film, w: number[], m0?: Moment): (
       cam.style.transform = `translate(calc(${fx * (1 - z) * 100}% + ${shake}px),${fy * (1 - z) * 100}%) scale(${z})`; dim.style.opacity = String(clamp((z - 1) / .42) * .8);
       const H = F.hot.filter(h => t >= h.t0 && t < h.t1), B = F.badge.filter(b => t >= b.t0 && t < b.t1), key = H.map(h => h.t0).join() + '|' + B.map(b => b.t0).join();
       if (key !== hotKey) { hotKey = key; const place = (q: string) => { const [a, b] = xy(q, me); return `left:${a * 12.5}%;top:${b * 12.5}%`; }; hot.innerHTML = H.flatMap(h => h.sq.map(q => `<i class="${h.cls}" style="${place(q)}"></i>`)).join(''); cam.querySelectorAll('.fl-b').forEach(e => e.remove()); for (const b of B) cam.insertAdjacentHTML('beforeend', `<span class="fl-b" style="${place(b.sq)}"><span class="mvb mvb-${b.cls}">${b.text}</span></span>`); }
-      let k = 0; while (k + 1 < F.cues.length && F.cues[k + 1].t <= t) k++; if (k !== cueKey) { cueKey = k; const c = F.cues[k]; cue.innerHTML = `<b>${c.head}</b><span>${c.text}</span>`; if (t > F.hit - 1000) { cue.classList.remove('in'); void cue.offsetWidth; cue.classList.add('in'); } }
+      let k = 0; while (k + 1 < F.cues.length && F.cues[k + 1].t <= t) k++; if (k !== cueKey) { cueKey = k; const c = F.cues[k]; cue.innerHTML = figs(`<b>${c.head}</b><span>${c.text}</span>`); if (t > F.hit - 1000) { cue.classList.remove('in'); void cue.offsetWidth; cue.classList.add('in'); } }
     };
     return draw;
 }
@@ -153,7 +154,7 @@ export function playInline(el: HTMLElement, id: string, slip?: { g: Game; m: Mom
   void (slip ? Promise.resolve(slip.g) : fullGame(id)).then(async g => {
     const F = g && scenario(g, slip?.m), w = g && myWp(g); if (!g || !F || !w) { drop(); return; } if (!el.isConnected) return;
     const q = questionOf(g, slip?.m), stop = q && !answered(q) ? F.ask : F.end, draw = stage(el, g, F, w, slip?.m), end = () => { draw(Math.min(stop, F.end)); el.classList.add('over');
-      if (stop < F.end) $('#cue', el).innerHTML = `<b>À toi de jouer</b><span>Trouve mieux que ${esc(q!.f.played.san)}.</span><em class="fl-go">Jouer</em>`; };
+      if (stop < F.end) $('#cue', el).innerHTML = `<b>À toi de jouer</b><span>Trouve mieux que ${rich(q!.f.played.san)}.</span><em class="fl-go">Jouer</em>`; };
     if (calm() || (seen().includes(id) && !played.has(id))) { end(); return; }
     let t = played.get(id) ?? -500, prev = 0, visible = false; draw(Math.max(0, Math.min(t, stop)));
     await Promise.all([...el.querySelectorAll('img')].map(i => i.decode().catch(() => 0)));
@@ -176,7 +177,7 @@ function player(el: HTMLElement, acts: HTMLElement, g: Game, F: Film, w: number[
   const key = keyOf(g, m0), q = questionOf(g, m0), draw = stage(el, g, F, w, m0), view = $('.fl-view', el), win = !m0 && momentIn(g)?.mine && winLost(g) != null;
   let done = !q || answered(q), t = calm() || seen().includes(key) ? (done ? F.end : F.ask) : 0, prev = 0, on = false, busy = false, board: Board | null = null, tries = 0, touched = done;
   const came = q?.f.ply ? replay(g.sans).moves[q.f.ply - 1] ?? null : null;   // le coup adverse qui mène à la question
-  const cue = (head: string, text: string) => { const c = $('#cue', el); c.innerHTML = `<b>${head}</b><span>${text}</span>`; c.classList.remove('in'); void c.offsetWidth; c.classList.add('in'); };
+  const cue = (head: string, text: string) => { const c = $('#cue', el); c.innerHTML = figs(`<b>${head}</b><span>${text}</span>`); c.classList.remove('in'); void c.offsetWidth; c.classList.add('in'); };
   const buttons = () => { acts.innerHTML = `<a class="btn" href="${gameUrl(g.id, undefined, back)}">L'analyse</a>${!done ? '<button class="btn" type="button" data-show>Voir le coup</button>' : win ? `<a class="btn pri" href="#/conclure?g=${encodeURIComponent(g.id)}&r=${encodeURIComponent(back)}">Finis-la</a>` : ''}`;
     acts.querySelector<HTMLButtonElement>('[data-show]')?.addEventListener('click', () => { if (!q) return; record(q, q.f.fen, q.f.best.uci, 'fail', tries); done = true; close(); t = F.ask; buttons(); run(true); }); };
   const close = () => { board?.destroy(); view.querySelector('.fl-play')?.remove(); board = null; };

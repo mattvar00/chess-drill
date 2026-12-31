@@ -3,6 +3,7 @@
  * suite de la partie) ou on joue librement, et Stockfish (dans le navigateur) évalue chaque position atteinte.
  * Il prend la main sur un échiquier existant : l'écran qui l'ouvre lui délègue movable() et onMove().
  */
+import { move } from '../ui/notation';
 import { Chess, tryMove, uciOf, uciToObj, type Move } from '../core/chess';
 import { winPct } from '../core/winpct';
 import type { Color } from '../core/types';
@@ -37,7 +38,7 @@ export function createExplorer(board: Board, el: HTMLElement, o: { fen: string; 
   let view: Color = o.orient, me: Color = o.orient;
   const label = (k: number) => { const ply = k + (startW ? 0 : 1); return `${startNo + Math.floor(ply / 2)}${ply % 2 ? '…' : '.'}`; };
   const fmt = (moves: Move[], from = 0, cls = (_k: number) => '') => moves.map((m, k) => { const ply = from + k; const showNo = ply === from || (ply + (startW ? 0 : 1)) % 2 === 0;
-    return `${showNo ? `<span class="n">${label(ply)}</span>` : ''}<span class="m${cls(k)}" data-k="${k}">${esc(m.san)}</span>`; }).join(' ');
+    return `${showNo ? `<span class="n">${label(ply)}</span>` : ''}<span class="m${cls(k)}" data-k="${k}">${move(m.san)}</span>`; }).join(' ');
 
   // ce que vaut la position, les suites à toucher, et les flèches en bas, sous le pouce
   const row = (l: string, attr: string, moves = '') => `<div class="xline" ${attr}><p class="flabel">${esc(l)}</p><p class="moves">${moves}</p></div>`;
@@ -179,7 +180,7 @@ function repLines(sans: string[]): string {
   const { through, next } = linesThrough(REP.blocs, sans);
   if (!through.length) return '<p class="hint">Aucune ligne de ton répertoire ne passe par cette position.</p>';
   return `<p class="flabel">${plural(through.length, 'ligne de ton répertoire passe', 'lignes de ton répertoire passent')} par ici</p>
-    ${next.length ? `<p class="xnext">Ensuite : ${next.slice(0, 4).map(([m, k]) => `<b>${esc(m)}</b> (${k})`).join(', ')}</p>` : ''}
+    ${next.length ? `<p class="xnext">Ensuite : ${next.slice(0, 4).map(([m, k]) => `<b>${move(m)}</b> (${k})`).join(', ')}</p>` : ''}
     <div class="surf card list">${through.slice(0, 8).map(r => { const nm = lineName(r.br.titre);
       return `<a class="rowi" href="${lineUrl(r.br.id, 'explore')}${here}"><span class="body"><b>${r.br.type ? `<span class="ltype ${r.br.type}">${typeLabel(r.br.type)}</span>` : ''}${esc(nm.title)}</b><small>${esc(r.sys.titre)}, ${esc(r.bloc.titre.toLowerCase())}</small></span>${icon('chev', 'chev')}</a>`; }).join('')}</div>`;
 }

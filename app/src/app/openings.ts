@@ -3,6 +3,7 @@
  * - la liste : cinq positions où tes ouvertures dérapent, puis tes ouvertures (position habituelle, courbe moyenne, chances à la sortie) ;
  * - la page d'une ouverture : le film du dernier dérapage, cinq positions à jouer, les autres films, puis ses lignes, une partie, tes parties.
  */
+import { figs } from '../ui/notation';
 import { mainLines, registerFamilies, knownBar, slipPlan } from './trunk';
 import { filOf } from '../core/trunk';
 import { refBranch } from '../core/drill';
@@ -157,7 +158,7 @@ export function viewOpeningPage(root: HTMLElement, sysId: string, tab: OTab = 'c
   if (tab === 'parties') {
     if (!n) { wrap('<p class="oempty">Pas encore de partie dans cette ouverture.</p>'); return; }
     const grow = (g: Game) => { const k = keyMoment(g);
-      return `<a class="orow" href="${keyUrl(g, here + '?v=parties')}">${spark(g)}<span class="ot"><b>${esc(g.opp)}</b><small>${dateFr(g.t)}${k ? ` · ${Math.floor(k.ply / 2) + 1}${k.ply % 2 ? '…' : '.'}${esc(k.san)}, ${k.before} → ${k.after} %` : ''}</small></span><i class="ores ${g.res}"></i></a>`; };
+      return `<a class="orow" href="${keyUrl(g, here + '?v=parties')}">${spark(g)}<span class="ot"><b>${esc(g.opp)}</b>${figs(`<small>${dateFr(g.t)}${k ? ` · ${Math.floor(k.ply / 2) + 1}${k.ply % 2 ? '…' : '.'}${esc(k.san)}, ${k.before} → ${k.after} %` : ''}</small>`)}</span><i class="ores ${g.res}"></i></a>`; };
     wrap(`<div class="op">${resultBlock(games, store.games, list.map(x => x.id))}
       <div class="odots">${games.map(g => `<a href="${keyUrl(g, here + '?v=parties')}" class="${g.res}" aria-label="${esc(g.opp)}, ${dateFr(g.t)}"></a>`).join('')}</div>
       <div class="olegend"><span><i class="W"></i>gagnée</span><span><i class="L"></i>perdue</span><span><i class="D"></i>nulle</span></div>

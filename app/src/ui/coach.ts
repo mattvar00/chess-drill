@@ -2,6 +2,7 @@
  * Le coach : un petit pion qui explique les coups. C'est lui qui avance sur le chemin et qui rêve de promotion ;
  * il porte la couronne quand une variante est réussie. Dessin maison, en SVG, aux couleurs du thème.
  */
+import { figs } from './notation';
 export type Mood = 'idle' | 'talk' | 'happy' | 'oops' | 'party';
 
 const DOTS = (y: number) => [19, 29].map(x => `<ellipse cx="${x}" cy="${y}" rx="2.6" ry="3.4"/><circle class="eye" cx="${x + .9}" cy="${y - 1.3}" r=".95"/>`).join('');
@@ -28,7 +29,7 @@ const FOE: Record<Foe, string> = { smirk: '<path class="ln" d="M19.6 26.6q4.6 2 
 export const nemesis = (m: Foe = 'smirk'): string => `<svg class="pawnc nemc m-${m}" viewBox="0 0 48 48" aria-hidden="true"><g class="body"><path d="M9 48c0-7 6.5-8.6 8.4-13h13.2c1.9 4.4 8.4 6 8.4 13z"/><rect x="13.5" y="32.6" width="21" height="4.8" rx="2.4"/><circle cx="24" cy="21" r="13.4"/></g><g class="face">${DOTS(20.6)}<path class="ln br" d="M13.6 14.6l9 4M34.4 14.6l-9 4"/>${FOE[m]}</g></svg>`;
 export const nemesisSay = (m: Foe, html: string) => `<div class="crow">${nemesis(m)}<div class="cbub">${tight(html)}</div></div>`;
 /** Jamais un « ? » ni un « % » seul en début de ligne. */
-export const tight = (html: string) => html.replace(/ ([?!:;%])/g, '\u00a0$1').replace(/…(?=[\wÀ-ÿ])/g, '…\u2060');
+export const tight = (html: string) => figs(html).replace(/ ([?!:;%])/g, '\u00a0$1').replace(/…(?=[\wÀ-ÿ])/g, '…\u2060');
 /** Le coach parle : le pion à gauche, ce qu'il dit dans une bulle. */
 export const coachSay = (mood: Mood, html: string) => `<div class="crow">${pawn(mood)}<div class="cbub">${tight(html)}</div></div>`;
 /**

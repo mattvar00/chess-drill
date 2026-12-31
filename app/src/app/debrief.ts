@@ -69,7 +69,7 @@ function gameCard(g: Game, back: string): string {
 /** Le film d'une partie, dans sa carte (app/film.ts) ; la toucher l'ouvre en grand. */
 function poster(g: Game | undefined, j: number): string {
   if (!g) return '';
-  return `<a class="poster" href="#/film/${encodeURIComponent(g.id)}${j ? `?r=${encodeURIComponent('#/?j=' + j)}` : ''}" aria-label="Le film en grand : ${RES[g.res].toLowerCase()} contre ${esc(g.opp)}"><b class="po-h">${RES[g.res]} contre ${esc(g.opp)}</b><span class="fl-stage" data-film="${esc(g.id)}"></span></a>`;
+  return `<a class="poster" href="#/debrief?${j ? `j=${j}&` : ''}g=${encodeURIComponent(g.id)}" aria-label="Tes parties de la journée, une par une. D'abord : ${RES[g.res].toLowerCase()} contre ${esc(g.opp)}"><b class="po-h">${RES[g.res]} contre ${esc(g.opp)}</b><span class="fl-stage" data-film="${esc(g.id)}"></span></a>`;
 }
 /** Au-delà, une vignette par partie ne se lit plus : chaque partie devient un roi, debout s'il a gagné, couché s'il a perdu. */
 const MANY = 8;

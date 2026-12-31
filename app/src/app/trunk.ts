@@ -146,7 +146,7 @@ function viewThread(root: HTMLElement, ids: string[]) {
   const key = (v: Variant) => { const w = essaysOf(v, all, [])[0]; if (!w) return ''; const g = new Chess(); for (const m of w.sans!) tryMove(g, m); tryMove(g, uciToObj(w.card.uci)); return miniFen(g.fen(), side).replace(/class="mini( cthumb)?"/, 'class="mini cthumb"'); };
   const val = valuesOf(ids), M = mainLines(ids);
   const row = (l: OpeningLine) => { const s = statusL(l), [label, cls] = PILL[s], x = val.get(l.line)!, br = BR[l.line].br;
-    const sub = x.slip ? `${slipSign(x.slip.k)} ${esc(numbered(x.slip.at, br.moves[x.slip.at].san))}` : x.role === 'main' ? 'Ligne principale' : '';
+    const sub = x.slip ? `${slipSign(x.slip.k)} ${rich(numbered(x.slip.at, br.moves[x.slip.at].san))}` : x.role === 'main' ? 'Ligne principale' : '';
     return `<a class="ov-line" href="#/seance?l=${l.line}&r=${here}"><span class="ov-m s-${cls}" aria-hidden="true">${s === 'new' ? '' : icon(s === 'done' ? 'check' : 'refresh')}</span><span class="ov-t"><b>${tight(esc(br.titre))}</b>${sub ? `<small${x.slip ? ' class="err"' : ''}>${sub}</small>` : ''}</span>${gainTag(x.gain)}<span class="sr">${label}</span></a>`; };
   // toucher la variante la lance ; la flèche à droite montre ses lignes
   const idea = (v: Variant, i: number) => { const L = v.lines.filter(l => !l.rare), X = v.lines.filter(l => l.rare), ok = essayDone(ids[0], i), done = L.filter(l => statusL(l) !== 'new').length, next = nextNew(L);

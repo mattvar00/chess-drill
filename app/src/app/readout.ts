@@ -2,6 +2,7 @@
  * Sous l'échiquier, la même chose que dans un film : tes chances en grand, une phrase, et la courbe de la partie. La courbe s'arrête au
  * coup de la question, puis se sépare : en rouge ce que ton coup en a fait, en vert ce que le bon coup en fait. Trouver, c'est la voir remonter.
  */
+import { figs } from '../ui/notation';
 import { $ } from '../ui/dom';
 
 const FORK = 72, END = 96, y = (v: number) => 6 + (100 - v) * .88, ease = (k: number) => 1 - (1 - k) ** 3;
@@ -30,7 +31,7 @@ export function mountReadout(el: HTMLElement): Readout {
       past.setAttribute('d', `M${p}`); area.setAttribute('d', `M0,50 L${p} L${FORK},50 Z`); old.setAttribute('d', ''); v = from; x = FORK; paint(); },
     go(path, ms = 900) { cancelAnimationFrame(raf); const v0 = v, x0 = x, v1 = path === 'you' ? you : a, x1 = path === 'fork' ? FORK : END; if (path === 'best' && Math.abs(you - a) > 1) old.setAttribute('d', branch(you));
       if (calm() || !ms) { v = v1; x = x1; paint(); return; } const t0 = performance.now(), step = (t: number) => { const k = ease(Math.min(1, Math.max(0, (t - t0) / ms))); v = v0 + (v1 - v0) * k; x = x0 + (x1 - x0) * k; paint(); if (k < 1 && el.isConnected) raf = requestAnimationFrame(step); }; raf = requestAnimationFrame(step); },
-    say(head, text, cls = '') { cue.innerHTML = `<b class="lead ${cls}">${head}</b>${text}`; cue.classList.remove('in'); void cue.offsetWidth; cue.classList.add('in'); },
+    say(head, text, cls = '') { cue.innerHTML = figs(`<b class="lead ${cls}">${head}</b>${text}`); cue.classList.remove('in'); void cue.offsetWidth; cue.classList.add('in'); },
     stop() { cancelAnimationFrame(raf); }, number(on) { el.classList.toggle('ask', !on); },
   };
 }

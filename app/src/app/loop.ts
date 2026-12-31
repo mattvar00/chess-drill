@@ -39,6 +39,8 @@ interface Ask {
   after: (other: Move | null) => string;
   lines: { label: string; sans: string[] }[];
   show: Scene[];
+  /** La question à se poser, sans rien montrer : le premier indice. */
+  think: string;
 }
 /** Une suite à rejouer sous tes yeux depuis la position de la faute, et ce qu'on en retient. */
 interface Scene { title: string; sans: string[]; end: string }
@@ -52,7 +54,7 @@ function askLui(f: Fault): Ask | null {
   return { title: 'À lui de jouer', from: f.fen, intro: a.move, fen: a.fen, want: uciOf(m), ok: () => false, sub: 'Erreurs', why: `Tu viens de te tromper avec ${mine(f.played.san)}. Mets-toi à sa place : quel coup ${f.side === 'w' ? 'noir' : 'blanc'} te punit ? Ni échec, ni prise.`,
     miss: x => [`${x.san} ${x.captured ? 'est une prise' : x.san.includes('+') ? 'est un échec' : 'ne suffit pas'}`, x.captured || x.san.includes('+') ? 'Cherche un coup calme, qui crée une menace.' : 'Que pourrait-il attaquer, ou préparer, en un coup ?'],
     after: () => `<p class="punch">${esc(/^Il /.test(calmWhy(f)) ? calmWhy(f) : up(reasonOf(f)?.you ?? calmWhy(f)))}</p><p>Il fallait jouer ${mine(f.best.san)}.${real ? (real.replace(/[+#]/g, '') === san ? ' Dans la partie, il l\'a trouvé.' : ' Dans la partie, il ne l\'a pas vu.') : ''}</p>`,
-    show: demo(f), lines: [{ label: 'Son coup', sans: sanTokens(f.played.refut) }] };
+    think: 'Quelle pièce viens-tu d\'affaiblir ? Cherche le coup qui la vise, sans échec ni prise.', show: demo(f), lines: [{ label: 'Son coup', sans: sanTokens(f.played.refut) }] };
 }
 /** Le coup adverse qui mène à la position, et la position d'avant. */
 function before(f: Fault): { from: string; intro: Move | null } {
@@ -73,7 +75,7 @@ function askToi(f: Fault): Ask {
     miss: x => x.from + x.to === f.played.uci.slice(0, 4) ? [`${x.san} est le coup de la partie`, re ? `Il répond ${re}. Trouve mieux.` : 'Trouve mieux.'] : [`Il y a mieux que ${x.san}`, early ? 'Que veut-il faire ? Quelle pièce n\'est pas encore sortie ?' : themeHint(f.theme)],
     after: other => { const mine = num(f.move_no, w, f.played.san), lose = R?.you ? `Avec ${mine}, ${esc(R.you)}` : '';
       return other ? `<p class="punch">Aussi bon que ${num(f.move_no, w, f.best.san)}.</p>${lose ? `<p>${lose}</p>` : ''}` : R?.best ? `<p class="punch">${esc(up(R.best))}</p>${lose ? `<p>${lose}</p>` : ''}` : lose ? `<p class="punch">${lose}</p><p>Ce coup l'évite.</p>` : `<p class="punch">Rien à gagner tout de suite, mais ce coup garde tes ${Math.round(at)} %.</p>`; },
-    show: demo(f),
+    think: early ? 'Que veut-il faire avec son dernier coup ? Et quelle pièce à toi n\'est pas encore sortie ?' : themeHint(f.theme), show: demo(f),
     lines: [{ label: 'Le bon coup', sans: [f.best.san, ...sanTokens(f.best.suite)] }, { label: 'Ton coup dans la partie', sans: [f.played.san, ...sanTokens(f.played.refut)] }] };
 }
 /** Garde une réponse : la date où la position revient, et une ligne au journal. */
@@ -137,7 +139,7 @@ export function mountLoop(root: HTMLElement, scope: Scope, back: string, header:
     // pendant la question, pas de nombre. Une fois trouvé : « à toi » part de ce que la partie est devenue et remonte ; « à lui », le nombre se tait, sinon trouver ressemblerait à perdre
     path(); R.number(false); R.say(`<i class="stm ${Q.fen.split(' ')[1]}"></i>${Q.title}`, `<span>${Q.why}</span>`);
     actions.className = 'actions duo'; actions.innerHTML = `<button class="btn" id="bHint">${icon('bulb')}Indice</button><button class="btn" id="bSol">Solution</button>`;
-    $('#bHint', actions).onclick = () => { if (over) return; hints++; board.hint(hints > 1 ? [Q.want.slice(0, 2), Q.want.slice(2, 4)] : [Q.want.slice(0, 2)]); };
+    $('#bHint', actions).onclick = () => { if (over) return; hints++; if (hints === 1) R.say('Un indice', `<span>${esc(Q.think)}</span>`); else board.hint(hints > 2 ? [Q.want.slice(0, 2), Q.want.slice(2, 4)] : [Q.want.slice(0, 2)]); $('#bHint', actions).innerHTML = `${icon('bulb')}${['', 'La pièce', 'La case', 'La case'][Math.min(3, hints)]}`; };
     $('#bSol', actions).onclick = () => { if (!over) reveal(null); };
   }
   function attempt(m: Move) {

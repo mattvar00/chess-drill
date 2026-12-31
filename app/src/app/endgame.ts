@@ -5,6 +5,7 @@
  *  - les classiques (pont de Lucena, Philidor…) : même exercice, depuis une position d'école.
  * Rien n'est récité : tu joues, la table dit si le gain (ou la nulle) tient encore, et répond.
  */
+import { figs } from '../ui/notation';
 import { Chess, tryMove, uciOf, uciToObj, type Move } from '../core/chess';
 import type { Color, Game } from '../core/types';
 import { Board, miniFen } from '../ui/board';
@@ -178,7 +179,7 @@ const plural1 = (n: number, one: string, many: string) => n > 1 ? many : one;
 const WORD: Record<Out, string> = { w: 'gagnante', d: 'nulle', l: 'perdante' };
 /** Ce qu'un coup a changé, en une phrase. */
 function turnText(t: Turn): string {
-  const only = t.keep.length ? `${t.keep.length === 1 ? 'Seul' : 'Il fallait'} ${orList(t.keep.slice(0, 3).map(frSan))}${t.keep.length === 1 ? (t.from === 'w' ? ' gagnait' : ' tenait') : ''}.` : '';
+  const only = t.keep.length ? `${t.keep.length === 1 ? 'Seul' : 'Il fallait'} ${orList(t.keep.slice(0, 3))}${t.keep.length === 1 ? (t.from === 'w' ? ' gagnait' : ' tenait') : ''}.` : '';
   if (t.mine) return `${t.from === 'w' ? (t.to === 'd' ? 'Tu rends la nulle.' : 'Tu passes de gagnant à perdant.') : 'Tu perds une position nulle.'} ${only}`;
   return `${t.to === 'w' ? (t.from === 'd' ? 'Il perd une position nulle.' : 'Il te donne le gain.') : 'Il te rend la nulle.'} ${only}`;
 }
@@ -266,7 +267,7 @@ export function viewEndgame(root: HTMLElement, g: Game) {
         <div><h2>${esc(material(endFen(g), g.color))}</h2><p>${verdict}</p></div></section>
       <div class="egstrip" role="img" aria-label="Résultat théorique coup par coup, de ton point de vue">${rep.outs.map(o => `<i class="${o}"></i>`).join('')}</div>
       <p class="egkey"><span><i class="w"></i>gagnant</span><span><i class="d"></i>nul</span><span><i class="l"></i>perdant</span></p>
-      ${rep.turns.length ? `<div class="surf card list">${rep.turns.map(t => `<div class="rowi egturn ${t.mine ? 'mine' : ''}"><span class="body"><b>${num(t.ply)}${esc(frSan(t.san))} ?</b><small>${esc(turnText(t))}</small></span>
+      ${rep.turns.length ? `<div class="surf card list">${rep.turns.map(t => `<div class="rowi egturn ${t.mine ? 'mine' : ''}"><span class="body"><b>${figs(num(t.ply) + t.san)} ?</b><small>${figs(esc(turnText(t)))}</small></span>
         ${t.mine ? `<a class="btn" href="#/finale/${encodeURIComponent(g.id)}/${t.ply}">Rejouer</a>` : ''}</div>`).join('')}</div>` : ''}
       <a class="quiet" href="${esc(g.url)}" target="_blank" rel="noopener">Voir la partie sur Chess.com</a>`;
   });
@@ -416,7 +417,7 @@ export function mountDrill(root: HTMLElement, d: Drill): () => void {
     if ((d.goal === 'w' && mine !== 'w') || (d.goal === 'd' && mine === 'l')) {
       errs++; board.flash(m.to, 'bad'); await wait(450); if (dead) return;
       game = new Chess(before); last = null; paint(); busy = false;
-      say('oops', `${frSan(made.san)} laisse filer ${goalWord}.`, errs >= 2 ? esc(d.idea) : 'Essaie autre chose.');
+      say('oops', `${made.san} laisse filer ${goalWord}.`, errs >= 2 ? esc(d.idea) : 'Essaie autre chose.');
       if (errs >= 3) { const t = await probe(before); const b = t?.moves.find(x => x.out === t.out); if (b && !dead) board.demo(b.uci.slice(0, 2), b.uci.slice(2, 4)); }
       return;
     }
@@ -435,8 +436,8 @@ export function mountDrill(root: HTMLElement, d: Drill): () => void {
     if (rm) { last = rm; trailM.push(rm); paint(true); if (rm.captured || rm.piece === 'p') near = reply!.dtz; }
     if (game.isCheckmate() || game.isDraw()) return finish(d.goal === 'd' && !game.isCheckmate(), game.isCheckmate() ? 'Mat contre toi.' : d.goal === 'd' ? 'Nulle tenue.' : game.isThreefoldRepetition() ? 'Trois fois la même position : c\'est nul.' : 'Nulle.', esc(d.idea));
     busy = false;
-    if (idle >= 2) say('talk', 'Ça gagne encore, mais tu tournes en rond.', `${esc(d.idea)}${rm ? ` Il répond ${frSan(rm.san)}.` : ''}`);
-    else say('happy', `${frSan(made.san)} tient ${goalWord}.`, rm ? `Il répond ${frSan(rm.san)}. À toi.` : 'À toi.');
+    if (idle >= 2) say('talk', 'Ça gagne encore, mais tu tournes en rond.', `${esc(d.idea)}${rm ? ` Il répond ${rm.san}.` : ''}`);
+    else say('happy', `${made.san} tient ${goalWord}.`, rm ? `Il répond ${rm.san}. À toi.` : 'À toi.');
   }
   restart(); XS.available(true);
   return () => { dead = true; XS.destroy(); board.destroy(); };

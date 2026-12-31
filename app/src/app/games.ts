@@ -1,4 +1,5 @@
 /** Onglet Parties (statistiques, liste) et revue d'une partie. */
+import { move, rich } from '../ui/notation';
 import { effectSection } from './preuve';
 import { Chess, tryMove, uciToObj } from '../core/chess';
 import { buildFault, type Fault } from '../core/analysis';
@@ -128,11 +129,11 @@ export function mountReview(root: HTMLElement, id: string, start: number | null,
         <table class="an-t"><thead><tr><th>Précision</th><th scope="col">Partie</th>${cols.map(([, l]) => `<th scope="col">${l}</th>`).join('')}</tr></thead><tbody>${row('Toi', 'me', A.acc[me], A.phAcc)}${row('Lui', '', A.acc[me === 'w' ? 'b' : 'w'], A.phOpp)}</tbody></table>
         <section><div class="an-h"><h2>Tes chances de gain</h2><a class="an-f" href="#/film/${encodeURIComponent(g.id)}?r=${encodeURIComponent(hash)}">${icon('play')}Le film</a></div>${advantageChart(mineWp, marks, lbl)}</section>
         ${mom.length ? `<section><h2>Moments clés</h2><div class="an-k">${mom.map(r => { const a = Math.round(mineWp[r.i]), b = Math.round(mineWp[r.i + 1]);
-          return `<button data-k="${r.i + 1}">${`<span class="cls c-${r.k}"><i>${CLASS[r.k][1]}</i></span>`}<span><b>${num(r.i)}${esc(r.m.san)}</b><small>${CLASS[r.k][0]}${r.me === me ? (r.t != null && r.loss >= 10 ? `, en ${Math.round(r.t)} s` : '') : ' adverse'}</small></span><span class="chg">${Math.abs(a - b) < 3 ? `${b} %` : `${a} %${icon('arrow')}<b class="${b < a ? 'down' : 'up'}">${b} %</b>`}</span>${icon('chev', 'chev')}</button>`; }).join('')}</div></section>` : ''}
+          return `<button data-k="${r.i + 1}">${`<span class="cls c-${r.k}"><i>${CLASS[r.k][1]}</i></span>`}<span><b>${rich(num(r.i) + r.m.san)}</b><small>${CLASS[r.k][0]}${r.me === me ? (r.t != null && r.loss >= 10 ? `, en ${Math.round(r.t)} s` : '') : ' adverse'}</small></span><span class="chg">${Math.abs(a - b) < 3 ? `${b} %` : `${a} %${icon('arrow')}<b class="${b < a ? 'down' : 'up'}">${b} %</b>`}</span>${icon('chev', 'chev')}</button>`; }).join('')}</div></section>` : ''}
         <div class="an-go${tr ? ' two' : ''}">${tr ? `<a class="btn" href="${arenaUrl(tr.sys, g.id, hash)}">Refaire l'ouverture</a>` : ''}${errs.length ? `<a class="btn pri" href="${loopUrl({ ids: errs.map(p => `${g.id}:${p}`) }, gameUrl(g.id, undefined, back))}">${tr ? `Rejouer ${plural(errs.length, 'erreur')}` : errs.length > 1 ? `Rejouer tes ${errs.length} erreurs` : 'Rejouer ton erreur'}</a>` : `<button class="btn pri" data-k="0">${tr ? 'Coup par coup' : 'Revoir coup par coup'}</button>`}</div></div>`; };
     root.innerHTML = `<div id="anl" hidden></div><div class="trainer review" id="cbc">
       <div class="tboard">
-        <div class="mstrip" id="strip" role="list" aria-label="Coups de la partie"><button class="mc" data-i="0" role="listitem">Départ</button>${A.R.map(r => `<button class="mc${NOTABLE.includes(r.k) ? ' c-' + r.k : ''}" data-i="${r.i + 1}" role="listitem">${r.i % 2 === 0 ? `<span class="n">${r.i / 2 + 1}.</span>` : ''}${esc(r.m.san)}${NOTABLE.includes(r.k) ? `<i>${CLASS[r.k][1]}</i>` : ''}</button>`).join('')}</div>
+        <div class="mstrip" id="strip" role="list" aria-label="Coups de la partie"><button class="mc" data-i="0" role="listitem">Départ</button>${A.R.map(r => `<button class="mc${NOTABLE.includes(r.k) ? ' c-' + r.k : ''}" data-i="${r.i + 1}" role="listitem">${r.i % 2 === 0 ? `<span class="n">${r.i / 2 + 1}.</span>` : ''}${move(r.m.san)}${NOTABLE.includes(r.k) ? `<i>${CLASS[r.k][1]}</i>` : ''}</button>`).join('')}</div>
         <div class="bwrap"><div class="evbar${g.color === 'b' ? ' b' : ''}" aria-hidden="true"><b id="evb"></b></div><div id="board"></div></div>
       </div>
       <div class="tside"><div id="xp" hidden></div><div id="rv" class="rvside">
@@ -165,7 +166,7 @@ export function mountReview(root: HTMLElement, id: string, start: number | null,
       const mine = r.me === me, my = (w: number) => Math.round(me === 'w' ? w : 100 - w);
       // les chances (de ton point de vue) quand le coup change quelque chose, l'évaluation sinon
       const side = r.loss >= 5 ? `<span class="chg">${my(A.wpW[r.i])} %${icon('arrow')}<b class="${my(A.wpW[r.i + 1]) < my(A.wpW[r.i]) ? 'down' : 'up'}">${my(A.wpW[r.i + 1])} %</b></span>` : `<span class="ev">${evalText(ev[r.i + 1], me)}</span>`;
-      coach.innerHTML = `<p class="rvlab">${label(r.k)}<b>${num(r.i)}${esc(r.m.san)}</b>${mine ? '' : '<span class="who">adversaire</span>'}${side}</p><p class="rvtext">${tight(esc(commentMove({ color: me, ev }, A, r, true)))}</p>`;
+      coach.innerHTML = `<p class="rvlab">${label(r.k)}<b>${rich(num(r.i) + r.m.san)}</b>${mine ? '' : '<span class="who">adversaire</span>'}${side}</p><p class="rvtext">${tight(esc(commentMove({ color: me, ev }, A, r, true)))}</p>`;
     };
     go = d => { const j = Math.max(0, Math.min(n, i + d)); if (j !== i) { i = j; draw(d === 1); } };
     const to = (j: number) => { i = Math.max(0, Math.min(n, j)); draw(); };
