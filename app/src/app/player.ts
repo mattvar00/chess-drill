@@ -54,14 +54,14 @@ function detail(card: Card, G: Game[], key: VsKey): string {
     <div class="vs-two"><div><b>${a.fmt(v.me)}</b><span>Toi</span></div><div><b>${a.fmt(v.op)}</b><span>Eux</span></div>${c.before ? `<div class="vs-old"><b>${a.fmt(c.before.me)}</b><span>Toi, avant</span></div>` : ''}</div>
     ${quiet ? `<p class="vs-n">${(10 * quiet / last.length).toFixed(1).replace('.', ',')} gaffes punies par un coup calme, sur 10 parties.</p>` : ''}
     ${v.verdict === 'mieux' || v.verdict === 'moins' ? '' : '<p class="vs-n">Cet écart peut encore venir du hasard.</p>'}
-    ${pick({ axis: key }, 1).length ? `<a class="btn block" href="${loopUrl({ axis: key }, `#/face?a=${key}`)}">Prendre ma revanche</a>` : ''}${also(key, G)}`;
+    ${pick({ axis: key }, 1).length ? `<a class="btn block" href="${loopUrl({ axis: key }, `#/face?a=${key}`)}">Retourner la partie</a>` : ''}${also(key, G)}`;
 }
 const SHORT: Record<VsKey, string> = { ouverture: '12 premiers coups', milieu: 'après l’ouverture', finale: 'peu de pièces', conclure: 'finir quand tu gagnes', defendre: 'tenir, moins bien', punir: 'leurs erreurs' };
 /** Ma place parmi 100 joueurs de mon Elo, en six nombres : au-dessus de 50, je fais mieux que la plupart. En couleur quand l'écart n'est pas un hasard. */
 export function versusTable(G: Game[]): string {
   const card = versusCard(G), last = G.slice(-VS_LAST); if (!card.some(c => c.now)) return '';
   const best = card.filter(c => c.now).map(c => ({ c, n: centile(c.key, last) ?? 50 })), top = best.reduce((a, b) => (b.n > a.n ? b : a), best[0]);
-  return `<section class="bil"><div class="bil-t"><h2>Toi parmi 100 joueurs de ton Elo</h2><p>${top.n > 51 ? `${top.c.label} : ${top.n}. Tu fais mieux que ${top.n} d’entre eux.` : 'À 50, tu es pile au milieu.'}</p></div><div class="ct">${card.map(c => { const w = c.now?.verdict, n = centile(c.key, last);
+  return `<section class="bil"><div class="bil-t"><h2>Face aux ${Math.round((G[G.length - 1]?.myElo ?? 1900) / 100) * 100}</h2><p>${top.n > 51 ? `${top.c.label} : tu fais mieux que ${top.n} joueurs sur 100.` : 'À 50, tu es pile au milieu.'}</p></div><div class="ct">${card.map(c => { const w = c.now?.verdict, n = centile(c.key, last);
     return `<a class="${w === 'mieux' ? 'up' : w === 'moins' ? 'dn' : ''}" href="#/face?a=${c.key}"><b>${n ?? '–'}</b><span>${c.label}</span><small>${SHORT[c.key]}</small></a>`; }).join('')}</div></section>`;
 }
 /** `G` : tes rapides analysées, de la plus ancienne à la plus récente. */

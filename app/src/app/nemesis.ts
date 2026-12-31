@@ -37,6 +37,6 @@ export function viewNemesis(root: HTMLElement, back: string): void {
     return `<a class="rowi" href="#/bot?${new URLSearchParams({ x: t.id, r: back })}">${scene(t)}<span class="body"><b>${esc(plyLabel(t.sans.length, t.bad))}</b><small>${note}</small>${done || s === 'open' ? '' : `<small class="${s === 'fell' ? 'bad' : 'ok'}">${s === 'fell' ? 'Tombé la dernière fois' : 'Évité une fois'}</small>`}</span><em>−${Math.round(t.loss)} %<small>${t.p < .1 ? 'presque plus' : often(t.p)}</small></em></a>`; };
   const list = (L: Trap[], done = false) => `<div class="surf card list nem-t">${L.map(t => row(t, done)).join('')}</div>`, fixed = [...solved, ...gone.filter(g => !solved.some(s => s.id === g.id))];
   root.innerHTML = `<section class="nem"><div class="nem-h">${nemesis('smirk')}<p>J'ai appris à jouer comme toi sur ${N.games.toLocaleString('fr-FR')} parties. Voilà où je t'attends.</p></div>
-    ${open.length ? `<h2 class="op-h">Le coup que tu joues à tort</h2>${list(open.slice(0, TOP))}${open.length > TOP ? `<details class="rp-rare"><summary><span>Les suivants</span><small>${plural(open.length - TOP, 'piège')}</small>${icon('chev', 'chev')}</summary>${list(open.slice(TOP))}</details>` : ''}` : ''}
-    ${fixed.length ? `<h2 class="op-h">Corrigés</h2>${list(fixed, true)}` : ''}</section>`;
+    ${open.length ? `<h2 class="op-h">Ses pièges préférés</h2>${list(open.slice(0, TOP))}${open.length > TOP ? `<details class="rp-rare"><summary><span>Les suivants</span><small>${plural(open.length - TOP, 'piège')}</small>${icon('chev', 'chev')}</summary>${list(open.slice(TOP))}</details>` : ''}` : ''}
+    ${fixed.length ? `<h2 class="op-h">Pièges désamorcés</h2>${list(fixed, true)}` : ''}</section>`;
 }

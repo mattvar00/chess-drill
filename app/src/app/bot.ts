@@ -55,12 +55,12 @@ export const botUrl = (back: string, trapId?: string) => `#/bot?${new URLSearchP
 /** La carte qui lance une session : contre quoi. Elle ne dit pas où est le piège. Dessous, ce qu'il sait de moi. */
 export function botCard(back: string): string {
   const L = today(); if (!L.length) return ''; const n = allTraps().length;
-  return `<section class="surf dcard bot"><div class="nem-h">${nemesis('smirk')}<div><h2>Ton Némésis</h2><p>${esc(pique('debut', {}, Math.floor(Date.now() / 864e5)))}</p></div></div>${L.map(x => `<div class="bt-r"><span><b>${esc(x.fam.name)}</b><small>Avec les ${x.fam.side === 'w' ? 'Blancs' : 'Noirs'}</small></span><em>${x.trap ? '<small>un piège t\'attend</small>' : `<small>${Math.ceil(x.target!.ply / 2)} coups de théorie</small>`}</em></div>`).join('')}<a class="btn pri block" href="${botUrl(back)}">L'affronter</a>${n ? `<a class="nem-l" href="#/nemesis?r=${encodeURIComponent(back)}"><span>Ce qu'il sait de toi</span><small>${plural(n, 'piège')}</small>${icon('chev', 'chev')}</a>` : ''}</section>`;
+  return `<section class="surf dcard bot"><div class="nem-h">${nemesis('smirk')}<div><h2>Némésis</h2><p>${esc(pique('debut', {}, Math.floor(Date.now() / 864e5)))}</p></div></div>${L.map(x => `<div class="bt-r"><span><b>${esc(x.fam.name)}</b><small>Avec les ${x.fam.side === 'w' ? 'Blancs' : 'Noirs'}</small></span><em>${x.trap ? '<small>un piège t\'attend</small>' : `<small>${Math.ceil(x.target!.ply / 2)} coups de théorie</small>`}</em></div>`).join('')}<a class="btn pri block" href="${botUrl(back)}">Le défier</a>${n ? `<a class="nem-l" href="#/nemesis?r=${encodeURIComponent(back)}"><span>Son dossier sur toi</span><small>${plural(n, 'piège')}</small>${icon('chev', 'chev')}</a>` : ''}</section>`;
 }
 /** La même chose en une ligne, pour l'accueil. */
 export function botRow(back: string, line: (href: string, board: string, title: string, sub: string) => string): string {
   const L = today(); if (!L.length) return ''; const c = new Chess(); for (const m of pathOf(L[0]).slice(0, 14)) tryMove(c, m);
-  return line(botUrl(back), miniBoard(c, L[0].fam.side), 'Affronte ton Némésis', L.map(x => esc(x.fam.name)).join(', '));
+  return line(botUrl(back), miniBoard(c, L[0].fam.side), 'Némésis t\'attend', L.map(x => esc(x.fam.name)).join(', '));
 }
 
 interface Done { it: Item; w: number; redo: number; note: string; hard: number; found: number; book: number; fell?: boolean; guess: [number, number] }

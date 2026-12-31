@@ -15,10 +15,10 @@ const pc = (n: number, k: number) => (n ? Math.round(100 * k / n) : 0);
 export function proofCard(): string {
   const p = proof(), [bn, bk] = p.before, [an, ak] = p.after, [nn, nk] = p.never; if (an < 20 || nn < 20) return '';
   const a = 100 * ak / an, b = bn >= 20 ? 100 * bk / bn : null, n = 100 * nk / nn, one = (v: number) => (v > 99 && v < 100 ? 99 : Math.round(v)), up = b != null && a - b >= 5;
-  const say = b != null && b >= 90 && a - b < 5 ? 'Pas encore beaucoup : tu as surtout appris des positions que tu jouais déjà bien.' : up ? `Oui : là où tu as appris, tu te trompes ${100 - one(a) < (100 - one(b!)) / 2 ? 'au moins deux fois moins' : 'moins'} souvent qu’avant.` : a - n >= 5 ? 'On dirait : tu joues mieux là où tu as appris.' : 'Pas encore : rien ne change dans tes parties.';
+  const say = b != null && b >= 90 && a - b < 5 ? 'Peu d’effet pour l’instant : tu as surtout appris des positions que tu jouais déjà bien.' : up ? `Là où tu as appris, tu te trompes ${100 - one(a) < (100 - one(b!)) / 2 ? 'au moins deux fois moins' : 'moins'} souvent qu’avant.` : a - n >= 5 ? 'Tu joues mieux là où tu as appris.' : 'Rien ne change encore dans tes parties.';
   // des erreurs sur 100 plutôt que des bons coups : 5, 3 et 8 se comparent d'un coup d'œil, 95, 97 et 92 non
   const err = (v: number) => 100 - one(v), m = missedLine();
-  return `<section class="bil"><div class="bil-t"><h2>L’app te sert-elle ?</h2><p>${say}</p></div><div class="surf card padded pvs"><p>Dans tes parties, sur 100 positions du cours, tu te trompes :</p>
+  return `<section class="bil"><div class="bil-t"><h2>Appris, puis joué</h2><p>${say}</p></div><div class="surf card padded pvs"><p>Dans tes parties, sur 100 positions du cours, tu te trompes :</p>
     <div class="pv">${b != null ? `<span><b>${err(b)}</b><small>avant de<br>l’apprendre</small></span>${icon('chev')}` : ''}<span class="${up ? 'up' : ''}"><b>${err(a)}</b><small>depuis que<br>tu la connais</small></span><span class="off"><b>${err(n)}</b><small>si tu ne l’as<br>pas apprise</small></span></div></div>${m ? `<div class="surf card list miss"><a class="rowi" href="${m.href}&r=${encodeURIComponent('#/progres')}"><span class="body"><b>Apprendre celle que tu rates le plus</b><small>${esc(m.where)}, ${rich(m.move)}</small></span>${icon('chev', 'chev')}</a></div>` : ''}</section>`;
 }
 

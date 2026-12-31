@@ -60,7 +60,7 @@ function progressHtml(): string {
   const pts = [...eloBefore(all[0]?.t ?? Infinity), ...all.map(g => ({ t: g.t, e: g.myElo! }))], d = pts.length ? pts[pts.length - 1].e - pts[0].e : 0;
   const elo = pts.length >= 3 ? `<section class="surf card padded tile"><div class="elohead"><div><span class="tl">Elo en rapide</span><b>${pts[pts.length - 1].e}</b></div><span class="res ${d >= 0 ? 'res-W' : 'res-L'}">${d >= 0 ? '+' : '−'}${Math.abs(d)} depuis ${new Date(pts[0].t * 1000).toLocaleDateString('fr-FR', { month: 'long', ...(pts[0].t < Date.now() / 1000 - 330 * 86400 ? { year: 'numeric' } : {}) })}</span></div>${eloChart(pts)}</section>` : '';
   return `${elo ? `<div class="tiles">${elo}</div>` : ''}<section class="bil" id="bil"></section>${versusTable(G)}${proofCard()}${reflexCard()}
-    <div class="surf card list"><a class="rowi" href="#/progres?v=parties"><span class="ico">${icon('restart')}</span><span class="body"><b>Toutes tes parties</b><small>${plural(store.games.length, 'partie')}</small></span>${icon('chev', 'chev')}</a></div>`;
+    <div class="surf card list"><a class="rowi" href="#/progres?v=parties"><span class="ico">${icon('restart')}</span><span class="body"><b>Toutes les parties</b><small>${plural(store.games.length, 'partie')}</small></span>${icon('chev', 'chev')}</a></div>`;
 }
 /** Le nom de l'ouverture d'une partie : celui de ton cours quand elle en suit un (le même partout dans l'app), sinon celui de chess.com. */
 const opName = (g: Game) => { const id = g.a?.branches?.[0], t = id && BR[id] && (g.a.status !== 'gap' || inOpening(g, BR)) ? BR[id].sys.titre : ''; if (!t) return ecoName(g.eco); const [a, ...r] = t.split(' : '); return shortName(r.length && /^les autres$/i.test(a.trim()) ? r.join(' : ') : a); };

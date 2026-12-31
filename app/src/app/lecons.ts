@@ -73,7 +73,7 @@ function found(): string {
   const S = seenAt(), N = Object.entries(store.state.neuf ?? {}).filter(([k, l]) => l.i?.length && !(S[k] >= lastOf(l))), plan = N.find(([k]) => k.startsWith('Plan'));
   const row = (k: string, what: string, sub: string) => `<a class="rowi" href="${lessonUrl(k)}"><span class="body"><b>${what}</b><small>${sub}</small></span>${icon('chev', 'chev')}</a>`;
   const rows = [...N.filter(([k]) => !k.startsWith('Plan')).slice(0, 2).map(([k, l]) => row(k, rich(l.i[0].h), `${esc(nameOf(k))}, dans ${l.i[0].n.replace(' sur ', ' de tes ')} parties`)), ...(plan ? [row(plan[0], 'Un plan oublié', `Ta partie contre ${esc(plan[1].i[0].s[0].g?.[2] ?? '')}`)] : [])];
-  return rows.length ? `<div class="bil-t"><h2>À lire</h2></div><div class="surf card list todo">${rows.join('')}</div>` : '';
+  return rows.length ? `<div class="bil-t"><h2>Leçons de tes parties</h2></div><div class="surf card list todo">${rows.join('')}</div>` : '';
 }
 
 let side: Color | null = null;
@@ -88,7 +88,7 @@ export function openingsTable(root: HTMLElement): void {
   const groups = GROUPS[me].map(([t, L]) => { const R = L.map((n): [string, number[]] => [`${n}|${c}`, T.get(`${n}|${c}`) ?? []]).filter(x => x[1][0]).sort((a, b) => b[1][0] - a[1][0]);
     return R.length ? `<div class="bil-h"><h3>${t}</h3><span class="wdh"><i>gagnées</i><i>perdues</i></span><span>Elo</span></div>${R.map(([k, r]) => row(k, r)).join('')}` : ''; }).join('');
   const f = 'Ton pion f|0', extra = me === 'w' && B.lecons[f] ? `<a class="bil-x" href="${lessonUrl(f)}"><span><b>Ton pion f</b><small>Dans toutes tes ouvertures : ${rich('f4')} te coûte cher</small></span>${icon('chev', 'chev')}</a>` : '';
-  root.innerHTML = `${found()}<div class="bil-t"><h2>Tes ouvertures</h2></div><div class="seg" role="group" aria-label="Camp">${(['w', 'b'] as const).map(s => `<button type="button" data-side="${s}" aria-pressed="${s === me}">${s === 'w' ? 'Avec les Blancs' : 'Avec les Noirs'}</button>`).join('')}</div>${extra}${groups}`;
+  root.innerHTML = `${found()}<div class="bil-t"><h2>Répertoire</h2></div><div class="seg" role="group" aria-label="Camp">${(['w', 'b'] as const).map(s => `<button type="button" data-side="${s}" aria-pressed="${s === me}">${s === 'w' ? 'Avec les Blancs' : 'Avec les Noirs'}</button>`).join('')}</div>${extra}${groups}`;
   root.querySelector<HTMLElement>('.seg')!.onclick = e => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-side]'); if (b && b.dataset.side !== side) { side = b.dataset.side as Color; openingsTable(root); } };
 }
 

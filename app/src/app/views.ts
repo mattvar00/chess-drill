@@ -31,8 +31,8 @@ export function viewHome(root: HTMLElement, j = 0) {
   const row = (href: string, board: string, title: string, sub: string) => `<a class="rowi" href="${href}">${board}<span class="body"><b>${esc(title)}</b><small>${sub}</small></span>${chev}</a>`;
   const beast = botRow('#/', row); if (beast) rows.push(beast);
   // une seule liste pour mes ouvertures : l'erreur refaite, l'idée réussie, puis le bot
-  const list = lessonNews(playedDays()[j] ?? []) + rows.join(''), openings = list ? `<section class="surf dcard ops"><h2>Tes ouvertures</h2>${list}</section>` : '';
-  const play = (lost?: string[]) => lost ? rematch(lost, j ? `#/?j=${j}` : '#/') : playCard({}, '#/', 'Ta revanche');
+  const list = lessonNews(playedDays()[j] ?? []) + rows.join(''), openings = list ? `<section class="surf dcard ops"><h2>Répertoire</h2>${list}</section>` : '';
+  const play = (lost?: string[]) => lost ? rematch(lost, j ? `#/?j=${j}` : '#/') : playCard({}, '#/', 'Parties à retourner');
   if (!playedDays().length) { root.innerHTML = `<header class="pagehead dy-h"><h1>Tes parties</h1><span class="dy-t">${tools}</span></header><section class="empty"><p>Tes parties apparaîtront ici juste après les avoir jouées sur Chess.com.</p></section>${play()}`; return; }
   dayPage(root, j, play, openings, tools);
 }
@@ -65,12 +65,12 @@ export function viewSystem(root: HTMLElement, bloc: Bloc, sys: System, tab: Cour
   if (tab === 'arbre') { root.innerHTML = head + '<div id="ctree"></div>'; mountTree($('#ctree', root), bloc, sys, own.filter(b => !b.type)); return; }
   root.innerHTML = `${head}
     ${pathBlock(u)}${courseDock(u)}
-    ${devs.length ? `<section class="grp fix"><h2>À corriger : quittée en partie</h2><div class="surf card list">${devs.map(g => devRow(g)).join('')}</div></section>` : ''}
+    ${devs.length ? `<section class="grp fix"><h2>Quittée en partie</h2><div class="surf card list">${devs.map(g => devRow(g)).join('')}</div></section>` : ''}
     ${plusIds.length ? (u.promoted ? `<button class="surf card lk1" id="bPlus"><b>Pour aller plus loin</b><span class="dim">${plusLeft.length ? plural(plusLeft.length, 'variante rare', 'variantes rares') : 'tout est su'}</span>${chev}</button>` : `<p class="pnote plusnote">Pour aller plus loin : ${plural(plusIds.length, 'variante rare', 'variantes rares')}, après la dame.</p>`) : ''}
     <details class="others allv morec"><summary>Plus : toutes les variantes, tes parties</summary>
     <h3 class="chap">Toutes les variantes</h3>${groups.map(g => { const cn = commonNom(g.lines); return `${g.name ? `<h3 class="chap">${esc(cn ? nomTitle(cn) : g.name.split(' : ')[0])}</h3>` : ''}<div class="surf card list">${g.lines.map(b => row(b, cn)).join('')}</div>`; }).join('')}
       <button class="quiet" id="bDrill">Rejouer les ${own.length} variantes à la suite</button>
-    ${played.length ? `<section class="grp"><h2>Tes dernières parties dans cette ouverture</h2>${inYourGames(sys)}<div class="surf card list">${played.slice(0, 5).map(g => gameRow(g, back)).join('')}</div></section>` : ''}</details>`;
+    ${played.length ? `<section class="grp"><h2>Dernières parties</h2>${inYourGames(sys)}<div class="surf card list">${played.slice(0, 5).map(g => gameRow(g, back)).join('')}</div></section>` : ''}</details>`;
   $('#bDrill', root).addEventListener('click', () => go(sys.titre, own.map(b => b.id), back));
   root.querySelector('#bPlus')?.addEventListener('click', () => go(`${shortName(sys.titre)} : pour aller plus loin`, plusLeft.length ? plusLeft : plusIds, back));
   bindPath(root, u);

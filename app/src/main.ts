@@ -89,10 +89,10 @@ function routeTo() {
     const id = q.get('g'), backTo = backOf(q, '#/'); if (!id) { redirect('#/progres'); return; }
     endSession(); shell('Finis-la', `Contre ${store.games.find(g => g.id === id)?.opp ?? ''}`, backTo, PROG, '', 'session'); cleanup = mountConvert(view, id, backTo);
   } else if (p[0] === 'bot') {
-    endSession(); const backTo = backOf(q, '#/rep'); shell('Ton Némésis', '', backTo, TRAIN, '', 'session');
+    endSession(); const backTo = backOf(q, '#/rep'); shell('Némésis', '', backTo, TRAIN, '', 'session');
     cleanup = mountBot(view, backTo, (t, sub) => { $('#title').textContent = t; $('#subtitle').textContent = sub; }, q.get('x'));
   } else if (p[0] === 'nemesis') {
-    endSession(); const backTo = backOf(q, '#/rep'); shell('Ce qu\'il sait de toi', '', backTo, TRAIN); viewNemesis(view, '#/nemesis');
+    endSession(); const backTo = backOf(q, '#/rep'); shell('Son dossier sur toi', '', backTo, TRAIN); viewNemesis(view, '#/nemesis');
   } else if (p[0] === 'arena' && p[1]) {
     // l'adresse peut nommer une vraie partie (`g`) : l'adversaire en rejoue les coups
     endSession(); const backTo = backOf(q, `#/o/${p[1]}`);
@@ -101,7 +101,7 @@ function routeTo() {
   } else if (p[0] === 'comprendre' && p[1]) {
     const backTo = backOf(q, PROG); endSession(); shell('', '', backTo, null, '', 'session');
     cleanup = mountLesson(view, decodeURIComponent(p[1]), backTo, (t, sub) => { $('#title').textContent = t; $('#subtitle').textContent = sub; document.title = `${t} · Chess Drill`; }, q.has('i') ? +q.get('i')! : undefined);
-  } else if (p[0] === 'face') { endSession(); shell('Toi et tes adversaires', '', PROG, PROG); viewFace(view, VS_AXES.find(x => x[0] === q.get('a'))?.[0]);
+  } else if (p[0] === 'face') { endSession(); shell('Carte joueur', '', PROG, PROG); viewFace(view, VS_AXES.find(x => x[0] === q.get('a'))?.[0]);
   } else if (p[0] === 'plan' || p[0] === 'plans' || p[0] === 'structure' || p[0] === 'structures') {
     redirect('#/rep'); return;   // les anciens plans vivent maintenant dans les cours, au chapitre « Le milieu de jeu »
   } else if (p[0] === 'jouer') {
@@ -144,7 +144,7 @@ function routeTo() {
     else if (p[0] === 'finales' && p[1] && LESSONS.some(l => l.id === p[1])) { const l = LESSONS.find(x => x.id === p[1])!;
       if (p[2]) { const d = lessonDrill(l, +p[2] || 1); shell(l.titre, `${l.goal === 'w' ? 'À toi de gagner' : 'À toi de tenir la nulle'} · ${d.step}`, '#/finales', FIN, '', 'session'); cleanup = mountDrill(view, d); }
       else { shell(l.titre, 'Le cours', '#/finales', FIN, '', 'session'); cleanup = viewCourse(view, l); } }
-    else if (p[0] === 'finales') { const mine = q.get('v') === 'jouees'; shell(mine ? 'Tes finales jouées' : 'Finales', '', mine ? '#/finales' : PROG, FIN); cleanup = viewEndgames(view, mine ? 'jouees' : 'lecons'); }
+    else if (p[0] === 'finales') { const mine = q.get('v') === 'jouees'; shell(mine ? 'Finales jouées' : 'Finales', '', mine ? '#/finales' : PROG, FIN); cleanup = viewEndgames(view, mine ? 'jouees' : 'lecons'); }
     else if (p[0] === 'finale' && p[1]) { const g = store.games.find(x => x.id === decodeURIComponent(p[1])), back = `#/finale/${p[1]}`;
       if (!g) { redirect('#/finales'); return; }
       if (p[2]) { shell('Rejoue ce moment', `contre ${g.opp}`, back, FIN, '', 'session'); let off = () => { /* pas encore monté */ }, gone = false; cleanup = () => { gone = true; off(); };
@@ -154,7 +154,7 @@ function routeTo() {
     else if (p[0] === 'explorer') { const back = backOf(q, TRAIN); shell('Explorer une position', q.get('fen') ? 'Le moteur montre le meilleur coup' : '', back, TRAIN, '', 'board');
       cleanup = mountFreeExplorer(view, back, false, q.get('fen') ?? undefined, q.get('o') === 'b' ? 'b' : 'w'); }
     else if (p[0] === 'progres' || p[0] === 'parties') { const v = q.get('v'), tab = p[0] === 'parties' || v === 'parties' ? 'parties' : 'bilan';
-      if (tab === 'parties') shell('Toutes tes parties', '', '#/', '#/'); else shell('Progrès', '', null, PROG); viewGames(view, tab); }
+      if (tab === 'parties') shell('Toutes les parties', '', '#/', '#/'); else shell('Progrès', '', null, PROG); viewGames(view, tab); }
     else if (p[0] === 'profil') redirect(PROG);
     else if (p[0] === 'reglages') { shell('Réglages', '', '#/', '#/reglages'); viewSettings(view); }
     else { shell('Chess Drill', '', null, '#/'); viewHome(view, Math.max(0, Math.floor(+(q.get('j') ?? 0)) || 0)); }
