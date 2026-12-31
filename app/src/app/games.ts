@@ -1,5 +1,6 @@
 /** Onglet Parties (statistiques, liste) et revue d'une partie. */
 import { proofCard } from './results';
+import { reflexCard } from './preuve';
 import { Chess, tryMove, uciToObj } from '../core/chess';
 import { buildFault, type Fault } from '../core/analysis';
 import { CLASS, NOTABLE, commentMove, ecoName, evalText, reviewGame, type ReviewClass } from '../core/review';
@@ -58,7 +59,7 @@ function progressHtml(): string {
   const G = rapids(), all = store.games.filter(g => g.tc === 'rapid' && g.myElo).sort((a, b) => a.t - b.t);
   const pts = [...eloBefore(all[0]?.t ?? Infinity), ...all.map(g => ({ t: g.t, e: g.myElo! }))], d = pts.length ? pts[pts.length - 1].e - pts[0].e : 0;
   const elo = pts.length >= 3 ? `<section class="surf card padded tile"><div class="elohead"><div><span class="tl">Elo en rapide</span><b>${pts[pts.length - 1].e}</b></div><span class="res ${d >= 0 ? 'res-W' : 'res-L'}">${d >= 0 ? '+' : '−'}${Math.abs(d)} depuis ${new Date(pts[0].t * 1000).toLocaleDateString('fr-FR', { month: 'long', ...(pts[0].t < Date.now() / 1000 - 330 * 86400 ? { year: 'numeric' } : {}) })}</span></div>${eloChart(pts)}</section>` : '';
-  return `${elo ? `<div class="tiles">${elo}</div>` : ''}<section class="bil" id="bil"></section>${versusTable(G)}${proofCard()}
+  return `${elo ? `<div class="tiles">${elo}</div>` : ''}<section class="bil" id="bil"></section>${versusTable(G)}${proofCard()}${reflexCard()}
     <div class="surf card list"><a class="rowi" href="#/progres?v=parties"><span class="ico">${icon('restart')}</span><span class="body"><b>Toutes tes parties</b><small>${plural(store.games.length, 'partie')}</small></span>${icon('chev', 'chev')}</a></div>`;
 }
 /** Le nom de l'ouverture d'une partie : celui de ton cours quand elle en suit un (le même partout dans l'app), sinon celui de chess.com. */

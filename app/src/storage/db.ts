@@ -19,6 +19,8 @@ export interface AppState {
   queens?: Record<string, number>;
   /** Les leçons écrites la nuit sur tes erreurs qui reviennent (scripts/nouvelles.ts). */
   neuf?: Record<string, import('../core/lecons').Lesson>;
+  /** Les ouvertures travaillées contre le Némésis : la date de la première fois (core/preuve.ts). */
+  nem?: Record<string, number>;
   /** Parties Arena : les plus récentes d'abord (voir app/arena.ts). */
   /** Mes parties contre le bot, la dernière d'abord (core/torpille.ts). */
   bot?: import('../core/torpille').BotRec[];

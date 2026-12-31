@@ -1,0 +1,40 @@
+# Est-ce que le Némésis marche ? Chaque nuit, une copie figée de moi (31 décembre 2026) dit où elle s'attendait à un mauvais réflexe dans mes
+# nouvelles rapides, et on note si je l'ai eu. Résultat : branche « preuve » (un seul commit), lue par l'app via /api/nemesis/preuve.json.
+name: Preuve
+on:
+  schedule:
+    - cron: '52 3 * * *'   # chaque nuit, 3h52 UTC
+  push:
+    branches: [main]
+    paths: ['nemesis/preuve.py', '.github/workflows/preuve.yml']
+  workflow_dispatch: {}
+permissions: { contents: write }
+concurrency: { group: preuve, cancel-in-progress: false }
+jobs:
+  preuve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - name: Dépendances
+        run: |
+          pip install -q chess numpy requests onnxruntime
+          sudo apt-get update -qq && sudo apt-get install -y -qq stockfish
+          cd app && npm ci
+      - name: Mes nouvelles rapides
+        env: { STOCKFISH: /usr/games/stockfish }
+        run: |
+          node app/scripts/copy-maia.mjs
+          # sans l'ancien fichier on repart du 31 décembre ; une panne du réseau ne doit pas l'effacer
+          C=$(curl -sL -o "$RUNNER_TEMP/avant.json" -w '%{http_code}' "https://raw.githubusercontent.com/${{ github.repository }}/preuve/preuve.json")
+          if [ "$C" = 404 ]; then rm -f "$RUNNER_TEMP/avant.json"; elif [ "$C" != 200 ]; then echo "Fichier précédent illisible ($C)"; exit 1; fi
+          cd nemesis && python preuve.py --user "$(echo "${{ vars.USERS || 'matt_chess00' }}" | cut -d, -f1)" --avant "$RUNNER_TEMP/avant.json" --out "$RUNNER_TEMP/pub"
+      - name: Publier
+        run: |
+          cd "$RUNNER_TEMP/pub"; git init -q -b preuve && git add -A
+          git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" commit -qm "Preuve du $(date -u +%F)"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" preuve

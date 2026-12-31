@@ -4,7 +4,7 @@
  *  - /api/maia         la passe Maia d'une partie (probabilité de chaque coup à cinq niveaux), envoyée par l'analyse de nuit
  *  - /api/journal      le journal d'entraînement (ajout seul) : chaque coup cherché, sur tous les appareils
  *  - /api/explorer     les coups des joueurs 1800-2200 sur Lichess (blitz, rapide) dans une position, pour Arena (mis en cache)
- *  - /api/nemesis/*   le modèle de ma façon de jouer et ses pièges, refaits chaque semaine (branche « nemesis »)
+ *  - /api/nemesis/*   le modèle de ma façon de jouer et ses pièges, refaits chaque semaine (branche « nemesis ») ; preuve.json, mes réflexes de chaque nuit (branche « preuve »)
  *  - l'import des analyses, « analyser maintenant » et l'ajout de pseudos suivis exigent « Authorization: Bearer <APP_TOKEN> » (le job d'analyse)
  *  - le reste est ouvert, sans code (choix de Matthieu, nov. 2026) : un seul compte pour l'instant (« me »)
  */
@@ -59,7 +59,7 @@ async function explorer(url: URL, env: Env, ctx: ExecutionContext): Promise<Resp
 
 /** Mon Némésis : le modèle et ses pièges, publiés chaque semaine sur la branche « nemesis » du dépôt. Un modèle porte sa date dans son nom : il ne change jamais. */
 async function nemesis(file: string, env: Env): Promise<Response> {
-  if (!/^(nemesis\.json|moi-\d{8}\.bin)$/.test(file)) return err('inconnu', 404); const r = await fetch(`https://raw.githubusercontent.com/${env.GH_REPO || 'mattvar00/chess-drill'}/nemesis/${file}`, { headers: { 'User-Agent': UA } }); if (!r.ok) return err('pas encore publié', 404);
+  if (!/^(nemesis\.json|preuve\.json|moi-\d{8}\.bin)$/.test(file)) return err('inconnu', 404); const r = await fetch(`https://raw.githubusercontent.com/${env.GH_REPO || 'mattvar00/chess-drill'}/${file === 'preuve.json' ? 'preuve' : 'nemesis'}/${file}`, { headers: { 'User-Agent': UA } }); if (!r.ok) return err('pas encore publié', 404);
   return new Response(r.body, { headers: file.endsWith('.json') ? { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } : { 'Content-Type': 'application/octet-stream', 'Cache-Control': 'public, max-age=31536000, immutable' } });
 }
 

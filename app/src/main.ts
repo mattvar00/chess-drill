@@ -6,6 +6,7 @@ import { mountConvert } from './app/convert';
 import { mountArena } from './app/arena';
 import { mountBot } from './app/bot';
 import { refreshNemesis, viewNemesis } from './app/nemesis';
+import { refreshPreuve } from './app/preuve';
 import { mountFilm } from './app/film';
 import './styles.css';
 import { $, esc, icon } from './ui/dom';
@@ -175,7 +176,7 @@ async function boot() {
   startNav(route); route(); warm();
   // Nouvelles parties et progression des autres appareils : on rafraîchit l'écran d'accueil si quelque chose est arrivé.
   // (seulement sur les écrans de liste : une revue ou un exercice en cours n'est pas interrompu)
-  void refreshNemesis();
+  void refreshNemesis(); void refreshPreuve();
   sync().then(r => { if (r.games) warm(); if ((r.games || r.lines) && /^(#\/?)?(rep|parties|progres)?$/.test(location.hash)) route(); }).catch(() => { /* hors ligne : l'app reste utilisable */ });
   // Tes dernières parties Chess.com, puis leur analyse sur l'appareil, sans attendre la nuit : à l'ouverture et quand tu reviens dans l'app.
   const listed = () => /^(#\/?)?(progres|parties|finales)?$/.test(location.hash);

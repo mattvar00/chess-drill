@@ -16,7 +16,8 @@ def idx(m,black):
     if black: f^=56; t^=56
     return 4096+32*(f&7)+4*(t&7)+PR[m.promotion] if m.promotion else f*64+t
 def hist8(h): h=h[-8:]; return np.concatenate([h[0]]*(8-len(h))+h,1)
-def chesscom(user):
+def chesscom(user,mois='',cadences=('rapid','blitz')):
+    """`mois` : à partir de ce mois (AAAA-MM)."""
     import io,requests,chess.pgn
     S=requests.Session(); S.headers['User-Agent']='chess-drill/2.0 (github.com/mattvar00/chess-drill)'
     def get(u):
@@ -27,8 +28,9 @@ def chesscom(user):
         r.raise_for_status()
     out=[]
     for a in get(f'https://api.chess.com/pub/player/{user}/games/archives')['archives']:
+        if a[-7:].replace('/','-')<mois: continue
         for g in get(a).get('games',[]):
-            if g.get('rules')!='chess' or g.get('time_class') not in('rapid','blitz') or not g.get('pgn'): continue
+            if g.get('rules')!='chess' or g.get('time_class') not in cadences or not g.get('pgn'): continue
             w=g['white']['username'].lower()==user.lower(); me,op=(g['white'],g['black']) if w else (g['black'],g['white']); p=chess.pgn.read_game(io.StringIO(g['pgn'])); b=p.board(); s=[]
             for m in p.mainline_moves(): s.append(b.san(m)); b.push(m)
             out.append(dict(id=g['url'].split('/')[-1],date=time.strftime('%Y-%m-%dT%H:%M',time.gmtime(g['end_time'])),w=w,elo=me['rating'],opp=op['rating'],sans=s))

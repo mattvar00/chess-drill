@@ -13,6 +13,15 @@ Une copie de ma façon de jouer aux échecs, et les pièges qu'un adversaire en 
 
 Tout tourne chaque lundi sur GitHub (`.github/workflows/nemesis.yml`), et le résultat part sur la branche `nemesis`, lue par l'app via `/api/nemesis`.
 
+## Est-ce que ça marche ?
+
+`preuve.py`, chaque nuit (`.github/workflows/preuve.yml`, branche `preuve`) : dans mes nouvelles rapides, la copie du 31 décembre 2026, figée pour toujours (`app/public/nemesis/moi-20261231.bin`, à ne jamais supprimer), dit où elle s'attend à un mauvais réflexe : un coup que je jouerais au moins 35 fois sur 100 et qui coûte 8 points de chances. L'app compte ceux que j'ai eus (`app/src/core/preuve.ts`).
+
+- **Le départ** (`app/src/data/preuve.json`) : 438 rapides du 29 novembre au 30 décembre 2026, jugées par des copies qui ne les avaient pas vues. 837 réflexes attendus, 1,9 par partie ; j'en ai joué 369, soit 44 sur 100. La copie en attendait 471 : ses probabilités sont ramenées à 78 %.
+- **Une copie vieillit.** Sur les 155 dernières, celle arrêtée fin novembre se trompe de 11 % de plus que celle arrêtée le 23 décembre. Une baisse ne compte donc qu'au-delà de 11 %.
+- **Le hasard.** 400 simulations, 720 parties, un verdict par jour : une fausse bonne nouvelle 2 fois sur 100, une fausse mauvaise 3 fois. Une baisse de 30 % se voit une fois sur deux en 144 parties, 4 fois sur 5 en 300 ; de 40 %, 4 fois sur 5 en 96.
+- **Le mérite.** Les réflexes d'ouverture (avant le 23e coup) des ouvertures travaillées contre le Némésis, comparés à tous les autres. Les deux groupes vieillissent pareil.
+
 ## Mesures (31 décembre 2026)
 
 Entraîné sur 1 167 parties, jugé sur les 160 suivantes, 5 399 de mes coups dont 566 erreurs (10 points de chances ou plus).
