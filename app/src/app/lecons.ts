@@ -68,28 +68,31 @@ const NEW = 'cd_neuf', lastOf = (L: Lesson) => L.i[0].p.map(p => p[0]).sort().po
 const seenAt = (): Record<string, string> => { try { return JSON.parse(localStorage.getItem(NEW) || '{}'); } catch { return {}; } };
 /** Lue jusqu'au bout, elle ne revient que si je refais l'erreur. */
 const seenNew = (key: string) => { const L = store.state.neuf?.[key]; if (!L) return; try { localStorage.setItem(NEW, JSON.stringify({ ...seenAt(), [key]: lastOf(L) })); } catch { /* stockage indisponible */ } };
-/** Progrès : ce que la nuit a trouvé et que je n'ai pas encore lu. Deux erreurs qui reviennent au plus, et un plan oublié. */
+/** Ce que la nuit a trouvé et que je n'ai pas encore lu. */
+const unread = () => { const S = seenAt(); return Object.entries(store.state.neuf ?? {}).filter(([k, l]) => l.i?.length && !(S[k] >= lastOf(l))); };
+/** Deux erreurs qui reviennent au plus, et un plan oublié. */
+const fresh = () => { const N = unread(), plan = N.find(([k]) => k.startsWith('Plan')); return [...N.filter(([k]) => !k.startsWith('Plan')).slice(0, 2), ...(plan ? [plan] : [])]; };
+export const lessonsToday = (): number => fresh().length;
 function found(): string {
-  const S = seenAt(), N = Object.entries(store.state.neuf ?? {}).filter(([k, l]) => l.i?.length && !(S[k] >= lastOf(l))), plan = N.find(([k]) => k.startsWith('Plan'));
-  const row = (k: string, what: string, sub: string) => `<a class="rowi" href="${lessonUrl(k)}"><span class="body"><b>${what}</b><small>${sub}</small></span>${icon('chev', 'chev')}</a>`;
-  const rows = [...N.filter(([k]) => !k.startsWith('Plan')).slice(0, 2).map(([k, l]) => row(k, rich(l.i[0].h), `${esc(nameOf(k))}, dans ${l.i[0].n.replace(' sur ', ' de tes ')} parties`)), ...(plan ? [row(plan[0], 'Un plan oublié', `Ta partie contre ${esc(plan[1].i[0].s[0].g?.[2] ?? '')}`)] : [])];
-  return rows.length ? `<div class="bil-t"><h2>Leçons de tes parties</h2></div><div class="surf card list todo">${rows.join('')}</div>` : '';
+  const row = (k: string, what: string, sub: string) => `<a class="rowi" href="${lessonUrl(k, '#/lecons')}"><span class="body"><b>${what}</b><small>${sub}</small></span>${icon('chev', 'chev')}</a>`;
+  const rows = fresh().map(([k, l]) => k.startsWith('Plan') ? row(k, 'Un plan oublié', `Ta partie contre ${esc(l.i[0].s[0].g?.[2] ?? '')}`) : row(k, rich(l.i[0].h), `${esc(nameOf(k))}, dans ${l.i[0].n.replace(' sur ', ' de tes ')} parties`));
+  return rows.length ? `<h2 class="op-h">Nouvelles</h2><div class="surf card list todo">${rows.join('')}</div>` : '';
 }
+/** Depuis quand on compte : « Depuis octobre ». */
+export const sinceText = () => { const d = B.elo[0]?.[0]; return d ? `Depuis ${new Date(d + 'T12:00Z').toLocaleDateString('fr-FR', { month: 'long' })}` : ''; };
+/** Ce qu'une ouverture m'a rapporté en rapide : parties, gagnées, nulles, perdues, Elo. Une clé partagée par plusieurs cours (« Autres ») ne compte pas. */
+export function yieldOf(sys: string[], color: Color): number[] | null { const K = [...new Set(sys.map(s => keyOfSys(s, color)))].filter(k => !k.startsWith('Autres')); if (!K.length) return null; const T = openingTally(store.games.filter(g => !store.state.ignored[g.id]), keyOfGame), R = K.map(k => T.get(k)).filter((r): r is number[] => !!r); return R.length ? R[0].map((_, i) => R.reduce((a, r) => a + r[i], 0)) : null; }
 
 let side: Color | null = null;
-/** Mes ouvertures, sur toutes mes rapides : ce qu'elles me rapportent, et ce que je n'y comprends pas encore. Une ligne ouvre sa leçon. */
-export function openingsTable(root: HTMLElement): void {
-  const T = openingTally(store.games.filter(g => !store.state.ignored[g.id]), keyOfGame), me = side ??= 'b', c = me === 'w' ? 0 : 1, sg = (v: number) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v);
-  const row = (k: string, r: number[]) => { const l = B.lecons[k], pt = (r[1] + r[2] / 2) / r[0], href = l ? lessonUrl(k) : SYS[k] ? `#/o/${SYS[k]}?v=parties` : '#/progres?v=parties';
-    const seg = (n: number, c: string) => (n ? `<i class="${c}" style="flex:${n}">${n / r[0] >= .13 ? n : ''}</i>` : '');
-    return `<a class="bil-r ${pt >= .55 ? 'up' : pt <= .45 ? 'dn' : ''}" href="${href}"><b>${esc(nameOf(k))}${l ? next(k, l[0]) : ''}</b><span class="wlb" role="img" aria-label="${r[0]} parties : ${r[1]} gagnées, ${r[2]} nulles, ${r[3]} perdues">${seg(r[1], 'w')}${seg(r[2], 'd')}${seg(r[3], 'l')}</span><span class="e">${sg(r[4])}</span></a>`; };
-  // sous chaque nom, la première idée pas encore acquise ; en vert quand elle vient d'être réussie
-  const next = (k: string, T2: string[]) => { const P = progress(k), i = P.findIndex(p => !p.done); return i < 0 ? '<small class="ok">Leçon acquise</small>' : `<small${P[i].streak ? ' class="ok"' : ''}>${rich(T2[i])}${P[i].streak ? `<br>Réussi ${P[i].streak > 1 ? `${P[i].streak} fois de suite` : 'la dernière fois'}` : ''}</small>`; };
-  const groups = GROUPS[me].map(([t, L]) => { const R = L.map((n): [string, number[]] => [`${n}|${c}`, T.get(`${n}|${c}`) ?? []]).filter(x => x[1][0]).sort((a, b) => b[1][0] - a[1][0]);
-    return R.length ? `<div class="bil-h"><h3>${t}</h3><span class="wdh"><i>gagnées</i><i>perdues</i></span><span>Elo</span></div>${R.map(([k, r]) => row(k, r)).join('')}` : ''; }).join('');
-  const f = 'Ton pion f|0', extra = me === 'w' && B.lecons[f] ? `<a class="bil-x" href="${lessonUrl(f)}"><span><b>Ton pion f</b><small>Dans toutes tes ouvertures : ${rich('f4')} te coûte cher</small></span>${icon('chev', 'chev')}</a>` : '';
-  root.innerHTML = `${found()}<div class="bil-t"><h2>Répertoire</h2></div><div class="seg" role="group" aria-label="Camp">${(['w', 'b'] as const).map(s => `<button type="button" data-side="${s}" aria-pressed="${s === me}">${s === 'w' ? 'Avec les Blancs' : 'Avec les Noirs'}</button>`).join('')}</div>${extra}${groups}`;
-  root.querySelector<HTMLElement>('.seg')!.onclick = e => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-side]'); if (b && b.dataset.side !== side) { side = b.dataset.side as Color; openingsTable(root); } };
+/** Les leçons : les nouvelles, puis une par ouverture, avec la première idée que je n'ai pas encore acquise et mes dernières fois. */
+export function viewLessons(root: HTMLElement): void {
+  const me = side ??= 'b', c = me === 'w' ? 0 : 1, T = openingTally(store.games.filter(g => !store.state.ignored[g.id]), keyOfGame);
+  const row = (k: string) => { const l = B.lecons[k]; if (!l) return ''; const P = progress(k), i = P.findIndex(p => !p.done), p = P[i];
+    return `<a class="rowi" href="${lessonUrl(k, '#/lecons')}"><span class="body"><b>${esc(nameOf(k))}</b><small>${i < 0 ? 'Leçon acquise' : rich(l[0][i])}</small></span>${i < 0 ? `<span class="vok">${icon('check')}</span>` : p?.last?.length ? marks5(p.last) : ''}${icon('chev', 'chev')}</a>`; };
+  const L = GROUPS[me].flatMap(([, N]) => N).map(n => `${n}|${c}`).filter(k => B.lecons[k] && T.get(k)?.[0]).sort((a, b) => T.get(b)![0] - T.get(a)![0]), f = 'Ton pion f|0';
+  root.innerHTML = `${found()}<h2 class="op-h">Par ouverture</h2><div class="seg" role="group" aria-label="Camp">${(['w', 'b'] as const).map(s => `<button type="button" data-side="${s}" aria-pressed="${s === me}">${s === 'w' ? 'Avec les Blancs' : 'Avec les Noirs'}</button>`).join('')}</div>
+    <div class="surf card list lsl">${me === 'w' && B.lecons[f] ? `<a class="rowi" href="${lessonUrl(f, '#/lecons')}"><span class="body"><b>Ton pion f</b><small>Dans toutes tes ouvertures</small></span>${icon('chev', 'chev')}</a>` : ''}${L.map(row).join('')}</div>`;
+  root.querySelector<HTMLElement>('.seg')!.onclick = e => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-side]'); if (b && b.dataset.side !== side) { side = b.dataset.side as Color; viewLessons(root); } };
 }
 
 /* ---------- la leçon ---------- */

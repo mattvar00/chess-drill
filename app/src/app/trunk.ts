@@ -353,7 +353,7 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
     // garde-fou : la position du plateau doit être celle de la fiche
     if (game.fen().split(' ').slice(0, 4).join(' ') !== C.fen.split(' ').slice(0, 4).join(' ')) { game = new Chess(C.fen); last = null; board.set(game, C.side, null); }
     phase = 'ask'; tries = 0; hinted = 0; tx.innerHTML = ''; sess.dataset.card = C.id; steps(); XS.available(true); if (mode === 'review') title(ki);
-    const told = intro; intro = ''; const lost = slip(), start = !ki && mode !== 'review' ? roleTags() : '';
+    /* l'idée de la ligne se lit avant le premier coup : dite sans prévenir, elle semblait parler de la position */ const told = intro ? `Où va cette ligne : ${/^[A-ZÀÉ][a-zà-ü']/.test(intro) ? intro[0].toLowerCase() + intro.slice(1) : intro}` : ''; intro = ''; const lost = slip(), start = !ki && mode !== 'review' ? roleTags() : '';
     const via = start + (told ? esc(told) : lost ? slipText(lost, edge?.f) : last ? esc(viaText(lastNum(), edge)) : 'Ton premier coup.');
     if (guided && fresh.has(C.id)) { const trap = reflexOf(C.id); showMove(); say('you', `<i class="stm ${C.side}"></i>Joue ${esc(numbered(game.history().length, C.san))}`, told ? `${start}</p><p class="why big">${rich(told)}` : !C.idea ? via : `<span class="via">${via}</span></p><p class="why big">${rich(C.idea)}${trap && !lost ? `</p><p class="why">${esc(trapText(trap))}` : ''}`); actions.className = 'actions'; actions.innerHTML = ''; return; }
     // après un coup nouveau trouvé seul : le coach dit en une phrase ce qu'il faisait, pendant que tu cherches le suivant

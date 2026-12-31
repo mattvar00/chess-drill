@@ -1,6 +1,5 @@
 /** Onglet Parties (statistiques, liste) et revue d'une partie. */
-import { proofCard } from './results';
-import { reflexCard } from './preuve';
+import { effectSection } from './preuve';
 import { Chess, tryMove, uciToObj } from '../core/chess';
 import { buildFault, type Fault } from '../core/analysis';
 import { CLASS, NOTABLE, commentMove, ecoName, evalText, reviewGame, type ReviewClass } from '../core/review';
@@ -21,7 +20,7 @@ import { explorerSlot } from './explorer';
 import { tight } from '../ui/coach';
 import { arenaUrl, troubleIn } from './arena';
 import { here } from './nav';
-import { eloBefore, openingsTable } from './lecons';
+import { eloBefore } from './lecons';
 
 const chev = icon('chev', 'chev');
 const RES: Record<string, string> = { W: 'Victoire', D: 'Nulle', L: 'Défaite' };
@@ -54,13 +53,12 @@ function bindPull(root: HTMLElement) {
 }
 /** Tes rapides analysées, de la plus ancienne à la plus récente. */
 const rapids = () => store.games.filter(g => !store.state.ignored[g.id] && g.tc === 'rapid' && g.wp?.length).sort((a, b) => a.t - b.t);
-/** Progrès : ton Elo, tes ouvertures (app/lecons.ts : ce qu'elles rapportent, ce que tu n'y comprends pas encore), la carte joueur (app/player.ts), puis toutes tes parties. */
+/** Progrès : ton Elo, ta place parmi les joueurs de ton Elo (app/player.ts), puis l'effet de l'entraînement (app/preuve.ts). */
 function progressHtml(): string {
   const G = rapids(), all = store.games.filter(g => g.tc === 'rapid' && g.myElo).sort((a, b) => a.t - b.t);
   const pts = [...eloBefore(all[0]?.t ?? Infinity), ...all.map(g => ({ t: g.t, e: g.myElo! }))], d = pts.length ? pts[pts.length - 1].e - pts[0].e : 0;
   const elo = pts.length >= 3 ? `<section class="surf card padded tile"><div class="elohead"><div><span class="tl">Elo en rapide</span><b>${pts[pts.length - 1].e}</b></div><span class="res ${d >= 0 ? 'res-W' : 'res-L'}">${d >= 0 ? '+' : '−'}${Math.abs(d)} depuis ${new Date(pts[0].t * 1000).toLocaleDateString('fr-FR', { month: 'long', ...(pts[0].t < Date.now() / 1000 - 330 * 86400 ? { year: 'numeric' } : {}) })}</span></div>${eloChart(pts)}</section>` : '';
-  return `${elo ? `<div class="tiles">${elo}</div>` : ''}<section class="bil" id="bil"></section>${versusTable(G)}${proofCard()}${reflexCard()}
-    <div class="surf card list"><a class="rowi" href="#/progres?v=parties"><span class="ico">${icon('restart')}</span><span class="body"><b>Toutes les parties</b><small>${plural(store.games.length, 'partie')}</small></span>${icon('chev', 'chev')}</a></div>`;
+  return `${elo ? `<div class="tiles">${elo}</div>` : ''}${versusTable(G)}${effectSection()}`;
 }
 /** Le nom de l'ouverture d'une partie : celui de ton cours quand elle en suit un (le même partout dans l'app), sinon celui de chess.com. */
 const opName = (g: Game) => { const id = g.a?.branches?.[0], t = id && BR[id] && (g.a.status !== 'gap' || inOpening(g, BR)) ? BR[id].sys.titre : ''; if (!t) return ecoName(g.eco); const [a, ...r] = t.split(' : '); return shortName(r.length && /^les autres$/i.test(a.trim()) ? r.join(' : ') : a); };
@@ -79,7 +77,7 @@ export function viewGames(root: HTMLElement, tab?: PTab) {
   const periods: (readonly [number, string])[] = [...PERIODS.filter(([d]) => ageDays > d), [0, 'Tout']];
   if (!periods.some(([d]) => d === period)) period = 0;
   if (cadence !== 'all' && !tcs.includes(cadence)) cadence = 'all';
-  if (ptab === 'bilan') { root.innerHTML = `${progHead()}${progressHtml()}`; openingsTable($('#bil', root)); bindPull(root); root.querySelectorAll<HTMLElement>('.chart.elo').forEach(el => bindChart(el));
+  if (ptab === 'bilan') { root.innerHTML = `${progHead()}${progressHtml()}`; bindPull(root); root.querySelectorAll<HTMLElement>('.chart.elo').forEach(el => bindChart(el));
     drawIn(root, `progres:${store.games.length}`, '.chart.elo, .elohead b', el => { if (el.matches('.elohead b')) countUp(el, Math.max(0, +el.textContent! - 60), +el.textContent!, 1100); }); return; }
   const list = inScope();
   const pickOne = (name: string, label: string, opts: readonly (readonly [string | number, string])[], cur: string | number) => `<label class="pickl"><span class="sr">${label}</span><select data-${name}>${opts.map(([v, l]) => `<option value="${v}"${v === cur ? ' selected' : ''}>${l}</option>`).join('')}</select>${icon('chev')}</label>`;

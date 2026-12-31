@@ -30,6 +30,7 @@ const ICONS: Record<string, string> = {
   chart: '<path d="M4 20V4M4 20h16"/><path d="M7.5 15l3.5-4.5 3 2.5 5-6.5" stroke-width="2"/>',
   refresh: '<path d="M20 11a8 8 0 0 0-14.3-4.2L4 9"/><path d="M4 4v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.2L20 15"/><path d="M20 20v-5h-5"/>',
   rook: '<path d="M7 4h2.500v2h1.800V4h1.400v2h1.800V4H17v5H7z"/><path d="M8.500 9h7l.800 8.500H7.700z"/><path d="M6 20.500h12"/>',
+  king: '<path d="M12 2.8v4.400M9.900 5h4.200" stroke-width="2"/><path d="M12 10.200c-1.300-2-3.100-2.900-4.900-2.600-2.300.4-3.600 2.700-2.900 5 .5 1.700 1.900 3 3.300 4.400h9c1.400-1.400 2.800-2.700 3.300-4.400.7-2.300-.6-4.600-2.900-5-1.800-.3-3.600.6-4.900 2.600z"/><path d="M12 10.200V17M7 20.500h10"/>',
   link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
 };
 export const icon = (name: string, cls = '') => `<svg class="ic${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] ?? ''}</svg>`;

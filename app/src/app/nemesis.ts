@@ -12,6 +12,7 @@ import type { Game } from '../core/types';
 import { miniBoard } from '../ui/board';
 import { nemesis } from '../ui/coach';
 import { esc, icon, plural } from '../ui/dom';
+import { rich } from '../ui/notation';
 import { familyNameOf, familySystems } from './openings';
 import { BOOK, BR, store } from './store';
 
@@ -31,12 +32,12 @@ export function trapFamily(t: Trap, F: Family[]): Family {
 }
 
 const scene = (t: Trap) => { const c = new Chess(); for (const s of t.sans) tryMove(c, s); return miniBoard(c, t.side); };
-export function viewNemesis(root: HTMLElement, back: string): void {
+export function viewNemesis(root: HTMLElement, back: string, card = ''): void {
   const N = knows(), recs = store.state.bot ?? [], T = allTraps(), by = (s: string[]) => T.filter(t => s.includes(statusOf(t.id, recs))), open = by(['open', 'fell', 'dodged']), solved = by(['solved']), gone = N.fixed ?? [], TOP = 8;
   const row = (t: Trap, done = false) => { const s = statusOf(t.id, recs), note = done && t.p0 && t.p < t.p0 ? `${often(t.p0)} avant` : esc(trapFamily(t, []).name);
-    return `<a class="rowi" href="#/bot?${new URLSearchParams({ x: t.id, r: back })}">${scene(t)}<span class="body"><b>${esc(plyLabel(t.sans.length, t.bad))}</b><small>${note}</small>${done || s === 'open' ? '' : `<small class="${s === 'fell' ? 'bad' : 'ok'}">${s === 'fell' ? 'Tombé la dernière fois' : 'Évité une fois'}</small>`}</span><em>−${Math.round(t.loss)} %<small>${t.p < .1 ? 'presque plus' : often(t.p)}</small></em></a>`; };
+    return `<a class="rowi" href="#/bot?${new URLSearchParams({ x: t.id, r: back })}">${scene(t)}<span class="body"><b>${rich(plyLabel(t.sans.length, t.bad))}</b><small>${note}</small>${done || s === 'open' ? '' : `<small class="${s === 'fell' ? 'bad' : 'ok'}">${s === 'fell' ? 'Tombé la dernière fois' : 'Évité une fois'}</small>`}</span><em>−${Math.round(t.loss)} %<small>${t.p < .1 ? 'presque plus' : often(t.p)}</small></em></a>`; };
   const list = (L: Trap[], done = false) => `<div class="surf card list nem-t">${L.map(t => row(t, done)).join('')}</div>`, fixed = [...solved, ...gone.filter(g => !solved.some(s => s.id === g.id))];
-  root.innerHTML = `<section class="nem"><div class="nem-h">${nemesis('smirk')}<p>J'ai appris à jouer comme toi sur ${N.games.toLocaleString('fr-FR')} parties. Voilà où je t'attends.</p></div>
-    ${open.length ? `<h2 class="op-h">Ses pièges préférés</h2>${list(open.slice(0, TOP))}${open.length > TOP ? `<details class="rp-rare"><summary><span>Les suivants</span><small>${plural(open.length - TOP, 'piège')}</small>${icon('chev', 'chev')}</summary>${list(open.slice(TOP))}</details>` : ''}` : ''}
-    ${fixed.length ? `<h2 class="op-h">Pièges désamorcés</h2>${list(fixed, true)}` : ''}</section>`;
+  root.innerHTML = `<section class="nem"><div class="nem-h">${nemesis('smirk')}<p>J'ai appris à jouer comme toi sur ${N.games.toLocaleString('fr-FR')} parties. Je sais où tu vas te tromper.</p></div>${card}
+    ${open.length ? `<h2 class="op-h">Ses pièges</h2>${list(open.slice(0, TOP))}${open.length > TOP ? `<details class="rp-rare"><summary><span>Les suivants</span><small>${plural(open.length - TOP, 'piège')}</small>${icon('chev', 'chev')}</summary>${list(open.slice(TOP))}</details>` : ''}` : ''}
+    ${fixed.length ? `<h2 class="op-h">Pièges évités</h2>${list(fixed, true)}` : ''}</section>`;
 }

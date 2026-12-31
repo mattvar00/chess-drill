@@ -163,7 +163,7 @@ export function dueMoments(): { key: string; m: Moment; href: string }[] {
 export function endDue(): { n: number; href: string; title: string; fen: string; side: Color } | null {
   const dm = dueMoments(), dl = LESSONS.filter(l => isDone(l.id) && isDue(l.id)), n = dm.length + dl.length;
   if (dm[0]) { const g = store.games.find(x => x.id === dm[0].m.g), t = cachedReport(dm[0].m.g)?.turns.find(x => x.ply === dm[0].m.ply);
-    return { n, href: dm[0].href, title: 'Finales à sauver', fen: t?.fen ?? (g ? endFen(g) : new Chess().fen()), side: g?.color ?? 'w' }; }
+    return { n, href: dm[0].href, title: 'Finales de tes parties', fen: t?.fen ?? (g ? endFen(g) : new Chess().fen()), side: g?.color ?? 'w' }; }
   return dl[0] ? { n, href: `#/finales/${dl[0].id}/1`, title: dl[0].titre, fen: dl[0].fen, side: dl[0].side } : null;
 }
 
@@ -242,7 +242,7 @@ export function viewEndgames(root: HTMLElement, tab: EgTab = 'lecons'): () => vo
     : l0 ? { h: l0.titre, p: l0.sub, n: dueL.length ? 'À revoir' : `Leçon ${nDone + 1} sur ${LESSONS.length}`, fen: l0.fen, side: l0.side, href: dueL.length ? `#/finales/${l0.id}/1` : `#/finales/${l0.id}` } : null;
   const hero = card ? `<section class="surf today"><div class="today-top"><div class="today-text"><h2>${esc(card.h)}</h2><p>${esc(card.p)}</p><p class="nextline">${esc(card.n)}</p></div>${miniFen(card.fen, card.side)}</div><a class="btn pri block" href="${card.href}">Commencer</a></section>` : '';
   const lessons = GROUPS.map(([g, title]) => `<section class="grp"><h2>${title}</h2><div class="surf card list">${LESSONS.filter(l => l.g === g).map(l => `<a class="rowi egrow" href="#/finales/${l.id}">${miniFen(l.fen, l.side).replace('class="mini"', 'class="mini cthumb"')}<span class="body"><b>${esc(l.titre)}</b><small>${esc(l.sub)}</small></span>${done(l.id) ? (isDue(l.id) ? '<span class="vdue">à revoir</span>' : `<span class="vok">${icon('check')}</span>`) : ''}${icon('chev', 'chev')}</a>`).join('')}</div></section>`).join('');
-  const played = `<section class="grp"><p class="egrec" id="egrec"${rec.text ? '' : ' hidden'}>${esc(rec.text)}</p><div class="surf card list"><a class="rowi egrow" id="egm" href="${dm[0]?.href ?? '#'}"${dm.length ? '' : ' hidden'}><span class="ico">${icon('target')}</span><span class="body"><b>Finales à sauver</b><small>${plural(dm.length, 'position')}, jugées par la table</small></span>${icon('chev', 'chev')}</a>${gs.map((g, k) => { const f = endFen(g);
+  const played = `<section class="grp"><p class="egrec" id="egrec"${rec.text ? '' : ' hidden'}>${esc(rec.text)}</p><div class="surf card list"><a class="rowi egrow" id="egm" href="${dm[0]?.href ?? '#'}"${dm.length ? '' : ' hidden'}><span class="ico">${icon('target')}</span><span class="body"><b>À rejouer</b><small>${plural(dm.length, 'position')}, jugées par la table</small></span>${icon('chev', 'chev')}</a>${gs.map((g, k) => { const f = endFen(g);
       return `<a class="rowi egrow${k >= 8 ? ' egmore' : ''}" href="#/finale/${encodeURIComponent(g.id)}">${miniFen(f, g.color).replace('class="mini"', 'class="mini cthumb"')}<span class="body"><b>${esc(material(f, g.color))}</b><small>${RES[g.res] ?? ''} contre ${esc(g.opp)} · ${dayOf(g.t)}</small></span>${icon('chev', 'chev')}</a>`; }).join('')}${gs.length > 8 ? `<button class="rowi egall" id="egall" type="button"><span class="body"><b>Voir les ${gs.length} finales</b></span>${icon('chev', 'chev')}</button>` : ''}</div></section>`;
   root.innerHTML = tab === 'jouees' ? played : hero + lessons + mine;
   root.querySelector('#egall')?.addEventListener('click', e => { (e.currentTarget as HTMLElement).closest('.list')!.classList.add('all'); });
@@ -290,6 +290,8 @@ export function nextLesson(after?: string): Lesson | undefined {
   const i = after ? LESSONS.findIndex(l => l.id === after) : -1, rest = [...LESSONS.slice(i + 1), ...LESSONS.slice(0, Math.max(0, i))];
   return rest.find(l => !isDone(l.id)) ?? rest.find(l => isDue(l.id)) ?? (after ? LESSONS[i + 1] : LESSONS[0]);
 }
+/** Le mode Finales, aujourd'hui, en une ligne. */
+export function endToday(): string { const dm = dueMoments(), due = LESSONS.filter(l => isDone(l.id) && isDue(l.id)), l = due[0] ?? nextLesson(); return dm.length ? `${plural(dm.length, 'position')} de tes parties` : due.length ? `${plural(due.length, 'leçon')} à revoir` : l ? `Leçon ${LESSONS.filter(x => isDone(x.id)).length + 1} sur ${LESSONS.length}` : ''; }
 /* ---------- une leçon : le cours, puis 3 à 5 positions du même thème ---------- */
 /** Les positions d'une leçon : celle du cours d'abord, puis les autres, de la plus simple à la plus dure (toutes passées à la table). */
 export const exos = (l: Lesson) => [l.fen, ...(COURS[l.id]?.pos ?? [])];

@@ -11,20 +11,19 @@ import type { Fault } from '../core/analysis';
 import type { Moment } from '../core/debrief';
 import { miniFen } from '../ui/board';
 import { playInline, slipMoment } from './film';
-import { loopUrl, pick, playCard } from './loop';
+import { loopUrl, pick } from './loop';
 import { keyMoment, myWp } from '../core/stats';
 import { PHASE_LABEL, type Phase } from '../core/phase';
 import type { Bloc, Game, System } from '../core/types';
 import { $, esc, icon, plural } from '../ui/dom';
 import { BR, REP, store } from './store';
 import { lossPhase } from './course';
-import { botCard } from './bot';
 import { arenaUrl } from './arena';
 import { bindPath, courseBoard, courseDock, pathBlock, setCurrentCourse, shortName, unitFor } from './path';
 import { gameUrl } from './games';
 import { redirect } from './nav';
 import { mountLiving, warmLiving } from './living';
-import { lessonOf, lessonUrl } from './lecons';
+import { lessonOf, lessonUrl, sinceText, yieldOf } from './lecons';
 import { resultBlock } from './results';
 import { resultOf, spreadOf } from '../core/result';
 
@@ -77,6 +76,9 @@ const SIDE_KEY = 'cd_rep_side';
  */
 /** La position habituelle d'une ouverture, relue seulement quand une partie s'y ajoute. */
 const USUAL = 'cd_usual', usual = new Map<string, string | null>((() => { try { return JSON.parse(localStorage.getItem(USUAL) ?? '[]') as [string, string | null][]; } catch { return []; } })());
+const tally = (gs: Game[]) => [gs.length, gs.filter(g => g.res === 'W').length, gs.filter(g => g.res === 'D').length, gs.filter(g => g.res === 'L').length];
+/** Gagnées, nulles, perdues, en une barre. */
+const wdl = (r: number[]) => { const seg = (n: number, c: string) => (n ? `<i class="${c}" style="flex:${n}">${n / r[0] >= .13 ? n : ''}</i>` : ''); return r[0] ? `<span class="wlb" role="img" aria-label="${r[0]} parties : ${r[1]} gagnées, ${r[2]} nulles, ${r[3]} perdues">${seg(r[1], 'w')}${seg(r[2], 'd')}${seg(r[3], 'l')}</span>` : ''; };
 export function viewOpeningList(root: HTMLElement) {
   const by = gamesBySys(); type Row = { b: Bloc; s: System; gs: Game[] }; const rows: Row[] = [];
   for (const b of REP.blocs.filter(b => b.id !== 'plans')) { const fams = new Map<string, Row>();
@@ -86,18 +88,21 @@ export function viewOpeningList(root: HTMLElement) {
   let side: 'w' | 'b' = 'w'; try { if (localStorage.getItem(SIDE_KEY) === 'b') side = 'b'; } catch { /* pas de stockage */ }
   const thumb = (r: Row) => { r.gs.sort((a, b) => b.t - a.t); const key = `${r.s.id}:${r.gs.length}:${r.gs[0]?.id}`, known = usual.has(key), f = known ? usual.get(key)! : usualFen(r.gs);
     if (!known) { for (const k of [...usual.keys()]) if (k.startsWith(r.s.id + ':')) usual.delete(k); usual.set(key, f); try { localStorage.setItem(USUAL, JSON.stringify([...usual])); } catch { /* relu la prochaine fois */ } } return (f ? miniFen(f, r.b.side) : courseBoard(unitFor(r.b, r.s))).replace(/class="mini( cthumb)?"/, 'class="mini cthumb"'); };
+  // toucher « Elo » : celles qui m'en coûtent le plus d'abord
+  let worst = false; const elo = (r: Row) => yieldOf(familySystems(r.s.id).map(x => x.id), side)?.[4] ?? 0;
   const draw = () => {
-    const mine = rows.filter(r => r.b.side === side).sort((a, c) => c.gs.length - a.gs.length), total = mine.reduce((a, r) => a + r.gs.length, 0), few = Math.max(5, Math.ceil(total / 30));
+    const mine = rows.filter(r => r.b.side === side).sort((a, c) => (worst ? elo(a) - elo(c) : 0) || c.gs.length - a.gs.length), total = mine.reduce((a, r) => a + r.gs.length, 0), few = Math.max(5, Math.ceil(total / 30));
     const main = mine.filter(r => r.gs.length >= few), rare = mine.filter(r => r.gs.length < few);
-    const row = (r: Row) => { const M = mainLines(familySystems(r.s.id).map(x => x.id));
-      return `<a class="op-row" href="#/o/${r.s.id}">${thumb(r)}<span class="op-t"><b>${esc(famName(r.s))}</b><small>${plural(r.gs.length, 'partie')}</small>${M.length ? knownBar(M.filter(m => m.ok).length, M.length) : ''}</span></a>`; };
-    $('#rpBody', root).innerHTML = `<div class="surf rp-card">${main.map(row).join('')}</div>
+    const row = (r: Row) => { const y = yieldOf(familySystems(r.s.id).map(x => x.id), side), M = mainLines(familySystems(r.s.id).map(x => x.id));
+      return `<a class="op-row" href="#/o/${r.s.id}">${thumb(r)}<span class="op-t"><b>${esc(famName(r.s))}</b><small>${M.length ? `${plural(M.filter(m => m.ok).length, 'ligne apprise', 'lignes apprises')} sur ${M.length}` : plural(r.gs.length, 'partie')}</small>${wdl(y ?? tally(r.gs))}</span>${y ? `<span class="op-e ${y[4] > 15 ? 'up' : y[4] < -15 ? 'dn' : ''}">${y[4] > 0 ? '+' : y[4] < 0 ? '−' : ''}${Math.abs(y[4])}</span>` : ''}</a>`; };
+    $('#rpBody', root).innerHTML = `<div class="op-k"><span>${sinceText()}</span><span><i class="w"></i>gagnées</span><span><i class="l"></i>perdues</span><button type="button" data-sort aria-pressed="${worst}">Elo${icon('chev')}</button></div><div class="surf rp-card">${main.map(row).join('')}</div>
       ${rare.length ? `<details class="rp-rare"><summary><span>Plus rares</span><small>${plural(rare.length, 'ouverture')}</small>${icon('chev', 'chev')}</summary>
         <div class="surf rp-card">${rare.map(r => `<a class="rp-mini" href="#/o/${r.s.id}"><b>${esc(famName(r.s))}</b><small>${r.gs.length ? plural(r.gs.length, 'partie') : 'pas encore jouée'}</small>${icon('chev', 'chev')}</a>`).join('')}</div></details>` : ''}`;
     root.querySelectorAll<HTMLButtonElement>('#rpSide button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.side === side)));
     warmLiving(root, main.map(r => ({ ids: familySystems(r.s.id).map(x => x.id), games: r.gs })));
   };
-  root.innerHTML = `${botCard('#/rep') || playCard({ axis: 'ouverture' }, '#/rep', 'Ouvertures à retourner')}<section class="rp"><h2 class="op-h">Répertoire</h2><div class="seg rp-side" id="rpSide" role="group" aria-label="Camp"><button type="button" data-side="w">Avec les Blancs</button><button type="button" data-side="b">Avec les Noirs</button></div><div id="rpBody"></div></section>`;
+  root.innerHTML = `<section class="rp"><div class="seg rp-side" id="rpSide" role="group" aria-label="Camp"><button type="button" data-side="w">Avec les Blancs</button><button type="button" data-side="b">Avec les Noirs</button></div><div id="rpBody"></div></section>`;
+  $('#rpBody', root).addEventListener('click', e => { if ((e.target as HTMLElement).closest('[data-sort]')) { worst = !worst; draw(); } });
   $('#rpSide', root).addEventListener('click', e => { const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-side]'); if (!b || b.dataset.side === side) return;
     side = b.dataset.side as 'w' | 'b'; try { localStorage.setItem(SIDE_KEY, side); } catch { /* pas de stockage */ } draw(); });
   draw();

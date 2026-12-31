@@ -10,11 +10,10 @@ import { nomTitle, variantTitle } from '../core/names';
 import { Chess } from '../core/chess';
 import { BR, store } from './store';
 import { lineUrl, startSession } from './session';
-import { playCard, rematch } from './loop';
+import { rematch } from './loop';
 import { gameRow } from './games';
 import { lessonNews } from './lecons';
 import { dayPage, playedDays } from './debrief';
-import { botRow } from './bot';
 import { myWp } from '../core/stats';
 import { courseHead, gamesOfSystem, mountTree, type CourseTab } from './course';
 import { go as goTo } from './nav';
@@ -27,12 +26,10 @@ const chev = icon('chev', 'chev');
  * L'accueil : ta dernière journée de parties (ou une plus ancienne, `j`), puis ma revanche et mes ouvertures du jour.
  */
 export function viewHome(root: HTMLElement, j = 0) {
-  const tools = `<a class="hicon" href="#/reglages" aria-label="Réglages">${icon('sliders')}</a>`, rows: string[] = [];
-  const row = (href: string, board: string, title: string, sub: string) => `<a class="rowi" href="${href}">${board}<span class="body"><b>${esc(title)}</b><small>${sub}</small></span>${chev}</a>`;
-  const beast = botRow('#/', row); if (beast) rows.push(beast);
-  // une seule liste pour mes ouvertures : l'erreur refaite, l'idée réussie, puis le bot
-  const list = lessonNews(playedDays()[j] ?? []) + rows.join(''), openings = list ? `<section class="surf dcard ops"><h2>Répertoire</h2>${list}</section>` : '';
-  const play = (lost?: string[]) => lost ? rematch(lost, j ? `#/?j=${j}` : '#/') : playCard({}, '#/', 'Parties à retourner');
+  const tools = `<a class="hicon" href="#/reglages" aria-label="Réglages">${icon('sliders')}</a>`;
+  // ce que la journée dit de mes leçons : l'erreur refaite, l'idée réussie
+  const list = lessonNews(playedDays()[j] ?? []), openings = list ? `<section class="surf dcard ops"><h2>Leçons du jour</h2>${list}</section>` : '';
+  const play = (lost?: string[]) => (lost ? rematch(lost, j ? `#/?j=${j}` : '#/') : '');
   if (!playedDays().length) { root.innerHTML = `<header class="pagehead dy-h"><h1>Tes parties</h1><span class="dy-t">${tools}</span></header><section class="empty"><p>Tes parties apparaîtront ici juste après les avoir jouées sur Chess.com.</p></section>${play()}`; return; }
   dayPage(root, j, play, openings, tools);
 }

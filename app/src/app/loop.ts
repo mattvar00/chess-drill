@@ -3,6 +3,7 @@
  * qui ne bouge pas, la réponse expliquée, puis le bilan. Deux questions possibles : « À toi de jouer » (mieux que ton coup) et « À lui de
  * jouer » (son coup, juste après ta gaffe). Le choix des positions est dans core/loop.ts.
  */
+import { playedDays } from './debrief';
 import { Chess, fenKey, tryMove, uciOf, uciToObj, type Move } from '../core/chess';
 import type { Fault } from '../core/analysis';
 import { afterFault, calmWhy, quietReply } from '../core/calm';
@@ -13,10 +14,10 @@ import { reasonOf } from '../core/reason';
 import { schedulePos, type PosResult } from '../core/schedule';
 import { themeHint } from '../core/wood';
 import type { VsKey } from '../core/versus';
-import { Board, miniFen } from '../ui/board';
+import { Board } from '../ui/board';
 import { SFX } from '../ui/sound';
 import { coachUnderBoard } from '../ui/coach';
-import { $, esc, icon } from '../ui/dom';
+import { $, plural, esc, icon } from '../ui/dom';
 import { countUp, nudge } from '../ui/motion';
 import { syncSoon } from './api';
 import { CURVE_INK, curveOf } from './debrief';
@@ -48,7 +49,7 @@ const num = (n: number, w: boolean, s: string) => esc(`${n}${w ? '.' : '…'}${s
 function askLui(f: Fault): Ask | null {
   const a = afterFault(f), san = quietReply(f), m = a && san ? tryMove(new Chess(a.fen), san) : null; if (!a || !san || !m) return null;
   const mine = (s: string) => num(f.move_no, f.side === 'w', s), real = store.games.find(x => x.id === f.game)?.sans[f.ply + 1];
-  return { title: 'À lui de jouer', from: f.fen, intro: a.move, fen: a.fen, want: uciOf(m), ok: () => false, sub: 'À retourner', why: `Tu viens de te tromper avec ${mine(f.played.san)}. Mets-toi à sa place : quel coup ${f.side === 'w' ? 'noir' : 'blanc'} te punit ? Ni échec, ni prise.`,
+  return { title: 'À lui de jouer', from: f.fen, intro: a.move, fen: a.fen, want: uciOf(m), ok: () => false, sub: 'Erreurs', why: `Tu viens de te tromper avec ${mine(f.played.san)}. Mets-toi à sa place : quel coup ${f.side === 'w' ? 'noir' : 'blanc'} te punit ? Ni échec, ni prise.`,
     miss: x => [`${x.san} ${x.captured ? 'est une prise' : x.san.includes('+') ? 'est un échec' : 'ne suffit pas'}`, x.captured || x.san.includes('+') ? 'Cherche un coup calme, qui crée une menace.' : 'Que pourrait-il attaquer, ou préparer, en un coup ?'],
     after: () => `<p class="punch">${esc(/^Il /.test(calmWhy(f)) ? calmWhy(f) : up(reasonOf(f)?.you ?? calmWhy(f)))}</p><p>Il fallait jouer ${mine(f.best.san)}.${real ? (real.replace(/[+#]/g, '') === san ? ' Dans la partie, il l\'a trouvé.' : ' Dans la partie, il ne l\'a pas vu.') : ''}</p>`,
     show: demo(f), lines: [{ label: 'Son coup', sans: sanTokens(f.played.refut) }] };
@@ -67,7 +68,7 @@ function demo(f: Fault): Scene[] {
 function askToi(f: Fault): Ask {
   const { from, intro } = before(f), w = f.side === 'w', re = sanTokens(f.played.refut)[0], early = isEarly(f), name = early ? familyNameOf(openingOfGame(f.game)) : '', at = f.played.wp_before;
   const R = reasonOf(f);
-  return { title: 'À toi de jouer', from, intro, fen: f.fen, want: f.best.uci, ok: u => fits(f, u), sub: name || 'À retourner',
+  return { title: 'À toi de jouer', from, intro, fen: f.fen, want: f.best.uci, ok: u => fits(f, u), sub: name || 'Erreurs',
     why: `Dans la partie, tu as joué ${num(f.move_no, w, f.played.san)}. Trouve mieux.`,
     miss: x => x.from + x.to === f.played.uci.slice(0, 4) ? [`${x.san} est le coup de la partie`, re ? `Il répond ${re}. Trouve mieux.` : 'Trouve mieux.'] : [`Il y a mieux que ${x.san}`, early ? 'Que veut-il faire ? Quelle pièce n\'est pas encore sortie ?' : themeHint(f.theme)],
     after: other => { const mine = num(f.move_no, w, f.played.san), lose = R?.you ? `Avec ${mine}, ${esc(R.you)}` : '';
@@ -93,16 +94,16 @@ export const loopUrl = (s: Scope, back: string) => `#/jouer?${new URLSearchParam
 
 /** « Ansibal, llolosi et 3 autres ». */
 const names = (L: string[], max = 2) => { const N = [...new Set(L)], r = N.length - max; return r > 1 ? `${N.slice(0, max).join(', ')} et ${r} autres` : N.length > 1 ? `${N.slice(0, -1).join(', ')} et ${N[N.length - 1]}` : N[0] ?? ''; };
-/** La carte qui lance une séance, la même partout : la première position, ceux contre qui on la rejoue, un bouton. Vide quand il n'y a rien à jouer. */
-export function playCard(s: Scope, back: string, title: string): string {
-  const L = pick(s), p = L[0]; if (!p) return ''; const fen = p.k === 'lui' ? afterFault(p.f)?.fen ?? p.f.fen : p.f.fen;
-  return `<section class="surf today"><div class="today-top"><div class="today-text"><h2>${title}</h2><p>Contre ${esc(names(L.map(x => x.f.opp)))}. Repars du coup où la partie t’a échappé.</p></div>${miniFen(fen, p.f.side)}</div><a class="btn pri block" href="${loopUrl(s, back)}">Retourner la partie</a></section>`;
-}
-
-/** Le bouton de la carte des défaites : cinq positions de ces parties-là. S'il n'en reste pas assez à ma portée, la séance habituelle. */
+/** Les erreurs de ces parties-là que je peux retrouver ; cinq au plus. */
+const playable = (games: string[]) => { const G = new Set(games); return loopSet(store.faults.filter(f => G.has(f.game)), store.state.fault, { elo: myElo(), group: f => openingOfGame(f.game) && familyNameOf(openingOfGame(f.game)) }).filter(p => p.k === 'toi'); };
+/** Le bouton de la carte des défaites. Il ne promet que ce qu'il lance : les erreurs de ces parties, ou, s'il n'en reste pas, des plus anciennes. */
 export function rematch(games: string[], back: string): string {
-  const G = new Set(games), L = loopSet(store.faults.filter(f => G.has(f.game)), store.state.fault, { elo: myElo(), group: f => openingOfGame(f.game) && familyNameOf(openingOfGame(f.game)) }).filter(p => p.k === 'toi');
-  return L.length < 3 && !pick({}).length ? '' : `<a class="btn pri block" href="${loopUrl(L.length < 3 ? {} : { ids: L.map(p => p.f.id) }, back)}">Les retourner</a>`;
+  const L = playable(games), old = !L.length; return old && !pick({}).length ? '' : `<a class="btn ${old ? '' : 'pri '}block" href="${loopUrl(old ? {} : { ids: L.map(p => p.f.id) }, back)}">${old ? 'Rejouer d’anciennes erreurs' : L.length > 1 ? `Rejouer tes ${L.length} erreurs` : 'Rejouer ton erreur'}</a>`;
+}
+/** Le mode Erreurs, aujourd'hui : celles de la dernière journée tant qu'il en reste, sinon les cinq du moment. */
+export function errorsToday(back: string): { now: string; href: string; fresh: boolean } | null {
+  const day = playedDays()[0] ?? [], L = playable(day.filter(g => g.res !== 'W').map(g => g.id)); if (L.length >= 2) return { now: `${L.length} de ta dernière journée`, href: loopUrl({ ids: L.map(p => p.f.id) }, back), fresh: true };
+  const A = pick({}); return A.length ? { now: plural(A.length, 'position'), href: loopUrl({}, back), fresh: false } : null;
 }
 
 /** Les séances en cours : on les retrouve en revenant d'une partie. */
@@ -175,7 +176,7 @@ export function mountLoop(root: HTMLElement, scope: Scope, back: string, header:
   function finish() {
     const n = S.set.length, left = S.missed.map(p => p.f), k = left.length, tiles = S.out.map((r, i) => { const f = S.set[i]?.f, g = f && store.games.find(x => x.id === f.game), w = g && myWp(g); if (!f) return ''; const h = w ? w.slice(0, f.ply + 1) : [f.played.wp_before, f.played.wp_before], to = r !== 'fail' && S.set[i].k === 'toi' ? f.played.wp_before : f.played.wp_after, m = Math.max(3, Math.round(h.length * .3));
       return `<span class="dyg" style="--i:${i}">${curveOf([...h, ...Array.from({ length: m }, (_, j) => f.played.wp_before + (to - f.played.wp_before) * Math.min(1, (j + 1) / 2))], h.length + m - 1)}<small class="${r}">${icon(r === 'fail' ? 'close' : 'check')}<span>${esc(f.opp)}</span></small></span>`; }).join(''); live.delete(id); SFX.recap(S.out.map(r => r !== 'fail')); syncSoon(); header('Terminé', '', ''); XS.destroy();
-    root.innerHTML = `<div class="endwrap"><section class="endcard">${CURVE_INK}<div class="dyc endc" aria-hidden="true">${tiles}</div><h1><span id="cnt">${n - k}</span> ${n - k > 1 ? 'retournées' : 'retournée'} sur ${n}</h1><p>${k ? `${esc(names(left.map(f => f.opp)))} t’échappe${new Set(left.map(f => f.opp)).size > 1 ? 'nt' : ''} encore.` : S.clean === n ? 'Toutes du premier coup.' : 'Plus aucune ne t’échappe.'}</p>
+    root.innerHTML = `<div class="endwrap"><section class="endcard">${CURVE_INK}<div class="dyc endc" aria-hidden="true">${tiles}</div><h1><span id="cnt">${n - k}</span> ${n - k > 1 ? 'retrouvées' : 'retrouvée'} sur ${n}</h1><p>${k ? `${esc(names(left.map(f => f.opp)))} t’échappe${new Set(left.map(f => f.opp)).size > 1 ? 'nt' : ''} encore.` : S.clean === n ? 'Toutes du premier coup.' : 'Plus aucune ne t’échappe.'}</p>
       <div class="row">${k ? `<a class="btn pri" href="${loopUrl({ ids: left.map(f => f.id) }, back)}">Retenter ${k > 1 ? `les ${k}` : 'contre lui'}</a>` : scope.ids ? '' : '<button class="btn pri" id="bAgain">Cinq autres</button>'}<a class="btn${!k && scope.ids ? ' pri' : ''}" href="${back}">Terminer</a></div></section></div>`;
     countUp($('#cnt', root), 0, n - k, 700); const again = root.querySelector<HTMLButtonElement>('#bAgain'); if (again) again.onclick = () => window.dispatchEvent(new HashChangeEvent('hashchange'));
   }

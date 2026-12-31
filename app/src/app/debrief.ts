@@ -84,7 +84,7 @@ function losses(day: Game[], q: string, again: (lost: string[]) => string): stri
   const W = whyLost(day), n = W.reduce((a, x) => a + x.games.length, 0); if (n < 2) return '';
   // quatre lignes au plus : les raisons les plus rares se regroupent
   const cut = W.length > 4 ? 3 : 4, rows = W.slice(0, cut).map(x => ({ c: x.cause as string, k: x.games.length, t: CAUSES[x.cause] })), rest = W.slice(cut); if (rest.length) rows.push({ c: rest.map(x => x.cause).join(), k: rest.reduce((a, x) => a + x.games.length, 0), t: 'Autres raisons' });
-  return `<section class="surf dcard"><h2>${n} parties à retourner</h2>${rows.map(x => `<a class="dc-r" href="#/debrief?${q}c=${x.c}"><b>${x.k}</b><span>${x.t}</span>${icon('chev', 'chev')}<i style="--w:${(100 * x.k / n).toFixed(1)}%"></i></a>`).join('')}${again(W.flatMap(x => x.games.map(g => g.id)))}</section>`;
+  return `<section class="surf dcard"><h2>${n} défaites</h2>${rows.map(x => `<a class="dc-r" href="#/debrief?${q}c=${x.c}"><b>${x.k}</b><span>${x.t}</span>${icon('chev', 'chev')}<i style="--w:${(100 * x.k / n).toFixed(1)}%"></i></a>`).join('')}${again(W.flatMap(x => x.games.map(g => g.id)))}</section>`;
 }
 /**
  * La page d'accueil : une journée de parties, en quatre blocs. Le film d'une partie, la journée (ses vignettes, ou son trajet quand il y en a
