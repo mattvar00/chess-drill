@@ -18,7 +18,7 @@ import { lineStatus } from './trunk';
 
 interface Reply { uci: string; san: string; /** Tes parties où il a joué ce coup. */ n: number; lines: OpeningLine[] }
 interface Spot { fen: string; n: number; next: Map<string, { san: string; n: number; lines: OpeningLine[] }> }
-export interface LivingOpts { /** La ligne à revoir d'abord, quand le début me coûte. */ fix?: OpeningLine | null; ids: string[]; side: Color; games: Game[]; play: string; back: string; /** Le nom de l'ouverture. */ title: string; /** Le nom et la page de l'ouverture qui contient un cours. */ other: (sys: string) => { name: string; url: string } | null }
+export interface LivingOpts { /** Où j'en suis : trois comptes, sous l'échiquier. */ info?: string; /** La ligne à revoir d'abord, quand le début me coûte. */ fix?: OpeningLine | null; ids: string[]; side: Color; games: Game[]; play: string; back: string; /** Le nom de l'ouverture. */ title: string; /** Le nom et la page de l'ouverture qui contient un cours. */ other: (sys: string) => { name: string; url: string } | null }
 /** Jusqu'où on suit une partie : au-delà, chaque partie est seule. */
 const DEEP = 26, SHOW = 4;
 
@@ -70,7 +70,7 @@ export function mountLiving(root: HTMLElement, o: LivingOpts): () => void {
   if (saved) { moves = saved.m; stops = saved.s; }
   const keep = () => { try { sessionStorage.setItem(KEY, JSON.stringify({ m: moves, s: stops })); } catch { /* pas de stockage */ } };
 
-  root.innerHTML = `<div class="lv-b"><div id="board"></div></div><div class="lv-s"><div class="lv-h" id="lvh" aria-live="polite"></div><div id="lvr"></div></div><div class="cdock" id="lvd"></div>`;
+  root.innerHTML = `<div class="lv-b"><div id="board"></div></div><div class="lv-s">${o.info ? `<div class="lv-i">${o.info}</div>` : ''}<div class="lv-h" id="lvh" aria-live="polite"></div><div id="lvr"></div></div><div class="cdock" id="lvd"></div>`;
   const board = new Board($('#board', root), { movable: () => busy ? null : game().turn() === him ? him : null, onMove: m => go(uciOf(m)) });
   /** Le nom d'un coup : celui de sa variante s'il en ouvre une seule, sinon la ligne quand il n'en reste qu'une. */
   const nameOf = (r: Reply): string => { const ch = new Set(r.lines.map(l => BR[l.line].br.ch ?? '')); if (r.lines.length === 1) { const n = lineTitle(BR[r.lines[0].line].br.titre); return n === o.title ? '' : n; } if (ch.size !== 1) return '';
