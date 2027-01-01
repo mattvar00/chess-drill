@@ -1,0 +1,7086 @@
+[
+ {
+  "id": "188338620760:10",
+  "game": "188338620760",
+  "fen": "r1bqk1nr/pp2bppp/2n1p3/2pp4/5P2/3P3P/PPP1P1P1/RNBQKBNR w kq - 1 6",
+  "phase": "ouverture",
+  "theme": "Mat adverse ignoré",
+  "joue": "Bd2",
+  "joueU": "c1d2",
+  "bon": "g3",
+  "bonU": "g2g3",
+  "avant": 34.8,
+  "apres": 0.0,
+  "punition": [
+   "c1d2",
+   "e7h4",
+   "g2g3",
+   "h4g3"
+  ],
+  "pMoi": 0.05,
+  "pMaia": 0.004,
+  "opt": [
+   {
+    "c": "Nc3",
+    "uci": "b1c3",
+    "maia": 0.016,
+    "moi": 0.028,
+    "perte": 19.5,
+    "suite": [
+     "b1c3",
+     "e7h4",
+     "e1d2",
+     "d5d4",
+     "c3b1",
+     "g8f6",
+     "g1f3",
+     "h4g3",
+     "e2e3",
+     "d4e3"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "e4",
+    "uci": "e2e4",
+    "maia": 0.016,
+    "moi": 0.116,
+    "perte": 15.5,
+    "suite": [
+     "e2e4",
+     "e7h4",
+     "e1e2",
+     "d5e4",
+     "b1c3",
+     "c6d4",
+     "e2d2",
+     "e4e3",
+     "d2e3",
+     "d4f5"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Nd2",
+    "uci": "b1d2",
+    "maia": 0.007,
+    "moi": 0.027,
+    "perte": 34.8,
+    "suite": [
+     "b1d2",
+     "e7h4",
+     "g2g3",
+     "h4g3"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "g3",
+    "uci": "g2g3",
+    "perte": 0.0,
+    "ok": 1,
+    "suite": [
+     "g2g3",
+     "g8f6",
+     "g1f3",
+     "e8g8",
+     "f1g2",
+     "f8e8",
+     "e1f2",
+     "e7d6",
+     "b1c3",
+     "e6e5"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "188336181076:5",
+  "game": "188336181076",
+  "fen": "rnbqkbnr/pp2pppp/8/2pp4/8/2N3P1/PPPPPPBP/R1BQK1NR b KQkq - 1 3",
+  "phase": "ouverture",
+  "theme": "Pion perdu",
+  "joue": "Nc6",
+  "joueU": "b8c6",
+  "bon": "Nf6",
+  "bonU": "g8f6",
+  "avant": 53.0,
+  "apres": 37.5,
+  "punition": [
+   "b8c6",
+   "c3d5",
+   "e7e5",
+   "e2e4",
+   "h7h5",
+   "d2d3",
+   "h5h4",
+   "h2h3",
+   "g8e7",
+   "g3g4"
+  ],
+  "pMoi": 0.052,
+  "pMaia": 0.016,
+  "opt": [
+   {
+    "c": "Nf6",
+    "uci": "g8f6",
+    "perte": 0.0,
+    "ok": 1,
+    "suite": [
+     "g8f6",
+     "e2e4",
+     "d5e4",
+     "c3e4",
+     "f6e4",
+     "g2e4",
+     "g7g6",
+     "d2d3",
+     "f8g7",
+     "g1e2"
+    ]
+   },
+   {
+    "c": "e6",
+    "uci": "e7e6",
+    "maia": 0.273,
+    "moi": 0.086,
+    "perte": 2.5,
+    "suite": [
+     "e7e6",
+     "d2d3",
+     "d5d4",
+     "c3e4",
+     "f8e7",
+     "g1f3",
+     "b8c6",
+     "e1g1",
+     "e6e5",
+     "f1e1"
+    ],
+    "ok": 1
+   },
+   {
+    "c": "e5",
+    "uci": "e7e5",
+    "maia": 0.002,
+    "moi": 0.016,
+    "perte": 14.9,
+    "suite": [
+     "e7e5",
+     "c3d5",
+     "f8d6",
+     "e2e4",
+     "g8e7",
+     "d2d3",
+     "b8c6",
+     "g1e2",
+     "h7h5",
+     "h2h3"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "d4",
+    "uci": "d5d4",
+    "maia": 0.251,
+    "moi": 0.175,
+    "perte": -2.0,
+    "suite": [
+     "d5d4",
+     "c3e4",
+     "e7e5",
+     "d2d3",
+     "b8c6",
+     "c2c3",
+     "f8e7",
+     "g1f3",
+     "f7f5",
+     "e4d2"
+    ],
+    "ok": 1
+   },
+   {
+    "c": "g6",
+    "uci": "g7g6",
+    "maia": 0.002,
+    "moi": 0.0,
+    "perte": 14.3,
+    "suite": [
+     "g7g6",
+     "c3d5",
+     "b8c6",
+     "c2c3",
+     "e7e6",
+     "d5e3",
+     "g8e7",
+     "d2d3",
+     "f8g7",
+     "g1f3"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "b6",
+    "uci": "b7b6",
+    "maia": 0.0,
+    "moi": 0.0,
+    "perte": 43.2,
+    "suite": [
+     "b7b6",
+     "g2d5",
+     "c8d7",
+     "d5a8",
+     "b8c6",
+     "a8c6",
+     "d7c6",
+     "g1f3",
+     "g8f6",
+     "d2d3"
+    ],
+    "ok": 0
+   }
+  ]
+ },
+ {
+  "id": "189709451342:15",
+  "game": "189709451342",
+  "fen": "r1bqk2r/1p1pbppp/p1n2n2/4p3/4P1P1/2N1Q2P/PPPB1P2/R3KBNR b KQkq - 0 8",
+  "phase": "ouverture",
+  "theme": "Coup calme",
+  "joue": "Nd4",
+  "joueU": "c6d4",
+  "bon": "d5",
+  "bonU": "d7d5",
+  "avant": 58.8,
+  "apres": 42.9,
+  "punition": [
+   "c6d4",
+   "e1c1",
+   "e7c5",
+   "e3g3",
+   "d7d6",
+   "f2f4",
+   "e8g8",
+   "f4e5",
+   "d6e5",
+   "g3e5"
+  ],
+  "pMoi": 0.08,
+  "pMaia": 0.193,
+  "opt": [
+   {
+    "c": "d5",
+    "uci": "d7d5",
+    "perte": 0.0,
+    "ok": 1,
+    "suite": [
+     "d7d5",
+     "e4d5",
+     "f6d5",
+     "e3e4",
+     "d5f6",
+     "e4e3",
+     "b7b5",
+     "g4g5",
+     "f6d5",
+     "e3e4"
+    ]
+   },
+   {
+    "c": "O-O",
+    "uci": "e8g8",
+    "maia": 0.155,
+    "moi": 0.587,
+    "perte": 17.5,
+    "suite": [
+     "e8g8",
+     "g4g5",
+     "f6e8",
+     "e1c1",
+     "e8c7",
+     "c3d5",
+     "d7d6",
+     "h3h4",
+     "c7d5",
+     "e4d5"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "h6",
+    "uci": "h7h6",
+    "maia": 0.121,
+    "moi": 0.019,
+    "perte": 13.9,
+    "suite": [
+     "h7h6",
+     "f1g2",
+     "b7b5",
+     "e1c1",
+     "d7d6",
+     "g1e2",
+     "b5b4",
+     "c3d5",
+     "a6a5",
+     "c1b1"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "b5",
+    "uci": "b7b5",
+    "maia": 0.123,
+    "moi": 0.101,
+    "perte": 13.5,
+    "suite": [
+     "b7b5",
+     "e1c1",
+     "d7d5",
+     "e4d5",
+     "f6d5",
+     "e3e4",
+     "c6b4",
+     "c3d5",
+     "d8d5",
+     "e4d5"
+    ],
+    "ok": 0
+   }
+  ]
+ },
+ {
+  "id": "186911156920:23",
+  "game": "186911156920",
+  "fen": "rn1qk1r1/ppp2ppp/4p1b1/b2pN3/3P1B2/P1P1P1Q1/5PPP/2R1KB1R b Kq - 0 12",
+  "phase": "ouverture",
+  "theme": "Échec adverse ignoré",
+  "joue": "c5",
+  "joueU": "c7c5",
+  "bon": "Nd7",
+  "bonU": "b8d7",
+  "avant": 51.5,
+  "apres": 32.1,
+  "punition": [
+   "c7c5",
+   "f1b5",
+   "b8c6",
+   "d4c5",
+   "d8c8",
+   "e5g6",
+   "h7g6",
+   "e1g1",
+   "c8d7",
+   "c3c4"
+  ],
+  "pMoi": 0.064,
+  "pMaia": 0.019,
+  "opt": [
+   {
+    "c": "Nc6",
+    "uci": "b8c6",
+    "maia": 0.08,
+    "moi": 0.062,
+    "perte": 22.8,
+    "suite": [
+     "b8c6",
+     "f1b5",
+     "a5b6",
+     "e1g1",
+     "f7f6",
+     "e5c6",
+     "d8d7",
+     "c6e7",
+     "d7b5",
+     "e7g8"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "c6",
+    "uci": "c7c6",
+    "maia": 0.11,
+    "moi": 0.087,
+    "perte": -0.6,
+    "suite": [
+     "c7c6",
+     "e5g6",
+     "h7g6",
+     "f1d3",
+     "b8d7",
+     "e1g1",
+     "d7b6",
+     "c3c4",
+     "b6c4",
+     "d3c4"
+    ],
+    "ok": 1
+   },
+   {
+    "c": "Nd7",
+    "uci": "b8d7",
+    "perte": 0.0,
+    "ok": 1,
+    "suite": [
+     "b8d7",
+     "e5g6",
+     "h7g6",
+     "f1d3",
+     "c7c6",
+     "e1g1",
+     "d7b6",
+     "f4c7",
+     "d8e7",
+     "c1b1"
+    ]
+   },
+   {
+    "c": "f6",
+    "uci": "f7f6",
+    "maia": 0.023,
+    "moi": 0.015,
+    "perte": 16.1,
+    "suite": [
+     "f7f6",
+     "e5g6",
+     "d8d7",
+     "g6h4",
+     "g7g5",
+     "h4f3",
+     "g8g7",
+     "f3g5",
+     "f6g5",
+     "f4e5"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Qe7",
+    "uci": "d8e7",
+    "maia": 0.072,
+    "moi": 0.204,
+    "perte": 1.8,
+    "suite": [
+     "d8e7",
+     "e5g6",
+     "h7g6",
+     "f1d3",
+     "b8c6",
+     "e1g1",
+     "g8h8",
+     "d3b5",
+     "a7a6",
+     "b5c6"
+    ],
+    "ok": 1
+   }
+  ]
+ },
+ {
+  "id": "190505740026:16",
+  "game": "190505740026",
+  "fen": "r1bq1rk1/ppp2pbp/3p1np1/2nPp3/2P1P3/2N2N2/PP2BPPP/R1BQ1RK1 w - - 1 9",
+  "phase": "ouverture",
+  "theme": "Pion perdu",
+  "joue": "b4",
+  "joueU": "b2b4",
+  "bon": "Qc2",
+  "bonU": "d1c2",
+  "avant": 52.1,
+  "apres": 35.0,
+  "punition": [
+   "b2b4",
+   "f6e4",
+   "c3e4",
+   "c5e4",
+   "d1c2",
+   "e4f6",
+   "c1d2",
+   "a7a5",
+   "b4a5",
+   "c8f5"
+  ],
+  "pMoi": 0.595,
+  "pMaia": 0.03,
+  "opt": [
+   {
+    "c": "Ne1",
+    "uci": "f3e1",
+    "maia": 0.007,
+    "moi": 0.015,
+    "perte": 18.1,
+    "suite": [
+     "f3e1",
+     "f6e4",
+     "c3e4",
+     "c5e4",
+     "f2f3",
+     "e4c5",
+     "c1e3",
+     "a7a5",
+     "d1d2",
+     "b7b6"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Bg5",
+    "uci": "c1g5",
+    "maia": 0.074,
+    "moi": 0.173,
+    "perte": -0.6,
+    "suite": [
+     "c1g5",
+     "h7h6",
+     "g5f6",
+     "g7f6",
+     "b2b4",
+     "c5d7",
+     "d1c2",
+     "h6h5",
+     "f3d2",
+     "a7a5"
+    ],
+    "ok": 1
+   },
+   {
+    "c": "Qc2",
+    "uci": "d1c2",
+    "perte": 0.0,
+    "ok": 1,
+    "suite": [
+     "d1c2",
+     "a7a5",
+     "c1g5",
+     "b7b6",
+     "f3d2",
+     "h7h6",
+     "g5e3",
+     "f6h7",
+     "a1e1",
+     "h6h5"
+    ]
+   },
+   {
+    "c": "Re1",
+    "uci": "f1e1",
+    "maia": 0.002,
+    "moi": 0.026,
+    "perte": 18.5,
+    "suite": [
+     "f1e1",
+     "f6e4",
+     "c3e4",
+     "c5e4",
+     "f3d2",
+     "e4f6",
+     "f2f3",
+     "a7a5",
+     "e2d3",
+     "b7b6"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Be3",
+    "uci": "c1e3",
+    "maia": 0.01,
+    "moi": 0.098,
+    "perte": 15.2,
+    "suite": [
+     "c1e3",
+     "f6e4",
+     "c3e4",
+     "c5e4",
+     "f3d2",
+     "e4d2",
+     "d1d2",
+     "f7f5",
+     "f2f3",
+     "b7b6"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Nd2",
+    "uci": "f3d2",
+    "maia": 0.126,
+    "moi": 0.013,
+    "perte": 2.5,
+    "suite": [
+     "f3d2",
+     "a7a5",
+     "a1b1",
+     "g7h6",
+     "d1c2",
+     "h6f4",
+     "b2b3",
+     "f6g4",
+     "g2g3",
+     "f4g5"
+    ],
+    "ok": 1
+   }
+  ]
+ },
+ {
+  "id": "187969977848:19",
+  "game": "187969977848",
+  "fen": "r2qk2r/pp3ppp/2n1p3/2bn3b/8/3BPN1P/PP1N1PP1/R1BQ1RK1 b kq - 1 10",
+  "phase": "ouverture",
+  "theme": "Capture gagnante ratée",
+  "joue": "Ne5",
+  "joueU": "c6e5",
+  "bon": "Nxe3",
+  "bonU": "d5e3",
+  "avant": 78.1,
+  "apres": 41.0,
+  "punition": [
+   "c6e5",
+   "d3b5",
+   "e8f8",
+   "b5e2",
+   "e5c6",
+   "d1c2",
+   "c5e7",
+   "d2c4",
+   "f8e8",
+   "f1d1"
+  ],
+  "pMoi": 0.07,
+  "pMaia": 0.011,
+  "opt": [
+   {
+    "c": "Bxe3",
+    "uci": "c5e3",
+    "maia": 0.128,
+    "moi": 0.002,
+    "perte": 28.1,
+    "suite": [
+     "c5e3",
+     "f2e3",
+     "d5e3",
+     "d1b3",
+     "e3f1",
+     "b3b7",
+     "e8g8",
+     "d3f1",
+     "a8c8",
+     "b2b3"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Ndb4",
+    "uci": "d5b4",
+    "maia": 0.027,
+    "moi": 0.019,
+    "perte": 27.2,
+    "suite": [
+     "d5b4",
+     "d3e2",
+     "c5e7",
+     "a2a3",
+     "b4d5",
+     "d2b3",
+     "e8g8",
+     "b3d4",
+     "c6d4",
+     "f3d4"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "O-O",
+    "uci": "e8g8",
+    "maia": 0.491,
+    "moi": 0.817,
+    "perte": 26.6,
+    "suite": [
+     "e8g8",
+     "d1c2",
+     "c5e7",
+     "d3h7",
+     "g8h8",
+     "h7e4",
+     "f7f5",
+     "e4d5",
+     "d8d5",
+     "b2b3"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Nxe3",
+    "uci": "d5e3",
+    "perte": 0.0,
+    "ok": 1,
+    "suite": [
+     "d5e3",
+     "f2e3",
+     "d8d3",
+     "g1h1",
+     "c5e3",
+     "d2c4",
+     "d3c4",
+     "c1e3",
+     "e8g8",
+     "d1d6"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "188889998258:16",
+  "game": "188889998258",
+  "fen": "rnbq1rk1/pp3pp1/2pb1n1p/3p2B1/3P4/2N1PN2/PP2BPPP/R2QK2R w KQ - 0 9",
+  "phase": "ouverture",
+  "theme": "Pièce en prise oubliée",
+  "joue": "O-O",
+  "joueU": "e1g1",
+  "bon": "Bh4",
+  "bonU": "g5h4",
+  "avant": 51.9,
+  "apres": 21.3,
+  "punition": [
+   "e1g1",
+   "h6g5",
+   "f3g5",
+   "f8e8",
+   "e2d3",
+   "b8d7",
+   "e3e4",
+   "d6f4",
+   "g5f7",
+   "g8f7"
+  ],
+  "pMoi": 0.046,
+  "pMaia": 0.001,
+  "opt": [
+   {
+    "c": "Bxf6",
+    "uci": "g5f6",
+    "maia": 0.071,
+    "moi": 0.046,
+    "perte": 4.3,
+    "suite": [
+     "g5f6",
+     "d8f6",
+     "e1g1",
+     "f6e7",
+     "e2d3",
+     "b8d7",
+     "f1e1",
+     "d7f6",
+     "d1c2",
+     "f8e8"
+    ],
+    "ok": 1
+   },
+   {
+    "c": "Bf4",
+    "uci": "g5f4",
+    "maia": 0.002,
+    "moi": 0.001,
+    "perte": 4.8,
+    "suite": [
+     "g5f4",
+     "d6f4",
+     "e3f4",
+     "d8b6",
+     "d1c1",
+     "f8e8",
+     "e1g1",
+     "c8f5",
+     "f1d1",
+     "b8d7"
+    ],
+    "ok": 1
+   },
+   {
+    "c": "h3",
+    "uci": "h2h3",
+    "maia": 0.0,
+    "moi": 0.0,
+    "perte": 28.7,
+    "suite": [
+     "h2h3",
+     "h6g5",
+     "g2g4",
+     "b8a6",
+     "h3h4",
+     "f6g4",
+     "h4g5",
+     "g7g6",
+     "d1d2",
+     "g8g7"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Bh4",
+    "uci": "g5h4",
+    "perte": 0.0,
+    "ok": 1,
+    "suite": [
+     "g5h4",
+     "d6e7",
+     "d1c2",
+     "f6e4",
+     "h4e7",
+     "d8e7",
+     "e2d3",
+     "e4c3",
+     "c2c3",
+     "c8e6"
+    ]
+   },
+   {
+    "c": "Bd3",
+    "uci": "e2d3",
+    "maia": 0.0,
+    "moi": 0.0,
+    "perte": 30.9,
+    "suite": [
+     "e2d3",
+     "h6g5",
+     "f3g5",
+     "b8a6",
+     "e1g1",
+     "f8e8",
+     "e3e4",
+     "d5e4",
+     "d3c4",
+     "e8e7"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "h4",
+    "uci": "h2h4",
+    "maia": 0.004,
+    "moi": 0.002,
+    "perte": 20.4,
+    "suite": [
+     "h2h4",
+     "h6g5",
+     "h4g5",
+     "f6g4",
+     "d1d2",
+     "b8a6",
+     "e2d3",
+     "g7g6",
+     "e1c1",
+     "g8g7"
+    ],
+    "ok": 0
+   }
+  ]
+ },
+ {
+  "id": "187972243476:21",
+  "game": "187972243476",
+  "fen": "r1b2rk1/pp1n1ppp/1qn1p3/3pP3/1b1P3P/1P3N2/P3BPP1/RNBQ1K1R b - - 0 11",
+  "phase": "ouverture",
+  "theme": "Coup calme",
+  "joue": "f5",
+  "joueU": "f7f5",
+  "bon": "f6",
+  "bonU": "f7f6",
+  "avant": 60.1,
+  "apres": 36.4,
+  "punition": [
+   "f7f5",
+   "a2a3",
+   "b4e7",
+   "b1c3",
+   "f8f7",
+   "b3b4",
+   "d7f8",
+   "c3a4",
+   "b6c7",
+   "a4b2"
+  ],
+  "pMoi": 0.071,
+  "pMaia": 0.104,
+  "opt": [
+   {
+    "c": "Be7",
+    "uci": "b4e7",
+    "maia": 0.101,
+    "moi": 0.173,
+    "perte": 4.1,
+    "suite": [
+     "b4e7",
+     "b1c3",
+     "f7f6",
+     "e5f6",
+     "d7f6",
+     "c1b2",
+     "c8d7",
+     "a1c1",
+     "a8e8",
+     "f1g1"
+    ],
+    "ok": 1
+   },
+   {
+    "c": "Re8",
+    "uci": "f8e8",
+    "maia": 0.041,
+    "moi": 0.017,
+    "perte": 13.7,
+    "suite": [
+     "f8e8",
+     "a2a3",
+     "b4e7",
+     "b1c3",
+     "f7f6",
+     "e5f6",
+     "d7f6",
+     "h4h5",
+     "f6e4",
+     "d1d3"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Nxd4",
+    "uci": "c6d4",
+    "maia": 0.005,
+    "moi": 0.016,
+    "perte": 31.4,
+    "suite": [
+     "c6d4",
+     "c1e3",
+     "b4c5",
+     "e3d4",
+     "f7f6",
+     "b1c3",
+     "c5d4",
+     "c3a4",
+     "d4f2",
+     "a4b6"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "a5",
+    "uci": "a7a5",
+    "maia": 0.051,
+    "moi": 0.039,
+    "perte": 4.9,
+    "suite": [
+     "a7a5",
+     "a2a3",
+     "b4e7",
+     "b1c3",
+     "f7f6",
+     "e5f6",
+     "d7f6",
+     "h4h5",
+     "f6e4",
+     "c3a4"
+    ],
+    "ok": 1
+   },
+   {
+    "c": "Ne7",
+    "uci": "c6e7",
+    "maia": 0.023,
+    "moi": 0.024,
+    "perte": 36.1,
+    "suite": [
+     "c6e7",
+     "a2a3",
+     "d7e5",
+     "f3e5",
+     "b4d6",
+     "b1c3",
+     "f7f6",
+     "e5f3",
+     "c8d7",
+     "c3a4"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "f6",
+    "uci": "f7f6",
+    "perte": 0.0,
+    "ok": 1,
+    "suite": [
+     "f7f6",
+     "a2a3",
+     "b4e7",
+     "e5f6",
+     "d7f6",
+     "b1c3",
+     "e6e5",
+     "c3a4",
+     "b6c7",
+     "d4e5"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "186150159508:16",
+  "game": "186150159508",
+  "fen": "1k1r1b1r/ppp1pppp/2n2n2/7q/Q2PP1b1/2N2N2/PP2BPPP/R1B1K2R w KQ - 5 9",
+  "phase": "ouverture",
+  "theme": "Coup calme",
+  "joue": "Be3",
+  "joueU": "c1e3",
+  "bon": "d5",
+  "bonU": "d4d5",
+  "avant": 80.2,
+  "apres": 59.2,
+  "punition": [
+   "c1e3",
+   "g4f3",
+   "g2f3",
+   "h5a5",
+   "d4d5",
+   "a5a4",
+   "c3a4",
+   "c6e5",
+   "e1c1",
+   "e5d7"
+  ],
+  "pMoi": 0.333,
+  "pMaia": 0.509,
+  "opt": [
+   {
+    "c": "Bf4",
+    "uci": "c1f4",
+    "maia": 0.02,
+    "moi": 0.07,
+    "perte": 19.9,
+    "suite": [
+     "c1f4",
+     "e7e6",
+     "e1c1",
+     "g4f3",
+     "e2f3",
+     "h5a5",
+     "a4a5",
+     "c6a5",
+     "e4e5",
+     "f6d7"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "O-O",
+    "uci": "e1g1",
+    "maia": 0.021,
+    "moi": 0.088,
+    "perte": 31.6,
+    "suite": [
+     "e1g1",
+     "e7e5",
+     "c3b5",
+     "a7a6",
+     "b5c7",
+     "c6d4",
+     "c7a6",
+     "b7a6",
+     "f3d4",
+     "d8d4"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "d5",
+    "uci": "d4d5",
+    "perte": 0.0,
+    "ok": 1,
+    "suite": [
+     "d4d5",
+     "c6b4",
+     "c1e3",
+     "a7a5",
+     "a2a3",
+     "e7e6",
+     "a3b4",
+     "f8b4",
+     "d5d6",
+     "d8d6"
+    ]
+   },
+   {
+    "c": "e5",
+    "uci": "e4e5",
+    "maia": 0.022,
+    "moi": 0.045,
+    "perte": 25.1,
+    "suite": [
+     "e4e5",
+     "f6d7",
+     "e1g1",
+     "d7b6",
+     "a4d1",
+     "h5g6",
+     "f3h4",
+     "g4e2",
+     "h4g6",
+     "e2d1"
+    ],
+    "ok": 0
+   }
+  ]
+ },
+ {
+  "id": "187855585106:16",
+  "game": "187855585106",
+  "fen": "rnb1kbnr/ppp2ppp/6q1/3p4/2B1P3/1QN5/PP3PPP/R1B1K1NR w KQkq - 0 9",
+  "phase": "ouverture",
+  "theme": "Mauvaise reprise",
+  "joue": "Bxd5",
+  "joueU": "c4d5",
+  "bon": "Nxd5",
+  "bonU": "c3d5",
+  "avant": 73.8,
+  "apres": 53.1,
+  "punition": [
+   "c4d5",
+   "c7c6",
+   "d5c4",
+   "b8d7",
+   "g1f3",
+   "d7c5",
+   "b3d1",
+   "g8f6",
+   "e4e5",
+   "f6e4"
+  ],
+  "pMoi": 0.669,
+  "pMaia": 0.406,
+  "opt": [
+   {
+    "c": "Nf3",
+    "uci": "g1f3",
+    "maia": 0.0,
+    "moi": 0.016,
+    "perte": 58.1,
+    "suite": [
+     "g1f3",
+     "d5c4",
+     "b3b5",
+     "c7c6",
+     "b5a5",
+     "f8e7",
+     "e1g1",
+     "b7b6",
+     "a5a4",
+     "b6b5"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Nxd5",
+    "uci": "c3d5",
+    "perte": 0.0,
+    "ok": 1,
+    "suite": [
+     "c3d5",
+     "g6e4",
+     "g1e2",
+     "f8d6",
+     "c1f4",
+     "d6f4",
+     "d5f4",
+     "b8c6",
+     "c4f7",
+     "e8f8"
+    ]
+   },
+   {
+    "c": "Bf1",
+    "uci": "c4f1",
+    "maia": 0.001,
+    "moi": 0.003,
+    "perte": 34.2,
+    "suite": [
+     "c4f1",
+     "d5e4",
+     "g1h3",
+     "g8f6",
+     "h3f4",
+     "g6f5",
+     "f1c4",
+     "f8d6",
+     "c4f7",
+     "e8e7"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "exd5",
+    "uci": "e4d5",
+    "maia": 0.051,
+    "moi": 0.049,
+    "perte": 19.0,
+    "suite": [
+     "e4d5",
+     "g8f6",
+     "g1e2",
+     "f8d6",
+     "e1g1",
+     "e8g8",
+     "c3b5",
+     "b8d7",
+     "b5d6",
+     "c7d6"
+    ],
+    "ok": 0
+   }
+  ]
+ },
+ {
+  "id": "185949729148:17",
+  "game": "185949729148",
+  "fen": "rnb1k2r/p4ppp/2p1pn2/qp4B1/1bpP4/1PN1PN2/P1Q2PPP/2R1KB1R b Kkq - 4 9",
+  "phase": "ouverture",
+  "theme": "Tactique ratée",
+  "joue": "Ne4",
+  "joueU": "f6e4",
+  "bon": "Nd5",
+  "bonU": "f6d5",
+  "avant": 87.7,
+  "apres": 62.5,
+  "punition": [
+   "f6e4",
+   "c2e4",
+   "b4c3",
+   "e1d1",
+   "c3b2",
+   "c1b1",
+   "c4c3",
+   "f1d3",
+   "f7f6",
+   "g5f4"
+  ],
+  "pMoi": 0.18,
+  "pMaia": 0.397,
+  "opt": [
+   {
+    "c": "O-O",
+    "uci": "e8g8",
+    "maia": 0.004,
+    "moi": 0.011,
+    "perte": 34.2,
+    "suite": [
+     "e8g8",
+     "b3c4",
+     "b8d7",
+     "g5f6",
+     "d7f6",
+     "f1e2",
+     "b5c4",
+     "e1g1",
+     "f6d5",
+     "c3e4"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Bxc3+",
+    "uci": "b4c3",
+    "maia": 0.028,
+    "moi": 0.059,
+    "perte": 30.0,
+    "suite": [
+     "b4c3",
+     "c2c3",
+     "a5c3",
+     "c1c3",
+     "f6e4",
+     "c3c1",
+     "e4g5",
+     "f3g5",
+     "c4b3",
+     "a2b3"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Nd5",
+    "uci": "f6d5",
+    "perte": 0.0,
+    "ok": 1,
+    "suite": [
+     "f6d5",
+     "f1e2",
+     "d5c3",
+     "e1f1",
+     "a5a2",
+     "b3c4",
+     "a2c2",
+     "c1c2",
+     "b5c4",
+     "e3e4"
+    ]
+   },
+   {
+    "c": "Nbd7",
+    "uci": "b8d7",
+    "maia": 0.035,
+    "moi": 0.024,
+    "perte": 30.9,
+    "suite": [
+     "b8d7",
+     "b3c4",
+     "c6c5",
+     "g5f6",
+     "g7f6",
+     "f3d2",
+     "b4c3",
+     "c2c3",
+     "a5c3",
+     "c1c3"
+    ],
+    "ok": 0
+   }
+  ]
+ },
+ {
+  "id": "188728505112:20",
+  "game": "188728505112",
+  "fen": "rnb1k2r/pp1p1ppp/4p3/2pP3q/2P2P2/2PB1Nn1/P6P/R1BQK2R w KQkq - 2 11",
+  "phase": "ouverture",
+  "theme": "Pièce en prise oubliée",
+  "joue": "dxe6",
+  "joueU": "d5e6",
+  "bon": "Rg1",
+  "bonU": "h1g1",
+  "avant": 52.5,
+  "apres": 29.4,
+  "punition": [
+   "d5e6",
+   "g3h1",
+   "e6f7",
+   "h5f7",
+   "f3g5",
+   "f7e7",
+   "e1f1",
+   "g7g6",
+   "d1f3",
+   "d7d6"
+  ],
+  "pMoi": 0.05,
+  "pMaia": 0.011,
+  "opt": [
+   {
+    "c": "Be3",
+    "uci": "c1e3",
+    "maia": 0.006,
+    "moi": 0.052,
+    "perte": 22.2,
+    "suite": [
+     "c1e3",
+     "g3h1",
+     "e3c5",
+     "b7b6",
+     "c5d6",
+     "c8b7",
+     "d1e2",
+     "b8a6",
+     "e1d2",
+     "e8c8"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "hxg3",
+    "uci": "h2g3",
+    "maia": 0.029,
+    "moi": 0.05,
+    "perte": 28.8,
+    "suite": [
+     "h2g3",
+     "h5h1",
+     "d3f1",
+     "d7d6",
+     "c1d2",
+     "e6e5",
+     "f4e5",
+     "c8g4",
+     "e1f2",
+     "h1f3"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Kf2",
+    "uci": "e1f2",
+    "maia": 0.064,
+    "moi": 0.372,
+    "perte": 27.0,
+    "suite": [
+     "e1f2",
+     "g3h1",
+     "d1h1",
+     "d7d6",
+     "c1d2",
+     "e8g8",
+     "a1g1",
+     "f7f6",
+     "g1g3",
+     "e6d5"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Rg1",
+    "uci": "h1g1",
+    "perte": 0.0,
+    "ok": 1,
+    "suite": [
+     "h1g1",
+     "g3f5",
+     "d3f5",
+     "h5f5",
+     "g1g7",
+     "h7h6",
+     "f3e5",
+     "h8f8",
+     "e5g4",
+     "d7d6"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "186431290496:14",
+  "game": "186431290496",
+  "fen": "r2qkb1r/ppp2ppp/4p3/3n1b2/1n1P4/1QN1PN2/PP3PPP/R1B1KB1R w KQkq - 1 8",
+  "phase": "ouverture",
+  "theme": "Échec adverse ignoré",
+  "joue": "Nxd5",
+  "joueU": "c3d5",
+  "bon": "e4",
+  "bonU": "e3e4",
+  "avant": 72.0,
+  "apres": 41.0,
+  "punition": [
+   "c3d5",
+   "b4c2",
+   "e1d2",
+   "d8d5",
+   "b3d5",
+   "e6d5",
+   "f3h4",
+   "f5e4",
+   "f2f3",
+   "c2a1"
+  ],
+  "pMoi": 0.822,
+  "pMaia": 0.234,
+  "opt": [
+   {
+    "c": "Bb5+",
+    "uci": "f1b5",
+    "maia": 0.059,
+    "moi": 0.007,
+    "perte": 46.3,
+    "suite": [
+     "f1b5",
+     "c7c6",
+     "e3e4",
+     "d5c3",
+     "b2c3",
+     "f5e4",
+     "c3b4",
+     "c6b5",
+     "a2a3",
+     "e4d5"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "e4",
+    "uci": "e3e4",
+    "perte": 0.0,
+    "ok": 1,
+    "suite": [
+     "e3e4",
+     "f5g6",
+     "a2a3",
+     "d5c3",
+     "b2c3",
+     "b4c6",
+     "b3b7",
+     "c6a5",
+     "f1b5",
+     "e8e7"
+    ]
+   },
+   {
+    "c": "a3",
+    "uci": "a2a3",
+    "maia": 0.007,
+    "moi": 0.043,
+    "perte": 51.2,
+    "suite": [
+     "a2a3",
+     "b4c2",
+     "e1d1",
+     "c2a1",
+     "b3b7",
+     "d5c3",
+     "b2c3",
+     "a8b8",
+     "f1b5",
+     "e8e7"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Qa4+",
+    "uci": "b3a4",
+    "maia": 0.083,
+    "moi": 0.008,
+    "perte": 22.0,
+    "suite": [
+     "b3a4",
+     "c7c6",
+     "e3e4",
+     "d5c3",
+     "b2c3",
+     "f5e4",
+     "c3b4",
+     "e4f3",
+     "g2f3",
+     "d8d4"
+    ],
+    "ok": 0
+   }
+  ]
+ },
+ {
+  "id": "189734587812:10",
+  "game": "189734587812",
+  "fen": "rnbqk2r/pppp2p1/4pn1p/5pB1/1bPP4/2N2N2/PP2PPPP/R2QKB1R w KQkq - 0 6",
+  "phase": "ouverture",
+  "theme": "Coup calme",
+  "joue": "Bh4",
+  "joueU": "g5h4",
+  "bon": "Bd2",
+  "bonU": "g5d2",
+  "avant": 52.5,
+  "apres": 35.9,
+  "punition": [
+   "g5h4",
+   "g7g5",
+   "h4g3",
+   "f5f4",
+   "d1c2",
+   "d8e7",
+   "e2e4",
+   "f4g3",
+   "f2g3",
+   "f6g4"
+  ],
+  "pMoi": 0.286,
+  "pMaia": 0.077,
+  "opt": [
+   {
+    "c": "Bd2",
+    "uci": "g5d2",
+    "perte": 0.0,
+    "ok": 1,
+    "suite": [
+     "g5d2",
+     "e8g8",
+     "g2g3",
+     "d7d6",
+     "f1g2",
+     "a7a5",
+     "a2a3",
+     "b4c3",
+     "d2c3",
+     "f6e4"
+    ]
+   },
+   {
+    "c": "Bxf6",
+    "uci": "g5f6",
+    "maia": 0.746,
+    "moi": 0.58,
+    "perte": 3.4,
+    "suite": [
+     "g5f6",
+     "b4c3",
+     "b2c3",
+     "d8f6",
+     "a2a4",
+     "d7d6",
+     "a4a5",
+     "e8g8",
+     "e2e3",
+     "b8d7"
+    ],
+    "ok": 1
+   },
+   {
+    "c": "h4",
+    "uci": "h2h4",
+    "maia": 0.001,
+    "moi": 0.001,
+    "perte": 31.1,
+    "suite": [
+     "h2h4",
+     "h6g5",
+     "f3g5",
+     "b7b6",
+     "d1c2",
+     "d8e7",
+     "f2f3",
+     "c8b7",
+     "e1c1",
+     "b4c3"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "a3",
+    "uci": "a2a3",
+    "maia": 0.001,
+    "moi": 0.0,
+    "perte": 35.2,
+    "suite": [
+     "a2a3",
+     "b4c3",
+     "b2c3",
+     "h6g5",
+     "f3g5",
+     "b7b6",
+     "h2h4",
+     "d8e7",
+     "f2f3",
+     "c8b7"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "e3",
+    "uci": "e2e3",
+    "maia": 0.001,
+    "moi": 0.007,
+    "perte": 33.9,
+    "suite": [
+     "e2e3",
+     "h6g5",
+     "f3g5",
+     "b7b6",
+     "d1f3",
+     "b8c6",
+     "g5e6",
+     "d7e6",
+     "f3c6",
+     "c8d7"
+    ],
+    "ok": 0
+   }
+  ]
+ },
+ {
+  "id": "186149461726:14",
+  "game": "186149461726",
+  "fen": "r3k1nr/ppp2ppp/2n1b3/3qp3/3P4/2P2N2/P2BPPPP/R2QKB1R w KQkq - 1 8",
+  "phase": "ouverture",
+  "theme": "Tactique ratée",
+  "joue": "e3",
+  "joueU": "e2e3",
+  "bon": "c4",
+  "bonU": "c3c4",
+  "avant": 74.5,
+  "apres": 56.7,
+  "punition": [
+   "e2e3",
+   "d5d6",
+   "f3g5",
+   "g8f6",
+   "g5e6",
+   "d6e6",
+   "d1b3",
+   "f6e4",
+   "f1d3",
+   "e4d2"
+  ],
+  "pMoi": 0.533,
+  "pMaia": 0.436,
+  "opt": [
+   {
+    "c": "e4",
+    "uci": "e2e4",
+    "maia": 0.066,
+    "moi": 0.021,
+    "perte": 35.4,
+    "suite": [
+     "e2e4",
+     "d5e4",
+     "d2e3",
+     "e5d4",
+     "f1d3",
+     "e4g4",
+     "h2h3",
+     "g4g2",
+     "h1h2",
+     "g2h2"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Qc2",
+    "uci": "d1c2",
+    "maia": 0.02,
+    "moi": 0.034,
+    "perte": 22.4,
+    "suite": [
+     "d1c2",
+     "g8f6",
+     "e2e3",
+     "d5e4",
+     "a1c1",
+     "e4c2",
+     "c1c2",
+     "e8c8",
+     "f3g5",
+     "e6f5"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "c4",
+    "uci": "c3c4",
+    "perte": 0.0,
+    "ok": 1,
+    "suite": [
+     "c3c4",
+     "d5d6",
+     "d4d5",
+     "g8e7",
+     "d5e6",
+     "d6e6",
+     "e2e3",
+     "e8c8",
+     "d1b3",
+     "e5e4"
+    ]
+   },
+   {
+    "c": "dxe5",
+    "uci": "d4e5",
+    "maia": 0.294,
+    "moi": 0.266,
+    "perte": 26.0,
+    "suite": [
+     "d4e5",
+     "e8c8",
+     "d2g5",
+     "d5d1",
+     "a1d1",
+     "d8d1",
+     "e1d1",
+     "e6a2",
+     "e2e4",
+     "g8e7"
+    ],
+    "ok": 0
+   }
+  ]
+ },
+ {
+  "id": "187327595450:19",
+  "game": "187327595450",
+  "fen": "r1bqkb1r/3p1ppp/p4n2/1p6/3pP3/1B1P4/PP3PPP/RNBQ1RK1 b kq - 1 10",
+  "phase": "ouverture",
+  "theme": "Menace ignorée",
+  "joue": "Be7",
+  "joueU": "f8e7",
+  "bon": "d6",
+  "bonU": "d7d6",
+  "avant": 38.5,
+  "apres": 13.3,
+  "punition": [
+   "f8e7",
+   "e4e5",
+   "d7d5",
+   "e5f6",
+   "e7f6",
+   "c1f4",
+   "e8g8",
+   "b1d2",
+   "c8e6",
+   "d2f3"
+  ],
+  "pMoi": 0.32,
+  "pMaia": 0.232,
+  "opt": [
+   {
+    "c": "h6",
+    "uci": "h7h6",
+    "maia": 0.03,
+    "moi": 0.003,
+    "perte": 22.5,
+    "suite": [
+     "h7h6",
+     "e4e5",
+     "c8b7",
+     "e5f6",
+     "d8f6",
+     "d1h5",
+     "f8e7",
+     "b1d2",
+     "e8g8",
+     "d2e4"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Bd6",
+    "uci": "f8d6",
+    "maia": 0.089,
+    "moi": 0.196,
+    "perte": 19.0,
+    "suite": [
+     "f8d6",
+     "e4e5",
+     "d6e5",
+     "d1e2",
+     "d8e7",
+     "f1e1",
+     "d7d6",
+     "f2f4",
+     "e8g8",
+     "f4e5"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Bc5",
+    "uci": "f8c5",
+    "maia": 0.149,
+    "moi": 0.063,
+    "perte": 22.7,
+    "suite": [
+     "f8c5",
+     "e4e5",
+     "c8b7",
+     "e5f6",
+     "d8f6",
+     "d1h5",
+     "c5e7",
+     "b1d2",
+     "f6g6",
+     "h5g6"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "d5",
+    "uci": "d7d5",
+    "maia": 0.069,
+    "moi": 0.184,
+    "perte": 1.2,
+    "suite": [
+     "d7d5",
+     "e4e5",
+     "f6g8",
+     "b1d2",
+     "c8e6",
+     "d2f3",
+     "f8c5",
+     "f3g5",
+     "g8e7",
+     "d1h5"
+    ],
+    "ok": 1
+   },
+   {
+    "c": "d6",
+    "uci": "d7d6",
+    "perte": 0.0,
+    "ok": 1,
+    "suite": [
+     "d7d6",
+     "a2a4",
+     "c8g4",
+     "d1e1",
+     "g4e6",
+     "b3e6",
+     "f7e6",
+     "a4b5",
+     "a6b5",
+     "a1a8"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "187729420492:48",
+  "game": "187729420492",
+  "fen": "5r1k/pp1bbBp1/2p1p2p/4P3/3PQ2q/2P5/P2B1RPP/6K1 w - - 13 25",
+  "phase": "milieu de partie",
+  "theme": "Mat adverse ignoré",
+  "joue": "Bg6",
+  "joueU": "f7g6",
+  "bon": "Rf4",
+  "bonU": "f2f4",
+  "avant": 72.4,
+  "apres": 0.0,
+  "punition": [
+   "f7g6",
+   "h4f2",
+   "g1h1",
+   "f2f1"
+  ],
+  "pMoi": 0.019,
+  "pMaia": 0.017,
+  "opt": [
+   {
+    "c": "Rf4",
+    "uci": "f2f4",
+    "perte": 0.0,
+    "ok": 1,
+    "suite": [
+     "f2f4",
+     "h4g5",
+     "h2h4",
+     "g5g3",
+     "f4g4",
+     "g3g4",
+     "e4g4",
+     "f8f7",
+     "g4g6",
+     "f7f5"
+    ]
+   },
+   {
+    "c": "Qf3",
+    "uci": "e4f3",
+    "maia": 0.031,
+    "moi": 0.042,
+    "perte": 37.9,
+    "suite": [
+     "e4f3",
+     "d7e8",
+     "f7e8",
+     "f8f3",
+     "f2f3",
+     "h4e4",
+     "h2h3",
+     "h8h7",
+     "g1h2",
+     "c6c5"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Qxh4",
+    "uci": "e4h4",
+    "maia": 0.325,
+    "moi": 0.291,
+    "perte": 19.0,
+    "suite": [
+     "e4h4",
+     "e7h4",
+     "g2g3",
+     "h4e7",
+     "h2h4",
+     "g7g5",
+     "h4g5",
+     "h6g5",
+     "c3c4",
+     "h8g7"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "g3",
+    "uci": "g2g3",
+    "maia": 0.042,
+    "moi": 0.027,
+    "perte": 66.6,
+    "suite": [
+     "g2g3",
+     "h4e4",
+     "a2a4",
+     "c6c5",
+     "f7e6",
+     "d7e6",
+     "f2f8",
+     "e7f8",
+     "d2f4",
+     "e4e1"
+    ],
+    "ok": 0
+   }
+  ]
+ },
+ {
+  "id": "186861683356:51",
+  "game": "186861683356",
+  "fen": "1r3rk1/pB3p2/P6p/2p5/6nq/2PP2Q1/5P2/1R2R1K1 b - - 1 26",
+  "phase": "milieu de partie",
+  "theme": "Menace ignorée",
+  "joue": "Qh5",
+  "joueU": "h4h5",
+  "bon": "Qxg3+",
+  "bonU": "h4g3",
+  "avant": 48.8,
+  "apres": 17.1,
+  "punition": [
+   "h4h5",
+   "f2f3",
+   "b8d8",
+   "f3g4",
+   "h5g6",
+   "e1e3",
+   "d8e8",
+   "e3e8",
+   "f8e8"
+  ],
+  "pMoi": 0.541,
+  "pMaia": 0.11,
+  "opt": [
+   {
+    "c": "Qg5",
+    "uci": "h4g5",
+    "maia": 0.398,
+    "moi": 0.179,
+    "perte": 17.1,
+    "suite": [
+     "h4g5",
+     "f2f3",
+     "g4f6",
+     "g3g5",
+     "h6g5",
+     "e1e5",
+     "f8d8",
+     "e5g5",
+     "g8f8",
+     "b1d1"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Kh7",
+    "uci": "g8h7",
+    "maia": 0.001,
+    "moi": 0.004,
+    "perte": 43.5,
+    "suite": [
+     "g8h7",
+     "g3h4",
+     "h7h8",
+     "h4g4",
+     "f8g8",
+     "b7g2",
+     "b8d8",
+     "g4f4",
+     "g8g6",
+     "f4f7"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Qf6",
+    "uci": "h4f6",
+    "maia": 0.001,
+    "moi": 0.013,
+    "perte": 32.7,
+    "suite": [
+     "h4f6",
+     "g3g4",
+     "g8h8",
+     "g4f3",
+     "f8g8",
+     "g1f1",
+     "f6c3",
+     "b7e4",
+     "b8e8",
+     "e1e3"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Qxg3+",
+    "uci": "h4g3",
+    "perte": 0.0,
+    "ok": 1,
+    "suite": [
+     "h4g3",
+     "f2g3",
+     "b8d8",
+     "d3d4",
+     "c5d4",
+     "e1e4",
+     "g4f6",
+     "e4d4",
+     "d8d4",
+     "c3d4"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "190982476904:33",
+  "game": "190982476904",
+  "fen": "r3k2r/4bppp/q1p1p3/2Pp4/1Q1Pn3/4P1B1/4NPPP/1R2K2R b Kkq - 1 17",
+  "phase": "milieu de partie",
+  "theme": "Tactique ratée",
+  "joue": "O-O",
+  "joueU": "e8g8",
+  "bon": "Bd8",
+  "bonU": "e7d8",
+  "avant": 77.4,
+  "apres": 52.9,
+  "punition": [
+   "e8g8",
+   "b1b2",
+   "a6a1",
+   "b2b1",
+   "a1a3",
+   "e1g1",
+   "h7h5",
+   "b4a3",
+   "a8a3",
+   "h2h4"
+  ],
+  "pMoi": 0.747,
+  "pMaia": 0.855,
+  "opt": [
+   {
+    "c": "Bd8",
+    "uci": "e7d8",
+    "perte": 0.0,
+    "ok": 1,
+    "suite": [
+     "e7d8",
+     "e1g1",
+     "a6e2",
+     "b1a1",
+     "a8a1",
+     "f1a1",
+     "e8g8",
+     "b4b7",
+     "d8f6",
+     "b7c6"
+    ]
+   },
+   {
+    "c": "Nxg3",
+    "uci": "e4g3",
+    "maia": 0.029,
+    "moi": 0.071,
+    "perte": 28.4,
+    "suite": [
+     "e4g3",
+     "h2g3",
+     "e8g8",
+     "b4d2",
+     "f8b8",
+     "e1g1",
+     "g7g6",
+     "g3g4",
+     "e7f6",
+     "f2f4"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Qa5",
+    "uci": "a6a5",
+    "maia": 0.016,
+    "moi": 0.014,
+    "perte": 31.7,
+    "suite": [
+     "a6a5",
+     "b4a5",
+     "a8a5",
+     "f2f3",
+     "e4g3",
+     "h2g3",
+     "e6e5",
+     "e1f2",
+     "e5d4",
+     "e3d4"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Qd3",
+    "uci": "a6d3",
+    "maia": 0.012,
+    "moi": 0.012,
+    "perte": 27.7,
+    "suite": [
+     "a6d3",
+     "b4b2",
+     "e8g8",
+     "e1g1",
+     "e7f6",
+     "f1d1",
+     "d3a3",
+     "b2c2",
+     "g7g6",
+     "b1b6"
+    ],
+    "ok": 0
+   }
+  ]
+ },
+ {
+  "id": "186006148596:25",
+  "game": "186006148596",
+  "fen": "r2qkb1r/pp3ppp/1n2b3/2p5/2P2B2/1P1B1Q2/P4PPP/RN2K2R b KQkq - 0 13",
+  "phase": "milieu de partie",
+  "theme": "Tactique ratée",
+  "joue": "Bd6",
+  "joueU": "f8d6",
+  "bon": "Qd4",
+  "bonU": "d8d4",
+  "avant": 72.7,
+  "apres": 39.2,
+  "punition": [
+   "f8d6",
+   "f4d6",
+   "d8d6",
+   "e1g1",
+   "b6d7",
+   "b1c3",
+   "e8g8",
+   "f1e1",
+   "d6b6",
+   "d3f5"
+  ],
+  "pMoi": 0.492,
+  "pMaia": 0.218,
+  "opt": [
+   {
+    "c": "Qd4",
+    "uci": "d8d4",
+    "perte": 0.0,
+    "ok": 1,
+    "suite": [
+     "d8d4",
+     "e1g1",
+     "d4a1",
+     "b1a3",
+     "a1f6",
+     "a3b5",
+     "a8c8",
+     "f3e4",
+     "f8e7",
+     "f1e1"
+    ]
+   },
+   {
+    "c": "Qf6",
+    "uci": "d8f6",
+    "maia": 0.09,
+    "moi": 0.038,
+    "perte": 0.2,
+    "suite": [
+     "d8f6",
+     "e1g1",
+     "f6a1",
+     "b1a3",
+     "a1f6",
+     "a3b5",
+     "a8c8",
+     "f3e4",
+     "f8e7",
+     "f4e5"
+    ],
+    "ok": 1
+   },
+   {
+    "c": "g6",
+    "uci": "g7g6",
+    "maia": 0.022,
+    "moi": 0.024,
+    "perte": 40.5,
+    "suite": [
+     "g7g6",
+     "f4e5",
+     "h8g8",
+     "d3e4",
+     "d8g5",
+     "e5f4",
+     "g5g4",
+     "b1a3",
+     "a8d8",
+     "e4b7"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Qd7",
+    "uci": "d8d7",
+    "maia": 0.2,
+    "moi": 0.066,
+    "perte": 39.9,
+    "suite": [
+     "d8d7",
+     "e1g1",
+     "f8e7",
+     "b1c3",
+     "e6g4",
+     "f3g3",
+     "e8g8",
+     "a1e1",
+     "a8d8",
+     "d3e4"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Be7",
+    "uci": "f8e7",
+    "maia": 0.206,
+    "moi": 0.232,
+    "perte": 35.0,
+    "suite": [
+     "f8e7",
+     "b1c3",
+     "d8d4",
+     "a1c1",
+     "g7g5",
+     "f4c7",
+     "d4d7",
+     "f3g3",
+     "f7f5",
+     "c7e5"
+    ],
+    "ok": 0
+   }
+  ]
+ },
+ {
+  "id": "185879348550:38",
+  "game": "185879348550",
+  "fen": "r1N4r/p2k1pp1/1pp1p2p/3n4/3P4/q2BP3/PP3PPP/R4RK1 w - - 0 20",
+  "phase": "milieu de partie",
+  "theme": "Pièce à prendre",
+  "joue": "Nxb6+",
+  "joueU": "c8b6",
+  "bon": "bxa3",
+  "bonU": "b2a3",
+  "avant": 45.7,
+  "apres": 31.0,
+  "punition": [
+   "c8b6",
+   "a7b6",
+   "b2a3",
+   "a8a3",
+   "d3c4",
+   "d5c3",
+   "f2f4",
+   "b6b5",
+   "c4b3",
+   "h8a8"
+  ],
+  "pMoi": 0.194,
+  "pMaia": 0.22,
+  "opt": [
+   {
+    "c": "bxa3",
+    "uci": "b2a3",
+    "perte": 0.0,
+    "ok": 1,
+    "suite": [
+     "b2a3",
+     "h8c8",
+     "f1c1",
+     "c6c5",
+     "e3e4",
+     "d5f6",
+     "d3a6",
+     "c8c7",
+     "d4c5",
+     "c7c5"
+    ]
+   },
+   {
+    "c": "Ba6",
+    "uci": "d3a6",
+    "maia": 0.0,
+    "moi": 0.001,
+    "perte": 39.9,
+    "suite": [
+     "d3a6",
+     "a3a6",
+     "c8a7",
+     "a8a7",
+     "a2a3",
+     "a6e2",
+     "a1b1",
+     "d7c7",
+     "f1e1",
+     "e2b5"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Nxa7",
+    "uci": "c8a7",
+    "maia": 0.001,
+    "moi": 0.002,
+    "perte": 39.3,
+    "suite": [
+     "c8a7",
+     "a3d3",
+     "a7c6",
+     "d7c6",
+     "f1c1",
+     "c6b7",
+     "a2a4",
+     "d3e2",
+     "a4a5",
+     "b6a5"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "b3",
+    "uci": "b2b3",
+    "maia": 0.002,
+    "moi": 0.001,
+    "perte": 37.1,
+    "suite": [
+     "b2b3",
+     "h8c8",
+     "f1d1",
+     "d5c3",
+     "d1d2",
+     "b6b5",
+     "d2c2",
+     "a3e7",
+     "c2c3",
+     "b5b4"
+    ],
+    "ok": 0
+   }
+  ]
+ },
+ {
+  "id": "187855585106:44",
+  "game": "187855585106",
+  "fen": "r7/ppp2kpN/2n1b3/6B1/1b2P3/1P4P1/1P3PKP/3R3R w - - 3 23",
+  "phase": "milieu de partie",
+  "theme": "Pièce déposée en prise",
+  "joue": "Bd2",
+  "joueU": "g5d2",
+  "bon": "Bf4",
+  "bonU": "g5f4",
+  "avant": 82.5,
+  "apres": 65.9,
+  "punition": [
+   "g5d2",
+   "b4d2",
+   "d1d2",
+   "f7g6",
+   "h1c1",
+   "a7a5",
+   "f2f4",
+   "g6h7",
+   "c1c3",
+   "g7g6"
+  ],
+  "pMoi": 0.262,
+  "pMaia": 0.11,
+  "opt": [
+   {
+    "c": "f4",
+    "uci": "f2f4",
+    "maia": 0.09,
+    "moi": 0.146,
+    "perte": 20.8,
+    "suite": [
+     "f2f4",
+     "f7g8",
+     "h7f6",
+     "g7f6",
+     "g5f6",
+     "a8f8",
+     "f6c3",
+     "b4c3",
+     "b2c3",
+     "e6b3"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Rd3",
+    "uci": "d1d3",
+    "maia": 0.029,
+    "moi": 0.026,
+    "perte": 25.6,
+    "suite": [
+     "d1d3",
+     "f7g6",
+     "g5f4",
+     "g6h7",
+     "f4c7",
+     "b4e7",
+     "c7d6",
+     "e7f6",
+     "f2f4",
+     "a7a5"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "h4",
+    "uci": "h2h4",
+    "maia": 0.03,
+    "moi": 0.04,
+    "perte": 26.3,
+    "suite": [
+     "h2h4",
+     "f7g6",
+     "g5d2",
+     "g6h7",
+     "d2b4",
+     "c6b4",
+     "f2f3",
+     "a7a5",
+     "h4h5",
+     "b4a6"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Be3",
+    "uci": "g5e3",
+    "maia": 0.328,
+    "moi": 0.213,
+    "perte": 1.4,
+    "suite": [
+     "g5e3",
+     "f7e8",
+     "h2h4",
+     "e6b3",
+     "d1c1",
+     "a8d8",
+     "h4h5",
+     "b3g8",
+     "h7g5",
+     "b4d2"
+    ],
+    "ok": 1
+   },
+   {
+    "c": "Bf4",
+    "uci": "g5f4",
+    "perte": 0.0,
+    "ok": 1,
+    "suite": [
+     "g5f4",
+     "f7e8",
+     "d1d3",
+     "a8d8",
+     "d3d8",
+     "e8d8",
+     "h2h4",
+     "a7a5",
+     "h4h5",
+     "e6g8"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "186673463056:39",
+  "game": "186673463056",
+  "fen": "r3rbk1/p4p1p/3q1pb1/3N4/1P1Q2P1/P4N1P/5P2/2R2RK1 b - - 2 20",
+  "phase": "milieu de partie",
+  "theme": "Pièce mise en prise",
+  "joue": "Be4",
+  "joueU": "g6e4",
+  "bon": "Red8",
+  "bonU": "e8d8",
+  "avant": 33.2,
+  "apres": 11.1,
+  "punition": [
+   "g6e4",
+   "d5f6",
+   "g8h8",
+   "f6e8",
+   "d6d4",
+   "f3d4",
+   "a8e8",
+   "f1e1",
+   "a7a5",
+   "d4f5"
+  ],
+  "pMoi": 0.29,
+  "pMaia": 0.044,
+  "opt": [
+   {
+    "c": "Bg7",
+    "uci": "f8g7",
+    "maia": 0.634,
+    "moi": 0.245,
+    "perte": 17.0,
+    "suite": [
+     "f8g7",
+     "d5c7",
+     "d6d4",
+     "f3d4",
+     "f6f5",
+     "d4c6",
+     "g7b2",
+     "c7e8",
+     "a8e8",
+     "c1e1"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Rad8",
+    "uci": "a8d8",
+    "maia": 0.084,
+    "moi": 0.123,
+    "perte": 21.8,
+    "suite": [
+     "a8d8",
+     "d5f6",
+     "g8h8",
+     "d4d6",
+     "f8d6",
+     "f6e8",
+     "d8e8",
+     "f1e1",
+     "e8d8",
+     "f3e5"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Red8",
+    "uci": "e8d8",
+    "perte": 0.0,
+    "ok": 1,
+    "suite": [
+     "e8d8",
+     "d5f6",
+     "g8h8",
+     "f1d1",
+     "d6d4",
+     "d1d4",
+     "a7a5",
+     "c1d1",
+     "d8d4",
+     "d1d4"
+    ]
+   },
+   {
+    "c": "Re4",
+    "uci": "e8e4",
+    "maia": 0.067,
+    "moi": 0.168,
+    "perte": 20.8,
+    "suite": [
+     "e8e4",
+     "d5f6",
+     "g8h8",
+     "f6e4",
+     "d6d4",
+     "f3d4",
+     "g6e4",
+     "f1e1",
+     "e4d5",
+     "e1e5"
+    ],
+    "ok": 0
+   }
+  ]
+ },
+ {
+  "id": "190488177684:31",
+  "game": "190488177684",
+  "fen": "2r1r1k1/1p3ppp/p1qb1n2/2pp4/3P4/2P1B3/PPQN1PPP/R4RK1 b - - 0 16",
+  "phase": "milieu de partie",
+  "theme": "Coup calme",
+  "joue": "cxd4",
+  "joueU": "c5d4",
+  "bon": "Ng4",
+  "bonU": "f6g4",
+  "avant": 65.3,
+  "apres": 48.7,
+  "punition": [
+   "c5d4",
+   "e3d4",
+   "f6e4",
+   "a1d1",
+   "b7b5",
+   "c2d3",
+   "a6a5",
+   "d4e3",
+   "d6c5",
+   "f1e1"
+  ],
+  "pMoi": 0.527,
+  "pMaia": 0.214,
+  "opt": [
+   {
+    "c": "Bxh2+",
+    "uci": "d6h2",
+    "maia": 0.101,
+    "moi": 0.072,
+    "perte": 41.0,
+    "suite": [
+     "d6h2",
+     "g1h2",
+     "e8e3",
+     "f2e3",
+     "f6g4",
+     "h2g1",
+     "c6h6",
+     "d2f3",
+     "h6e3",
+     "f1f2"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Ng4",
+    "uci": "f6g4",
+    "perte": 0.0,
+    "ok": 1,
+    "suite": [
+     "f6g4",
+     "d2f3",
+     "e8e3",
+     "f2e3",
+     "g4e3",
+     "c2d3",
+     "e3f1",
+     "a1f1",
+     "g7g6",
+     "d4c5"
+    ]
+   },
+   {
+    "c": "Ne4",
+    "uci": "f6e4",
+    "maia": 0.076,
+    "moi": 0.086,
+    "perte": 16.0,
+    "suite": [
+     "f6e4",
+     "d4c5",
+     "d6c5",
+     "e3c5",
+     "e4c5",
+     "d2f3",
+     "c6a4",
+     "c2b1",
+     "e8e2",
+     "f1d1"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "b5",
+    "uci": "b7b5",
+    "maia": 0.05,
+    "moi": 0.082,
+    "perte": 15.3,
+    "suite": [
+     "b7b5",
+     "d4c5",
+     "d6c5",
+     "e3c5",
+     "c6c5",
+     "c2d3",
+     "h7h6",
+     "a2a3",
+     "a6a5",
+     "a1b1"
+    ],
+    "ok": 0
+   }
+  ]
+ },
+ {
+  "id": "185883658812:68",
+  "game": "185883658812",
+  "fen": "r4rk1/1pR2p2/p1b4R/b2pPNp1/8/6B1/PP4PP/7K w - - 5 35",
+  "phase": "milieu de partie",
+  "theme": "Pièce en prise oubliée",
+  "joue": "e6",
+  "joueU": "e5e6",
+  "bon": "Re7",
+  "bonU": "c7e7",
+  "avant": 74.3,
+  "apres": 50.0,
+  "punition": [
+   "e5e6",
+   "a5c7",
+   "g3e5",
+   "c7e5",
+   "f5e7",
+   "g8g7",
+   "e7f5"
+  ],
+  "pMoi": 0.222,
+  "pMaia": 0.038,
+  "opt": [
+   {
+    "c": "Rcxc6",
+    "uci": "c7c6",
+    "maia": 0.086,
+    "moi": 0.135,
+    "perte": 24.3,
+    "suite": [
+     "c7c6",
+     "b7c6",
+     "f5e7",
+     "g8g7",
+     "e7f5",
+     "g7g8"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Ne7+",
+    "uci": "f5e7",
+    "maia": 0.642,
+    "moi": 0.253,
+    "perte": -3.1,
+    "suite": [
+     "f5e7",
+     "g8g7",
+     "e7f5",
+     "g7g8",
+     "c7e7",
+     "a5b4",
+     "e5e6",
+     "b4e7",
+     "f5e7",
+     "g8g7"
+    ],
+    "ok": 1
+   },
+   {
+    "c": "Rhxc6",
+    "uci": "h6c6",
+    "maia": 0.011,
+    "moi": 0.041,
+    "perte": 42.9,
+    "suite": [
+     "h6c6",
+     "b7c6",
+     "c7c6",
+     "d5d4",
+     "h2h4",
+     "f8d8",
+     "f5h6",
+     "g8f8",
+     "c6f6",
+     "d4d3"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "h4",
+    "uci": "h2h4",
+    "maia": 0.003,
+    "moi": 0.024,
+    "perte": 24.3,
+    "suite": [
+     "h2h4",
+     "a5c7",
+     "f5e7",
+     "g8g7",
+     "e7f5"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Re7",
+    "uci": "c7e7",
+    "perte": 0.0,
+    "ok": 1,
+    "suite": [
+     "c7e7",
+     "a5b4",
+     "e5e6",
+     "b4e7",
+     "f5e7",
+     "g8g7",
+     "e7f5",
+     "g7g8",
+     "e6e7",
+     "f8e8"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "188000217800:35",
+  "game": "188000217800",
+  "fen": "2kr1b1r/Q4ppp/2p5/4p3/3P4/4q3/PP2N1PP/2R1K2R b K - 1 18",
+  "phase": "milieu de partie",
+  "theme": "Menace ignorée",
+  "joue": "Rd6",
+  "joueU": "d8d6",
+  "bon": "Bb4+",
+  "bonU": "f8b4",
+  "avant": 50.0,
+  "apres": 10.3,
+  "punition": [
+   "d8d6",
+   "c1c3",
+   "e5d4",
+   "c3e3",
+   "d4e3",
+   "e1g1",
+   "f7f5",
+   "g2g3",
+   "g7g5",
+   "f1f5"
+  ],
+  "pMoi": 0.156,
+  "pMaia": 0.048,
+  "opt": [
+   {
+    "c": "c5",
+    "uci": "c6c5",
+    "maia": 0.009,
+    "moi": 0.025,
+    "perte": 39.4,
+    "suite": [
+     "c6c5",
+     "h1f1",
+     "d8d7",
+     "a7a8",
+     "c8c7",
+     "c1c3",
+     "e3g5",
+     "c3b3",
+     "e5d4",
+     "a8b8"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Bb4+",
+    "uci": "f8b4",
+    "perte": 0.0,
+    "ok": 1,
+    "suite": [
+     "f8b4",
+     "e1f1",
+     "d8d6",
+     "a7a6",
+     "c8c7",
+     "a6a7"
+    ]
+   },
+   {
+    "c": "Qe4",
+    "uci": "e3e4",
+    "maia": 0.059,
+    "moi": 0.022,
+    "perte": 32.5,
+    "suite": [
+     "e3e4",
+     "e1g1",
+     "f7f6",
+     "a7a6",
+     "c8c7",
+     "g1h1",
+     "c6c5",
+     "a6a5",
+     "c7d7",
+     "d4e5"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "exd4",
+    "uci": "e5d4",
+    "maia": 0.022,
+    "moi": 0.027,
+    "perte": 50.0,
+    "suite": [
+     "e5d4",
+     "c1c6"
+    ],
+    "ok": 0
+   }
+  ]
+ },
+ {
+  "id": "190622577272:57",
+  "game": "190622577272",
+  "fen": "2r1b1k1/2r1bp1p/pq1p2p1/1p1Pp2P/n5P1/P1P2Q2/NPBB1P2/1K4RR b - - 0 29",
+  "phase": "milieu de partie",
+  "theme": "Coup calme",
+  "joue": "g5",
+  "joueU": "g6g5",
+  "bon": "Qb7",
+  "bonU": "b6b7",
+  "avant": 37.9,
+  "apres": 12.0,
+  "punition": [
+   "g6g5",
+   "f3f5",
+   "g8f8",
+   "f5h7",
+   "e7f6",
+   "h7f5",
+   "f6h8",
+   "d2g5",
+   "f7f6",
+   "g5h6"
+  ],
+  "pMoi": 0.201,
+  "pMaia": 0.028,
+  "opt": [
+   {
+    "c": "f6",
+    "uci": "f7f6",
+    "maia": 0.022,
+    "moi": 0.04,
+    "perte": 26.1,
+    "suite": [
+     "f7f6",
+     "h5g6",
+     "b5b4",
+     "g6h7",
+     "g8h8",
+     "a3b4",
+     "e7f8",
+     "d2h6",
+     "e8b5",
+     "g4g5"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "a5",
+    "uci": "a6a5",
+    "maia": 0.485,
+    "moi": 0.251,
+    "perte": 16.6,
+    "suite": [
+     "a6a5",
+     "h5g6",
+     "h7g6",
+     "f3h3",
+     "e7f6",
+     "h3h7",
+     "g8f8",
+     "d2h6",
+     "f8e7",
+     "g4g5"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Rc4",
+    "uci": "c7c4",
+    "maia": 0.04,
+    "moi": 0.027,
+    "perte": 27.0,
+    "suite": [
+     "c7c4",
+     "h5g6",
+     "f7g6",
+     "f3h3",
+     "e7h4",
+     "h3h4",
+     "c8c7",
+     "c2f5",
+     "c7g7",
+     "f5e6"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Qb7",
+    "uci": "b6b7",
+    "perte": 0.0,
+    "ok": 1,
+    "suite": [
+     "b6b7",
+     "a2b4",
+     "e7f8",
+     "h1h3",
+     "f8g7",
+     "h5g6",
+     "f7g6",
+     "b4c6",
+     "a4c5",
+     "f3g3"
+    ]
+   },
+   {
+    "c": "Bf8",
+    "uci": "e7f8",
+    "maia": 0.082,
+    "moi": 0.056,
+    "perte": -0.7,
+    "suite": [
+     "e7f8",
+     "a2b4",
+     "b6b7",
+     "h1h3",
+     "a4c5",
+     "g1h1",
+     "a6a5",
+     "b4c6",
+     "e5e4",
+     "c2e4"
+    ],
+    "ok": 1
+   }
+  ]
+ },
+ {
+  "id": "188282724342:51",
+  "game": "188282724342",
+  "fen": "2r2r2/1p2b1pk/pq2p1p1/3pN1Pn/3P3P/1P2P3/4N1K1/R2Q1R2 b - - 4 26",
+  "phase": "milieu de partie",
+  "theme": "Pièce déposée en prise",
+  "joue": "Qxb3",
+  "joueU": "b6b3",
+  "bon": "Rxf1",
+  "bonU": "f8f1",
+  "avant": 62.6,
+  "apres": 7.6,
+  "punition": [
+   "b6b3",
+   "d1b3",
+   "e7d6",
+   "f1f8",
+   "c8f8",
+   "e5d7",
+   "f8c8",
+   "b3b7",
+   "c8c7",
+   "d7f8"
+  ],
+  "pMoi": 0.51,
+  "pMaia": 0.004,
+  "opt": [
+   {
+    "c": "Bd6",
+    "uci": "e7d6",
+    "maia": 0.393,
+    "moi": 0.17,
+    "perte": 16.7,
+    "suite": [
+     "e7d6",
+     "f1f8",
+     "c8f8",
+     "e5d7",
+     "b6d8",
+     "d7f8",
+     "d8f8",
+     "d1f1",
+     "f8e8",
+     "a1c1"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Rf5",
+    "uci": "f8f5",
+    "maia": 0.149,
+    "moi": 0.107,
+    "perte": -0.9,
+    "suite": [
+     "f8f5",
+     "a1c1",
+     "c8c1",
+     "e2c1",
+     "f5e5",
+     "d4e5",
+     "b6e3",
+     "d1f3",
+     "e3d4",
+     "g2h3"
+    ],
+    "ok": 1
+   },
+   {
+    "c": "Qc7",
+    "uci": "b6c7",
+    "maia": 0.084,
+    "moi": 0.058,
+    "perte": 16.6,
+    "suite": [
+     "b6c7",
+     "a1c1",
+     "c7b8",
+     "d1d3",
+     "f8f5",
+     "f1f5",
+     "e6f5",
+     "e5d7",
+     "b8d6",
+     "d7f6"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Qd6",
+    "uci": "b6d6",
+    "maia": 0.09,
+    "moi": 0.029,
+    "perte": 21.1,
+    "suite": [
+     "b6d6",
+     "e2f4",
+     "h5f4",
+     "e3f4",
+     "d6c7",
+     "h4h5",
+     "c7c2",
+     "g2g1",
+     "c2d1",
+     "h5g6"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Rxf1",
+    "uci": "f8f1",
+    "perte": 0.0,
+    "ok": 1,
+    "suite": [
+     "f8f1",
+     "d1f1",
+     "c8f8",
+     "f1d1",
+     "f8f5",
+     "e5g4",
+     "e7d6",
+     "a1c1",
+     "e6e5",
+     "d4e5"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "190853583754:28",
+  "game": "190853583754",
+  "fen": "r2q1r1k/pb2nppB/1p2p3/2n5/8/P1N1PN2/1P3PPP/2RQ1RK1 w - - 1 15",
+  "phase": "milieu de partie",
+  "theme": "Coup calme",
+  "joue": "Qc2",
+  "joueU": "d1c2",
+  "bon": "Bc2",
+  "bonU": "h7c2",
+  "avant": 62.8,
+  "apres": 28.9,
+  "punition": [
+   "d1c2",
+   "b7f3",
+   "g2f3",
+   "f7f5",
+   "f1d1",
+   "d8e8",
+   "b2b4",
+   "c5d7",
+   "c2a4",
+   "a8d8"
+  ],
+  "pMoi": 0.052,
+  "pMaia": 0.014,
+  "opt": [
+   {
+    "c": "Bc2",
+    "uci": "h7c2",
+    "perte": 0.0,
+    "ok": 1,
+    "suite": [
+     "h7c2",
+     "d8d1",
+     "f1d1",
+     "b7f3",
+     "g2f3",
+     "a7a5",
+     "c3e4",
+     "a8b8",
+     "e4c5",
+     "b6c5"
+    ]
+   },
+   {
+    "c": "Qe2",
+    "uci": "d1e2",
+    "maia": 0.004,
+    "moi": 0.007,
+    "perte": 31.6,
+    "suite": [
+     "d1e2",
+     "b7a6",
+     "e2c2",
+     "g7g6",
+     "f1d1",
+     "a6d3",
+     "c2d2",
+     "c5b3",
+     "d2e1",
+     "b3c1"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Ne5",
+    "uci": "f3e5",
+    "maia": 0.004,
+    "moi": 0.02,
+    "perte": 31.8,
+    "suite": [
+     "f3e5",
+     "h8h7",
+     "b2b4",
+     "c5e4",
+     "d1h5",
+     "h7g8",
+     "c3e4",
+     "b7e4",
+     "f1d1",
+     "d8e8"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Bb1",
+    "uci": "h7b1",
+    "maia": 0.465,
+    "moi": 0.227,
+    "perte": 4.2,
+    "suite": [
+     "h7b1",
+     "d8d1",
+     "c1d1",
+     "b7f3",
+     "g2f3",
+     "a7a5",
+     "d1d4",
+     "g7g6",
+     "g1g2",
+     "e7f5"
+    ],
+    "ok": 1
+   },
+   {
+    "c": "Be4",
+    "uci": "h7e4",
+    "maia": 0.002,
+    "moi": 0.03,
+    "perte": 41.6,
+    "suite": [
+     "h7e4",
+     "c5e4",
+     "c3b5",
+     "a7a6",
+     "d1d8",
+     "a8d8",
+     "c1c7",
+     "e7d5",
+     "c7b7",
+     "a6b5"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Qxd8",
+    "uci": "d1d8",
+    "maia": 0.054,
+    "moi": 0.054,
+    "perte": 4.2,
+    "suite": [
+     "d1d8",
+     "a8d8",
+     "h7c2",
+     "b7f3",
+     "g2f3",
+     "a7a5",
+     "f3f4",
+     "g7g6",
+     "f1d1",
+     "h8g7"
+    ],
+    "ok": 1
+   }
+  ]
+ },
+ {
+  "id": "189037841076:22",
+  "game": "189037841076",
+  "fen": "r1b2rk1/ppp2ppp/3p1b2/8/1q2P3/2NB1Q2/PPP2PPP/1R3RK1 w - - 0 12",
+  "phase": "milieu de partie",
+  "theme": "Pion perdu",
+  "joue": "e5",
+  "joueU": "e4e5",
+  "bon": "Nd5",
+  "bonU": "c3d5",
+  "avant": 66.0,
+  "apres": 40.6,
+  "punition": [
+   "e4e5",
+   "f6e5",
+   "c3d5",
+   "b4h4",
+   "g2g3",
+   "h4d8",
+   "f3e4",
+   "f7f5",
+   "e4e3",
+   "c8e6"
+  ],
+  "pMoi": 0.266,
+  "pMaia": 0.017,
+  "opt": [
+   {
+    "c": "a3",
+    "uci": "a2a3",
+    "maia": 0.154,
+    "moi": 0.064,
+    "perte": 15.4,
+    "suite": [
+     "a2a3",
+     "b4c5",
+     "c3d5",
+     "f6d8",
+     "g1h1",
+     "c7c6",
+     "b2b4",
+     "c5d4",
+     "d5e3",
+     "f8e8"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Nd5",
+    "uci": "c3d5",
+    "perte": 0.0,
+    "ok": 1,
+    "suite": [
+     "c3d5",
+     "b4d4",
+     "c2c3",
+     "d4e5",
+     "d5c7",
+     "a8b8",
+     "c7d5",
+     "f6d8",
+     "f3e3",
+     "c8e6"
+    ]
+   },
+   {
+    "c": "Qh5",
+    "uci": "f3h5",
+    "maia": 0.013,
+    "moi": 0.015,
+    "perte": 23.4,
+    "suite": [
+     "f3h5",
+     "f6c3",
+     "b2c3",
+     "b4c3",
+     "f2f4",
+     "b7b6",
+     "e4e5",
+     "h7h6",
+     "g1h1",
+     "c8d7"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Rfe1",
+    "uci": "f1e1",
+    "maia": 0.006,
+    "moi": 0.011,
+    "perte": 19.8,
+    "suite": [
+     "f1e1",
+     "c7c6",
+     "f3g3",
+     "g7g6",
+     "g1h1",
+     "f6g7",
+     "f2f4",
+     "c8d7",
+     "c3e2",
+     "a8e8"
+    ],
+    "ok": 0
+   }
+  ]
+ },
+ {
+  "id": "187279652432:46",
+  "game": "187279652432",
+  "fen": "r1b2r2/3n3Q/1kp1N1B1/qp1nP3/p1pP2P1/2N5/PP3P2/R3K2R w KQ - 1 24",
+  "phase": "milieu de partie",
+  "theme": "Échec adverse ignoré",
+  "joue": "Ke2",
+  "joueU": "e1e2",
+  "bon": "O-O",
+  "bonU": "e1g1",
+  "avant": 66.0,
+  "apres": 50.0,
+  "punition": [
+   "e1e2",
+   "d5c3",
+   "b2c3",
+   "a5c3",
+   "g6f5",
+   "f8f5",
+   "g4f5",
+   "c3d3",
+   "e2e1",
+   "d3c3"
+  ],
+  "pMoi": 0.009,
+  "pMaia": 0.004,
+  "opt": [
+   {
+    "c": "Rc1",
+    "uci": "a1c1",
+    "maia": 0.197,
+    "moi": 0.282,
+    "perte": 17.6,
+    "suite": [
+     "a1c1",
+     "d7f6",
+     "e5f6",
+     "c8e6",
+     "a2a3",
+     "b5b4",
+     "a3b4",
+     "a5b4",
+     "h7h6",
+     "e6g4"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Nxf8",
+    "uci": "e6f8",
+    "maia": 0.55,
+    "moi": 0.45,
+    "perte": 26.4,
+    "suite": [
+     "e6f8",
+     "d7f8",
+     "h7h6",
+     "f8g6",
+     "h6g6",
+     "d5c3",
+     "e1f1",
+     "c3d5",
+     "g6d6",
+     "c8b7"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Kf1",
+    "uci": "e1f1",
+    "maia": 0.013,
+    "moi": 0.023,
+    "perte": 2.3,
+    "suite": [
+     "e1f1",
+     "b5b4",
+     "c3e4",
+     "a4a3",
+     "e4d6",
+     "c8a6",
+     "h7d7",
+     "a3b2",
+     "a1b1",
+     "a8a7"
+    ],
+    "ok": 1
+   },
+   {
+    "c": "O-O",
+    "uci": "e1g1",
+    "perte": 0.0,
+    "ok": 1,
+    "suite": [
+     "e1g1",
+     "d5f4",
+     "d4d5",
+     "f4e6",
+     "d5e6",
+     "d7e5",
+     "e6e7",
+     "c8g4",
+     "e7f8r",
+     "a8f8"
+    ]
+   },
+   {
+    "c": "Rh3",
+    "uci": "h1h3",
+    "maia": 0.081,
+    "moi": 0.097,
+    "perte": 17.6,
+    "suite": [
+     "h1h3",
+     "d7f6",
+     "e5f6",
+     "c8e6",
+     "e1f1",
+     "d5c3",
+     "b2c3",
+     "e6g4",
+     "f6f7",
+     "g4h3"
+    ],
+    "ok": 0
+   }
+  ]
+ },
+ {
+  "id": "187567042684:24",
+  "game": "187567042684",
+  "fen": "r2q1rk1/pbp2pp1/1pnbp2p/8/3PPn2/P1NB1N2/1PQ2PPP/R1B1R1K1 w - - 1 13",
+  "phase": "milieu de partie",
+  "theme": "Coup calme",
+  "joue": "e5",
+  "joueU": "e4e5",
+  "bon": "Bxf4",
+  "bonU": "c1f4",
+  "avant": 66.6,
+  "apres": 38.1,
+  "punition": [
+   "e4e5",
+   "f4g2",
+   "e1d1",
+   "g2h4",
+   "d3e2",
+   "d6e7",
+   "f3h4",
+   "e7h4",
+   "c2e4",
+   "f7f5"
+  ],
+  "pMoi": 0.899,
+  "pMaia": 0.548,
+  "opt": [
+   {
+    "c": "Be3",
+    "uci": "c1e3",
+    "maia": 0.016,
+    "moi": 0.019,
+    "perte": 17.5,
+    "suite": [
+     "c1e3",
+     "f4d3",
+     "c2d3",
+     "f7f5",
+     "d3c4",
+     "d8d7",
+     "e4e5",
+     "c6a5",
+     "c4e2",
+     "f5f4"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Bb5",
+    "uci": "d3b5",
+    "maia": 0.022,
+    "moi": 0.01,
+    "perte": 4.0,
+    "suite": [
+     "d3b5",
+     "f4g6",
+     "e4e5",
+     "d6e7",
+     "c1e3",
+     "c6a5",
+     "b2b4",
+     "c7c5",
+     "b4a5",
+     "b7f3"
+    ],
+    "ok": 1
+   },
+   {
+    "c": "Bc4",
+    "uci": "d3c4",
+    "maia": 0.013,
+    "moi": 0.001,
+    "perte": 5.0,
+    "suite": [
+     "d3c4",
+     "f4g6",
+     "e4e5",
+     "c6d4",
+     "f3d4",
+     "g6e5",
+     "c3e4",
+     "d8h4",
+     "g2g3",
+     "h4g4"
+    ],
+    "ok": 1
+   },
+   {
+    "c": "Bxf4",
+    "uci": "c1f4",
+    "perte": 0.0,
+    "ok": 1,
+    "suite": [
+     "c1f4",
+     "d6f4",
+     "c3e2",
+     "f4g5",
+     "a1d1",
+     "a7a6",
+     "d3c4",
+     "c6a5",
+     "c4a2",
+     "c7c5"
+    ]
+   },
+   {
+    "c": "d5",
+    "uci": "d4d5",
+    "maia": 0.01,
+    "moi": 0.016,
+    "perte": 23.5,
+    "suite": [
+     "d4d5",
+     "f4d3",
+     "c2d3",
+     "c6e5",
+     "f3e5",
+     "d6e5",
+     "c1e3",
+     "c7c5",
+     "a1d1",
+     "d8f6"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Nb5",
+    "uci": "c3b5",
+    "maia": 0.008,
+    "moi": 0.007,
+    "perte": 18.3,
+    "suite": [
+     "c3b5",
+     "f4d3",
+     "c2d3",
+     "b7a6",
+     "c1d2",
+     "d8d7",
+     "a3a4",
+     "f8d8",
+     "d2c3",
+     "d6f8"
+    ],
+    "ok": 0
+   }
+  ]
+ },
+ {
+  "id": "187467791364:42",
+  "game": "187467791364",
+  "fen": "r4rk1/3b1ppp/pq6/npb1p3/3NP3/nP1BB3/Q3NPPP/2RR2K1 w - - 0 22",
+  "phase": "milieu de partie",
+  "theme": "Coup calme",
+  "joue": "Nf5",
+  "joueU": "d4f5",
+  "bon": "Rxc5",
+  "bonU": "c1c5",
+  "avant": 67.9,
+  "apres": 50.8,
+  "punition": [
+   "d4f5",
+   "c5e3",
+   "f5e3",
+   "b5b4",
+   "e2g3",
+   "a8c8",
+   "c1c8",
+   "d7c8",
+   "e3d5",
+   "b6c5"
+  ],
+  "pMoi": 0.481,
+  "pMaia": 0.253,
+  "opt": [
+   {
+    "c": "Nf3",
+    "uci": "d4f3",
+    "maia": 0.029,
+    "moi": 0.03,
+    "perte": 38.8,
+    "suite": [
+     "d4f3",
+     "c5e3",
+     "f2e3",
+     "b5b4",
+     "a2b2",
+     "d7e6",
+     "b2e5",
+     "a5b3",
+     "c1c7",
+     "a8c8"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Nc2",
+    "uci": "d4c2",
+    "maia": 0.176,
+    "moi": 0.182,
+    "perte": 14.0,
+    "suite": [
+     "d4c2",
+     "c5e3",
+     "c2e3",
+     "b5b4",
+     "e2c3",
+     "b4c3",
+     "a2a3",
+     "d7e6",
+     "c1c3",
+     "a8c8"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "b4",
+    "uci": "b3b4",
+    "maia": 0.068,
+    "moi": 0.056,
+    "perte": 14.1,
+    "suite": [
+     "b3b4",
+     "c5d4",
+     "b4a5",
+     "b6d6",
+     "e3d4",
+     "e5d4",
+     "e4e5",
+     "d6e7",
+     "e2d4",
+     "a3c4"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Rxc5",
+    "uci": "c1c5",
+    "perte": 0.0,
+    "ok": 1,
+    "suite": [
+     "c1c5",
+     "b6c5",
+     "d4b5",
+     "c5b4",
+     "a2a3",
+     "b4a3",
+     "b5a3",
+     "a5b3",
+     "a3c4",
+     "d7b5"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "187165176360:29",
+  "game": "187165176360",
+  "fen": "2kr1b1r/pp2pppp/1n6/2p1P3/5P2/q3BQ2/P1PN2PP/RR4K1 b - - 3 15",
+  "phase": "milieu de partie",
+  "theme": "Coup calme",
+  "joue": "Nd5",
+  "joueU": "b6d5",
+  "bon": "e6",
+  "bonU": "e7e6",
+  "avant": 47.8,
+  "apres": 31.7,
+  "punition": [
+   "b6d5",
+   "b1b3",
+   "a3a6",
+   "e3c5",
+   "e7e6",
+   "c5f8",
+   "h8f8",
+   "a1b1",
+   "b7b6",
+   "c2c4"
+  ],
+  "pMoi": 0.066,
+  "pMaia": 0.043,
+  "opt": [
+   {
+    "c": "Rxd2",
+    "uci": "d8d2",
+    "maia": 0.046,
+    "moi": 0.065,
+    "perte": 1.1,
+    "suite": [
+     "d8d2",
+     "e3d2",
+     "a3f3",
+     "g2f3",
+     "e7e6",
+     "a2a4",
+     "b6c4",
+     "d2e1",
+     "f8e7",
+     "g1f2"
+    ],
+    "ok": 1
+   },
+   {
+    "c": "f6",
+    "uci": "f7f6",
+    "maia": 0.006,
+    "moi": 0.076,
+    "perte": 19.7,
+    "suite": [
+     "f7f6",
+     "d2c4",
+     "a3a6",
+     "c4b6",
+     "a7b6",
+     "a2a4",
+     "f6e5",
+     "b1b5",
+     "e7e6",
+     "a1b1"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "e6",
+    "uci": "e7e6",
+    "perte": 0.0,
+    "ok": 1,
+    "suite": [
+     "e7e6",
+     "b1b3",
+     "a3a6",
+     "a1b1",
+     "d8d7",
+     "d2e4",
+     "c5c4",
+     "b3b2",
+     "b6d5",
+     "e3c5"
+    ]
+   },
+   {
+    "c": "Qc3",
+    "uci": "a3c3",
+    "maia": 0.07,
+    "moi": 0.063,
+    "perte": 12.2,
+    "suite": [
+     "a3c3",
+     "d2e4",
+     "c3c4",
+     "e4c5",
+     "d8d5",
+     "c5e4",
+     "e7e6",
+     "g1h1",
+     "d5b5",
+     "e4g5"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Qa6",
+    "uci": "a3a6",
+    "maia": 0.006,
+    "moi": 0.044,
+    "perte": 12.9,
+    "suite": [
+     "a3a6",
+     "d2e4",
+     "a6c4",
+     "e4c5",
+     "d8d5",
+     "f3f2",
+     "e7e6",
+     "c5b7",
+     "f8b4",
+     "c2c3"
+    ],
+    "ok": 0
+   }
+  ]
+ },
+ {
+  "id": "186004564242:39",
+  "game": "186004564242",
+  "fen": "r2r2k1/p4pp1/b1nNpq1p/b2p4/3PP3/P5P1/3N1PBP/R2QR1K1 b - - 0 20",
+  "phase": "milieu de partie",
+  "theme": "Capture gagnante ratée",
+  "joue": "dxe4",
+  "joueU": "d5e4",
+  "bon": "Qxd4",
+  "bonU": "f6d4",
+  "avant": 77.9,
+  "apres": 61.7,
+  "punition": [
+   "d5e4",
+   "d2e4",
+   "f6d4",
+   "d1h5",
+   "d8f8",
+   "e1d1",
+   "d4e5",
+   "h5e5",
+   "c6e5",
+   "e4c5"
+  ],
+  "pMoi": 0.135,
+  "pMaia": 0.025,
+  "opt": [
+   {
+    "c": "Qxd4",
+    "uci": "f6d4",
+    "perte": 0.0,
+    "ok": 1,
+    "suite": [
+     "f6d4",
+     "d6f7",
+     "g8f7",
+     "e4d5",
+     "e6d5",
+     "d1c2",
+     "d4f6",
+     "a1c1",
+     "a8c8",
+     "c2c5"
+    ]
+   },
+   {
+    "c": "Nxd4",
+    "uci": "c6d4",
+    "maia": 0.176,
+    "moi": 0.148,
+    "perte": 2.6,
+    "suite": [
+     "c6d4",
+     "e4e5",
+     "f6e7",
+     "a1a2",
+     "a8b8",
+     "h2h4",
+     "f7f6",
+     "d1a4",
+     "f6e5",
+     "a4a5"
+    ],
+    "ok": 1
+   },
+   {
+    "c": "Bc3",
+    "uci": "a5c3",
+    "maia": 0.007,
+    "moi": 0.003,
+    "perte": 29.5,
+    "suite": [
+     "a5c3",
+     "e4e5",
+     "f6g5",
+     "d2f3",
+     "g5g6",
+     "a1c1",
+     "c3e1",
+     "f3e1",
+     "c6e7",
+     "g2f3"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Bxd2",
+    "uci": "a5d2",
+    "maia": 0.04,
+    "moi": 0.05,
+    "perte": 32.7,
+    "suite": [
+     "a5d2",
+     "e4e5",
+     "f6g6",
+     "d1d2",
+     "d8b8",
+     "a1c1",
+     "b8b6",
+     "e1d1",
+     "a8b8",
+     "h2h4"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Rxd6",
+    "uci": "d8d6",
+    "maia": 0.354,
+    "moi": 0.331,
+    "perte": 12.1,
+    "suite": [
+     "d8d6",
+     "e4e5",
+     "f6g5",
+     "d2f3",
+     "g5d8",
+     "e5d6",
+     "a5e1",
+     "d1e1",
+     "d8d6",
+     "g2f1"
+    ],
+    "ok": 0
+   }
+  ]
+ },
+ {
+  "id": "187729131490:47",
+  "game": "187729131490",
+  "fen": "3r2k1/pp3p2/6pp/2p2Q2/2Br4/2qP2R1/P4PPP/1R4K1 b - - 0 24",
+  "phase": "milieu de partie",
+  "theme": "Mat adverse ignoré",
+  "joue": "Kh7",
+  "joueU": "g8h7",
+  "bon": "Rxc4",
+  "bonU": "d4c4",
+  "avant": 49.6,
+  "apres": 0.0,
+  "punition": [
+   "g8h7",
+   "f5f7",
+   "h7h8",
+   "f7f6",
+   "h8h7",
+   "f6g6",
+   "h7h8",
+   "g6h6"
+  ],
+  "pMoi": 0.065,
+  "pMaia": 0.004,
+  "opt": [
+   {
+    "c": "Kg7",
+    "uci": "g8g7",
+    "maia": 0.04,
+    "moi": 0.054,
+    "perte": 49.6,
+    "suite": [
+     "g8g7",
+     "f5f7",
+     "g7h8",
+     "f7f6",
+     "h8h7",
+     "f6g6",
+     "h7h8",
+     "g6h6"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Qc2",
+    "uci": "c3c2",
+    "maia": 0.076,
+    "moi": 0.09,
+    "perte": 49.6,
+    "suite": [
+     "c3c2",
+     "f5g6",
+     "g8h8",
+     "g6h6"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Rxc4",
+    "uci": "d4c4",
+    "perte": 0.0,
+    "ok": 1,
+    "suite": [
+     "d4c4",
+     "g3g6",
+     "f7g6",
+     "f5g6",
+     "c3g7",
+     "g6g7",
+     "g8g7",
+     "d3c4",
+     "b7b6",
+     "a2a4"
+    ]
+   },
+   {
+    "c": "Qxc4",
+    "uci": "c3c4",
+    "maia": 0.146,
+    "moi": 0.134,
+    "perte": 18.1,
+    "suite": [
+     "c3c4",
+     "g3g6",
+     "f7g6",
+     "f5g6",
+     "g8h8",
+     "g6h6",
+     "h8g8",
+     "h6g5",
+     "g8f8",
+     "g5d8"
+    ],
+    "ok": 0
+   }
+  ]
+ },
+ {
+  "id": "189030002172:38",
+  "game": "189030002172",
+  "fen": "r1b1r1k1/3q1pp1/p2Bp2p/1R1nn3/2pPN3/2P3P1/3Q1PBP/R5K1 w - - 0 20",
+  "phase": "milieu de partie",
+  "theme": "Échec adverse ignoré",
+  "joue": "Rxd5",
+  "joueU": "b5d5",
+  "bon": "Rc5",
+  "bonU": "b5c5",
+  "avant": 56.1,
+  "apres": 35.5,
+  "punition": [
+   "b5d5",
+   "e5f3",
+   "g2f3",
+   "e6d5",
+   "e4f6",
+   "g7f6",
+   "f3d5",
+   "a8a7",
+   "d2h6",
+   "d7d6"
+  ],
+  "pMoi": 0.103,
+  "pMaia": 0.205,
+  "opt": [
+   {
+    "c": "Rc5",
+    "uci": "b5c5",
+    "perte": 0.0,
+    "ok": 1,
+    "suite": [
+     "b5c5",
+     "e5g6",
+     "d6e5",
+     "e8d8",
+     "e4d6",
+     "c8b7",
+     "d6c4",
+     "a8c8",
+     "d2b2",
+     "c8c5"
+    ]
+   },
+   {
+    "c": "Rb2",
+    "uci": "b5b2",
+    "maia": 0.026,
+    "moi": 0.052,
+    "perte": 15.0,
+    "suite": [
+     "b5b2",
+     "e5d3",
+     "b2b8",
+     "a8b8",
+     "d6b8",
+     "c8b7",
+     "b8e5",
+     "d5e7",
+     "d2a2",
+     "b7d5"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Rba5",
+    "uci": "b5a5",
+    "maia": 0.387,
+    "moi": 0.224,
+    "perte": 22.5,
+    "suite": [
+     "b5a5",
+     "e5c6",
+     "g3g4",
+     "c6a5",
+     "a1a5",
+     "d7d8",
+     "d2a2",
+     "c8b7",
+     "d6g3",
+     "a8a7"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Rbb1",
+    "uci": "b5b1",
+    "maia": 0.099,
+    "moi": 0.16,
+    "perte": 1.9,
+    "suite": [
+     "b5b1",
+     "e5d3",
+     "d6e5",
+     "f7f6",
+     "e4d6",
+     "d7c6",
+     "d6e8",
+     "f6e5",
+     "e8g7",
+     "g8g7"
+    ],
+    "ok": 1
+   },
+   {
+    "c": "Nc5",
+    "uci": "e4c5",
+    "maia": 0.019,
+    "moi": 0.008,
+    "perte": 35.7,
+    "suite": [
+     "e4c5",
+     "a6b5",
+     "a1a8",
+     "d7d6",
+     "c5e4",
+     "d6c6",
+     "a8c8",
+     "e5f3",
+     "g2f3",
+     "e8c8"
+    ],
+    "ok": 0
+   }
+  ]
+ },
+ {
+  "id": "188700518912:27",
+  "game": "188700518912",
+  "fen": "2rqr1k1/pp3ppp/2nb4/3p4/2PPp1n1/1P4P1/PB1N1PBP/R1Q2RK1 b - - 0 14",
+  "phase": "milieu de partie",
+  "theme": "Coup calme",
+  "joue": "dxc4",
+  "joueU": "d5c4",
+  "bon": "Nb4",
+  "bonU": "c6b4",
+  "avant": 67.0,
+  "apres": 38.1,
+  "punition": [
+   "d5c4",
+   "d2e4",
+   "c4b3",
+   "c1d1",
+   "g4f6",
+   "e4d6",
+   "d8d6",
+   "d4d5",
+   "c6e5",
+   "a2b3"
+  ],
+  "pMoi": 0.059,
+  "pMaia": 0.04,
+  "opt": [
+   {
+    "c": "Qf6",
+    "uci": "d8f6",
+    "maia": 0.026,
+    "moi": 0.109,
+    "perte": 14.1,
+    "suite": [
+     "d8f6",
+     "h2h3",
+     "e4e3",
+     "f2e3",
+     "f6h6",
+     "f1f3",
+     "g4f6",
+     "d2f1",
+     "b7b5",
+     "e3e4"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Qg5",
+    "uci": "d8g5",
+    "maia": 0.021,
+    "moi": 0.067,
+    "perte": 0.8,
+    "suite": [
+     "d8g5",
+     "a2a3",
+     "e4e3",
+     "d2f3",
+     "e3f2",
+     "g1h1",
+     "g5f5",
+     "c1g5",
+     "c6e7",
+     "c4c5"
+    ],
+    "ok": 1
+   },
+   {
+    "c": "Nf6",
+    "uci": "g4f6",
+    "maia": 0.02,
+    "moi": 0.024,
+    "perte": 14.7,
+    "suite": [
+     "g4f6",
+     "a2a3",
+     "b7b5",
+     "c1d1",
+     "b5c4",
+     "b3c4",
+     "d6c7",
+     "c4d5",
+     "d8d5",
+     "a1c1"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "f5",
+    "uci": "f7f5",
+    "maia": 0.038,
+    "moi": 0.063,
+    "perte": 0.1,
+    "suite": [
+     "f7f5",
+     "b2c3",
+     "h7h5",
+     "c1d1",
+     "b7b5",
+     "a2a4",
+     "b5b4",
+     "c3b2",
+     "d8g5",
+     "c4d5"
+    ],
+    "ok": 1
+   },
+   {
+    "c": "Qb6",
+    "uci": "d8b6",
+    "maia": 0.0,
+    "moi": 0.042,
+    "perte": 30.4,
+    "suite": [
+     "d8b6",
+     "c1d1",
+     "f7f5",
+     "c4c5",
+     "d6c5",
+     "d4c5",
+     "b6c5",
+     "a1c1",
+     "c5e7",
+     "d2f3"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Nb4",
+    "uci": "c6b4",
+    "perte": 0.0,
+    "ok": 1,
+    "suite": [
+     "c6b4",
+     "c1d1",
+     "f7f5",
+     "b2c3",
+     "b4d3",
+     "h2h3",
+     "d3f2",
+     "f1f2",
+     "g4f2",
+     "g1f2"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "191182732680:57",
+  "game": "191182732680",
+  "fen": "6k1/5pp1/b1p1p2p/B2nP3/P1q5/1r4P1/4PPBP/R2Q2K1 b - - 0 29",
+  "phase": "milieu de partie",
+  "theme": "Pièce mise en prise",
+  "joue": "Qxe2",
+  "joueU": "c4e2",
+  "bon": "c5",
+  "bonU": "c6c5",
+  "avant": 44.7,
+  "apres": 12.0,
+  "punition": [
+   "c4e2",
+   "d1b3",
+   "e2e5",
+   "a1e1",
+   "e5d4",
+   "b3b8",
+   "g8h7",
+   "e1c1",
+   "h6h5",
+   "b8b3"
+  ],
+  "pMoi": 0.506,
+  "pMaia": 0.466,
+  "opt": [
+   {
+    "c": "Qc5",
+    "uci": "c4c5",
+    "maia": 0.042,
+    "moi": 0.025,
+    "perte": 30.5,
+    "suite": [
+     "c4c5",
+     "d1b3",
+     "c5a5",
+     "b3b8",
+     "g8h7",
+     "g2e4",
+     "g7g6",
+     "b8f8",
+     "a5c7",
+     "a1c1"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "c5",
+    "uci": "c6c5",
+    "perte": 0.0,
+    "ok": 1,
+    "suite": [
+     "c6c5",
+     "g2e4",
+     "c4e2",
+     "d1b3",
+     "e2e4",
+     "a1e1",
+     "e4d4",
+     "e1d1",
+     "d4e5",
+     "b3c2"
+    ]
+   },
+   {
+    "c": "Rb2",
+    "uci": "b3b2",
+    "maia": 0.315,
+    "moi": 0.263,
+    "perte": 2.4,
+    "suite": [
+     "b3b2",
+     "e2e3",
+     "g7g6",
+     "g2f1",
+     "c4c5",
+     "f1a6",
+     "c5a5",
+     "d1c1",
+     "b2b8",
+     "a6f1"
+    ],
+    "ok": 1
+   },
+   {
+    "c": "Nc3",
+    "uci": "d5c3",
+    "maia": 0.113,
+    "moi": 0.169,
+    "perte": 13.6,
+    "suite": [
+     "d5c3",
+     "a5c3",
+     "b3c3",
+     "g2f3",
+     "c3c2",
+     "h2h4",
+     "c2b2",
+     "h4h5",
+     "c4c2",
+     "a4a5"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Rb8",
+    "uci": "b3b8",
+    "maia": 0.008,
+    "moi": 0.004,
+    "perte": 2.4,
+    "suite": [
+     "b3b8",
+     "e2e3",
+     "b8b2",
+     "h2h4",
+     "g7g6",
+     "g2f1",
+     "c4c5",
+     "a5d2",
+     "a6f1",
+     "g1f1"
+    ],
+    "ok": 1
+   },
+   {
+    "c": "Nb4",
+    "uci": "d5b4",
+    "maia": 0.007,
+    "moi": 0.007,
+    "perte": 29.2,
+    "suite": [
+     "d5b4",
+     "a1c1",
+     "b4c2",
+     "c1c2",
+     "c4a4",
+     "a5e1",
+     "b3b8",
+     "g2c6",
+     "a4c2",
+     "d1c2"
+    ],
+    "ok": 0
+   }
+  ]
+ },
+ {
+  "id": "186710697116:40",
+  "game": "186710697116",
+  "fen": "1br4k/1pqb1rp1/p1n1p2p/3p1p2/1PP4N/P1BBP3/1Q3PPP/R3R1K1 w - - 0 21",
+  "phase": "milieu de partie",
+  "theme": "Pièce mise en prise",
+  "joue": "cxd5",
+  "joueU": "c4d5",
+  "bon": "Nf3",
+  "bonU": "h4f3",
+  "avant": 54.5,
+  "apres": 16.5,
+  "punition": [
+   "c4d5",
+   "c7h2",
+   "g1f1",
+   "h2h4",
+   "b4b5",
+   "c6e7",
+   "d5e6",
+   "d7e6",
+   "b5a6",
+   "b7a6"
+  ],
+  "pMoi": 0.147,
+  "pMaia": 0.082,
+  "opt": [
+   {
+    "c": "Rac1",
+    "uci": "a1c1",
+    "maia": 0.011,
+    "moi": 0.021,
+    "perte": 40.9,
+    "suite": [
+     "a1c1",
+     "c7h2",
+     "g1f1",
+     "h2h4",
+     "b4b5",
+     "d5c4",
+     "c3g7",
+     "f7g7",
+     "c1c4",
+     "h4h1"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Nf3",
+    "uci": "h4f3",
+    "perte": 0.0,
+    "ok": 1,
+    "suite": [
+     "h4f3",
+     "e6e5",
+     "c4d5",
+     "e5e4",
+     "d5c6",
+     "e4f3",
+     "g2g3",
+     "c7c6",
+     "e1c1",
+     "c6g6"
+    ]
+   },
+   {
+    "c": "Ng6+",
+    "uci": "h4g6",
+    "maia": 0.169,
+    "moi": 0.253,
+    "perte": 23.0,
+    "suite": [
+     "h4g6",
+     "h8h7",
+     "g6f4",
+     "d5c4",
+     "d3c4",
+     "c6a7",
+     "a1c1",
+     "c7c4",
+     "c3g7",
+     "c4b5"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "c5",
+    "uci": "c4c5",
+    "maia": 0.009,
+    "moi": 0.005,
+    "perte": 41.2,
+    "suite": [
+     "c4c5",
+     "c7h2",
+     "g1f1",
+     "h2h4",
+     "a3a4",
+     "h4h1",
+     "f1e2",
+     "h1h5",
+     "f2f3",
+     "h5g5"
+    ],
+    "ok": 0
+   }
+  ]
+ },
+ {
+  "id": "190314888428:36",
+  "game": "190314888428",
+  "fen": "r3k2r/1bp2p2/1p1p1q2/p3n1p1/P1P1P2p/2P2NP1/2Q1BPP1/1R1R2K1 w kq - 0 19",
+  "phase": "milieu de partie",
+  "theme": "Coup calme",
+  "joue": "gxh4",
+  "joueU": "g3h4",
+  "bon": "Nxe5",
+  "bonU": "f3e5",
+  "avant": 38.0,
+  "apres": 11.0,
+  "punition": [
+   "g3h4",
+   "g5g4",
+   "f3g5",
+   "h8h4",
+   "c2d2",
+   "f6h6",
+   "g5h3",
+   "h6d2",
+   "d1d2",
+   "g4h3"
+  ],
+  "pMoi": 0.225,
+  "pMaia": 0.25,
+  "opt": [
+   {
+    "c": "c5",
+    "uci": "c4c5",
+    "maia": 0.082,
+    "moi": 0.264,
+    "perte": 3.8,
+    "suite": [
+     "c4c5",
+     "d6c5",
+     "c2d2",
+     "h4g3",
+     "f2g3",
+     "e5f3",
+     "e2f3",
+     "a8d8",
+     "d2e3",
+     "f6e5"
+    ],
+    "ok": 1
+   },
+   {
+    "c": "g4",
+    "uci": "g3g4",
+    "maia": 0.071,
+    "moi": 0.041,
+    "perte": 12.6,
+    "suite": [
+     "g3g4",
+     "h4h3",
+     "f3e5",
+     "h3g2",
+     "e2f3",
+     "f6e5",
+     "f3g2",
+     "b7c6",
+     "c2e2",
+     "e8f8"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Nd4",
+    "uci": "f3d4",
+    "maia": 0.051,
+    "moi": 0.063,
+    "perte": 13.1,
+    "suite": [
+     "f3d4",
+     "e8c8",
+     "g3g4",
+     "f6f4",
+     "c2c1",
+     "f4c1",
+     "b1c1",
+     "b7e4",
+     "e2f3",
+     "e5f3"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Nxe5",
+    "uci": "f3e5",
+    "perte": 0.0,
+    "ok": 1,
+    "suite": [
+     "f3e5",
+     "f6e5",
+     "b1b5",
+     "e5g7",
+     "g3g4",
+     "h4h3",
+     "g2g3",
+     "h3h2",
+     "g1h1",
+     "e8c8"
+    ]
+   },
+   {
+    "c": "Rd5",
+    "uci": "d1d5",
+    "maia": 0.005,
+    "moi": 0.012,
+    "perte": 16.6,
+    "suite": [
+     "d1d5",
+     "h4g3",
+     "d5e5",
+     "d6e5",
+     "f2g3",
+     "g5g4",
+     "f3h4",
+     "f6g5",
+     "b1d1",
+     "g5e3"
+    ],
+    "ok": 0
+   }
+  ]
+ },
+ {
+  "id": "191275470874:24",
+  "game": "191275470874",
+  "fen": "rn1qkb1r/3b1p1p/p3p1p1/1p1PP2n/4N3/1Q3N2/5PPP/R1B1KB1R w KQkq - 0 13",
+  "phase": "milieu de partie",
+  "theme": "Coup calme",
+  "joue": "Nd6+",
+  "joueU": "e4d6",
+  "bon": "Bg5",
+  "bonU": "c1g5",
+  "avant": 69.8,
+  "apres": 50.9,
+  "punition": [
+   "e4d6",
+   "f8d6",
+   "e5d6",
+   "e8g8",
+   "f1d3",
+   "e6d5",
+   "e1g1",
+   "d8b6",
+   "c1b2",
+   "b6d6"
+  ],
+  "pMoi": 0.013,
+  "pMaia": 0.004,
+  "opt": [
+   {
+    "c": "dxe6",
+    "uci": "d5e6",
+    "maia": 0.057,
+    "moi": 0.249,
+    "perte": 19.8,
+    "suite": [
+     "d5e6",
+     "d7e6",
+     "b3e3",
+     "b8c6",
+     "f1e2",
+     "f8b4",
+     "e1f1",
+     "c6e7",
+     "f3d4",
+     "e7d5"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Bg5",
+    "uci": "c1g5",
+    "perte": 0.0,
+    "ok": 1,
+    "suite": [
+     "c1g5",
+     "d8b6",
+     "f1e2",
+     "e6d5",
+     "b3d5",
+     "f8b4",
+     "g5d2",
+     "b6c6",
+     "d5d4",
+     "d7f5"
+    ]
+   },
+   {
+    "c": "Ba3",
+    "uci": "c1a3",
+    "maia": 0.015,
+    "moi": 0.016,
+    "perte": 13.2,
+    "suite": [
+     "c1a3",
+     "d8a5",
+     "f3d2",
+     "e6d5",
+     "b3d5",
+     "d7c6",
+     "e4d6",
+     "f8d6",
+     "d5d6",
+     "a5d8"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Be2",
+    "uci": "f1e2",
+    "maia": 0.036,
+    "moi": 0.032,
+    "perte": 0.7,
+    "suite": [
+     "f1e2",
+     "e6d5",
+     "c1g5",
+     "d8b6",
+     "e4f6",
+     "h5f6",
+     "g5f6",
+     "h8g8",
+     "e1g1",
+     "b8c6"
+    ],
+    "ok": 1
+   },
+   {
+    "c": "Bxb5",
+    "uci": "f1b5",
+    "maia": 0.032,
+    "moi": 0.069,
+    "perte": 19.8,
+    "suite": [
+     "f1b5",
+     "d7b5",
+     "d5e6",
+     "d8d3",
+     "e6f7",
+     "e8d7",
+     "b3d3",
+     "b5d3",
+     "e5e6",
+     "d7c7"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "d6",
+    "uci": "d5d6",
+    "maia": 0.078,
+    "moi": 0.148,
+    "perte": -3.0,
+    "suite": [
+     "d5d6",
+     "d7c6",
+     "c1g5",
+     "d8b6",
+     "g5e3",
+     "b6d8",
+     "b3c2",
+     "f7f5",
+     "e4c5",
+     "c6d5"
+    ],
+    "ok": 1
+   }
+  ]
+ },
+ {
+  "id": "189068819208:28",
+  "game": "189068819208",
+  "fen": "r3k2r/1p1qbp1p/p3pp2/8/Q2Pp3/2N5/PP3PPP/R3K2R w KQkq - 0 15",
+  "phase": "milieu de partie",
+  "theme": "Échec gagnant raté",
+  "joue": "Qd1",
+  "joueU": "a4d1",
+  "bon": "Qxd7+",
+  "bonU": "a4d7",
+  "avant": 46.4,
+  "apres": 29.2,
+  "punition": [
+   "a4d1",
+   "f6f5",
+   "d4d5",
+   "e8c8",
+   "d1d4",
+   "c8b8",
+   "e1c1",
+   "h8g8",
+   "f2f3",
+   "e4f3"
+  ],
+  "pMoi": 0.038,
+  "pMaia": 0.005,
+  "opt": [
+   {
+    "c": "Qc2",
+    "uci": "a4c2",
+    "maia": 0.009,
+    "moi": 0.109,
+    "perte": 14.2,
+    "suite": [
+     "a4c2",
+     "d7d4",
+     "a1d1",
+     "d4b6",
+     "c3e4",
+     "f6f5",
+     "e4c3",
+     "e8g8",
+     "d1d3",
+     "f8d8"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Nxe4",
+    "uci": "c3e4",
+    "maia": 0.022,
+    "moi": 0.014,
+    "perte": 39.8,
+    "suite": [
+     "c3e4",
+     "d7a4",
+     "e1g1",
+     "a4d4",
+     "e4c3",
+     "h8g8",
+     "g2g3",
+     "a8c8",
+     "a1e1",
+     "f6f5"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Qc4",
+    "uci": "a4c4",
+    "maia": 0.003,
+    "moi": 0.037,
+    "perte": 15.1,
+    "suite": [
+     "a4c4",
+     "b7b5",
+     "c4e2",
+     "d7d4",
+     "a1d1",
+     "d4e5",
+     "e2e4",
+     "e5e4",
+     "c3e4",
+     "f6f5"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Qxd7+",
+    "uci": "a4d7",
+    "perte": 0.0,
+    "ok": 1,
+    "suite": [
+     "a4d7",
+     "e8d7",
+     "c3e4",
+     "a8c8",
+     "e4c3",
+     "c8c4",
+     "e1c1",
+     "e7b4",
+     "d1d3",
+     "h8c8"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "188810171868:46",
+  "game": "188810171868",
+  "fen": "2r1k2r/1b1n1ppp/p2Rpq2/1p6/1PB5/4BP2/P1R1Q1PP/6K1 w k - 0 24",
+  "phase": "milieu de partie",
+  "theme": "Menace ignorée",
+  "joue": "Bd4",
+  "joueU": "e3d4",
+  "bon": "Bb3",
+  "bonU": "c4b3",
+  "avant": 58.1,
+  "apres": 24.4,
+  "punition": [
+   "e3d4",
+   "f6e7",
+   "c4e6",
+   "e7d6",
+   "e6f5",
+   "d6e7",
+   "c2d2",
+   "e7e2",
+   "d2e2",
+   "e8d8"
+  ],
+  "pMoi": 0.295,
+  "pMaia": 0.102,
+  "opt": [
+   {
+    "c": "Bxb5",
+    "uci": "c4b5",
+    "maia": 0.079,
+    "moi": 0.145,
+    "perte": 27.2,
+    "suite": [
+     "c4b5",
+     "a6b5",
+     "e3c5",
+     "c8c6",
+     "e2e3",
+     "f6e5",
+     "e3d2",
+     "c6c7",
+     "c2c1",
+     "e5f5"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Bxe6",
+    "uci": "c4e6",
+    "maia": 0.067,
+    "moi": 0.016,
+    "perte": 14.8,
+    "suite": [
+     "c4e6",
+     "f7e6",
+     "c2c8",
+     "b7c8",
+     "e3d4",
+     "f6f7",
+     "d6e6",
+     "e8d8",
+     "e2e3",
+     "c8b7"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Bb3",
+    "uci": "c4b3",
+    "perte": 0.0,
+    "ok": 1,
+    "suite": [
+     "c4b3",
+     "f6e7",
+     "e2d2",
+     "h7h6",
+     "h2h3",
+     "c8c2",
+     "b3c2",
+     "b7c8",
+     "d6c6",
+     "e8g8"
+    ]
+   },
+   {
+    "c": "Bd5",
+    "uci": "c4d5",
+    "maia": 0.035,
+    "moi": 0.041,
+    "perte": 36.6,
+    "suite": [
+     "c4d5",
+     "c8c2",
+     "e2c2",
+     "b7d5",
+     "a2a4",
+     "f6d8",
+     "d6a6",
+     "e8g8",
+     "a6d6",
+     "d8h4"
+    ],
+    "ok": 0
+   }
+  ]
+ },
+ {
+  "id": "189037841076:18",
+  "game": "189037841076",
+  "fen": "r1b1k2r/ppp1bppp/3p1n2/6B1/1q2P3/2NB1Q2/PPP2PPP/R4RK1 w kq - 4 10",
+  "phase": "milieu de partie",
+  "theme": "Capture gagnante ratée",
+  "joue": "Rab1",
+  "joueU": "a1b1",
+  "bon": "Bxf6",
+  "bonU": "g5f6",
+  "avant": 85.2,
+  "apres": 58.7,
+  "punition": [
+   "a1b1",
+   "c7c6",
+   "f1e1",
+   "h7h6",
+   "a2a3",
+   "b4c5",
+   "g5f4",
+   "f6g4",
+   "h2h3",
+   "g4e5"
+  ],
+  "pMoi": 0.503,
+  "pMaia": 0.263,
+  "opt": [
+   {
+    "c": "a3",
+    "uci": "a2a3",
+    "maia": 0.06,
+    "moi": 0.043,
+    "perte": 22.7,
+    "suite": [
+     "a2a3",
+     "b4c5",
+     "g5e3",
+     "c5h5",
+     "f3h5",
+     "f6h5",
+     "c3b5",
+     "e8d8",
+     "b5a7",
+     "c8d7"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Bxf6",
+    "uci": "g5f6",
+    "perte": 0.0,
+    "ok": 1,
+    "suite": [
+     "g5f6",
+     "e7f6",
+     "c3d5",
+     "b4d4",
+     "d5c7",
+     "e8d8",
+     "c7a8",
+     "c8e6",
+     "c2c3",
+     "d4e5"
+    ]
+   },
+   {
+    "c": "Nb5",
+    "uci": "c3b5",
+    "maia": 0.065,
+    "moi": 0.028,
+    "perte": 19.9,
+    "suite": [
+     "c3b5",
+     "e7d8",
+     "a1e1",
+     "b4c5",
+     "e4e5",
+     "d6e5",
+     "f3g3",
+     "e8g8",
+     "e1e5",
+     "c5c6"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Nd5",
+    "uci": "c3d5",
+    "maia": 0.086,
+    "moi": 0.079,
+    "perte": 52.9,
+    "suite": [
+     "c3d5",
+     "f6d5",
+     "c2c3",
+     "b4a5",
+     "e4d5",
+     "e7g5",
+     "f1e1",
+     "e8f8",
+     "h2h4",
+     "g5f6"
+    ],
+    "ok": 0
+   }
+  ]
+ },
+ {
+  "id": "187972938898:61",
+  "game": "187972938898",
+  "fen": "4R2R/1p1r2kp/p5p1/2p3P1/3p3P/PP3r2/3P1P2/6K1 b - - 4 31",
+  "phase": "finale",
+  "theme": "Échec adverse ignoré",
+  "joue": "Kf7",
+  "joueU": "g7f7",
+  "bon": "Rf5",
+  "bonU": "f3f5",
+  "avant": 28.8,
+  "apres": 10.1,
+  "punition": [
+   "g7f7",
+   "h8f8",
+   "f7g7",
+   "f8f3",
+   "b7b5",
+   "e8c8",
+   "c5c4",
+   "b3c4",
+   "d4d3",
+   "c4b5"
+  ],
+  "pMoi": 0.286,
+  "pMaia": 0.033,
+  "opt": [
+   {
+    "c": "Rdf7",
+    "uci": "d7f7",
+    "maia": 0.225,
+    "moi": 0.193,
+    "perte": 28.8,
+    "suite": [
+     "d7f7",
+     "e8g8"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Rf5",
+    "uci": "f3f5",
+    "perte": 0.0,
+    "ok": 1,
+    "suite": [
+     "f3f5",
+     "g1g2",
+     "b7b5",
+     "e8g8",
+     "g7f7",
+     "h8h7",
+     "f7g8",
+     "h7d7",
+     "a6a5",
+     "g2g3"
+    ]
+   },
+   {
+    "c": "Rxb3",
+    "uci": "f3b3",
+    "maia": 0.452,
+    "moi": 0.195,
+    "perte": 28.8,
+    "suite": [
+     "f3b3",
+     "e8f8",
+     "b3b1",
+     "g1g2",
+     "b1g1",
+     "g2g1",
+     "d4d3",
+     "h8g8"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Rff7",
+    "uci": "f3f7",
+    "maia": 0.095,
+    "moi": 0.063,
+    "perte": 28.8,
+    "suite": [
+     "f3f7",
+     "e8g8"
+    ],
+    "ok": 0
+   }
+  ]
+ },
+ {
+  "id": "186351727110:139",
+  "game": "186351727110",
+  "fen": "8/8/5R2/6pk/8/P1B2Pn1/5KN1/7q b - - 1 70",
+  "phase": "finale",
+  "theme": "Pièce en prise oubliée",
+  "joue": "Qf1+",
+  "joueU": "h1f1",
+  "bon": "Ne2",
+  "bonU": "g3e2",
+  "avant": 54.2,
+  "apres": 24.2,
+  "punition": [
+   "h1f1",
+   "f2g3",
+   "f1b5",
+   "f6d6",
+   "b5c5",
+   "c3b4",
+   "c5e5",
+   "g3f2",
+   "e5b2",
+   "d6d2"
+  ],
+  "pMoi": 0.595,
+  "pMaia": 0.491,
+  "opt": [
+   {
+    "c": "Ne2",
+    "uci": "g3e2",
+    "perte": 0.0,
+    "ok": 1,
+    "suite": [
+     "g3e2",
+     "f2e2",
+     "h1g2",
+     "e2e3",
+     "g2g1",
+     "e3d3",
+     "g1c5",
+     "a3a4",
+     "c5d5",
+     "c3d4"
+    ]
+   },
+   {
+    "c": "Ne4+",
+    "uci": "g3e4",
+    "maia": 0.012,
+    "moi": 0.021,
+    "perte": 12.3,
+    "suite": [
+     "g3e4",
+     "f3e4",
+     "h1c1",
+     "f6f3",
+     "c1c2",
+     "f2g1",
+     "c2e4",
+     "f3g3",
+     "h5g6",
+     "g2e3"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Qd1",
+    "uci": "h1d1",
+    "maia": 0.011,
+    "moi": 0.004,
+    "perte": 30.3,
+    "suite": [
+     "h1d1",
+     "f2g3",
+     "d1b3",
+     "c3b4",
+     "b3d5",
+     "f6d6",
+     "d5e5",
+     "g3f2",
+     "e5b2",
+     "d6d2"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "g4",
+    "uci": "g5g4",
+    "maia": 0.031,
+    "moi": 0.032,
+    "perte": 44.4,
+    "suite": [
+     "g5g4",
+     "g2f4",
+     "h5h4",
+     "f6h6",
+     "h4g5",
+     "h6h1",
+     "g3h1",
+     "f2e3",
+     "h1g3",
+     "f4e6"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Nf1",
+    "uci": "g3f1",
+    "maia": 0.078,
+    "moi": 0.095,
+    "perte": 4.2,
+    "suite": [
+     "g3f1",
+     "f6f5",
+     "h5g6",
+     "f5f6"
+    ],
+    "ok": 1
+   },
+   {
+    "c": "Qh2",
+    "uci": "h1h2",
+    "maia": 0.158,
+    "moi": 0.113,
+    "perte": 3.9,
+    "suite": [
+     "h1h2",
+     "f6f8",
+     "g3h1",
+     "f2f1",
+     "h2d6",
+     "f8h8",
+     "h5g6",
+     "h8h1",
+     "d6d3",
+     "f1f2"
+    ],
+    "ok": 1
+   }
+  ]
+ },
+ {
+  "id": "188890338090:55",
+  "game": "188890338090",
+  "fen": "2r3k1/1p6/1R4pp/3Pp3/2P3b1/3P2N1/P1r3BP/7K b - - 0 28",
+  "phase": "finale",
+  "theme": "Pièce en prise oubliée",
+  "joue": "Rf8",
+  "joueU": "c8f8",
+  "bon": "Rc1+",
+  "bonU": "c2c1",
+  "avant": 79.7,
+  "apres": 21.9,
+  "punition": [
+   "c8f8",
+   "b6g6",
+   "g8f7",
+   "g6g4",
+   "f8a8",
+   "g3f1",
+   "a8a2",
+   "d5d6",
+   "a2a6",
+   "g2b7"
+  ],
+  "pMoi": 0.051,
+  "pMaia": 0.04,
+  "opt": [
+   {
+    "c": "Rxa2",
+    "uci": "c2a2",
+    "maia": 0.237,
+    "moi": 0.648,
+    "perte": 56.6,
+    "suite": [
+     "c2a2",
+     "b6g6",
+     "g8f7",
+     "g6g4",
+     "b7b5",
+     "c4b5",
+     "c8c1",
+     "g3f1",
+     "c1b1",
+     "h1g1"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Rc1+",
+    "uci": "c2c1",
+    "perte": 0.0,
+    "ok": 1,
+    "suite": [
+     "c2c1",
+     "g3f1",
+     "g4e2",
+     "g2h3",
+     "e2f1",
+     "b6g6",
+     "g8f7",
+     "g6g1",
+     "f1h3",
+     "g1c1"
+    ]
+   },
+   {
+    "c": "Ra8",
+    "uci": "c8a8",
+    "maia": 0.031,
+    "moi": 0.04,
+    "perte": 55.1,
+    "suite": [
+     "c8a8",
+     "b6g6",
+     "g8f7",
+     "g6g4",
+     "h6h5",
+     "g4g5",
+     "h5h4",
+     "g5f5",
+     "f7e8",
+     "g3f1"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Rc7",
+    "uci": "c8c7",
+    "maia": 0.038,
+    "moi": 0.055,
+    "perte": 29.7,
+    "suite": [
+     "c8c7",
+     "h2h3",
+     "g4c8",
+     "d5d6",
+     "c7f7",
+     "g2d5",
+     "c2c1",
+     "h1h2",
+     "c1c2",
+     "h2h1"
+    ],
+    "ok": 0
+   }
+  ]
+ },
+ {
+  "id": "186351727110:133",
+  "game": "186351727110",
+  "fen": "8/8/5R2/5npk/8/P1B2P1p/4r3/4NK2 b - - 2 67",
+  "phase": "finale",
+  "theme": "Mat raté",
+  "joue": "h2",
+  "joueU": "h3h2",
+  "bon": "Ng3+",
+  "bonU": "f5g3",
+  "avant": 100.0,
+  "apres": 50.6,
+  "punition": [
+   "h3h2",
+   "f1e2",
+   "f5h6",
+   "e1d3",
+   "h2h1q",
+   "d3f2",
+   "h1b1",
+   "c3d2",
+   "b1b5",
+   "e2e1"
+  ],
+  "pMoi": 0.103,
+  "pMaia": 0.039,
+  "opt": [
+   {
+    "c": "Ra2",
+    "uci": "e2a2",
+    "maia": 0.031,
+    "moi": 0.016,
+    "perte": 50.9,
+    "suite": [
+     "e2a2",
+     "c3e5",
+     "f5h4",
+     "f1g1",
+     "a2a3",
+     "f6f8",
+     "h4g6",
+     "f8f5",
+     "g6h4",
+     "f5f6"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Re3",
+    "uci": "e2e3",
+    "maia": 0.028,
+    "moi": 0.036,
+    "perte": 69.4,
+    "suite": [
+     "e2e3",
+     "f6f5",
+     "e3c3",
+     "f5f8",
+     "g5g4",
+     "f8h8",
+     "h5g5",
+     "h8g8",
+     "g5h5",
+     "f3g4"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Ng3+",
+    "uci": "f5g3",
+    "perte": 0.0,
+    "ok": 1,
+    "suite": [
+     "f5g3",
+     "f1g1",
+     "h3h2"
+    ]
+   },
+   {
+    "c": "Ne3+",
+    "uci": "f5e3",
+    "maia": 0.045,
+    "moi": 0.09,
+    "perte": 88.4,
+    "suite": [
+     "f5e3",
+     "f1e2",
+     "e3d5",
+     "f6f8",
+     "d5c3",
+     "e2f2",
+     "c3b1",
+     "e1d3",
+     "b1a3",
+     "d3e5"
+    ],
+    "ok": 0
+   }
+  ]
+ },
+ {
+  "id": "190130946612:58",
+  "game": "190130946612",
+  "fen": "r6r/p4R1p/1ppN2pk/4p3/2P2bPP/P7/1P6/1K3R2 w - - 3 30",
+  "phase": "finale",
+  "theme": "Coup calme",
+  "joue": "g5+",
+  "joueU": "g4g5",
+  "bon": "Rc7",
+  "bonU": "f7c7",
+  "avant": 69.3,
+  "apres": 41.3,
+  "punition": [
+   "g4g5",
+   "h6h5",
+   "f1h1",
+   "h5g4",
+   "c4c5",
+   "b6c5",
+   "d6e4",
+   "c5c4",
+   "e4f6",
+   "g4g3"
+  ],
+  "pMoi": 0.463,
+  "pMaia": 0.135,
+  "opt": [
+   {
+    "c": "Rc7",
+    "uci": "f7c7",
+    "perte": 0.0,
+    "ok": 1,
+    "suite": [
+     "f7c7",
+     "h8f8",
+     "f1g1",
+     "g6g5",
+     "d6f5",
+     "h6g6",
+     "h4h5",
+     "g6f6",
+     "c7c6",
+     "f6f7"
+    ]
+   },
+   {
+    "c": "h5",
+    "uci": "h4h5",
+    "maia": 0.039,
+    "moi": 0.062,
+    "perte": 20.9,
+    "suite": [
+     "h4h5",
+     "a8d8",
+     "c4c5",
+     "b6c5",
+     "d6e4",
+     "d8d4",
+     "e4c5",
+     "h8d8",
+     "c5e6",
+     "d4d1"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Re7",
+    "uci": "f7e7",
+    "maia": 0.061,
+    "moi": 0.037,
+    "perte": -2.6,
+    "suite": [
+     "f7e7",
+     "a8f8",
+     "d6f7",
+     "f8f7",
+     "e7f7",
+     "h8d8",
+     "f7a7",
+     "g6g5",
+     "h4h5",
+     "e5e4"
+    ],
+    "ok": 1
+   },
+   {
+    "c": "Ne4",
+    "uci": "d6e4",
+    "maia": 0.325,
+    "moi": 0.224,
+    "perte": 2.7,
+    "suite": [
+     "d6e4",
+     "g6g5",
+     "h4g5",
+     "h6g6",
+     "f7f6",
+     "g6g7",
+     "c4c5",
+     "h8d8",
+     "c5b6",
+     "a7b6"
+    ],
+    "ok": 1
+   },
+   {
+    "c": "R7xf4",
+    "uci": "f7f4",
+    "maia": 0.025,
+    "moi": 0.018,
+    "perte": 26.6,
+    "suite": [
+     "f7f4",
+     "e5f4",
+     "d6f7",
+     "h6g7",
+     "f7h8",
+     "a8f8",
+     "b1c2",
+     "g7h8",
+     "c2d2",
+     "h7h6"
+    ],
+    "ok": 0
+   }
+  ]
+ },
+ {
+  "id": "187976341326:64",
+  "game": "187976341326",
+  "fen": "5r2/3n3k/1p5p/p7/4pP2/1QBq4/P4PP1/5RK1 w - - 4 33",
+  "phase": "finale",
+  "theme": "Coup calme",
+  "joue": "Qe6",
+  "joueU": "b3e6",
+  "bon": "Rd1",
+  "bonU": "f1d1",
+  "avant": 86.0,
+  "apres": 61.4,
+  "punition": [
+   "b3e6",
+   "d3c3",
+   "e6d7",
+   "h7h8",
+   "d7b7",
+   "e4e3",
+   "b7b6",
+   "e3f2",
+   "f1f2",
+   "h8g7"
+  ],
+  "pMoi": 0.085,
+  "pMaia": 0.025,
+  "opt": [
+   {
+    "c": "g3",
+    "uci": "g2g3",
+    "maia": 0.085,
+    "moi": 0.011,
+    "perte": 39.0,
+    "suite": [
+     "g2g3",
+     "d7c5",
+     "b3b2",
+     "e4e3",
+     "c3d4",
+     "c5a4",
+     "b2a1",
+     "e3e2",
+     "f1e1",
+     "f8d8"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Qb2",
+    "uci": "b3b2",
+    "maia": 0.029,
+    "moi": 0.019,
+    "perte": 35.6,
+    "suite": [
+     "b3b2",
+     "f8f4",
+     "b2c1",
+     "e4e3",
+     "c1e3",
+     "d3e3",
+     "f2e3",
+     "f4c4",
+     "c3a5",
+     "b6a5"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Qa3",
+    "uci": "b3a3",
+    "maia": 0.013,
+    "moi": 0.028,
+    "perte": 30.1,
+    "suite": [
+     "b3a3",
+     "d7c5",
+     "a3c1",
+     "f8g8",
+     "c1e3",
+     "g8d8",
+     "c3a1",
+     "d3e3",
+     "f2e3",
+     "b6b5"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Rd1",
+    "uci": "f1d1",
+    "perte": 0.0,
+    "ok": 1,
+    "suite": [
+     "f1d1",
+     "d7c5",
+     "d1d3",
+     "c5b3",
+     "d3d7",
+     "h7g6",
+     "g2g4",
+     "f8g8",
+     "a2b3",
+     "h6h5"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "190491720244:59",
+  "game": "190491720244",
+  "fen": "4r1k1/5ppp/p2P4/4p3/3p1P2/1P4rP/P2K4/2R1R3 b - - 0 30",
+  "phase": "finale",
+  "theme": "Coup calme",
+  "joue": "e4",
+  "joueU": "e5e4",
+  "bon": "Rd8",
+  "bonU": "e8d8",
+  "avant": 37.2,
+  "apres": 14.7,
+  "punition": [
+   "e5e4",
+   "d6d7",
+   "g3d3",
+   "d2e2",
+   "e8f8",
+   "c1c8",
+   "g7g6",
+   "c8f8",
+   "g8f8",
+   "d7d8q"
+  ],
+  "pMoi": 0.559,
+  "pMaia": 0.705,
+  "opt": [
+   {
+    "c": "Rg2+",
+    "uci": "g3g2",
+    "maia": 0.063,
+    "moi": 0.157,
+    "perte": 3.8,
+    "suite": [
+     "g3g2",
+     "d2d3",
+     "g2g3",
+     "d3e4",
+     "g8f8",
+     "f4e5",
+     "d4d3",
+     "e1d1",
+     "g3h3",
+     "e4d5"
+    ],
+    "ok": 1
+   },
+   {
+    "c": "Rd8",
+    "uci": "e8d8",
+    "perte": 0.0,
+    "ok": 1,
+    "suite": [
+     "e8d8",
+     "f4e5",
+     "g3h3",
+     "c1c7",
+     "g8f8",
+     "c7c6",
+     "f8e8",
+     "c6a6",
+     "g7g5",
+     "b3b4"
+    ]
+   },
+   {
+    "c": "f6",
+    "uci": "f7f6",
+    "maia": 0.152,
+    "moi": 0.075,
+    "perte": 23.2,
+    "suite": [
+     "f7f6",
+     "d6d7",
+     "g3g2",
+     "e1e2",
+     "g2e2",
+     "d2e2",
+     "e8f8",
+     "c1c8",
+     "g8f7",
+     "c8f8"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Kf8",
+    "uci": "g8f8",
+    "maia": 0.012,
+    "moi": 0.011,
+    "perte": 4.7,
+    "suite": [
+     "g8f8",
+     "f4e5",
+     "e8d8",
+     "c1c6",
+     "f8e8",
+     "c6a6",
+     "e8d7",
+     "h3h4",
+     "d7e6",
+     "a6a7"
+    ],
+    "ok": 1
+   },
+   {
+    "c": "Re3",
+    "uci": "g3e3",
+    "maia": 0.003,
+    "moi": 0.015,
+    "perte": 25.7,
+    "suite": [
+     "g3e3",
+     "d6d7",
+     "e8d8",
+     "c1c8",
+     "g8f8",
+     "c8d8",
+     "f8e7",
+     "d8a8",
+     "e7d7",
+     "e1e3"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Rxh3",
+    "uci": "g3h3",
+    "maia": 0.029,
+    "moi": 0.121,
+    "perte": 25.6,
+    "suite": [
+     "g3h3",
+     "d6d7",
+     "e8f8",
+     "c1c8",
+     "g7g6",
+     "c8f8",
+     "g8f8",
+     "d7d8q",
+     "f8g7",
+     "d8c7"
+    ],
+    "ok": 0
+   }
+  ]
+ },
+ {
+  "id": "187465203830:125",
+  "game": "187465203830",
+  "fen": "8/8/8/8/p4p2/4bKpB/Pk6/8 b - - 1 63",
+  "phase": "finale",
+  "theme": "Capture gagnante ratée",
+  "joue": "Kc3",
+  "joueU": "b2c3",
+  "bon": "Kxa2",
+  "bonU": "b2a2",
+  "avant": 95.1,
+  "apres": 50.3,
+  "punition": [
+   "b2c3",
+   "h3d7",
+   "e3b6",
+   "d7b5",
+   "c3b4",
+   "b5c6",
+   "g3g2",
+   "f3g2",
+   "f4f3",
+   "g2f1"
+  ],
+  "pMoi": 0.017,
+  "pMaia": 0.004,
+  "opt": [
+   {
+    "c": "a3",
+    "uci": "a4a3",
+    "maia": 0.109,
+    "moi": 0.041,
+    "perte": 44.8,
+    "suite": [
+     "a4a3",
+     "h3e6",
+     "e3c5",
+     "e6d5",
+     "c5d6",
+     "f3g2",
+     "b2c3",
+     "d5b7",
+     "c3d4",
+     "b7a6"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Bc1",
+    "uci": "e3c1",
+    "maia": 0.003,
+    "moi": 0.004,
+    "perte": 45.0,
+    "suite": [
+     "e3c1",
+     "h3d7",
+     "c1e3",
+     "d7c6",
+     "b2c3",
+     "f3g2",
+     "c3d4",
+     "c6a8",
+     "d4c5",
+     "a8b7"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Kxa2",
+    "uci": "b2a2",
+    "perte": 0.0,
+    "ok": 1,
+    "suite": [
+     "b2a2",
+     "h3e6",
+     "a2b2",
+     "f3g2",
+     "a4a3",
+     "e6d5",
+     "a3a2",
+     "d5a2",
+     "b2a2",
+     "g2f3"
+    ]
+   },
+   {
+    "c": "Ka3",
+    "uci": "b2a3",
+    "maia": 0.005,
+    "moi": 0.008,
+    "perte": 44.9,
+    "suite": [
+     "b2a3",
+     "h3d7",
+     "a3b4",
+     "d7c6",
+     "b4c5",
+     "c6b7",
+     "c5d6",
+     "b7e4",
+     "e3b6",
+     "e4a8"
+    ],
+    "ok": 0
+   }
+  ]
+ },
+ {
+  "id": "187997433202:46",
+  "game": "187997433202",
+  "fen": "r3r1k1/1p3pp1/7p/1P6/pP6/P1n2N2/6PP/R4RK1 w - - 1 24",
+  "phase": "finale",
+  "theme": "Pion perdu",
+  "joue": "Rae1",
+  "joueU": "a1e1",
+  "bon": "Nd4",
+  "bonU": "f3d4",
+  "avant": 43.2,
+  "apres": 26.8,
+  "punition": [
+   "a1e1",
+   "c3b5",
+   "e1e8",
+   "a8e8",
+   "f3d2",
+   "e8e3",
+   "d2c4",
+   "e3c3",
+   "f1f4",
+   "g7g5"
+  ],
+  "pMoi": 0.087,
+  "pMaia": 0.019,
+  "opt": [
+   {
+    "c": "Rac1",
+    "uci": "a1c1",
+    "maia": 0.046,
+    "moi": 0.142,
+    "perte": 29.1,
+    "suite": [
+     "a1c1",
+     "c3e2",
+     "g1f2",
+     "e2c1",
+     "f1c1",
+     "a8c8",
+     "c1c8",
+     "e8c8",
+     "f2e3",
+     "c8c3"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "b6",
+    "uci": "b5b6",
+    "maia": 0.337,
+    "moi": 0.024,
+    "perte": 1.6,
+    "suite": [
+     "b5b6",
+     "a8d8",
+     "f1e1",
+     "e8e1",
+     "a1e1",
+     "c3b5",
+     "e1e3",
+     "d8d7",
+     "f3e5",
+     "d7e7"
+    ],
+    "ok": 1
+   },
+   {
+    "c": "Nd4",
+    "uci": "f3d4",
+    "perte": 0.0,
+    "ok": 1,
+    "suite": [
+     "f3d4",
+     "g7g6",
+     "a1c1",
+     "a8c8",
+     "h2h3",
+     "e8d8",
+     "f1f3",
+     "c3e4",
+     "c1c8",
+     "d8c8"
+    ]
+   },
+   {
+    "c": "Rfc1",
+    "uci": "f1c1",
+    "maia": 0.011,
+    "moi": 0.082,
+    "perte": 29.9,
+    "suite": [
+     "f1c1",
+     "c3e2",
+     "g1f2",
+     "e2c1",
+     "a1c1",
+     "a8c8",
+     "c1c8",
+     "e8c8",
+     "f2e3",
+     "c8c3"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Kh1",
+    "uci": "g1h1",
+    "maia": 0.027,
+    "moi": 0.039,
+    "perte": 17.3,
+    "suite": [
+     "g1h1",
+     "c3b5",
+     "f3d2",
+     "a8c8",
+     "f1f4",
+     "c8c3",
+     "d2c4",
+     "e8e2",
+     "h2h3",
+     "c3c2"
+    ],
+    "ok": 0
+   }
+  ]
+ },
+ {
+  "id": "190641798514:44",
+  "game": "190641798514",
+  "fen": "1n3rk1/5pp1/pP2p2p/4q3/4B3/1Q3P2/5P1P/2R3K1 w - - 0 23",
+  "phase": "finale",
+  "theme": "Échec adverse ignoré",
+  "joue": "b7",
+  "joueU": "b6b7",
+  "bon": "h4",
+  "bonU": "h2h4",
+  "avant": 63.0,
+  "apres": 9.4,
+  "punition": [
+   "b6b7",
+   "e5g5",
+   "g1f1",
+   "g5c1",
+   "f1g2",
+   "c1c7",
+   "g2f1",
+   "c7c5",
+   "f3f4",
+   "c5c7"
+  ],
+  "pMoi": 0.697,
+  "pMaia": 0.822,
+  "opt": [
+   {
+    "c": "Qc4",
+    "uci": "b3c4",
+    "maia": 0.013,
+    "moi": 0.032,
+    "perte": 4.6,
+    "suite": [
+     "b3c4",
+     "f7f5",
+     "e4d3",
+     "g8h7",
+     "c4c7",
+     "e5b2",
+     "c1d1",
+     "b2b3",
+     "d3e2",
+     "a6a5"
+    ],
+    "ok": 1
+   },
+   {
+    "c": "Qd3",
+    "uci": "b3d3",
+    "maia": 0.005,
+    "moi": 0.022,
+    "perte": 53.5,
+    "suite": [
+     "b3d3",
+     "e5g5",
+     "g1h1",
+     "g5c1",
+     "h1g2",
+     "c1g5",
+     "g2h1",
+     "f7f5",
+     "e4b7",
+     "g5d8"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Qb4",
+    "uci": "b3b4",
+    "maia": 0.01,
+    "moi": 0.012,
+    "perte": 52.9,
+    "suite": [
+     "b3b4",
+     "e5g5",
+     "g1h1",
+     "g5c1",
+     "h1g2",
+     "f7f5",
+     "e4d3",
+     "c1c6",
+     "b4e7",
+     "c6d7"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "h4",
+    "uci": "h2h4",
+    "perte": 0.0,
+    "ok": 1,
+    "suite": [
+     "h2h4",
+     "e5b5",
+     "b3e3",
+     "b5b4",
+     "b6b7",
+     "f7f5",
+     "c1b1",
+     "b4c4",
+     "e4d3",
+     "c4d5"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "186705650562:110",
+  "game": "186705650562",
+  "fen": "8/8/4k3/2p5/p1P1K3/P7/8/8 w - - 0 56",
+  "phase": "finale",
+  "theme": "Coup calme",
+  "joue": "Kd3",
+  "joueU": "e4d3",
+  "bon": "Kf4",
+  "bonU": "e4f4",
+  "avant": 50.0,
+  "apres": 9.1,
+  "punition": [
+   "e4d3",
+   "e6f5",
+   "d3d2",
+   "f5e4",
+   "d2c2",
+   "e4d4",
+   "c2d2",
+   "d4c4",
+   "d2c2",
+   "c4d4"
+  ],
+  "pMoi": 0.956,
+  "pMaia": 0.077,
+  "opt": [
+   {
+    "c": "Kf4",
+    "uci": "e4f4",
+    "perte": 0.0,
+    "ok": 1,
+    "suite": [
+     "e4f4",
+     "e6f6",
+     "f4e4",
+     "f6e6"
+    ]
+   },
+   {
+    "c": "Ke3",
+    "uci": "e4e3",
+    "maia": 0.029,
+    "moi": 0.007,
+    "perte": 40.9,
+    "suite": [
+     "e4e3",
+     "e6e5",
+     "e3d3",
+     "e5f4",
+     "d3d2",
+     "f4e4",
+     "d2c2",
+     "e4d4",
+     "c2d2",
+     "d4c4"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Kf3",
+    "uci": "e4f3",
+    "maia": 0.003,
+    "moi": 0.001,
+    "perte": 40.9,
+    "suite": [
+     "e4f3",
+     "e6f5",
+     "f3f2",
+     "f5e4",
+     "f2e2",
+     "e4d4",
+     "e2d2",
+     "d4c4",
+     "d2c2",
+     "c4d4"
+    ],
+    "ok": 0
+   }
+  ]
+ },
+ {
+  "id": "190347677612:74",
+  "game": "190347677612",
+  "fen": "5k2/p1p5/1p6/3K4/3P2r1/8/4R3/8 w - - 0 38",
+  "phase": "finale",
+  "theme": "Coup calme",
+  "joue": "Kc6",
+  "joueU": "d5c6",
+  "bon": "Rc2",
+  "bonU": "e2c2",
+  "avant": 50.0,
+  "apres": 20.4,
+  "punition": [
+   "d5c6",
+   "g4d4",
+   "c6c7",
+   "d4b4",
+   "c7d6",
+   "a7a5",
+   "e2f2",
+   "f8g7",
+   "d6e6",
+   "b6b5"
+  ],
+  "pMoi": 0.115,
+  "pMaia": 0.125,
+  "opt": [
+   {
+    "c": "Rf2+",
+    "uci": "e2f2",
+    "maia": 0.098,
+    "moi": 0.145,
+    "perte": 30.9,
+    "suite": [
+     "e2f2",
+     "f8e7",
+     "d5c6",
+     "g4d4",
+     "c6c7",
+     "d4b4",
+     "f2e2",
+     "e7f6",
+     "c7d6",
+     "a7a5"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Ke5",
+    "uci": "d5e5",
+    "maia": 0.041,
+    "moi": 0.11,
+    "perte": 22.6,
+    "suite": [
+     "d5e5",
+     "g4g7",
+     "e5d5",
+     "g7d7",
+     "d5c4",
+     "d7d6",
+     "d4d5",
+     "c7c6",
+     "d5c6",
+     "d6c6"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Rc2",
+    "uci": "e2c2",
+    "perte": 0.0,
+    "ok": 1,
+    "suite": [
+     "e2c2",
+     "c7c5",
+     "d4c5",
+     "g4g5",
+     "d5d6",
+     "g5c5",
+     "c2c5",
+     "b6c5",
+     "d6c5",
+     "f8e7"
+    ]
+   },
+   {
+    "c": "Rd2",
+    "uci": "e2d2",
+    "maia": 0.061,
+    "moi": 0.056,
+    "perte": 24.6,
+    "suite": [
+     "e2d2",
+     "f8e7",
+     "d5c6",
+     "e7d8",
+     "c6b7",
+     "a7a5",
+     "d2d1",
+     "a5a4",
+     "d1d3",
+     "g4g1"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Ra2",
+    "uci": "e2a2",
+    "maia": 0.244,
+    "moi": 0.256,
+    "perte": 1.7,
+    "suite": [
+     "e2a2",
+     "f8e7",
+     "a2a7",
+     "e7d7",
+     "a7a3",
+     "g4g1",
+     "d5c4",
+     "g1c1",
+     "c4b5",
+     "c1d1"
+    ],
+    "ok": 1
+   }
+  ]
+ },
+ {
+  "id": "190476437492:65",
+  "game": "190476437492",
+  "fen": "8/p7/2NP1k2/3Ppp2/P4n2/7p/6rP/4R2K b - - 0 33",
+  "phase": "finale",
+  "theme": "Menace ignorée",
+  "joue": "Nxd5",
+  "joueU": "f4d5",
+  "bon": "Nd3",
+  "bonU": "f4d3",
+  "avant": 81.0,
+  "apres": 16.0,
+  "punition": [
+   "f4d5",
+   "d6d7",
+   "g2g8",
+   "e1d1",
+   "d5e3",
+   "d7d8q",
+   "g8d8",
+   "d1d8",
+   "f5f4",
+   "h1g1"
+  ],
+  "pMoi": 0.216,
+  "pMaia": 0.204,
+  "opt": [
+   {
+    "c": "Rg8",
+    "uci": "g2g8",
+    "maia": 0.083,
+    "moi": 0.163,
+    "perte": 54.1,
+    "suite": [
+     "g2g8",
+     "e1g1",
+     "g8a8",
+     "d6d7",
+     "f4d3",
+     "g1g3",
+     "e5e4",
+     "h1g1",
+     "f5f4",
+     "g3h3"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Rd2",
+    "uci": "g2d2",
+    "maia": 0.08,
+    "moi": 0.137,
+    "perte": 59.5,
+    "suite": [
+     "g2d2",
+     "d6d7",
+     "d2d5",
+     "d7d8q",
+     "d5d8",
+     "c6d8",
+     "e5e4",
+     "h1g1",
+     "f4g2",
+     "e1c1"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "e4",
+    "uci": "e5e4",
+    "maia": 0.173,
+    "moi": 0.107,
+    "perte": 59.8,
+    "suite": [
+     "e5e4",
+     "d6d7",
+     "g2g8",
+     "d7d8q",
+     "g8d8",
+     "c6d8",
+     "f4d3",
+     "e1e2",
+     "f6e5",
+     "d5d6"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Nd3",
+    "uci": "f4d3",
+    "perte": 0.0,
+    "ok": 1,
+    "suite": [
+     "f4d3",
+     "e1f1",
+     "g2g7",
+     "a4a5",
+     "f5f4",
+     "c6b8",
+     "g7b7",
+     "b8a6",
+     "b7d7",
+     "f1f3"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "188245746108:66",
+  "game": "188245746108",
+  "fen": "8/p5pp/1p3p2/7P/2r2Q2/8/PPq5/K3R1bk w - - 5 34",
+  "phase": "finale",
+  "theme": "Tactique ratée",
+  "joue": "Qf3+",
+  "joueU": "f4f3",
+  "bon": "Qf1",
+  "bonU": "f4f1",
+  "avant": 76.1,
+  "apres": 15.5,
+  "punition": [
+   "f4f3",
+   "c2g2",
+   "f3d3",
+   "c4c2",
+   "d3d4",
+   "c2e2",
+   "e1d1",
+   "f6f5",
+   "d4h4",
+   "g2h2"
+  ],
+  "pMoi": 0.908,
+  "pMaia": 0.814,
+  "opt": [
+   {
+    "c": "Rxg1+",
+    "uci": "e1g1",
+    "maia": 0.066,
+    "moi": 0.065,
+    "perte": 69.7,
+    "suite": [
+     "e1g1",
+     "h1g1",
+     "f4g3",
+     "c2g2",
+     "g3e1",
+     "g2f1",
+     "e1f1",
+     "g1f1",
+     "b2b3",
+     "c4c5"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Qe3",
+    "uci": "f4e3",
+    "maia": 0.007,
+    "moi": 0.003,
+    "perte": 60.9,
+    "suite": [
+     "f4e3",
+     "c2g2",
+     "e3d3",
+     "c4c2",
+     "e1b1",
+     "c2f2",
+     "h5h6",
+     "g7g6",
+     "d3c4",
+     "g2f3"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Qf1",
+    "uci": "f4f1",
+    "perte": 0.0,
+    "ok": 1,
+    "suite": [
+     "f4f1",
+     "c2g2",
+     "f1c4",
+     "f6f5",
+     "c4h4",
+     "g2h2",
+     "h4g5",
+     "f5f4",
+     "e1f1",
+     "h2g3"
+    ]
+   },
+   {
+    "c": "Qg3",
+    "uci": "f4g3",
+    "maia": 0.007,
+    "moi": 0.004,
+    "perte": 76.1,
+    "suite": [
+     "f4g3",
+     "c2c1",
+     "e1c1",
+     "c4c1"
+    ],
+    "ok": 0
+   }
+  ]
+ },
+ {
+  "id": "190534618912:68",
+  "game": "190534618912",
+  "fen": "4r2k/2p3p1/3pPnqp/2p5/1pP2BP1/4Q2P/P3R2K/8 w - - 1 35",
+  "phase": "finale",
+  "theme": "Coup calme",
+  "joue": "e7",
+  "joueU": "e6e7",
+  "bon": "g5",
+  "bonU": "g4g5",
+  "avant": 42.0,
+  "apres": 24.1,
+  "punition": [
+   "e6e7",
+   "f6g8",
+   "a2a4",
+   "b4a3",
+   "e3a3",
+   "e8e7",
+   "a3f3",
+   "g6e8",
+   "e2e7",
+   "e8e7"
+  ],
+  "pMoi": 0.236,
+  "pMaia": 0.169,
+  "opt": [
+   {
+    "c": "Qg3",
+    "uci": "e3g3",
+    "maia": 0.057,
+    "moi": 0.066,
+    "perte": 20.8,
+    "suite": [
+     "e3g3",
+     "f6e4",
+     "g3d3",
+     "e8e6",
+     "e2e3",
+     "e6e8",
+     "f4g3",
+     "h8h7",
+     "g3h4",
+     "h7g8"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "Qf3",
+    "uci": "e3f3",
+    "maia": 0.248,
+    "moi": 0.196,
+    "perte": 14.1,
+    "suite": [
+     "e3f3",
+     "f6g8",
+     "f3d5",
+     "g8e7",
+     "d5f3",
+     "e8f8",
+     "e2e4",
+     "h8g8",
+     "h3h4",
+     "g6f6"
+    ],
+    "ok": 0
+   },
+   {
+    "c": "g5",
+    "uci": "g4g5",
+    "perte": 0.0,
+    "ok": 1,
+    "suite": [
+     "g4g5",
+     "h6g5",
+     "f4g5",
+     "h8g8",
+     "g5f6",
+     "g6f6",
+     "e6e7",
+     "g7g6",
+     "h2g2",
+     "g8g7"
+    ]
+   },
+   {
+    "c": "Bg3",
+    "uci": "f4g3",
+    "maia": 0.113,
+    "moi": 0.036,
+    "perte": 3.5,
+    "suite": [
+     "f4g3",
+     "h8g8",
+     "g3h4",
+     "f6h7",
+     "e6e7",
+     "g6f7",
+     "e2f2",
+     "f7c4",
+     "a2a4",
+     "g7g5"
+    ],
+    "ok": 1
+   },
+   {
+    "c": "Rg2",
+    "uci": "e2g2",
+    "maia": 0.055,
+    "moi": 0.074,
+    "perte": 21.6,
+    "suite": [
+     "e2g2",
+     "f6e4",
+     "e3d3",
+     "e8e6",
+     "g2e2",
+     "g6e8",
+     "d3d5",
+     "e4g5",
+     "e2e6",
+     "e8e6"
+    ],
+    "ok": 0
+   }
+  ]
+ }
+]
