@@ -5,6 +5,8 @@ export const plural = (n: number, one: string, many = one + 's') => `${n} ${n > 
 /** Petites icônes au trait (24 × 24). */
 const ICONS: Record<string, string> = {
   home: '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h4.5v-5.5h4v5.5h4.5V10"/>',
+  debut: '<circle cx="6" cy="18.500" r="2.200" fill="currentColor"/><path d="M8.500 18.500h6a3.600 3.600 0 0 0 0-7.200H12" stroke-width="2.200"/><path d="M12 11.300H9.500a3.400 3.400 0 0 1 0-6.800H18" opacity=".35"/><path d="M15.500 2 18.200 4.500l-2.700 2.500" opacity=".35"/>',
+  suite: '<circle cx="6" cy="18.500" r="2.200" opacity=".35"/><path d="M8.500 18.500h6a3.600 3.600 0 0 0 0-7.200H12" opacity=".35"/><path d="M12 11.300H9.500a3.400 3.400 0 0 1 0-6.800H18" stroke-width="2.200"/><path d="M15.500 2 18.200 4.500l-2.700 2.500" stroke-width="2.200"/>',
   book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 21H20"/>',
   target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>',
   flame: '<path d="M12.4 2.5c.6 3.4 4.6 5 4.6 9.8a5 5 0 0 1-10 0c0-1.9.8-3.3 1.8-4.3.2 1.4.9 2.3 1.9 2.7-.3-2.9.3-6.1 1.7-8.2z" fill="currentColor" stroke="none"/>',

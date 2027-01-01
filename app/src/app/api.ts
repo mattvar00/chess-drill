@@ -51,6 +51,9 @@ export async function sync(): Promise<{ games: number; lines: number }> {
     else if (k === 'wood' && v.updated > woodStamp()) { st.wood = v.value as WoodCycle[]; lines++; }
     else if (k === 'arena') { const have = new Set((st.arena ?? []).map(r => r.t)), add = (v.value as NonNullable<typeof st.arena>).filter(r => !have.has(r.t));
       if (add.length) { st.arena = [...(st.arena ?? []), ...add].sort((a, b) => b.t - a.t).slice(0, 60); lines++; } }
+    else if (k === 'bot') { const have = new Set((st.bot ?? []).map(r => r.t)), add = (v.value as NonNullable<typeof st.bot>).filter(r => !have.has(r.t));
+      if (add.length) { st.bot = [...(st.bot ?? []), ...add].sort((a, b) => b.t - a.t).slice(0, 120); lines++; } }
+    else if (k === 'nem') { for (const [id, t] of Object.entries(v.value as Record<string, number>)) if (!(t >= (st.nem?.[id] ?? Infinity))) { (st.nem ??= {})[id] = t; lines++; } }
     else if (k === 'neuf') { if (JSON.stringify(st.neuf) !== JSON.stringify(v.value)) { st.neuf = v.value as typeof st.neuf; lines++; } }
     else if (k === 'queens') { for (const [id, t] of Object.entries(v.value as Record<string, number>)) if (!st.queens?.[id]) { (st.queens ??= {})[id] = t; lines++; } }
   }
@@ -60,6 +63,11 @@ export async function sync(): Promise<{ games: number; lines: number }> {
   for (const [id, s] of Object.entries(st.trunk ?? {})) mine('trunk:' + id, s.last || 0, s);
   if (woodHistory().length) mine('wood', woodStamp(), woodHistory());
   const aStamp = Math.max(0, ...(st.arena ?? []).map(r => r.t)); if (aStamp) mine('arena', aStamp, st.arena);
+  // mes parties contre le Némésis : elles servent aussi à mesurer si mes idées rentrent
+  const bStamp = Math.max(0, ...(st.bot ?? []).map(r => r.t)); if (bStamp) {
+    // jouées hors ligne pendant que l'autre appareil jouait aussi : il suffit qu'il en manque une au serveur pour tout renvoyer
+    const there = new Set(((remote.bot?.value ?? []) as { t: number }[]).map(r => r.t)), updated = Math.max(bStamp, (remote.bot?.updated || 0) + 1);
+    if (st.bot!.some(r => !there.has(r.t) && (there.size < 120 || r.t > Math.min(...there)))) { out.bot = { value: st.bot, updated }; if (st.nem) out.nem = { value: st.nem, updated: Math.max(bStamp, (remote.nem?.updated || 0) + 1) }; } }
   const q = st.queens ?? {}, qStamp = Math.max(0, ...Object.values(q)); if (qStamp) mine('queens', qStamp, q);
   if (Object.keys(out).length) await call('/progress', { method: 'PUT', body: JSON.stringify(out) });
   await syncJournal();

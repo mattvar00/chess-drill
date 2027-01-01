@@ -1,0 +1,1312 @@
+{
+ "F": {
+  "verdict": "corriger",
+  "reason": "Vrai si le fou est DEJA attaque. Les 3 cas ou le fou se pose sur une case prise n ont pas la meme regle.",
+  "cases_true": [
+   {
+    "partie": "191492638800",
+    "coup": 17,
+    "vraie_raison": null
+   },
+   {
+    "partie": "191101511242",
+    "coup": 14,
+    "vraie_raison": null
+   },
+   {
+    "partie": "190744540696",
+    "coup": 10,
+    "vraie_raison": null
+   },
+   {
+    "partie": "190636146844",
+    "coup": 10,
+    "vraie_raison": null
+   },
+   {
+    "partie": "190628556076",
+    "coup": 15,
+    "vraie_raison": null
+   },
+   {
+    "partie": "190629400868",
+    "coup": 7,
+    "vraie_raison": null
+   },
+   {
+    "partie": "190543680172",
+    "coup": 11,
+    "vraie_raison": null
+   },
+   {
+    "partie": "190273036454",
+    "coup": 11,
+    "vraie_raison": null
+   },
+   {
+    "partie": "189721314558",
+    "coup": 10,
+    "vraie_raison": null
+   },
+   {
+    "partie": "189069776572",
+    "coup": 13,
+    "vraie_raison": null
+   },
+   {
+    "partie": "189033962504",
+    "coup": 15,
+    "vraie_raison": null
+   },
+   {
+    "partie": "188901452402",
+    "coup": 14,
+    "vraie_raison": null
+   },
+   {
+    "partie": "188391479786",
+    "coup": 18,
+    "vraie_raison": null
+   }
+  ],
+  "cases_partly": [
+   {
+    "partie": "190630975540",
+    "coup": 14,
+    "vraie_raison": "coup intermediaire : il fallait Nxe6 ; bouger le fou ne suffit pas"
+   },
+   {
+    "partie": "190365941036",
+    "coup": 11,
+    "vraie_raison": "il fallait proteger (d6), pas bouger"
+   },
+   {
+    "partie": "189721314558",
+    "coup": 16,
+    "vraie_raison": "vrai, mais double avec G : Nd7 lache g4"
+   },
+   {
+    "partie": "189518777258",
+    "coup": 16,
+    "vraie_raison": "deux fous attaques ; seul Nxd5 tient"
+   },
+   {
+    "partie": "188769396846",
+    "coup": 13,
+    "vraie_raison": "exd5 enleve la garde de f5 : c est G"
+   }
+  ],
+  "cases_false": [
+   {
+    "partie": "191385920108",
+    "coup": 19,
+    "vraie_raison": "contre-attaque Bg4 manquee ; bouger le fou n est pas mieux"
+   },
+   {
+    "partie": "191320371310",
+    "coup": 10,
+    "vraie_raison": "le fou va LUI-MEME sur la case du cavalier ; Qh4+ gagnait"
+   },
+   {
+    "partie": "191299277430",
+    "coup": 11,
+    "vraie_raison": "Ne7 coupe la dame de f6 ; la prise etait inoffensive avant"
+   },
+   {
+    "partie": "190627686380",
+    "coup": 20,
+    "vraie_raison": "fou pose sur une case prise"
+   },
+   {
+    "partie": "190183211498",
+    "coup": 12,
+    "vraie_raison": "fou pose sur une case prise"
+   },
+   {
+    "partie": "189133998130",
+    "coup": 12,
+    "vraie_raison": "la dame quitte la garde de d7 et se fait fourcher : c est G"
+   }
+  ],
+  "counts": {
+   "true": 13,
+   "partly": 5,
+   "false": 6
+  },
+  "survivent_au_code": [
+   [
+    "191492638800",
+    17
+   ],
+   [
+    "191101511242",
+    14
+   ],
+   [
+    "190744540696",
+    10
+   ],
+   [
+    "190628556076",
+    15
+   ],
+   [
+    "190629400868",
+    7
+   ],
+   [
+    "190543680172",
+    11
+   ],
+   [
+    "190273036454",
+    11
+   ],
+   [
+    "189721314558",
+    10
+   ],
+   [
+    "189069776572",
+    13
+   ],
+   [
+    "189033962504",
+    15
+   ],
+   [
+    "188901452402",
+    14
+   ],
+   [
+    "188391479786",
+    18
+   ]
+  ],
+  "nb_code": 12,
+  "corrected_wording": "Son cavalier attaque ton fou : avant tout autre coup, bouge-le ou echange-le.",
+  "cases_restants": 13,
+  "parties_restantes": 13,
+  "examples": [
+   {
+    "partie": "190744540696",
+    "coup": 10,
+    "fen": "rn3rk1/1pq2ppp/2pbpn2/p2pN3/3P2b1/2PBP1B1/PPQN1PPP/R3K2R b KQ - 3 10",
+    "joue": "Nbd7",
+    "bon": "Bh5",
+    "maiaBon": 0.55,
+    "refutation": "Nbd7 Nxg4 Nxg4 Bxh7+ Kh8 Bd3",
+    "avant": 50.0,
+    "apres": 36.9,
+    "apres_bon": 50.0,
+    "raison": "Le cavalier e5 attaque ton fou g4. Il le prend, ton cavalier quitte f6 pour reprendre, et h7 tombe."
+   },
+   {
+    "partie": "188901452402",
+    "coup": 14,
+    "fen": "r1bq1rk1/ppp2pbp/n5p1/3P4/2n5/P1N1BN2/1P3PPP/RB1Q1RK1 w - - 1 14",
+    "joue": "Qb3",
+    "bon": "Bd4",
+    "maiaBon": 0.56,
+    "refutation": "Qb3 Nxe3 fxe3",
+    "avant": 58.7,
+    "apres": 38.3,
+    "apres_bon": 58.6,
+    "raison": "Le cavalier c4 attaque ton fou e3. Tu perds ton fou de cases noires et tes pions sont abimes ; Bd4 le gardait."
+   },
+   {
+    "partie": "190273036454",
+    "coup": 11,
+    "fen": "r2qk2r/pp2ppbp/2n3p1/4p3/3P1Pb1/4NN2/PP2B1PP/R1BQK2R b KQkq - 1 11",
+    "joue": "exf4",
+    "bon": "Bxf3",
+    "maiaBon": 0.59,
+    "refutation": "exf4 Nxg4 Bxd4 Nxd4 Qxd4 Qxd4 Nxd4 Bd1",
+    "avant": 35.0,
+    "apres": 12.0,
+    "apres_bon": 33.8,
+    "raison": "Le cavalier e3 attaque ton fou g4. Il fallait prendre en f3 d abord ; la il gagne le fou pour deux pions."
+   }
+  ]
+ },
+ "G": {
+  "verdict": "garder",
+  "reason": "La prise ne marchait pas avant le coup dans 35 cas sur 40.",
+  "cases_true": [
+   {
+    "partie": "191495642680",
+    "coup": 21,
+    "vraie_raison": null
+   },
+   {
+    "partie": "191426590620",
+    "coup": 20,
+    "vraie_raison": null
+   },
+   {
+    "partie": "191407924404",
+    "coup": 19,
+    "vraie_raison": null
+   },
+   {
+    "partie": "191292490542",
+    "coup": 16,
+    "vraie_raison": null
+   },
+   {
+    "partie": "191280139030",
+    "coup": 22,
+    "vraie_raison": null
+   },
+   {
+    "partie": "190967346952",
+    "coup": 22,
+    "vraie_raison": null
+   },
+   {
+    "partie": "190890624630",
+    "coup": 26,
+    "vraie_raison": null
+   },
+   {
+    "partie": "190878262928",
+    "coup": 13,
+    "vraie_raison": null
+   },
+   {
+    "partie": "190741953924",
+    "coup": 21,
+    "vraie_raison": null
+   },
+   {
+    "partie": "190712773780",
+    "coup": 22,
+    "vraie_raison": null
+   },
+   {
+    "partie": "190538898490",
+    "coup": 14,
+    "vraie_raison": null
+   },
+   {
+    "partie": "190496471278",
+    "coup": 20,
+    "vraie_raison": null
+   },
+   {
+    "partie": "190487344538",
+    "coup": 19,
+    "vraie_raison": null
+   },
+   {
+    "partie": "190319476294",
+    "coup": 24,
+    "vraie_raison": null
+   },
+   {
+    "partie": "190273584672",
+    "coup": 17,
+    "vraie_raison": null
+   },
+   {
+    "partie": "189746093412",
+    "coup": 16,
+    "vraie_raison": null
+   },
+   {
+    "partie": "189729310940",
+    "coup": 13,
+    "vraie_raison": null
+   },
+   {
+    "partie": "189721314558",
+    "coup": 16,
+    "vraie_raison": null
+   },
+   {
+    "partie": "189613687156",
+    "coup": 14,
+    "vraie_raison": null
+   },
+   {
+    "partie": "189519865642",
+    "coup": 21,
+    "vraie_raison": null
+   },
+   {
+    "partie": "189133998130",
+    "coup": 12,
+    "vraie_raison": null
+   },
+   {
+    "partie": "189048417982",
+    "coup": 11,
+    "vraie_raison": null
+   },
+   {
+    "partie": "189041158512",
+    "coup": 10,
+    "vraie_raison": null
+   },
+   {
+    "partie": "188769396846",
+    "coup": 11,
+    "vraie_raison": null
+   },
+   {
+    "partie": "188556407408",
+    "coup": 23,
+    "vraie_raison": null
+   }
+  ],
+  "cases_partly": [
+   {
+    "partie": "191294091372",
+    "coup": 25,
+    "vraie_raison": "deja perdu"
+   },
+   {
+    "partie": "190979271628",
+    "coup": 14,
+    "vraie_raison": "le fou b5 etait deja menace"
+   },
+   {
+    "partie": "190851240416",
+    "coup": 12,
+    "vraie_raison": "echange de pions au centre, effet indirect"
+   },
+   {
+    "partie": "190636317944",
+    "coup": 20,
+    "vraie_raison": "g7 reprend encore ; le mal vient de la fourchette Nd7+"
+   },
+   {
+    "partie": "190627384420",
+    "coup": 9,
+    "vraie_raison": "mauvaise reprise, pions doubles"
+   },
+   {
+    "partie": "190441944074",
+    "coup": 12,
+    "vraie_raison": "Bxf3 etait deja une menace avant g4"
+   },
+   {
+    "partie": "190314888428",
+    "coup": 20,
+    "vraie_raison": "deja perdu"
+   },
+   {
+    "partie": "190246852148",
+    "coup": 24,
+    "vraie_raison": "fou attaque, doit partir"
+   },
+   {
+    "partie": "189723950764",
+    "coup": 23,
+    "vraie_raison": "deja perdu, dame attaquee"
+   },
+   {
+    "partie": "189707493642",
+    "coup": 11,
+    "vraie_raison": "fxe5 etait deja une menace"
+   },
+   {
+    "partie": "189134975722",
+    "coup": 10,
+    "vraie_raison": "le cavalier attaque doit partir ; Nd7 BOUCHE la dame vers d5"
+   },
+   {
+    "partie": "188769396846",
+    "coup": 13,
+    "vraie_raison": "position deja mauvaise, double avec F"
+   }
+  ],
+  "cases_false": [
+   {
+    "partie": "191338074266",
+    "coup": 14,
+    "vraie_raison": "mat deja menace ; il fallait echanger les dames"
+   },
+   {
+    "partie": "190364147166",
+    "coup": 23,
+    "vraie_raison": "b7 tombe aussi apres le bon coup"
+   },
+   {
+    "partie": "189705883548",
+    "coup": 17,
+    "vraie_raison": "attaque a la decouverte sur Qa5 ; avec Qb6 ou Qc7, Nxd5 ne marche pas"
+   }
+  ],
+  "counts": {
+   "true": 25,
+   "partly": 12,
+   "false": 3
+  },
+  "survivent_au_code": [
+   [
+    "191495642680",
+    21
+   ],
+   [
+    "191426590620",
+    20
+   ],
+   [
+    "191407924404",
+    19
+   ],
+   [
+    "191338074266",
+    14
+   ],
+   [
+    "191292490542",
+    16
+   ],
+   [
+    "191280139030",
+    22
+   ],
+   [
+    "190979271628",
+    14
+   ],
+   [
+    "190967346952",
+    22
+   ],
+   [
+    "190890624630",
+    26
+   ],
+   [
+    "190878262928",
+    13
+   ],
+   [
+    "190851240416",
+    12
+   ],
+   [
+    "190741953924",
+    21
+   ],
+   [
+    "190712773780",
+    22
+   ],
+   [
+    "190636317944",
+    20
+   ],
+   [
+    "190538898490",
+    14
+   ],
+   [
+    "190496471278",
+    20
+   ],
+   [
+    "190487344538",
+    19
+   ],
+   [
+    "190319476294",
+    24
+   ],
+   [
+    "190273584672",
+    17
+   ],
+   [
+    "190246852148",
+    24
+   ],
+   [
+    "189746093412",
+    16
+   ],
+   [
+    "189729310940",
+    13
+   ],
+   [
+    "189721314558",
+    16
+   ],
+   [
+    "189705883548",
+    17
+   ],
+   [
+    "189613687156",
+    14
+   ],
+   [
+    "189519865642",
+    21
+   ],
+   [
+    "189133998130",
+    12
+   ],
+   [
+    "189134975722",
+    10
+   ],
+   [
+    "189048417982",
+    11
+   ],
+   [
+    "189041158512",
+    10
+   ],
+   [
+    "188769396846",
+    11
+   ],
+   [
+    "188769396846",
+    13
+   ],
+   [
+    "188556407408",
+    23
+   ]
+  ],
+  "nb_code": 33,
+  "corrected_wording": "Avant de bouger une piece, demande-toi ce qu elle gardait.",
+  "cases_restants": 25,
+  "parties_restantes": 25,
+  "examples": [
+   {
+    "partie": "189048417982",
+    "coup": 11,
+    "fen": "r2qk2r/p2bbppp/2p2n2/3p4/3N4/8/PPP1QPPP/RNB1R1K1 b kq - 1 11",
+    "joue": "O-O",
+    "bon": "c5",
+    "maiaBon": 0.27,
+    "refutation": "O-O Qxe7 Qxe7 Rxe7",
+    "avant": 50.0,
+    "apres": 24.4,
+    "apres_bon": 48.6,
+    "raison": "Ton roi gardait le fou e7 avec la dame. Tu roques, il n y a plus qu un gardien contre deux attaquants."
+   },
+   {
+    "partie": "191407924404",
+    "coup": 19,
+    "fen": "3rr1k1/pp3pbp/1qn2np1/3p4/3P4/2B1NBP1/PP3P1P/R1Q1R1K1 b - - 0 19",
+    "joue": "Ne4",
+    "bon": "Nxd4",
+    "maiaBon": 0.31,
+    "refutation": "Ne4 Nxd5 Rxd5 Bxe4",
+    "avant": 57.0,
+    "apres": 43.1,
+    "apres_bon": 56.8,
+    "raison": "Ton cavalier f6 gardait d5. Il part en e4, le pion d5 tombe."
+   },
+   {
+    "partie": "190741953924",
+    "coup": 21,
+    "fen": "2r2rk1/1p1q1pp1/p3pnp1/3p4/PRnP4/2N1PN2/2P2PPP/R3Q1K1 b - - 5 21",
+    "joue": "Qd6",
+    "bon": "Rc7",
+    "maiaBon": 0.49,
+    "refutation": "Qd6 Rxb7",
+    "avant": 57.8,
+    "apres": 48.9,
+    "apres_bon": 60.6,
+    "raison": "Ta dame d7 gardait b7. Elle part, la tour prend le pion."
+   }
+  ]
+ },
+ "P": {
+  "verdict": "rejeter",
+  "reason": "Cas souvent vrais un par un, mais pas une faiblesse : poussee trouvee 30/73 quand elle est la meilleure, contre 122/300 pour un meilleur coup quelconque ; et le signal trompe : la poussee disponible perd >=8 points une fois sur deux.",
+  "cases_true": [
+   {
+    "partie": "191426590620",
+    "coup": 13,
+    "vraie_raison": null
+   },
+   {
+    "partie": "191386943708",
+    "coup": 10,
+    "vraie_raison": null
+   },
+   {
+    "partie": "191275470874",
+    "coup": 8,
+    "vraie_raison": null
+   },
+   {
+    "partie": "190981172804",
+    "coup": 14,
+    "vraie_raison": null
+   },
+   {
+    "partie": "190849457536",
+    "coup": 13,
+    "vraie_raison": null
+   },
+   {
+    "partie": "190848909866",
+    "coup": 15,
+    "vraie_raison": null
+   },
+   {
+    "partie": "190744540696",
+    "coup": 13,
+    "vraie_raison": null
+   },
+   {
+    "partie": "190741787212",
+    "coup": 12,
+    "vraie_raison": null
+   },
+   {
+    "partie": "190624981660",
+    "coup": 16,
+    "vraie_raison": null
+   },
+   {
+    "partie": "190622577272",
+    "coup": 19,
+    "vraie_raison": null
+   },
+   {
+    "partie": "190505993632",
+    "coup": 12,
+    "vraie_raison": null
+   },
+   {
+    "partie": "190288870384",
+    "coup": 17,
+    "vraie_raison": null
+   },
+   {
+    "partie": "190248521770",
+    "coup": 10,
+    "vraie_raison": null
+   },
+   {
+    "partie": "190080775666",
+    "coup": 18,
+    "vraie_raison": null
+   },
+   {
+    "partie": "189735844228",
+    "coup": 10,
+    "vraie_raison": null
+   },
+   {
+    "partie": "189044325170",
+    "coup": 17,
+    "vraie_raison": null
+   },
+   {
+    "partie": "189041158512",
+    "coup": 8,
+    "vraie_raison": null
+   }
+  ],
+  "cases_partly": [
+   {
+    "partie": "191387614392",
+    "coup": 24,
+    "vraie_raison": "pion passe qui va a dame, pas une chasse"
+   },
+   {
+    "partie": "190986232332",
+    "coup": 12,
+    "vraie_raison": "2e coup (Be3) presque aussi bon"
+   },
+   {
+    "partie": "190741787212",
+    "coup": 11,
+    "vraie_raison": "2e coup proche ; meme partie que le coup 12"
+   },
+   {
+    "partie": "190495654210",
+    "coup": 17,
+    "vraie_raison": "Bd3 permet surtout la fourchette Nf2"
+   },
+   {
+    "partie": "189533302560",
+    "coup": 9,
+    "vraie_raison": "moitie seulement"
+   }
+  ],
+  "cases_false": [
+   {
+    "partie": "191269649538",
+    "coup": 18,
+    "vraie_raison": "Kg7 permet Nxg6"
+   },
+   {
+    "partie": "189743696420",
+    "coup": 17,
+    "vraie_raison": "c4 enferme sa propre dame"
+   },
+   {
+    "partie": "189719165360",
+    "coup": 25,
+    "vraie_raison": "Qb5 gagnait aussi ; echec, pas chasse"
+   },
+   {
+    "partie": "189037994054",
+    "coup": 10,
+    "vraie_raison": "Na4 est mauvais en soi"
+   }
+  ],
+  "counts": {
+   "true": 17,
+   "partly": 5,
+   "false": 4
+  },
+  "survivent_au_code": [
+   [
+    "191426590620",
+    13
+   ],
+   [
+    "191387614392",
+    24
+   ],
+   [
+    "191386943708",
+    10
+   ],
+   [
+    "191275470874",
+    8
+   ],
+   [
+    "190981172804",
+    14
+   ],
+   [
+    "190849457536",
+    13
+   ],
+   [
+    "190848909866",
+    15
+   ],
+   [
+    "190744540696",
+    13
+   ],
+   [
+    "190741787212",
+    12
+   ],
+   [
+    "190624981660",
+    16
+   ],
+   [
+    "190622577272",
+    19
+   ],
+   [
+    "190505993632",
+    12
+   ],
+   [
+    "190288870384",
+    17
+   ],
+   [
+    "190248521770",
+    10
+   ],
+   [
+    "190080775666",
+    18
+   ],
+   [
+    "189735844228",
+    10
+   ],
+   [
+    "189044325170",
+    17
+   ],
+   [
+    "189041158512",
+    8
+   ]
+  ],
+  "nb_code": 18,
+  "corrected_wording": "Si gardee malgre tout : regarde la poussee qui attaque une piece, sans la jouer d office.",
+  "cases_restants": 17,
+  "parties_restantes": 17,
+  "examples": [
+   {
+    "partie": "190505993632",
+    "coup": 12,
+    "fen": "r1b2rk1/pp3ppp/8/3qp3/1n6/3B1N2/PPP2PPP/R2Q1RK1 b - - 1 12",
+    "joue": "Nxd3",
+    "bon": "e4",
+    "maiaBon": 0.2,
+    "refutation": "Nxd3 Qxd3 Qxd3 cxd3",
+    "avant": 82.9,
+    "apres": 52.3,
+    "apres_bon": 83.0,
+    "raison": "e4 attaquait le fou d3 et le cavalier f3 : une piece gagnee. Tu prends le fou, tout est echange."
+   },
+   {
+    "partie": "190849457536",
+    "coup": 13,
+    "fen": "rn2k2r/2qb1ppp/4pn2/p7/1bpPP3/2N2N2/3BBPPP/R2Q1RK1 w kq - 4 13",
+    "joue": "d5",
+    "bon": "e5",
+    "maiaBon": 0.5,
+    "refutation": "d5 exd5 Nxd5 Nxd5 exd5",
+    "avant": 65.5,
+    "apres": 48.4,
+    "apres_bon": 66.0,
+    "raison": "e5 attaquait le cavalier f6 et gagnait au moins de l espace ; d5 echange tout."
+   },
+   {
+    "partie": "191275470874",
+    "coup": 8,
+    "fen": "rn1qkb1r/p2bpppp/5n2/1p6/2pPP3/2N2N2/1P3PPP/R1BQKB1R w KQkq - 0 8",
+    "joue": "d5",
+    "bon": "e5",
+    "maiaBon": 0.58,
+    "refutation": "d5 e5",
+    "avant": 67.3,
+    "apres": 50.0,
+    "apres_bon": 73.3,
+    "raison": "e5 chassait le cavalier f6 ; apres d5 c est lui qui joue e5."
+   }
+  ]
+ },
+ "D": {
+  "verdict": "corriger",
+  "reason": "Fourre-tout (echecs, echanges de dames, dame deja attaquee). Un noyau net : un cavalier attaque la dame au coup suivant.",
+  "cases_true": [
+   {
+    "partie": "191303537806",
+    "coup": 12,
+    "vraie_raison": null
+   },
+   {
+    "partie": "190979271628",
+    "coup": 11,
+    "vraie_raison": null
+   },
+   {
+    "partie": "190816342558",
+    "coup": 18,
+    "vraie_raison": null
+   },
+   {
+    "partie": "190775092046",
+    "coup": 15,
+    "vraie_raison": null
+   },
+   {
+    "partie": "190740012336",
+    "coup": 14,
+    "vraie_raison": null
+   },
+   {
+    "partie": "190641798514",
+    "coup": 10,
+    "vraie_raison": null
+   },
+   {
+    "partie": "190533444944",
+    "coup": 14,
+    "vraie_raison": null
+   },
+   {
+    "partie": "190487344538",
+    "coup": 22,
+    "vraie_raison": null
+   },
+   {
+    "partie": "189744851928",
+    "coup": 26,
+    "vraie_raison": null
+   },
+   {
+    "partie": "189736175218",
+    "coup": 9,
+    "vraie_raison": null
+   },
+   {
+    "partie": "189546179940",
+    "coup": 14,
+    "vraie_raison": null
+   },
+   {
+    "partie": "188555384046",
+    "coup": 15,
+    "vraie_raison": null
+   }
+  ],
+  "cases_partly": [
+   {
+    "partie": "191496649354",
+    "coup": 19,
+    "vraie_raison": "dame deja attaquee"
+   },
+   {
+    "partie": "190627686380",
+    "coup": 23,
+    "vraie_raison": "decouverte perdue, autre cause"
+   },
+   {
+    "partie": "190627084524",
+    "coup": 23,
+    "vraie_raison": "b2 tombe de toute facon"
+   },
+   {
+    "partie": "190494384126",
+    "coup": 21,
+    "vraie_raison": "un seul coup tenait"
+   },
+   {
+    "partie": "189719165360",
+    "coup": 15,
+    "vraie_raison": "dame deja attaquee"
+   },
+   {
+    "partie": "189435696590",
+    "coup": 13,
+    "vraie_raison": "menaces Nxf3+ et a1 non vues"
+   },
+   {
+    "partie": "188728505112",
+    "coup": 16,
+    "vraie_raison": "roque long manque"
+   }
+  ],
+  "cases_false": [
+   {
+    "partie": "189037841076",
+    "coup": 13,
+    "vraie_raison": "Bxh7+ manque"
+   },
+   {
+    "partie": "189033962504",
+    "coup": 10,
+    "vraie_raison": "simple echange de dames"
+   },
+   {
+    "partie": "188771779330",
+    "coup": 19,
+    "vraie_raison": "echange de dames, gain plus lent"
+   }
+  ],
+  "counts": {
+   "true": 12,
+   "partly": 7,
+   "false": 3
+  },
+  "survivent_au_code": [
+   [
+    "191303537806",
+    12
+   ],
+   [
+    "190641798514",
+    10
+   ],
+   [
+    "190533444944",
+    14
+   ],
+   [
+    "190487344538",
+    22
+   ],
+   [
+    "189744851928",
+    26
+   ]
+  ],
+  "nb_code": 5,
+  "corrected_wording": "Avant de poser ta dame, cherche la case d ou un cavalier l attaquerait, surtout avec une autre piece.",
+  "cases_restants": 11,
+  "parties_restantes": 11,
+  "examples": [
+   {
+    "partie": "190533444944",
+    "coup": 14,
+    "fen": "r4rk1/pp2q1pp/2p1b3/3pPp2/3Pn3/2N3P1/PP2P1BP/R2Q1RK1 w - - 1 14",
+    "joue": "Qb3",
+    "bon": "e3",
+    "maiaBon": 0.28,
+    "refutation": "Qb3 Nd2 Qc2 Nxf1 Rxf1",
+    "avant": 50.9,
+    "apres": 34.4,
+    "apres_bon": 51.2,
+    "raison": "Sur b3, ta dame et ta tour f1 sont prises en fourchette par Nd2."
+   },
+   {
+    "partie": "190740012336",
+    "coup": 14,
+    "fen": "r1b2rk1/2q3pp/p1nb1p2/1ppN4/8/P2P1N2/1PPB1PPP/R2QR1K1 b - - 0 14",
+    "joue": "Qd7",
+    "bon": "Qd8",
+    "maiaBon": 0.18,
+    "refutation": "Qd7 Nb6 Qb7 Nxa8 Qxa8",
+    "avant": 43.8,
+    "apres": 25.5,
+    "apres_bon": 43.6,
+    "raison": "Ta dame devait bouger, mais pas sur d7 : Nb6 attaque la dame et la tour a8."
+   },
+   {
+    "partie": "190641798514",
+    "coup": 10,
+    "fen": "rn1qk2r/1bp1bppp/p3p3/1p1nP3/3P4/2NB1N2/PP3PPP/R1BQ1RK1 w kq - 1 10",
+    "joue": "Qc2",
+    "bon": "Ne4",
+    "maiaBon": 0.33,
+    "refutation": "Qc2 Nb4 Qe2 Nxd3 Qxd3",
+    "avant": 56.3,
+    "apres": 45.6,
+    "apres_bon": 56.6,
+    "raison": "Sur c2, Nb4 attaque ta dame et ton fou d3 : il t echange ton meilleur fou en gagnant un temps."
+   }
+  ],
+  "noyau_cavalier": [
+   "190487344538:22",
+   "189744851928:26",
+   "190816342558:18",
+   "190533444944:14",
+   "190740012336:14",
+   "190641798514:10",
+   "190979271628:11",
+   "189546179940:14",
+   "188555384046:15",
+   "191303537806:12",
+   "190494384126:21"
+  ],
+  "note": "10 vrais et 1 en partie (94384126:21)"
+ },
+ "C": {
+  "verdict": "corriger",
+  "reason": "Seulement 5 vrais sur 12 ; 2 autres trouves hors liste.",
+  "cases_true": [
+   {
+    "partie": "191321333856",
+    "coup": 15,
+    "vraie_raison": null
+   },
+   {
+    "partie": "190184746010",
+    "coup": 8,
+    "vraie_raison": null
+   },
+   {
+    "partie": "189046160992",
+    "coup": 11,
+    "vraie_raison": null
+   },
+   {
+    "partie": "188772447652",
+    "coup": 10,
+    "vraie_raison": null
+   },
+   {
+    "partie": "188729982308",
+    "coup": 11,
+    "vraie_raison": null
+   }
+  ],
+  "cases_partly": [
+   {
+    "partie": "191315274196",
+    "coup": 12,
+    "vraie_raison": "pas de pion perdu net ; Ng4 gagne la paire de fous"
+   },
+   {
+    "partie": "191018362632",
+    "coup": 15,
+    "vraie_raison": "materiel egal"
+   },
+   {
+    "partie": "190646888000",
+    "coup": 20,
+    "vraie_raison": "pion repris ensuite"
+   },
+   {
+    "partie": "189135458044",
+    "coup": 13,
+    "vraie_raison": "le vrai probleme est Bh4 attaque"
+   }
+  ],
+  "cases_false": [
+   {
+    "partie": "191312942570",
+    "coup": 10,
+    "vraie_raison": "Nf3 attaque par le pion g4"
+   },
+   {
+    "partie": "190273584672",
+    "coup": 11,
+    "vraie_raison": "rien de perdu sur e4 ; meilleur plan ailleurs"
+   },
+   {
+    "partie": "189031592032",
+    "coup": 8,
+    "vraie_raison": "Qxb7 manque"
+   }
+  ],
+  "counts": {
+   "true": 5,
+   "partly": 4,
+   "false": 3
+  },
+  "survivent_au_code": [
+   [
+    "191321333856",
+    15
+   ],
+   [
+    "190184746010",
+    8
+   ],
+   [
+    "189046160992",
+    11
+   ],
+   [
+    "188729982308",
+    11
+   ]
+  ],
+  "nb_code": 4,
+  "corrected_wording": "Avant de pousser au centre : s il prend ce pion, peux-tu le reprendre ? Compte ses preneurs et tes gardiens.",
+  "cases_restants": 7,
+  "parties_restantes": 7,
+  "examples": [
+   {
+    "partie": "190184746010",
+    "coup": 8,
+    "fen": "r3kbnr/pp2pppp/n7/3N1b2/3P4/8/PP2PPPP/R1B1KBNR w KQkq - 1 8",
+    "joue": "e4",
+    "bon": "e3",
+    "maiaBon": 0.36,
+    "refutation": "e4 Bxe4 Nc3 Bf5",
+    "avant": 68.8,
+    "apres": 53.0,
+    "apres_bon": 68.0,
+    "raison": "Son fou f5 controle e4 et rien chez toi ne garde e4 : un pion perdu."
+   },
+   {
+    "partie": "188772447652",
+    "coup": 10,
+    "fen": "r3kb1r/ppq2ppp/2n1p3/5b2/3P4/1Q3N2/PP2PPPP/R1B1KB1R w KQkq - 2 10",
+    "joue": "e4",
+    "bon": "e3",
+    "maiaBon": 0.33,
+    "refutation": "e4 Bxe4 Bd2 Bd5",
+    "avant": 60.4,
+    "apres": 39.6,
+    "apres_bon": 60.3,
+    "raison": "Meme faute : le fou f5 prend e4, tu ne peux pas reprendre."
+   },
+   {
+    "partie": "189042175726",
+    "coup": 16,
+    "fen": "r3r1k1/1bpnqpp1/1p1p1n1p/p2P4/2P1PB2/2PB4/P2N2PP/1R1QR1K1 w - - 1 16",
+    "joue": "e5",
+    "bon": "Nf3",
+    "maiaBon": null,
+    "refutation": "e5 Nxe5 Bxe5 dxe5",
+    "avant": 50.0,
+    "apres": 37.0,
+    "apres_bon": 50.0,
+    "raison": "Le pion e5 est pris et tu ne peux pas le regagner : un pion net. Hors liste de depart."
+   }
+  ],
+  "ajouts_hors_liste": [
+   {
+    "partie": "189736175218",
+    "coup": 6,
+    "joue": "e4"
+   },
+   {
+    "partie": "189042175726",
+    "coup": 16,
+    "joue": "e5"
+   }
+  ]
+ },
+ "_mesures": {
+  "note": "chances enregistrees des parties, coups 6-30, sans relecture moteur ; perte moyenne en points",
+  "tous": {
+   "moi": 4.3,
+   "adv": 4.0
+  },
+  "F": {
+   "ignore": {
+    "moi": [
+     318,
+     5.9
+    ],
+    "adv": [
+     209,
+     6.1
+    ]
+   },
+   "obei": {
+    "moi": [
+     254,
+     2.8
+    ],
+    "adv": [
+     167,
+     2.6
+    ]
+   }
+  },
+  "G_garde_lachee": {
+   "moi": [
+    299,
+    8.2
+   ],
+   "adv": [
+    248,
+    6.9
+   ]
+  },
+  "D_fourche_cavalier": {
+   "moi": [
+    38,
+    12.1
+   ],
+   "adv": [
+    19,
+    8.0
+   ]
+  },
+  "C_compte_perdant": {
+   "moi": [
+    68,
+    7.0
+   ],
+   "adv": [
+    34,
+    6.4
+   ]
+  },
+  "P": {
+   "disponible_sure_testees": 400,
+   "meilleure": 0.18,
+   "perd_8_ou_plus": 0.5,
+   "trouvee_quand_meilleure": "30/73",
+   "temoin": "122/300"
+  }
+ }
+}

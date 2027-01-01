@@ -18,7 +18,7 @@ import { lineStatus } from './trunk';
 
 interface Reply { uci: string; san: string; /** Tes parties où il a joué ce coup. */ n: number; lines: OpeningLine[] }
 interface Spot { fen: string; n: number; next: Map<string, { san: string; n: number; lines: OpeningLine[] }> }
-export interface LivingOpts { ids: string[]; side: Color; games: Game[]; play: string; back: string; /** Le nom de l'ouverture. */ title: string; /** Le nom et la page de l'ouverture qui contient un cours. */ other: (sys: string) => { name: string; url: string } | null }
+export interface LivingOpts { /** Où j'en suis : trois comptes, sous l'échiquier. */ info?: string; /** La ligne à revoir d'abord, quand le début me coûte. */ fix?: OpeningLine | null; ids: string[]; side: Color; games: Game[]; play: string; back: string; /** Le nom de l'ouverture. */ title: string; /** Le nom et la page de l'ouverture qui contient un cours. */ other: (sys: string) => { name: string; url: string } | null }
 /** Jusqu'où on suit une partie : au-delà, chaque partie est seule. */
 const DEEP = 26, SHOW = 4;
 
@@ -70,7 +70,7 @@ export function mountLiving(root: HTMLElement, o: LivingOpts): () => void {
   if (saved) { moves = saved.m; stops = saved.s; }
   const keep = () => { try { sessionStorage.setItem(KEY, JSON.stringify({ m: moves, s: stops })); } catch { /* pas de stockage */ } };
 
-  root.innerHTML = `<div class="lv-b"><div id="board"></div></div><div class="lv-s"><div class="lv-h" id="lvh" aria-live="polite"></div><div id="lvr"></div></div><div class="cdock" id="lvd"></div>`;
+  root.innerHTML = `<div class="lv-b"><div id="board"></div></div><div class="lv-s">${o.info ? `<div class="lv-i">${o.info}</div>` : ''}<div class="lv-h" id="lvh" aria-live="polite"></div><div id="lvr"></div></div><div class="cdock" id="lvd"></div>`;
   const board = new Board($('#board', root), { movable: () => busy ? null : game().turn() === him ? him : null, onMove: m => go(uciOf(m)) });
   /** Le nom d'un coup : celui de sa variante s'il en ouvre une seule, sinon la ligne quand il n'en reste qu'une. */
   const nameOf = (r: Reply): string => { const ch = new Set(r.lines.map(l => BR[l.line].br.ch ?? '')); if (r.lines.length === 1) { const n = lineTitle(BR[r.lines[0].line].br.titre); return n === o.title ? '' : n; } if (ch.size !== 1) return '';
@@ -89,8 +89,8 @@ export function mountLiving(root: HTMLElement, o: LivingOpts): () => void {
       return `<button type="button" class="lv-r${t || el ? '' : ' out'}" ${el ? `data-o="${el.url}"` : `data-u="${r.uci}"`}><b class="lv-m">${rich(num(moves.length, r.san))}</b><span class="lv-n">${nm ? `<span>${tight(esc(nm))}</span>` : ''}<small>${did || (el ? 'Une autre de tes ouvertures' : 'Pas dans ton cours')}</small></span><span class="lv-c">${r.n ? `${r.n} fois` : 'jamais vu'}</span></button>`; }).join('')
       : `<p class="lv-end">${here.length ? '' : 'Fin de ce que ton cours prévoit ici.'}</p>`;
     // apprendre là où tu es : la première ligne pas encore sue parmi celles qui passent par ici, la plus rencontrée d'abord
-    const lines = here.length ? here : linesHere(), l = lines.find(x => lineStatus(x) === 'new') ?? lines.find(x => lineStatus(x) === 'due') ?? lines[0], s = l && lineStatus(l);
-    $('#lvd', root).innerHTML = `<a class="btn cside" href="${o.play}">${icon('rook')}Jouer</a>${l ? `<a class="btn pri cgo" href="#/seance?l=${l.line}&r=${o.back}"><b>${s === 'new' ? 'Apprendre' : 'Réviser'}</b><small>${esc(lineTitle(BR[l.line].br.titre))}</small></a>` : ''}`;
+    const lines = here.length ? here : linesHere(), redo = !root.classList.contains('moved') && o.fix || null, l = redo ?? lines.find(x => lineStatus(x) === 'new') ?? lines.find(x => lineStatus(x) === 'due') ?? lines[0], s = l && lineStatus(l);
+    $('#lvd', root).innerHTML = `<a class="btn cside" href="${o.play}">${icon('rook')}Jouer</a>${l ? `<a class="btn pri cgo" href="#/seance?l=${l.line}&r=${o.back}"><b>${redo ? 'Revoir le début' : s === 'new' ? 'Apprendre' : 'Réviser'}</b><small>${esc(lineTitle(BR[l.line].br.titre))}</small></a>` : ''}`;
   }
   /** Les lignes du cours qui sont passées par le dernier coup, quand il n'y a plus de suite. */
   const linesHere = () => { const g = game(moves.length - 1); return moves.length ? spot(g)?.next.get(moves[moves.length - 1])?.lines ?? [] : []; };

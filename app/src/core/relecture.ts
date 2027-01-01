@@ -4,6 +4,7 @@
  * un coup rare est un accident, on passe. Des règles, aucun modèle de langue : tout se lit sur l'échiquier ou dans la suite du moteur. Logique pure.
  */
 import { Chess, tryMove, uciOf, uciToObj, type Move } from './chess';
+import { ideeOf, reflexOf } from './idees';
 import type { Trap } from './nemesis';
 import { threat } from './calm';
 import { causeRule, gesture, purpose, reasons } from './neuf';
@@ -131,8 +132,8 @@ export function rule(m: Moment): string {
   const R = r ? said(r.san, r.color) : '';
   if (/mat[e ]/i.test(m.why)) return `Avant ${M}, cherche ses échecs et ses menaces de mat.`;
   if (bad.from === good.from && good.captured && !bad.captured && hit(bad.from)) return 'Ta pièce est attaquée ? Avant de la reculer, regarde ce qu\'elle peut prendre.';
-  // ma pièce part, et il prend ce qu'elle gardait
-  if (r?.captured && r.to !== bad.to && (a.attackers(r.to as never, me) as string[]).includes(bad.from)) return `Avant de bouger une pièce, regarde ce qu'elle garde. Ici, ${r.to}.`;
+  // une de mes idées : toujours la même phrase, pour qu'elle reste
+  const id = m.reply[0] ? reflexOf(m.fen, m.uci, m.reply[0]) : null; if (id) return `${ideeOf(id)!.regle}${id === 'garde' && r ? ` Ici, ${r.to}.` : ''}`;
   if (good.captured && !bad.captured && /gagnes/.test(m.good.text)) return 'Avant un coup tranquille, regarde toutes tes prises.';
   if (good.san.startsWith('O-O')) return 'Quand le centre s\'ouvre, roque d\'abord.';
   const [k, why] = [...reasons(m.fen, m.san, m.reply)][0] ?? []; if (k && !k.startsWith('prise')) return causeRule(k, M, why!);

@@ -6,10 +6,11 @@ import first from '../data/nemesis.json';
 import { analyseGame } from '../core/book';
 import { Chess, tryMove } from '../core/chess';
 import { nearBranch } from '../core/drill';
+import { bilan, IDEES } from '../core/idees';
 import { often, plyLabel, statusOf, type Nemesis, type Trap } from '../core/nemesis';
 import type { Family } from '../core/torpille';
 import type { Game } from '../core/types';
-import { miniBoard } from '../ui/board';
+import { miniBoard, pieceSrc } from '../ui/board';
 import { nemesis } from '../ui/coach';
 import { esc, icon, plural } from '../ui/dom';
 import { rich } from '../ui/notation';
@@ -37,7 +38,10 @@ export function viewNemesis(root: HTMLElement, back: string, card = ''): void {
   const row = (t: Trap, done = false) => { const s = statusOf(t.id, recs), note = done && t.p0 && t.p < t.p0 ? `${often(t.p0)} avant` : esc(trapFamily(t, []).name);
     return `<a class="rowi" href="#/bot?${new URLSearchParams({ x: t.id, r: back })}">${scene(t)}<span class="body"><b>${rich(plyLabel(t.sans.length, t.bad))}</b><small>${note}</small>${done || s === 'open' ? '' : `<small class="${s === 'fell' ? 'bad' : 'ok'}">${s === 'fell' ? 'Tombé la dernière fois' : 'Évité une fois'}</small>`}</span><em>−${Math.round(t.loss)} %<small>${t.p < .1 ? 'presque plus' : often(t.p)}</small></em></a>`; };
   const list = (L: Trap[], done = false) => `<div class="surf card list nem-t">${L.map(t => row(t, done)).join('')}</div>`, fixed = [...solved, ...gone.filter(g => !solved.some(s => s.id === g.id))];
+  // ce qu'il cherche dans toutes mes parties, quelle que soit l'ouverture ; un plan n'y entre qu'une fois croisé
+  const ideas = IDEES.map(x => ({ x, b: bilan(x.id, recs) })).filter(({ x, b }) => !x.plan || b.n).map(({ x, b }) => `<div class="rowi"><img src="${pieceSrc(x.piece)}" alt="" width="40" height="40"><span class="body"><b>${esc(x.nom)}</b><small>${esc(x.regle)}</small></span>${b.n ? `<em>${b.ok} sur ${b.n}<small>évité</small></em>` : ''}</div>`).join('');
   root.innerHTML = `<section class="nem"><div class="nem-h">${nemesis('smirk')}<p>J'ai appris à jouer comme toi sur ${N.games.toLocaleString('fr-FR')} parties. Je sais où tu vas te tromper.</p></div>${card}
+    <h2 class="op-h">À vérifier avant de jouer</h2><div class="surf card list nem-t nem-i">${ideas}</div>
     ${open.length ? `<h2 class="op-h">Ses pièges</h2>${list(open.slice(0, TOP))}${open.length > TOP ? `<details class="rp-rare"><summary><span>Les suivants</span><small>${plural(open.length - TOP, 'piège')}</small>${icon('chev', 'chev')}</summary>${list(open.slice(TOP))}</details>` : ''}` : ''}
     ${fixed.length ? `<h2 class="op-h">Pièges évités</h2>${list(fixed, true)}` : ''}</section>`;
 }

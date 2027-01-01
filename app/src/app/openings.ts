@@ -4,7 +4,7 @@
  * - la page d'une ouverture : le film du dernier dérapage, cinq positions à jouer, les autres films, puis ses lignes, une partie, tes parties.
  */
 import { figs } from '../ui/notation';
-import { mainLines, registerFamilies } from './trunk';
+import { mainLines, registerFamilies, slipLine } from './trunk';
 import { filOf } from '../core/trunk';
 import { refBranch } from '../core/drill';
 import { isEarly, usualFen } from '../core/early';
@@ -14,7 +14,8 @@ import { loopUrl, pick } from './loop';
 import { keyMoment, myWp } from '../core/stats';
 import type { Bloc, Game, System } from '../core/types';
 import { $, esc, icon, plural } from '../ui/dom';
-import { BR, REP, store } from './store';
+import { BR, REP, played, store } from './store';
+import { countsOf, etapesOf, type Etape } from '../core/etape';
 import { arenaUrl } from './arena';
 import { bindPath, courseBoard, courseDock, pathBlock, setCurrentCourse, shortName, unitFor } from './path';
 import { gameUrl } from './games';
@@ -42,6 +43,11 @@ function familyOf(sysId: string): { b: Bloc; list: System[] } | null {
   for (const b of REP.blocs) { const s = b.systemes.find(x => x.id === sysId); if (s) return { b, list: b.systemes.filter(x => famName(x) === famName(s) && (x.statut !== 'alternatif' || x.id === s.id)) }; }
   return null;
 }
+const DIT: Record<Etape, [string, string]> = { debut: ['debut', 'Début à revoir'], suite: ['suite', 'Suite à travailler'] };
+let etMemo: { games: Game[]; m: Map<string, Etape> } | null = null;
+/** Où une ouverture me coûte, par son premier cours. Calculé une fois par jeu de parties. */
+export function etape(sysId: string): Etape | null { if (etMemo?.games !== store.games) { const F = new Map<string, Game[]>(); for (const [id, l] of gamesBySys()) { const k = familySystems(id)[0]?.id ?? id; F.set(k, [...(F.get(k) ?? []), ...l]); } etMemo = { games: store.games, m: etapesOf(F, played().values()) }; } return etMemo.m.get(familySystems(sysId)[0]?.id ?? sysId) ?? null; }
+const etapeTag = (id: string) => { const e = etape(id); return e ? `<small class="etp">${icon(DIT[e][0])}${DIT[e][1]}</small>` : ''; };
 export const openingUrl = (sysId: string) => `#/o/${sysId}`;
 
 /* ---------- ce que tes parties en disent ---------- */
@@ -86,7 +92,7 @@ export function viewOpeningList(root: HTMLElement) {
     const mine = rows.filter(r => r.b.side === side).sort((a, c) => (worst ? elo(a) - elo(c) : 0) || c.gs.length - a.gs.length), total = mine.reduce((a, r) => a + r.gs.length, 0), few = Math.max(5, Math.ceil(total / 30));
     const main = mine.filter(r => r.gs.length >= few), rare = mine.filter(r => r.gs.length < few);
     const row = (r: Row) => { const y = yieldOf(familySystems(r.s.id).map(x => x.id), side), M = mainLines(familySystems(r.s.id).map(x => x.id));
-      return `<a class="op-row" href="#/o/${r.s.id}">${thumb(r)}<span class="op-t"><b>${esc(famName(r.s))}</b><small>${M.length ? `${plural(M.filter(m => m.ok).length, 'ligne apprise', 'lignes apprises')} sur ${M.length}` : plural(r.gs.length, 'partie')}</small>${wdl(y ?? tally(r.gs))}</span>${y ? `<span class="op-e ${y[4] > 15 ? 'up' : y[4] < -15 ? 'dn' : ''}">${y[4] > 0 ? '+' : y[4] < 0 ? '−' : ''}${Math.abs(y[4])}</span>` : ''}</a>`; };
+      return `<a class="op-row" href="#/o/${r.s.id}">${thumb(r)}<span class="op-t"><b>${esc(famName(r.s))}</b>${etapeTag(r.s.id) || `<small>${M.length ? `${plural(M.filter(m => m.ok).length, 'ligne apprise', 'lignes apprises')} sur ${M.length}` : plural(r.gs.length, 'partie')}</small>`}${wdl(y ?? tally(r.gs))}</span>${y ? `<span class="op-e ${y[4] > 15 ? 'up' : y[4] < -15 ? 'dn' : ''}">${y[4] > 0 ? '+' : y[4] < 0 ? '−' : ''}${Math.abs(y[4])}</span>` : ''}</a>`; };
     $('#rpBody', root).innerHTML = `<div class="op-k"><span>${sinceText()}</span><span><i class="w"></i>gagnées</span><span><i class="l"></i>perdues</span><button type="button" data-sort aria-pressed="${worst}">Elo${icon('chev')}</button></div><div class="surf rp-card">${main.map(row).join('')}</div>
       ${rare.length ? `<details class="rp-rare"><summary><span>Plus rares</span><small>${plural(rare.length, 'ouverture')}</small>${icon('chev', 'chev')}</summary>
         <div class="surf rp-card">${rare.map(r => `<a class="rp-mini" href="#/o/${r.s.id}"><b>${esc(famName(r.s))}</b><small>${r.gs.length ? plural(r.gs.length, 'partie') : 'pas encore jouée'}</small>${icon('chev', 'chev')}</a>`).join('')}</div></details>` : ''}`;
@@ -107,15 +113,18 @@ export function viewOpeningList(root: HTMLElement) {
 export function viewOpeningHome(root: HTMLElement, sysId: string): () => void {
   const fam = familyOf(sysId)!, id = fam.list[0].id, by = gamesBySys(), games = fam.list.flatMap(x => by.get(x.id) ?? []).sort((a, b) => b.t - a.t), res = resultOf(games.filter(g => g.tc === 'rapid'), spreadOf(store.games)), set = pick({ sys: id }, 1), from = `#/o/${id}`, here = encodeURIComponent(from), M = mainLines(fam.list.map(x => x.id)), fil = filOf(fam.list.map(x => x.id)), play = arenaUrl(id);
   const row = (href: string, ic: string, a: string, b: string) => `<a class="rowi" href="${href}"><span class="ico">${icon(ic)}</span><span class="body"><b>${a}</b><small>${b}</small></span>${icon('chev', 'chev')}</a>`;
+  // où j'en suis, en trois comptes tirés de mes parties ; un compte trop petit ne s'affiche pas
+  const et = etape(id), C = countsOf(games, played().values()), cell = (ic: string, v: [number, number] | null, what: string, bad = false) => (v ? `<span class="${bad ? 'bad' : ''}"><b>${icon(ic)}${v[0]}<i> sur ${v[1]}</i></b><small>${what}</small></span>` : '');
+  const info = cell('book', M.length ? [M.filter(m => m.ok).length, M.length] : null, M.length > 1 ? 'lignes principales apprises' : 'ligne principale apprise') + cell('debut', C.debut, 'bons coups du cours', et === 'debut') + cell('suite', C.suite, 'parties tenues ensuite', et === 'suite');
   const lsn = fam.list.map(x => lessonOf(x.id)).find(x => x);
   root.innerHTML = `<section class="living" id="living"></section>
     <section class="grp lv-more"><h2 class="op-h">Dans tes parties</h2><div class="surf card list">
-      ${M.length ? row(`#/o/${id}?v=lignes`, 'book', fil && fil.length > 1 ? `Les ${fil.length} idées à connaître` : 'Toutes les lignes', `${plural(M.filter(m => m.ok).length, 'ligne principale', 'lignes principales')} sur ${M.length}`) : ''}
+      ${M.length ? row(`#/o/${id}?v=lignes`, 'book', fil && fil.length > 1 ? `Les ${fil.length} idées à connaître` : 'Toutes les lignes', plural(M.length, 'ligne principale', 'lignes principales')) : ''}
       ${lsn ? row(lessonUrl(lsn.key, from), 'bulb', 'Ce qui te coûte ici', `${plural(lsn.n, 'idée', 'idées')} à comprendre, sur tes parties`) : ''}
       ${set.length ? row(loopUrl({ sys: id }, from), 'target', 'Rejouer 5 positions', 'Où tu t\'es trompé dans cette ouverture') : ''}
       ${games.length ? row(`#/o/${id}?v=parties`, 'restart', `Tes ${games.length} parties`, res ? `${Math.round(res.out)} % de chances après 12 coups` : '') : ''}
     </div></section>`;
-  return mountLiving($('#living', root), { ids: fam.list.map(x => x.id), side: fam.b.side, games, play: `${play}${play.includes('?') ? '&' : '?'}r=${here}`, back: here, title: famTitle(fam.list[0].titre), other: s => { const f = familyOf(s); return f ? { name: famName(f.list[0]), url: openingUrl(f.list[0].id) } : null; } });
+  return mountLiving($('#living', root), { info, fix: etape(id) === 'debut' ? slipLine(fam.list.map(x => x.id)) : null, ids: fam.list.map(x => x.id), side: fam.b.side, games, play: `${play}${play.includes('?') ? '&' : '?'}r=${here}`, back: here, title: famTitle(fam.list[0].titre), other: s => { const f = familyOf(s); return f ? { name: famName(f.list[0]), url: openingUrl(f.list[0].id) } : null; } });
 }
 
 /* ---------- la page d'une ouverture ---------- */
