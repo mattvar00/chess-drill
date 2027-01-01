@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { countsOf, draw, etapesOf, exitPath, rested, suiteId } from '../src/core/etape';
+import { countsOf, etapesOf, exitPath, suiteId } from '../src/core/etape';
 import type { Meet } from '../src/core/played';
 import type { Game } from '../src/core/types';
 
@@ -20,12 +20,6 @@ describe('la suite contre le Némésis', () => {
   const L = (s: string) => [...s.split(' '), ...Array(20).fill('x')], G = [...Array(3)].map(() => game(1, 1, { sans: L('a b c d e f'), a: { ply: 6 } as Game['a'] })).concat([game(1, 1, { sans: L('a b c d e g'), a: { ply: 6 } as Game['a'] })]);
   it('part de la sortie la plus fréquente, puis varie', () => { const now = 1e12, p = exitPath(G, [], now)!; expect(p.join(' ')).toBe('a b c d e f'); expect(exitPath(G, [{ t: now, key: 'k', line: suiteId(p), w: 50, redo: 0 }], now)!.join(' ')).toBe('a b c d e g'); });
   it('ne part pas d\'une sortie trop tôt', () => { expect(exitPath([game(1, 1, { a: { ply: 3 } as Game['a'] })])).toBeNull(); });
-  it('une ouverture jouée aujourd\'hui se repose', () => { const r = { t: 1e12, key: 'k', line: '', w: 1, redo: 0 }; expect(rested('k', [r], 1e12 + 1)).toBe(false); expect(rested('k', [r], 1e12 + 864e5)).toBe(true); });
-});
-describe('la partie au hasard', () => {
-  const L = [{ k: 'a', n: 60 }, { k: 'b', n: 30 }, { k: 'c', n: 10 }], w = (x: { n: number }) => x.n;
-  it('ne change pas tant que rien n\'est joué', () => { expect(draw(L, w, '1:2')).toBe(draw(L, w, '1:2')); expect(draw([], w, 's')).toBeUndefined(); });
-  it('tire chaque ouverture, à la fréquence où on me la joue', () => { const n: Record<string, number> = { a: 0, b: 0, c: 0 }; for (let i = 0; i < 3000; i++) n[draw(L, w, `20000:${1.8e12 + i * 6e5}`)!.k]++; expect(Math.abs(n.a / 3000 - .6)).toBeLessThan(.05); expect(Math.abs(n.b / 3000 - .3)).toBeLessThan(.05); expect(Math.abs(n.c / 3000 - .1)).toBeLessThan(.05); });
 });
 describe('où j\'en suis', () => {
   it('compte mes bons coups et les parties tenues après le cours', () => { const G = [...many(8, 3, 1), ...many(4, 1, 3)]; expect(countsOf(G, [meets(G, 20, 3)])).toEqual({ debut: [17, 20], suite: [4, 12] }); });

@@ -33,15 +33,16 @@ export function trapFamily(t: Trap, F: Family[]): Family {
 }
 
 const scene = (t: Trap) => { const c = new Chess(); for (const s of t.sans) tryMove(c, s); return miniBoard(c, t.side); };
-export function viewNemesis(root: HTMLElement, back: string, card = '', hide = new Set<string>()): void {
-  const N = knows(), recs = store.state.bot ?? [], T = allTraps(), by = (s: string[]) => T.filter(t => s.includes(statusOf(t.id, recs))), all = by(['open', 'fell', 'dodged']), soon = (t: Trap) => hide.has(trapFamily(t, []).key), open = [...all.filter(t => !soon(t)), ...all.filter(soon)], solved = by(['solved']), gone = N.fixed ?? [], /** Ceux des ouvertures du moment restent pliés : sinon la liste dirait où il m'attend. */ TOP = Math.min(8, all.filter(t => !soon(t)).length);
+/** La page du Némésis : d'abord jouer (`pick` remplit le haut), puis, repliés, ce qu'il cherche chez moi et ses pièges. */
+export function viewNemesis(root: HTMLElement, back: string, pick: (host: HTMLElement) => void): void {
+  const N = knows(), recs = store.state.bot ?? [], T = allTraps(), by = (s: string[]) => T.filter(t => s.includes(statusOf(t.id, recs))), open = by(['open', 'fell', 'dodged']), solved = by(['solved']), gone = N.fixed ?? [], fixed = [...solved, ...gone.filter(g => !solved.some(s => s.id === g.id))];
   const row = (t: Trap, done = false) => { const s = statusOf(t.id, recs), note = done && t.p0 && t.p < t.p0 ? `${often(t.p0)} avant` : esc(trapFamily(t, []).name);
-    return `<a class="rowi" href="#/bot?${new URLSearchParams({ x: t.id, r: back })}">${scene(t)}<span class="body"><b>${rich(plyLabel(t.sans.length, t.bad))}</b><small>${note}</small>${done || s === 'open' ? '' : `<small class="${s === 'fell' ? 'bad' : 'ok'}">${s === 'fell' ? 'Tombé la dernière fois' : 'Évité une fois'}</small>`}</span><em>−${Math.round(t.loss)} %<small>${t.p < .1 ? 'presque plus' : often(t.p)}</small></em></a>`; };
-  const list = (L: Trap[], done = false) => `<div class="surf card list nem-t">${L.map(t => row(t, done)).join('')}</div>`, fixed = [...solved, ...gone.filter(g => !solved.some(s => s.id === g.id))];
+    return `<a class="rowi" href="#/bot?${new URLSearchParams({ m: 'piege', k: t.id, r: back })}">${scene(t)}<span class="body"><b>${rich(plyLabel(t.sans.length, t.bad))}</b><small>${note}</small>${done || s === 'open' ? '' : `<small class="${s === 'fell' ? 'bad' : 'ok'}">${s === 'fell' ? 'Tombé la dernière fois' : 'Évité une fois'}</small>`}</span><em>−${Math.round(t.loss)} %<small>${t.p < .1 ? 'presque plus' : often(t.p)}</small></em></a>`; };
+  const list = (L: Trap[], done = false) => `<div class="surf card list nem-t">${L.map(t => row(t, done)).join('')}</div>`;
   // ce qu'il cherche dans toutes mes parties, quelle que soit l'ouverture ; un plan n'y entre qu'une fois croisé
-  const ideas = IDEES.map(x => ({ x, b: bilan(x.id, recs) })).filter(({ x, b }) => !x.plan || b.n).map(({ x, b }) => `<div class="rowi"><img src="${pieceSrc(x.piece)}" alt="" width="40" height="40"><span class="body"><b>${esc(x.nom)}</b><small>${esc(x.regle)}</small></span>${b.n ? `<em>${b.ok} sur ${b.n}<small>évité</small></em>` : ''}</div>`).join('');
-  root.innerHTML = `<section class="nem"><div class="nem-h">${nemesis('smirk')}<p>J'ai appris à jouer comme toi sur ${N.games.toLocaleString('fr-FR')} parties. Je sais où tu vas te tromper.</p></div>${card}
-    <h2 class="op-h">À vérifier avant de jouer</h2><div class="surf card list nem-t nem-i">${ideas}</div>
-    ${open.length ? `<h2 class="op-h">Ses pièges</h2>${TOP ? list(open.slice(0, TOP)) : ''}${open.length > TOP ? `<details class="rp-rare"><summary><span>Les suivants</span><small>${plural(open.length - TOP, 'piège')}</small>${icon('chev', 'chev')}</summary>${list(open.slice(TOP))}</details>` : ''}` : ''}
-    ${fixed.length ? `<h2 class="op-h">Pièges évités</h2>${list(fixed, true)}` : ''}</section>`;
+  const ideas = IDEES.map(x => ({ x, b: bilan(x.id, recs) })).filter(({ x, b }) => !x.plan || b.n).map(({ x, b }) => `<div class="rowi"><img src="${pieceSrc(x.piece)}" alt="" width="40" height="40"><span class="body"><b>${esc(x.nom)}</b><small>${esc(x.regle)}</small></span>${b.n ? `<em>${b.ok} sur ${b.n}<small>évité</small></em>` : ''}</div>`);
+  const fold = (t: string, n: number, one: string, body: () => string) => (n ? `<details class="rp-rare"><summary><span>${t}</span><small>${plural(n, one)}</small>${icon('chev', 'chev')}</summary>${body()}</details>` : '');
+  root.innerHTML = `<section class="nem"><div class="nem-h">${nemesis('smirk')}<p>Je sais où tu vas te tromper.</p></div><div id="nxP"></div>
+    ${fold('À vérifier avant de jouer', ideas.length, 'idée', () => `<div class="surf card list nem-t nem-i">${ideas.join('')}</div>`)}${fold('Ses pièges', open.length, 'piège', () => list(open))}${fold('Pièges évités', fixed.length, 'piège', () => list(fixed, true))}</section>`;
+  pick(root.querySelector<HTMLElement>('#nxP')!);
 }

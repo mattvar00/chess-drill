@@ -4,7 +4,8 @@ import { famTitle, familySystems, viewOpeningHome, viewOpeningList, viewOpeningP
 import { getLastOpening, mountTrunkSession, viewLine, viewOpening } from './app/trunk';
 import { mountConvert } from './app/convert';
 import { mountArena } from './app/arena';
-import { botCard, botKeys, mountBot } from './app/bot';
+import { mountBot } from './app/bot';
+import { mountPick, type Mode } from './app/choisir';
 import { refreshNemesis, viewNemesis } from './app/nemesis';
 import { refreshPreuve } from './app/preuve';
 import { mountFilm } from './app/film';
@@ -89,10 +90,10 @@ function routeTo() {
     const id = q.get('g'), backTo = backOf(q, '#/'); if (!id) { redirect('#/progres'); return; }
     endSession(); shell('Finis-la', `Contre ${store.games.find(g => g.id === id)?.opp ?? ''}`, backTo, PROG, '', 'session'); cleanup = mountConvert(view, id, backTo);
   } else if (p[0] === 'bot') {
-    endSession(); const backTo = backOf(q, '#/rep'); shell('Némésis', '', backTo, TRAIN, '', 'session');
-    cleanup = mountBot(view, backTo, (t, sub) => { $('#title').textContent = t; $('#subtitle').textContent = sub; }, q.get('x'));
+    endSession(); const backTo = backOf(q, '#/nemesis'), m = q.get('m'), mode: Mode = m === 'hasard' || m === 'choix' || m === 'piege' ? m : 'cible'; shell('Némésis', '', backTo, TRAIN, '', 'session');
+    cleanup = mountBot(view, backTo, (t, sub) => { $('#title').textContent = t; $('#subtitle').textContent = sub; }, mode, q.get('k'));
   } else if (p[0] === 'nemesis') {
-    endSession(); shell('Némésis', '', MODES, MODES); viewNemesis(view, '#/nemesis', botCard('#/nemesis'), botKeys());
+    endSession(); shell('Némésis', '', MODES, MODES); viewNemesis(view, '#/nemesis', host => mountPick(host, '#/nemesis'));
   } else if (p[0] === 'entrainement') { endSession(); shell('Entraînement', '', null, MODES); viewModes(view);
   } else if (p[0] === 'lecons') { endSession(); shell('Leçons', '', MODES, MODES); viewLessons(view);
   } else if (p[0] === 'arena' && p[1]) {

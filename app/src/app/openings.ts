@@ -47,7 +47,8 @@ const DIT: Record<Etape, [string, string]> = { debut: ['debut', 'Début à revoi
 let etMemo: { games: Game[]; m: Map<string, Etape> } | null = null;
 /** Où une ouverture me coûte, par son premier cours. Calculé une fois par jeu de parties. */
 export function etape(sysId: string): Etape | null { if (etMemo?.games !== store.games) { const F = new Map<string, Game[]>(); for (const [id, l] of gamesBySys()) { const k = familySystems(id)[0]?.id ?? id; F.set(k, [...(F.get(k) ?? []), ...l]); } etMemo = { games: store.games, m: etapesOf(F, played().values()) }; } return etMemo.m.get(familySystems(sysId)[0]?.id ?? sysId) ?? null; }
-const etapeTag = (id: string) => { const e = etape(id); return e ? `<small class="etp">${icon(DIT[e][0])}${DIT[e][1]}</small>` : ''; };
+/** « Début à revoir », quand mes parties le prouvent. */
+export const etapeTag = (id: string) => { const e = etape(id); return e ? `<small class="etp">${icon(DIT[e][0])}${DIT[e][1]}</small>` : ''; };
 export const openingUrl = (sysId: string) => `#/o/${sysId}`;
 
 /* ---------- ce que tes parties en disent ---------- */
@@ -74,6 +75,12 @@ const SIDE_KEY = 'cd_rep_side';
  */
 /** La position habituelle d'une ouverture, relue seulement quand une partie s'y ajoute. */
 const USUAL = 'cd_usual', usual = new Map<string, string | null>((() => { try { return JSON.parse(localStorage.getItem(USUAL) ?? '[]') as [string, string | null][]; } catch { return []; } })());
+/** L'échiquier d'une ouverture : sa position habituelle, ou `dflt` si mes parties n'en ont pas encore. */
+export function openingThumb(id: string, gs: Game[], side: 'w' | 'b', dflt: () => string = () => ''): string {
+  gs.sort((a, b) => b.t - a.t); const key = `${id}:${gs.length}:${gs[0]?.id}`, known = usual.has(key), f = known ? usual.get(key)! : usualFen(gs);
+  if (!known) { for (const k of [...usual.keys()]) if (k.startsWith(id + ':')) usual.delete(k); usual.set(key, f); try { localStorage.setItem(USUAL, JSON.stringify([...usual])); } catch { /* relu la prochaine fois */ } }
+  return (f ? miniFen(f, side) : dflt()).replace(/class="mini( cthumb)?"/, 'class="mini cthumb"');
+}
 const tally = (gs: Game[]) => [gs.length, gs.filter(g => g.res === 'W').length, gs.filter(g => g.res === 'D').length, gs.filter(g => g.res === 'L').length];
 /** Gagnées, nulles, perdues, en une barre. */
 const wdl = (r: number[]) => { const seg = (n: number, c: string) => (n ? `<i class="${c}" style="flex:${n}">${n / r[0] >= .13 ? n : ''}</i>` : ''); return r[0] ? `<span class="wlb" role="img" aria-label="${r[0]} parties : ${r[1]} gagnées, ${r[2]} nulles, ${r[3]} perdues">${seg(r[1], 'w')}${seg(r[2], 'd')}${seg(r[3], 'l')}</span>` : ''; };
@@ -84,8 +91,7 @@ export function viewOpeningList(root: HTMLElement) {
       const f = fams.get(famName(s)); if (f) f.gs.push(...gs); else fams.set(famName(s), { b, s, gs: [...gs] }); }
     rows.push(...fams.values()); }
   let side: 'w' | 'b' = 'w'; try { if (localStorage.getItem(SIDE_KEY) === 'b') side = 'b'; } catch { /* pas de stockage */ }
-  const thumb = (r: Row) => { r.gs.sort((a, b) => b.t - a.t); const key = `${r.s.id}:${r.gs.length}:${r.gs[0]?.id}`, known = usual.has(key), f = known ? usual.get(key)! : usualFen(r.gs);
-    if (!known) { for (const k of [...usual.keys()]) if (k.startsWith(r.s.id + ':')) usual.delete(k); usual.set(key, f); try { localStorage.setItem(USUAL, JSON.stringify([...usual])); } catch { /* relu la prochaine fois */ } } return (f ? miniFen(f, r.b.side) : courseBoard(unitFor(r.b, r.s))).replace(/class="mini( cthumb)?"/, 'class="mini cthumb"'); };
+  const thumb = (r: Row) => openingThumb(r.s.id, r.gs, r.b.side, () => courseBoard(unitFor(r.b, r.s)));
   // toucher « Elo » : celles qui m'en coûtent le plus d'abord
   let worst = false; const elo = (r: Row) => yieldOf(familySystems(r.s.id).map(x => x.id), side)?.[4] ?? 0;
   const draw = () => {
