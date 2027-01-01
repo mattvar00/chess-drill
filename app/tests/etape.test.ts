@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { draw, etapesOf, exitPath, rested, suiteId } from '../src/core/etape';
+import { countsOf, draw, etapesOf, exitPath, rested, suiteId } from '../src/core/etape';
 import type { Meet } from '../src/core/played';
 import type { Game } from '../src/core/types';
 
@@ -26,4 +26,8 @@ describe('la partie au hasard', () => {
   const L = [{ k: 'a', n: 60 }, { k: 'b', n: 30 }, { k: 'c', n: 10 }], w = (x: { n: number }) => x.n;
   it('ne change pas tant que rien n\'est joué', () => { expect(draw(L, w, '1:2')).toBe(draw(L, w, '1:2')); expect(draw([], w, 's')).toBeUndefined(); });
   it('tire chaque ouverture, à la fréquence où on me la joue', () => { const n: Record<string, number> = { a: 0, b: 0, c: 0 }; for (let i = 0; i < 3000; i++) n[draw(L, w, `20000:${1.8e12 + i * 6e5}`)!.k]++; expect(Math.abs(n.a / 3000 - .6)).toBeLessThan(.05); expect(Math.abs(n.b / 3000 - .3)).toBeLessThan(.05); expect(Math.abs(n.c / 3000 - .1)).toBeLessThan(.05); });
+});
+describe('où j\'en suis', () => {
+  it('compte mes bons coups et les parties tenues après le cours', () => { const G = [...many(8, 3, 1), ...many(4, 1, 3)]; expect(countsOf(G, [meets(G, 20, 3)])).toEqual({ debut: [17, 20], suite: [4, 12] }); });
+  it('se tait sous dix parties, ou sous dix passages', () => { const A = many(9, 1, 1), B = many(12, 3, 1); expect(countsOf(A, [meets(A, 40, 1)])).toEqual({ debut: null, suite: null }); expect(countsOf(B, [meets(B, 9, 1)]).debut).toBeNull(); });
 });

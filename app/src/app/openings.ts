@@ -15,7 +15,7 @@ import { keyMoment, myWp } from '../core/stats';
 import type { Bloc, Game, System } from '../core/types';
 import { $, esc, icon, plural } from '../ui/dom';
 import { BR, REP, played, store } from './store';
-import { etapesOf, type Etape } from '../core/etape';
+import { countsOf, etapesOf, type Etape } from '../core/etape';
 import { arenaUrl } from './arena';
 import { bindPath, courseBoard, courseDock, pathBlock, setCurrentCourse, shortName, unitFor } from './path';
 import { gameUrl } from './games';
@@ -113,15 +113,18 @@ export function viewOpeningList(root: HTMLElement) {
 export function viewOpeningHome(root: HTMLElement, sysId: string): () => void {
   const fam = familyOf(sysId)!, id = fam.list[0].id, by = gamesBySys(), games = fam.list.flatMap(x => by.get(x.id) ?? []).sort((a, b) => b.t - a.t), res = resultOf(games.filter(g => g.tc === 'rapid'), spreadOf(store.games)), set = pick({ sys: id }, 1), from = `#/o/${id}`, here = encodeURIComponent(from), M = mainLines(fam.list.map(x => x.id)), fil = filOf(fam.list.map(x => x.id)), play = arenaUrl(id);
   const row = (href: string, ic: string, a: string, b: string) => `<a class="rowi" href="${href}"><span class="ico">${icon(ic)}</span><span class="body"><b>${a}</b><small>${b}</small></span>${icon('chev', 'chev')}</a>`;
+  // où j'en suis, en trois comptes tirés de mes parties ; un compte trop petit ne s'affiche pas
+  const et = etape(id), C = countsOf(games, played().values()), cell = (ic: string, v: [number, number] | null, what: string, bad = false) => (v ? `<span class="${bad ? 'bad' : ''}"><b>${icon(ic)}${v[0]}<i> sur ${v[1]}</i></b><small>${what}</small></span>` : '');
+  const info = cell('book', M.length ? [M.filter(m => m.ok).length, M.length] : null, M.length > 1 ? 'lignes principales apprises' : 'ligne principale apprise') + cell('debut', C.debut, 'bons coups du cours', et === 'debut') + cell('suite', C.suite, 'parties tenues ensuite', et === 'suite');
   const lsn = fam.list.map(x => lessonOf(x.id)).find(x => x);
   root.innerHTML = `<section class="living" id="living"></section>
     <section class="grp lv-more"><h2 class="op-h">Dans tes parties</h2><div class="surf card list">
-      ${M.length ? row(`#/o/${id}?v=lignes`, 'book', fil && fil.length > 1 ? `Les ${fil.length} idées à connaître` : 'Toutes les lignes', `${plural(M.filter(m => m.ok).length, 'ligne principale', 'lignes principales')} sur ${M.length}`) : ''}
+      ${M.length ? row(`#/o/${id}?v=lignes`, 'book', fil && fil.length > 1 ? `Les ${fil.length} idées à connaître` : 'Toutes les lignes', plural(M.length, 'ligne principale', 'lignes principales')) : ''}
       ${lsn ? row(lessonUrl(lsn.key, from), 'bulb', 'Ce qui te coûte ici', `${plural(lsn.n, 'idée', 'idées')} à comprendre, sur tes parties`) : ''}
       ${set.length ? row(loopUrl({ sys: id }, from), 'target', 'Rejouer 5 positions', 'Où tu t\'es trompé dans cette ouverture') : ''}
       ${games.length ? row(`#/o/${id}?v=parties`, 'restart', `Tes ${games.length} parties`, res ? `${Math.round(res.out)} % de chances après 12 coups` : '') : ''}
     </div></section>`;
-  return mountLiving($('#living', root), { fix: etape(id) === 'debut' ? slipLine(fam.list.map(x => x.id)) : null, ids: fam.list.map(x => x.id), side: fam.b.side, games, play: `${play}${play.includes('?') ? '&' : '?'}r=${here}`, back: here, title: famTitle(fam.list[0].titre), other: s => { const f = familyOf(s); return f ? { name: famName(f.list[0]), url: openingUrl(f.list[0].id) } : null; } });
+  return mountLiving($('#living', root), { info, fix: etape(id) === 'debut' ? slipLine(fam.list.map(x => x.id)) : null, ids: fam.list.map(x => x.id), side: fam.b.side, games, play: `${play}${play.includes('?') ? '&' : '?'}r=${here}`, back: here, title: famTitle(fam.list[0].titre), other: s => { const f = familyOf(s); return f ? { name: famName(f.list[0]), url: openingUrl(f.list[0].id) } : null; } });
 }
 
 /* ---------- la page d'une ouverture ---------- */
