@@ -25,6 +25,7 @@ import { maiaLoad, maiaMoves, moiLoad, moiMoves } from '../engine/maia';
 import { Board } from '../ui/board';
 import { coachSay, coachUnderBoard, nemesisSay, pawn, type Foe } from '../ui/coach';
 import { $, esc } from '../ui/dom';
+import { fauteBody, fauteLead, ranger } from '../ui/faute';
 import { SFX } from '../ui/sound';
 import { syncSoon } from './api';
 import { myElo } from './loop';
@@ -202,7 +203,8 @@ export function mountBot(root: HTMLElement, back: string, head: (t: string, sub:
     board.mark({ sq: last!.to, text: sign, cls, label: cls === 'blunder' ? 'Gaffe' : cls === 'mistake' ? 'Erreur' : 'Imprécision' }); SFX.bad();
     if (G && m.loss > cost) { cost = m.loss; const at = `${Math.floor(m.i / 2) + 1}${m.i % 2 ? '' : '.'}`; note = G.text.replace(/^…/, '').startsWith(G.san) ? `${at}${G.text}` : `${at}${m.i % 2 ? '…' : ''}${G.san}${G.text ? `. ${G.text}` : ''}`; }
     // une de mes idées : la question à me poser, toujours la même phrase. Sinon la pique, s'il reste de la place
-    const ko = explained(side, m).ko.map(esc).join(m.proof ? '<br>' : ' '); say('oops', `<span>${num(m.i, m.san)} : ${cls === 'blunder' ? 'gaffe' : cls === 'mistake' ? 'erreur' : 'imprécision'}</span>`, `${ko}${id ? `<i class="jab">${esc(ideeOf(id)!.regle)}</i>` : jab && ko.length < 100 ? `<i class="jab">${jab}</i>` : ''}`); const refut = game.fen();
+    const E = explained(side, m).ko, F = ranger(E, side), ko = E.join(' ');
+    say('oops', fauteLead(num(m.i, m.san), cls, sign, cls === 'blunder' ? 'Gaffe' : cls === 'mistake' ? 'Erreur' : 'Imprécision', F), `${fauteBody(F)}${id ? `<i class="jab">${esc(ideeOf(id)!.regle)}</i>` : jab && ko.length < 100 ? `<i class="jab">${jab}</i>` : ''}`); const refut = game.fen();
     const again = (show: boolean) => { idea = null; asked = null; game = new Chess(); for (const u of ucis) tryMove(game, uciToObj(u)); last = m.prev; paint(); busy = false; buttons('');
       if (show && G) { board.demo(G.uci.slice(0, 2), G.uci.slice(2, 4)); say('talk', num(m.i, G.san), esc(explained(side, m).ok[0] || 'Le plus sûr ici.')); }
       else { say('talk', 'Trouve mieux', `Pas ${esc(m.san)}. ${tries > 1 ? 'Échecs, prises, menaces.' : 'Que veut-il faire ?'}`); buttons('<button class="btn" id="bSol">Voir le coup</button>', { bSol: () => again(true) }); } };
