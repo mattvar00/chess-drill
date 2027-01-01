@@ -43,7 +43,7 @@ function familyOf(sysId: string): { b: Bloc; list: System[] } | null {
   for (const b of REP.blocs) { const s = b.systemes.find(x => x.id === sysId); if (s) return { b, list: b.systemes.filter(x => famName(x) === famName(s) && (x.statut !== 'alternatif' || x.id === s.id)) }; }
   return null;
 }
-const DIT: Record<Etape, [string, string]> = { debut: ['debut', 'Début à revoir'], suite: ['suite', 'Suite à travailler'] };
+const DIT: Record<Etape, [string, string]> = { debut: ['debut', 'Début à revoir'], suite: ['suite', 'Suite à revoir'] };
 let etMemo: { games: Game[]; m: Map<string, Etape> } | null = null;
 /** Où une ouverture me coûte, par son premier cours. Calculé une fois par jeu de parties. */
 export function etape(sysId: string): Etape | null { if (etMemo?.games !== store.games) { const F = new Map<string, Game[]>(); for (const [id, l] of gamesBySys()) { const k = familySystems(id)[0]?.id ?? id; F.set(k, [...(F.get(k) ?? []), ...l]); } etMemo = { games: store.games, m: etapesOf(F, played().values()) }; } return etMemo.m.get(familySystems(sysId)[0]?.id ?? sysId) ?? null; }
@@ -115,7 +115,7 @@ export function viewOpeningHome(root: HTMLElement, sysId: string): () => void {
   const row = (href: string, ic: string, a: string, b: string) => `<a class="rowi" href="${href}"><span class="ico">${icon(ic)}</span><span class="body"><b>${a}</b><small>${b}</small></span>${icon('chev', 'chev')}</a>`;
   // où j'en suis, en trois comptes tirés de mes parties ; un compte trop petit ne s'affiche pas
   const et = etape(id), C = countsOf(games, played().values()), cell = (ic: string, v: [number, number] | null, what: string, bad = false) => (v ? `<span class="${bad ? 'bad' : ''}"><b>${icon(ic)}${v[0]}<i> sur ${v[1]}</i></b><small>${what}</small></span>` : '');
-  const info = cell('book', M.length ? [M.filter(m => m.ok).length, M.length] : null, M.length > 1 ? 'lignes principales apprises' : 'ligne principale apprise') + cell('debut', C.debut, 'bons coups du cours', et === 'debut') + cell('suite', C.suite, 'parties tenues ensuite', et === 'suite');
+  const info = cell('book', M.length ? [M.filter(m => m.ok).length, M.length] : null, M.length > 1 ? 'lignes principales apprises' : 'ligne principale apprise') + cell('debut', C.debut, 'Début : bons coups', et === 'debut') + cell('suite', C.suite, 'Suite : parties tenues', et === 'suite');
   const lsn = fam.list.map(x => lessonOf(x.id)).find(x => x);
   root.innerHTML = `<section class="living" id="living"></section>
     <section class="grp lv-more"><h2 class="op-h">Dans tes parties</h2><div class="surf card list">

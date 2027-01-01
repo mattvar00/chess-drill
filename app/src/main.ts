@@ -4,7 +4,7 @@ import { famTitle, familySystems, viewOpeningHome, viewOpeningList, viewOpeningP
 import { getLastOpening, mountTrunkSession, viewLine, viewOpening } from './app/trunk';
 import { mountConvert } from './app/convert';
 import { mountArena } from './app/arena';
-import { botCard, mountBot } from './app/bot';
+import { botCard, botKeys, mountBot } from './app/bot';
 import { refreshNemesis, viewNemesis } from './app/nemesis';
 import { refreshPreuve } from './app/preuve';
 import { mountFilm } from './app/film';
@@ -92,7 +92,7 @@ function routeTo() {
     endSession(); const backTo = backOf(q, '#/rep'); shell('Némésis', '', backTo, TRAIN, '', 'session');
     cleanup = mountBot(view, backTo, (t, sub) => { $('#title').textContent = t; $('#subtitle').textContent = sub; }, q.get('x'));
   } else if (p[0] === 'nemesis') {
-    endSession(); shell('Némésis', '', MODES, MODES); viewNemesis(view, '#/nemesis', botCard('#/nemesis'));
+    endSession(); shell('Némésis', '', MODES, MODES); viewNemesis(view, '#/nemesis', botCard('#/nemesis'), botKeys());
   } else if (p[0] === 'entrainement') { endSession(); shell('Entraînement', '', null, MODES); viewModes(view);
   } else if (p[0] === 'lecons') { endSession(); shell('Leçons', '', MODES, MODES); viewLessons(view);
   } else if (p[0] === 'arena' && p[1]) {
