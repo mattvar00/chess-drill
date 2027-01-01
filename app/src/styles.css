@@ -2055,6 +2055,7 @@ body.fit .trainer>.coach.read{padding-bottom:8px}.read .fl-say{padding:0;min-hei
 .nem>.nem-h{margin-bottom:22px}.nem>.nem-h p{font-size:17px;color:var(--ink)}.nem .op-h{margin:0 0 12px}.nem-t{overflow:hidden}.nem .list+.op-h,.nem details+.op-h{margin-top:28px}
 .nem-l{display:flex;align-items:center;gap:8px;min-height:48px;margin:-4px 0 4px;color:var(--ink);text-decoration:none;font-weight:600}.nem-l span{flex:1}.nem-l small{font-size:13px;font-weight:400;color:var(--mute)}.nem-l .chev{flex:none}
 .nem-t .rowi{align-items:center}.nem-t .rowi>.mini{flex:none}.nem-t em{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px;font:700 17px/1 var(--f-title);color:var(--bad)}.nem-t em small{font:400 13px/1.2 var(--f-text);color:var(--mute)}.nem-t small.bad{color:var(--bad)}.nem-t small.ok{color:var(--ok)}
+.nem-i .rowi img{flex:none;width:40px;height:40px}.nem-i em{color:var(--ink)}
 .jab{display:block;margin-top:8px;font-style:normal;font-weight:600}
 .nem-q{display:flex;align-items:center;gap:12px;margin-top:14px;text-align:left}.nem-q p{margin:0;font-size:17px;line-height:1.35}.nem-g{margin:16px 0 0;text-align:left;color:var(--mute);font-size:15px}.nem-g b{color:var(--ink)}
 /* La partie relue : deux flèches autour des coups, le texte, un seul bouton */
