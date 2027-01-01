@@ -2092,3 +2092,5 @@ body.fit .trainer>.coach.read{padding-bottom:8px}.read .fl-say{padding:0;min-hei
 /* l'explication du coach : toute la largeur, et les chances se lisent sur la courbe */
 .read .fl-t .nb,.fl-t span .nb{display:inline;margin:0;font:inherit;color:inherit}
 .read:has(.told) .fl-n{display:none}.read .told p:not(.punch){color:var(--ink);font-size:14.5px;line-height:1.38;margin-top:4px;text-wrap:pretty}.read:has(.told) .fl-t{position:relative}.read:has(.told) .togame{position:absolute;right:0;top:3px;margin:0}.read:has(.told) .fl-cv{flex:0 0 26px;min-height:0;height:26px;margin-top:5px}
+
+.etp{display:flex;align-items:center;gap:5px;color:var(--ink)!important}.etp svg{width:15px;height:15px;flex:none}.bt-r em small.etp{display:inline-flex;color:var(--mute)!important;font-size:13px}

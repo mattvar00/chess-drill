@@ -21,7 +21,7 @@ Je joue un coup moins de 10 secondes après avoir ouvert l'app.
 
 - **Parties**, revoir : le film de ma dernière partie, la journée, mes défaites.
 - **Entraînement**, jouer : quatre modes, toujours à la même place, chacun avec son dessin, un mot, une phrase et ce qui m'attend. **Némésis** (il joue sur mes points faibles), **Erreurs** (le coup que j'ai raté), **Leçons** (ce que je refais souvent), **Finales**. Un seul bouton jaune : le mode conseillé.
-- **Ouvertures**, apprendre : une seule liste, avec ce que chacune me rapporte (gagnées, perdues, Elo). Toucher « Elo » met les plus coûteuses en haut. Une ouverture n'est listée nulle part ailleurs, sauf ses leçons.
+- **Ouvertures**, apprendre : une seule liste, avec ce que chacune me rapporte (gagnées, perdues, Elo). Toucher « Elo » met les plus coûteuses en haut. Une ouverture n'est listée nulle part ailleurs, sauf ses leçons. **Début, suite** (1er janvier 2027) : là où mes parties prouvent qu'une ouverture me coûte plus que les autres, « Début à revoir » ou « Suite à travailler » remplace « 3 lignes apprises sur 6 ».
 - **Progrès**, mesurer : mon Elo, ma place parmi 100 joueurs de mon Elo, l'effet de l'entraînement. Des chiffres, rien à lancer.
 
 **Erreurs** ne prévient plus : parmi les cinq du moment, deux positions sont tranquilles (`nemesis/calmes.py`), et la question est la même pour toutes, « Un piège, ou rien ? ». Mesuré le 31 décembre 2026 sur 469 parties de 10 minutes : l'erreur qui coûte une partie est jouée en 9 secondes, deux fois sur trois sur un coup calme. Remplace « Dans la partie, tu as joué… Trouve mieux » dans les cinq du moment ; ni mode, ni bouton, ni réglage de plus. Rejouer les erreurs d'une journée reste direct.
@@ -76,7 +76,7 @@ Demandé les 30 et 31 décembre 2026 : une session contre un bot, le résultat �
 - **Il ne fait jamais de cadeau** (31 décembre 2026 : « il doit être très fort, il ne doit pas faire exprès de perdre »). Aucun de ses coups ne coûte 4 points de chances ou plus, ni dans ses pièges, ni dans la théorie : une ligne du cours où l'adversaire se trompe s'arrête avant. Hors de sa ligne, 2 points au plus, et chaque coup est revérifié sur le téléphone. Avant : un tiers de ses lignes et 32 pièges sur 60 passaient par un coup trop faible.
 - **Je peux demander un conseil, il ne joue pas à ma place.** Le cavalier, sous l'échiquier : d'abord une phrase (ce qui est attaqué, ce qu'il menace, l'idée du cours), puis la pièce, puis le coup et sa raison. À partir de la pièce, le coup ne compte ni comme trouvé ni comme un piège évité, le Némésis le fait remarquer, et le résultat le dit. Une ouverture que je connais peu commence par son idée, trois parties au plus.
 - **Un piège passe trois tests** : ses coups sont bons (Stockfish), on me les joue vraiment (mes parties, Maia), et c'est là que moi je me trompe. Jamais un mauvais coup pour me piéger, jamais une position que je ne verrai pas.
-- **Trois parties** : deux pièges et une ligne critique du cours (`core/torpille.ts`), trois ouvertures différentes. Hors de sa ligne, parmi ses bons coups, celui où je perds le plus. La carte dit l'ouverture, jamais où est le piège.
+- **Trois parties, trois mots** (1er janvier 2027) : **un piège**, **le début** (une ligne critique du cours, `core/torpille.ts`), **la suite** (par où je quitte d'habitude le cours, puis dix coups qui varient), trois ouvertures différentes. Une ouverture « à revoir » passe devant. Remplace deux pièges et une ligne, et « 20 coups de théorie ». Hors de sa ligne, parmi ses bons coups, celui où je perds le plus. La carte dit l'ouverture, jamais où est le piège.
 - **Il devine avant que je joue**, et le dit après : « 4…Ng4. 8 fois en 18 parties. » À la fin, combien de mes coups il avait prévus. Un coup dit prévu l'était vraiment.
 - **Il chambre, il n'explique pas.** Un pion noir, sourcils froncés ; il sourit quand je tombe, grimace quand je trouve. Il parle au début, quand je tombe dans un piège, quand je l'évite, à la fin (`core/piques.ts`). Les coups, les chiffres et les raisons viennent du calcul, jamais de sa voix.
 - **L'explication vient quand j'en ai besoin.** Un coup qui coûte 8 % ou plus, relu plus profond avant de le contester, arrête la partie : ce qu'il coûte, pourquoi, « Montre-moi », et je reprends. Un coup difficile et trouvé se dit aussi. Le reste du temps, il se tait.
@@ -97,6 +97,17 @@ Demandé les 30 et 31 décembre 2026 : une session contre un bot, le résultat �
 - **Son piège est toujours reconnu.** Un téléphone lent mesure mal ; un piège connu garde la mesure et la punition calculées à tête reposée.
 - **Tout s'écrit seul.** Les raisons viennent, dans l'ordre, du cours, de la suite du moteur, puis de l'échiquier (`core/explique.ts`). Une erreur que le coach a déjà expliquée a son texte (`core/coach.ts`) : un agent qui teste ses idées au moteur, se fait contrôler puis contredire (`nemesis/coach/`). Partout ailleurs, des règles. Jamais un modèle de langue seul à l'écran : sans moteur, un texte sur deux contenait une chose fausse (mesuré le 31 décembre 2026).
 - Remplace « Le bot te torpille », « Ta revanche en ouverture » (toujours dans Progrès, axe Ouverture) et « Refaire ton ouverture ».
+
+## Début et suite
+
+Demandé le 1er janvier 2027 : « il y a vraiment plusieurs niveaux de maîtrise », sans charabia dans l'app. Deux mots, pas quatre niveaux, pas d'escalier : l'app dit où je perds, et on travaille là (`core/etape.ts`).
+
+- **Début** : je me trompe dans les coups du cours, en vraie partie, bien plus que dans mes autres ouvertures. **Suite** : sorti du cours, sur dix coups, je perds plus que l'adversaire, et plus que d'habitude.
+- **Le hasard ne s'affiche pas.** Dix parties au moins, et un seuil qui tient compte du nombre d'ouvertures regardées. Mesuré sur 488 rapides : une seule étiquette, le Gambit Dame accepté (11 erreurs sur 74 passages, 4 sur 100 ailleurs). L'Est-Indienne semblait en mériter une ; l'écart pouvait venir du hasard.
+- **L'étiquette mène à ce qu'il faut faire.** Sur la page de l'ouverture, le bouton jaune devient « Revoir le début » et ouvre la ligne qui repasse par mon erreur la plus fréquente. Dès que je touche un coup, « Apprendre » revient.
+- **Une icône par mot, la même partout** : un seul chemin, le départ allumé pour le début, l'arrivée pour la suite.
+- Elle part quand mes vraies parties ne montrent plus le problème. Réussir contre le Némésis ne suffit pas.
+- Repris de Chess.com (l'écart du cours mène à la ligne), Duolingo (une seule étape suivante), Khan Academy (une icône par état).
 
 ## À toi de jouer (les ouvertures)
 
