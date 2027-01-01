@@ -32,3 +32,8 @@ export function exitPath(games: Game[], recs: BotRec[] = [], now = Date.now()): 
 export const suiteId = (path: string[]) => `suite:${path.join(' ')}`;
 /** Jouée aujourd'hui contre le Némésis, une ouverture laisse la place aux autres. */
 export const rested = (key: string, recs: BotRec[], now = Date.now()) => !recs.some(r => r.key === key && now - r.t < DAY / 2);
+/** Un tirage au sort pesé : le même tant que `seed` ne change pas, pour que la carte annonce bien ce qui sera joué. */
+export function draw<T>(L: T[], weight: (x: T) => number, seed: string): T | undefined {
+  let h = 2166136261; for (const c of seed) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h = Math.imul(h ^ (h >>> 16), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); h ^= h >>> 16;
+  let r = (h >>> 0) / 2 ** 32 * L.reduce((a, x) => a + weight(x), 0); for (const x of L) if ((r -= weight(x)) < 0) return x; return L[L.length - 1];
+}
