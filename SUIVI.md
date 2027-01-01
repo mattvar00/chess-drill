@@ -12,12 +12,20 @@ Le suivi des idées du Némésis est à part, dans `nemesis/SUIVI.md`.
 - Page d'une ouverture : trois comptes sous l'échiquier (lignes principales apprises, bons coups du cours, parties tenues ensuite).
 - Calcul : `app/src/core/etape.ts`, tests dans `app/tests/etape.test.ts`.
 
+## 1er janvier 2027, au soir : la page du Némésis, tout sur une page
+
+- Choisi par Matthieu sur image : une partie ciblée prête (« Changer » ou « Jouer »), « Au hasard », et la liste « Choisir une ouverture ». Une partie à la fois.
+- Pourquoi c'étaient toujours les mêmes : la seule ouverture « à revoir » passait d'office, et une partie quittée ne comptait pas. Maintenant une file (ciblé) et un sac (hasard), `app/src/core/tour.ts`, tests dans `app/tests/tour.test.ts`.
+- Le choix des parties est sorti de `bot.ts` : `app/src/app/choisir.ts`. L'écran du résultat est parti, ses chiffres sont dans la relecture.
+- Essayé : une partie entière dans chaque mode, jusqu'à la suivante.
+- Le tour est gardé sur le téléphone, pas sur le serveur.
+
 ## 1er janvier 2027 : des explications prouvées
 
 - Fait, pas en ligne : `app/src/core/verifie.ts` essaie au moteur chaque phrase de l'explication d'une erreur contre le Némésis, et répond à « et si je reprends ? ». Mes textes écrits d'avance (pièges, coach) passent toujours en premier.
 - Premier cas : mon fou en e7 (test dans `app/tests/verifie.test.ts`).
 - Mesure : `app/scripts/explications.ts` écrit les textes avant et après, `nemesis/coach/juge.py` les juge. 80 erreurs neuves : 30 textes avec une phrase fausse avant, 4 après ; reprise évidente qui échoue : expliquée 9 fois sur 20 avant, 23 sur 23 après. Le juge lit les phrases connues, il ne note pas la clarté, et c'est aussi Stockfish. Les 60 positions scellées n'ont pas servi.
-- Limite : près d'un texte sur trois ne donne que la mesure (« Ta position baisse »), faute de raison sûre. C'est le prochain morceau : dire ce qui change dans la position.
+- Limite : 22 textes sur 80 ne donnent que la mesure (« Ta position baisse »), faute de raison sûre (9 avant). C'est le prochain morceau : dire ce qui change dans la position.
 - `verif.py` lance maintenant Stockfish sur les preuves, et `livrer.py` refuse un texte sans verdict.
 
 ## Ensuite

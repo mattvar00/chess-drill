@@ -4,7 +4,7 @@
  */
 import { nemesis } from '../ui/coach';
 import { esc, icon, plural } from '../ui/dom';
-import { botToday } from './bot';
+import { botToday } from './choisir';
 import { endToday } from './endgame';
 import { lessonsToday } from './lecons';
 import { errorsToday } from './loop';
