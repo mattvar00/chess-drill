@@ -6,7 +6,7 @@ const text = (h: string) => h.replace(/<img[^>]*alt="(\w?)"[^>]*>/g, '$1').repla
 const C = (o: Partial<Coup> = {}): Coup => ({ i: 37, san: 'Be7', sign: '??', ...o });
 describe('la bulle d\'une erreur', () => {
   it('mon fou en e7 : chaque reprise est une suite, dans l\'ordre', () => {
-    const c = C({ tried: ['gxf5', 'Bxf5'] }), F = ranger(['Il répond gxf5.', 'Tu reprends avec ton pion ? Bh5+ chasse ton roi, qui ne pourra plus roquer.', 'Avec ton fou ? Bxe7 suit, et tu perds la qualité.', 'Sinon, tu perds la qualité.'], 'b', c);
+    const c = C({ tried: ['gxf5', 'Bxf5'] }), F = ranger(['Il répond gxf5.', 'Tu reprends avec ton pion ? Bh5+ chasse ton roi, qui ne pourra plus roquer.', 'Avec ton fou ? Bxe7 suit, et tu perds la qualité.', 'Sinon, tu perds un pion.'], 'b', c);
     expect(F.reply).toBe('gxf5'); expect(F.head).toBe('Reprendre ne marche pas'); expect(F.rest).toEqual([]);
     expect(F.rows).toEqual([{ moves: [{ san: 'gxf5', side: 'b', i: 39 }, { san: 'Bh5+', side: 'w', i: 40 }], text: 'Tu ne pourras plus roquer' }, { moves: [{ san: 'Bxf5', side: 'b', i: 39 }, { san: 'Bxe7', side: 'w', i: 40 }], text: 'Tu perds la qualité' }]);
     expect(text(fauteLead(c, 'b', F))).toBe('19… Be7?? › 20. gxf5'); expect(text(fauteBody(F))).toContain('20… gxf5› 21. Bh5+ Tu ne pourras plus roquer');

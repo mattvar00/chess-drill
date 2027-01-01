@@ -2101,8 +2101,8 @@ body.fit .trainer>.coach.read{padding-bottom:8px}.read .fl-say{padding:0;min-hei
 .ft-r,.ft-p{display:block;line-height:1.35;text-wrap:pretty}.ft-r{margin-top:10px;padding-top:9px;border-top:1px solid var(--line)}.ft-r>.cps+span{display:block;margin-top:2px}.ft-r:first-child{margin-top:0;padding-top:0;border:0}.ft-b+.ft-p{margin-top:6px}.ft-p+.ft-p{margin-top:8px}.ft-r+.ft-p{margin-top:10px;padding-top:9px;border-top:1px solid var(--line)}
 /* sous l'échiquier, toutes les bulles ont la même forme : toute la largeur, celui qui parle dans le coin */
 @media(max-width:899px) and (orientation:portrait){.coach.under>.crow{position:relative}.coach.under>.crow>:is(.pawnc,.coachc){position:absolute;z-index:1;right:12px;top:11px;width:30px;height:30px}.coach.under>.crow>.coachc{height:32px}.coach.under .cbub{border-radius:var(--rad-card)}.coach.under .cbub>:first-child{padding-right:36px}}
-/* écran court : tout se resserre ; « Sinon » laisse sa place quand deux reprises sont déjà là */
+/* écran court : tout se resserre, rien ne part */
 @media(max-width:899px) and (max-height:790px) and (orientation:portrait){
   body.fit .trainer>.coach.under:has(.cps){padding-top:8px}body.fit .trainer>.coach.under .cbub:has(.cps){gap:2px;padding:7px 14px 8px}.coach.under>.crow:has(.cps)>.pawnc{top:7px;width:28px;height:28px}.ft-b{font-size:16px;line-height:1.2}
-  .cbub .cp{font-size:21px;line-height:24px}.cbub .cp img{width:25px;height:25px}.cp-to{line-height:24px}.cp small{padding-bottom:4px}.ft-r{margin-top:4px;padding-top:3px;font-size:15px;line-height:1.2}.ft-r>.cps+span{margin-top:0}.ft-r+.ft-p{margin-top:5px;padding-top:4px;font-size:15px}.ft-p+.ft-p{margin-top:5px}.ft-r:has(.cps)+.ft-r:has(.cps)+.ft-p{display:none}
+  .cbub .cp{font-size:21px;line-height:24px}.cbub .cp img{width:25px;height:25px}.cp-to{line-height:24px}.cp small{padding-bottom:4px}.ft-r{margin-top:4px;padding-top:3px;font-size:15px;line-height:1.2}.ft-r>.cps+span{margin-top:0}.ft-r+.ft-p{margin-top:5px;padding-top:4px;font-size:15px}.ft-p+.ft-p{margin-top:5px}
 }

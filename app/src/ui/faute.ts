@@ -40,8 +40,8 @@ export function ranger(lines: string[], me: Color, c: Coup): Faute {
     else F.rest.push(l);
   }
   if (!F.head && back) F.head = 'Reprendre ne marche pas';
-  // la même perte, déjà dite sur une reprise : pas deux fois
-  F.rest.push(...late.filter(l => !F.rows.some(r => r.text.toLowerCase() === l.slice(7, -1)))); return F;
+  // deux reprises suffisent à répondre ; et la même perte, déjà dite sur une reprise, ne se dit pas deux fois
+  if (F.rows.filter(r => r.moves.length).length < 2) F.rest.push(...late.filter(l => !F.rows.some(r => r.text.toLowerCase() === l.slice(7, -1)))); return F;
 }
 /** Le titre de la bulle : mon coup, et ce qu'il répond. */
 export const fauteLead = (c: Coup, me: Color, F: Faute): string => suite([grand(c.san, me, { i: c.i, sign: c.sign }), ...(F.reply ? [grand(F.reply, me === 'w' ? 'b' : 'w', { i: c.i + 1 })] : [])]);
