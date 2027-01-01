@@ -81,6 +81,12 @@ function slips(): Meet[] {
 /** La ligne qui fait rejouer une position, dans son ouverture. */
 const lineThrough = (m: Meet) => { const f = famOf(m.sys), l = openingLines(f.ids).find(x => x.ids.includes(m.id)); return l ? { f, l } : null; };
 
+/** La ligne qui repasse par l'endroit du cours où je me trompe le plus dans mes vraies parties ; à égalité, l'erreur la plus récente. */
+export function slipLine(ids: string[]): OpeningLine | null {
+  const S = new Set(ids), lines = openingLines(ids), bad = [...played()].flatMap(([id, evs]) => { const ko = evs.filter(e => !e.ok && e.ply >= 4 && S.has(e.sys)), l = ko.length ? lines.find(x => x.ids.includes(id)) : undefined; return l ? [{ l, n: ko.length, t: ko[ko.length - 1].t }] : []; });
+  return bad.sort((a, b) => b.n - a.n || b.t - a.t)[0]?.l ?? null;
+}
+
 /* ---------- la preuve : ce que tu apprends, dans tes parties ---------- */
 /** Le bon coup en partie, sur les positions apprises (avant, après) et les autres. */
 export const proof = (ids?: string[]): Proof => proofOf(played(), own, ids && new Set(ids));
