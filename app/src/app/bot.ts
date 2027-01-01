@@ -1,6 +1,6 @@
 /**
- * Mon Némésis : trois parties contre celui qui sait où je me trompe (core/nemesis.ts), depuis le coup 1. Un piège tiré de mes parties, le début
- * (une ligne critique de mon cours, core/torpille.ts) et la suite (par où je quitte mon cours, core/etape.ts). Ensuite, à chaque coup, le bon coup qu'on me joue vraiment et où moi je perds le plus. Il
+ * Mon Némésis : trois parties contre celui qui sait où je me trompe (core/nemesis.ts), depuis le coup 1. Deux ciblées : un piège tiré de mes
+ * parties, puis l'ouverture où je souffre (core/torpille.ts, core/etape.ts). Une au hasard, parmi mes ouvertures. Ensuite, à chaque coup, le bon coup qu'on me joue vraiment et où moi je perds le plus. Il
  * devine mes coups avant que je les joue. Une vraie erreur arrête la partie : ce qu'elle coûte, pourquoi, et je reprends. À la fin de chaque
  * partie, la leçon qu'elle donne (app/relecture.ts).
  */
@@ -8,7 +8,7 @@ import { buildFault, type RawEval } from '../core/analysis';
 import { Chess, fenKey, tryMove, uciOf, uciToObj, type Move } from '../core/chess';
 import { whyBad, whyGood } from '../core/explique';
 import { exitOf } from '../core/result';
-import { exitPath, rested, suiteId } from '../core/etape';
+import { draw, exitPath, rested, suiteId } from '../core/etape';
 import { cause, envie, ideeOf, look, mayReflex, REAL, type Croise, type IdeeId, type Vise } from '../core/idees';
 import { pickTraps, plausible, plyLabel, type Trap } from '../core/nemesis';
 import { pique, type Occasion } from '../core/piques';
@@ -38,7 +38,7 @@ const ROUND = 3, KEEP = 120, DEPTH = 13, TIME = 420;
 /** Une perte (points de chances) qui arrête la partie ; une plus petite, notée pour l'analyse ; la part de joueurs sous laquelle un coup est dit difficile. */
 const STOP = 8, SLIP = 4, /** Le Némésis ne joue jamais un coup qui lui coûte plus que ça. */ FORCE = 2, /** Combien de ses bons coups il compare, au plus. */ WIDE = 7, HARD = .45, /** Une menace : ce que je perdrais à passer mon tour. */ THREAT = 14;
 /** Après la fin de la ligne, il insiste encore quelques coups. Bornes de la partie, en demi-coups. */
-const BEYOND = 8, /** Dans « la suite » : dix coups chacun. */ AFTER = 20, SHORTEST = 24, LONGEST = 46;
+const BEYOND = 8, /** Après ma sortie du cours : dix coups chacun. */ AFTER = 20, SHORTEST = 24, LONGEST = 46;
 const wait = (ms: number) => new Promise<void>(r => setTimeout(r, ms));
 const num = (i: number, san: string) => esc(`${Math.floor(i / 2) + 1}${i % 2 ? '…' : '.'}${san}`);
 /** « 3 joueurs de ton niveau sur 10 tiennent ici ». */
@@ -51,20 +51,24 @@ function families(): Family[] {
   return [...n].flatMap(([key, games]) => { const b = REP.blocs.find(b => b.systemes.some(s => s.id === key)); if (!b || b.id === 'plans') return []; const e = by.get(key) ?? [];
     return [{ key, name: familyNameOf(key), sys: familySystems(key).map(s => s.id), side: b.side, games, exit: e.length >= 3 ? Math.round(e.reduce((a, x) => a + x, 0) / e.length) : null }]; });
 }
-/** Une partie : un piège à tendre, une ligne du cours à dérouler (le début), ou le chemin par où je quitte le cours, puis dix coups (la suite). */
-type Item = { fam: Family; key: string; target?: Target; trap?: Trap; suite?: string[] };
+/** Une partie : un piège à tendre, une ligne du cours à dérouler, ou le chemin par où je quitte le cours, puis dix coups. `luck` : ouverture tirée au hasard ; sinon, elle vise un point faible. */
+type Item = { fam: Family; key: string; target?: Target; trap?: Trap; suite?: string[]; luck?: boolean };
+const aimOf = (x: Item) => (x.luck ? 'Au hasard' : 'Ciblé');
 const idOf = (x: Item) => x.trap?.id ?? (x.suite ? suiteId(x.suite) : x.target!.id), pathOf = (x: Item) => x.trap?.sans ?? x.suite ?? BR[x.target!.id].br.moves.slice(0, x.target!.ply).map(m => m.san);
 const traps = (F: Family[]): (Item & { trap: Trap })[] => allTraps().map(t => { const fam = trapFamily(t, F); return { fam, key: fam.key, trap: t }; });
 let memo: { games: unknown; bot: unknown; day: number; out: Item[] } | null = null;
 /** Le programme du moment, gardé tant que rien ne change : il relit les cours. */
 function today(): Item[] {
   const day = Math.floor(Date.now() / 36e5); if (memo?.games === store.games && memo.bot === store.state.bot && memo.day === day) return memo.out;
-  const F = families(), recs = store.state.bot ?? [], P: Item[] = program(F, recs, F.length).map(x => ({ ...x, key: x.fam.key })), due = (e: string) => P.find(x => etape(x.key) === e && rested(x.key, recs)), L: Item[] = [], used = () => new Set(L.map(x => x.key));
-  // une ouverture « à revoir » passe devant ; sinon le programme choisit, et la suite se joue dans les ouvertures qu'on me joue souvent
-  const first = due('debut'), [T] = pickTraps(traps(F).filter(x => x.key !== first?.key), recs, 1); if (T) L.push(T);
-  const deb = first ?? P.find(x => !used().has(x.key)); if (deb) L.push(deb);
-  const next = due('suite'), sui = [...(next ? [next] : []), ...[...P].sort((a, b) => b.fam.games - a.fam.games).filter(x => rested(x.key, recs)), ...P].filter(x => !used().has(x.key)).map(x => ({ fam: x.fam, key: x.key, suite: exitPath(gamesOf(x.key), recs) })).find(x => x.suite); if (sui?.suite) L.push({ ...sui, suite: sui.suite });
-  for (const x of P) if (L.length < ROUND && !used().has(x.key)) L.push(x);
+  const F = families(), recs = store.state.bot ?? [], P: Item[] = program(F, recs, F.length).map(x => ({ ...x, key: x.fam.key })), L: Item[] = [], free = () => P.filter(x => !L.some(y => y.key === x.key));
+  /** Par où je quitte le cours d'habitude ; sans sortie connue, sa ligne critique. */
+  const after = (x: Item): Item => { const suite = exitPath(gamesOf(x.key), recs); return suite ? { fam: x.fam, key: x.key, suite } : x; };
+  // ciblé : un piège, puis l'ouverture que mes parties disent « à revoir », sinon celle où je souffre le plus
+  const due = P.find(x => etape(x.key) && rested(x.key, recs)), [T] = pickTraps(traps(F).filter(x => x.key !== due?.key), recs, 1); if (T) L.push(T);
+  const weak = due ?? free()[0]; if (weak) L.push(etape(weak.key) === 'suite' ? after(weak) : weak);
+  // au hasard : une autre de mes ouvertures, plus souvent celles qu'on me joue souvent ; pas celles du jour, s'il en reste
+  const R = free(), fresh = R.filter(x => rested(x.key, recs)), luck = draw(fresh.length ? fresh : R, x => x.fam.games, `${Math.floor(Date.now() / 864e5)}:${Math.max(0, ...recs.map(r => r.t))}`); if (luck) L.push({ ...after(luck), luck: true });
+  for (const x of free()) if (L.length < ROUND) L.push(x);
   memo = { games: store.games, bot: store.state.bot, day, out: L }; return L;
 }
 /** Mes parties dans une ouverture. */
@@ -76,7 +80,7 @@ export const botToday = (): string => { const n = today().length; return n ? plu
 /** Le haut de la page du Némésis : contre quoi je joue. La carte ne dit pas où est le piège. */
 export function botCard(back: string): string {
   const L = today(); if (!L.length) return '';
-  return `<section class="surf dcard bot">${L.map(x => `<div class="bt-r"><span><b>${esc(x.fam.name)}</b><small>Avec les ${x.fam.side === 'w' ? 'Blancs' : 'Noirs'}</small></span><em><small class="etp">${x.trap ? `${icon('pawn')}Un piège` : x.suite ? `${icon('suite')}La suite` : `${icon('debut')}Le début`}</small></em></div>`).join('')}<a class="btn pri block" href="${botUrl(back)}">Affronter</a></section>`;
+  return `<section class="surf dcard bot">${L.map(x => `<div class="bt-r"><span><b>${esc(x.fam.name)}</b><small>Avec les ${x.fam.side === 'w' ? 'Blancs' : 'Noirs'}</small></span><em><small class="etp">${icon(x.luck ? 'shuffle' : 'target')}${aimOf(x)}</small></em></div>`).join('')}<a class="btn pri block" href="${botUrl(back)}">Affronter</a></section>`;
 }
 
 interface Done { it: Item; w: number; redo: number; note: string; hard: number; found: number; book: number; fell?: boolean; guess: [number, number]; help: number }
@@ -115,7 +119,7 @@ export function mountBot(root: HTMLElement, back: string, head: (t: string, sub:
   const linesOf = (e: EngineResult | null, who = mySide) => (e?.lines ?? []).filter(l => l.pv[0]).map(l => ({ uci: l.pv[0], w: who(winPct(l.cp, l.mate)) }));
   /** Ses réponses à un coup, la pire pour moi d'abord. */
   const repliesTo = (depth: number, time: number) => async (fen: string) => { const r = await evalOf(fen, depth, time, 3); return r ? linesOf(r).sort((a, b) => a.w - b.w) : null; };
-  const title = () => head(it.fam.name, `Partie ${k + 1} sur ${set.length}, coup ${Math.floor(n() / 2) + 1}`);
+  const title = () => head(it.fam.name, `${aimOf(it)}, partie ${k + 1} sur ${set.length}, coup ${Math.floor(n() / 2) + 1}`);
   const taughtHere = (fen: string, uci: string) => taught(side, fen)?.uci === uci || !!BOOK[side][fenKey(fen)]?.user.has(uci);
   void maiaLoad().catch(() => { /* le moteur prendra le relais */ }); void moiLoad(delta).catch(() => { /* Maia prendra le relais */ });
 

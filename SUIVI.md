@@ -4,8 +4,9 @@ Le suivi des idées du Némésis est à part, dans `nemesis/SUIVI.md`.
 
 ## 1er janvier 2027 : « Début » et « Suite »
 
-- Fait : l'étiquette dans la liste des ouvertures, le bouton « Revoir le début », les deux icônes, et le Némésis en trois mots (un piège, le début, la suite). Aucun nouvel écran.
-- La partie « suite » est nouvelle : le chemin par où je quitte d'habitude le cours, puis dix coups du Némésis.
+- Fait : l'étiquette dans la liste des ouvertures, le bouton « Revoir le début », les deux icônes. Aucun nouvel écran.
+- Némésis, simplifié le soir même à la demande de Matthieu : deux étiquettes, « Ciblé » (deux parties) et « Au hasard » (une partie).
+- La partie au hasard part d'un endroit nouveau : le chemin par où je quitte d'habitude le cours, puis dix coups du Némésis.
 - Aujourd'hui, une seule étiquette sort : Gambit Dame accepté, « Début à revoir ». Aucune « Suite » n'est prouvée.
 - Calcul : `app/src/core/etape.ts`, tests dans `app/tests/etape.test.ts`.
 
