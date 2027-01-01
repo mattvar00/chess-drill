@@ -8,7 +8,7 @@ import { buildFault, type RawEval } from '../core/analysis';
 import { Chess, fenKey, tryMove, uciOf, uciToObj, type Move } from '../core/chess';
 import { whyBad, whyGood } from '../core/explique';
 import { exitOf } from '../core/result';
-import { draw, exitPath, rested, suiteId } from '../core/etape';
+import { draw, exitPath, rested, suiteId, type Etape } from '../core/etape';
 import { cause, envie, ideeOf, look, mayReflex, REAL, type Croise, type IdeeId, type Vise } from '../core/idees';
 import { pickTraps, plausible, plyLabel, type Trap } from '../core/nemesis';
 import { pique, type Occasion } from '../core/piques';
@@ -53,7 +53,11 @@ function families(): Family[] {
 }
 /** Une partie : un piège à tendre, une ligne du cours à dérouler, ou le chemin par où je quitte le cours, puis dix coups. `luck` : ouverture tirée au hasard ; sinon, elle vise un point faible. */
 type Item = { fam: Family; key: string; target?: Target; trap?: Trap; suite?: string[]; luck?: boolean };
-const aimOf = (x: Item) => (x.luck ? 'Au hasard' : 'Ciblé');
+/** Où porte une partie ciblée : dans les coups du cours, ou après. Un piège se range à l'endroit où il attend, sans qu'on dise que c'en est un. */
+const zoneOf = (x: Item): Etape => { if (!x.trap) return x.suite ? 'suite' : 'debut'; const c = new Chess(); for (const s of x.trap.sans) tryMove(c, s); return BOOK[x.trap.side][fenKey(c.fen())]?.user.size ? 'debut' : 'suite'; };
+/** Ce qu'une partie travaille : « Ciblé, début », « Ciblé, suite », ou « Au hasard ». */
+const aimOf = (x: Item) => (x.luck ? 'Au hasard' : zoneOf(x) === 'debut' ? 'Ciblé, début' : 'Ciblé, suite');
+const tags = (x: Item) => { const z = zoneOf(x), t = (ic: string, s: string) => `<small class="tg">${icon(ic)}${s}</small>`; return `<span class="tgs">${x.luck ? t('shuffle', 'Au hasard') : t('target', 'Ciblé') + t(z, z === 'debut' ? 'Début' : 'Suite')}</span>`; };
 const idOf = (x: Item) => x.trap?.id ?? (x.suite ? suiteId(x.suite) : x.target!.id), pathOf = (x: Item) => x.trap?.sans ?? x.suite ?? BR[x.target!.id].br.moves.slice(0, x.target!.ply).map(m => m.san);
 const traps = (F: Family[]): (Item & { trap: Trap })[] => allTraps().map(t => { const fam = trapFamily(t, F); return { fam, key: fam.key, trap: t }; });
 let memo: { games: unknown; bot: unknown; day: number; out: Item[] } | null = null;
@@ -65,25 +69,30 @@ function today(): Item[] {
   const after = (x: Item): Item => { const suite = exitPath(gamesOf(x.key), recs); return suite ? { fam: x.fam, key: x.key, suite } : x; };
   // ciblé : un piège, puis l'ouverture que mes parties disent « à revoir », sinon celle où je souffre le plus
   const due = P.find(x => etape(x.key) && rested(x.key, recs)), [T] = pickTraps(traps(F).filter(x => x.key !== due?.key), recs, 1); if (T) L.push(T);
-  const weak = due ?? free()[0]; if (weak) L.push(etape(weak.key) === 'suite' ? after(weak) : weak);
+  // sans rien de prouvé, elle se joue au même endroit que le piège : l'étiquette ne dit pas laquelle des deux en cache un
+  const weak = due ?? free().find(x => x.fam.games >= 10), late = due ? etape(due.key) === 'suite' : !!T && zoneOf(T) === 'suite'; if (weak) L.push(late ? after(weak) : weak);
   // au hasard : une autre de mes ouvertures, plus souvent celles qu'on me joue souvent ; pas celles du jour, s'il en reste
-  const R = free(), fresh = R.filter(x => rested(x.key, recs)), luck = draw(fresh.length ? fresh : R, x => x.fam.games, `${Math.floor(Date.now() / 864e5)}:${Math.max(0, ...recs.map(r => r.t))}`); if (luck) L.push({ ...after(luck), luck: true });
-  for (const x of free()) if (L.length < ROUND) L.push(x);
-  memo = { games: store.games, bot: store.state.bot, day, out: L }; return L;
+  const seed = `${Math.floor(Date.now() / 864e5)}:${Math.max(0, ...recs.map(r => r.t))}`;
+  while (L.length < ROUND) { const R = free(), fresh = R.filter(x => rested(x.key, recs)), luck = draw(fresh.length ? fresh : R, x => x.fam.games, `${seed}:${L.length}`); if (!luck) break; L.push({ ...after(luck), luck: true }); }
+  // dans le désordre : le piège n'est pas toujours la première partie
+  const mixed: Item[] = []; while (L.length) { const x = draw(L, () => 1, `${seed}/${L.length}`)!; L.splice(L.indexOf(x), 1); mixed.push(x); }
+  memo = { games: store.games, bot: store.state.bot, day, out: mixed }; return mixed;
 }
 /** Mes parties dans une ouverture. */
 const gamesOf = (key: string) => store.games.filter(g => { const s = openingOfGame(g.id); return !!s && !store.state.ignored[g.id] && familySystems(s)[0]?.id === key; });
 export const botUrl = (back: string, trapId?: string) => `#/bot?${new URLSearchParams({ ...(trapId ? { x: trapId } : {}), r: back })}`;
 
+/** Les ouvertures du moment : leurs pièges ne s'étalent pas sous la carte qui les annonce. */
+export const botKeys = (): Set<string> => new Set(today().map(x => x.key));
 /** Ce que la session du moment contient, en une ligne. */
 export const botToday = (): string => { const n = today().length; return n ? plural(n, 'partie courte', 'parties courtes') : ''; };
 /** Le haut de la page du Némésis : contre quoi je joue. La carte ne dit pas où est le piège. */
 export function botCard(back: string): string {
   const L = today(); if (!L.length) return '';
-  return `<section class="surf dcard bot">${L.map(x => `<div class="bt-r"><span><b>${esc(x.fam.name)}</b><small>Avec les ${x.fam.side === 'w' ? 'Blancs' : 'Noirs'}</small></span><em><small class="etp">${icon(x.luck ? 'shuffle' : 'target')}${aimOf(x)}</small></em></div>`).join('')}<a class="btn pri block" href="${botUrl(back)}">Affronter</a></section>`;
+  return `<section class="surf dcard bot">${L.map(x => `<div class="bt-r"><span><b>${esc(x.fam.name)}</b>${tags(x)}</span><small>${x.fam.side === 'w' ? 'Blancs' : 'Noirs'}</small></div>`).join('')}<a class="btn pri block" href="${botUrl(back)}">Affronter</a></section>`;
 }
 
-interface Done { it: Item; w: number; redo: number; note: string; hard: number; found: number; book: number; fell?: boolean; guess: [number, number]; help: number }
+interface Done { it: Item; w: number; redo: number; note: string; hard: number; found: number; book: number; fell?: boolean; guess: [number, number]; help: number; /** L'idée croisée, et si j'y suis tombé. */ idea?: [string, boolean] }
 
 export function mountBot(root: HTMLElement, back: string, head: (t: string, sub: string) => void, only?: string | null): () => void {
   const one = only ? traps(families()).find(x => x.trap.id === only) : undefined, set: Item[] = one ? [one] : today(), delta = knows().model, out: Done[] = []; let dead = false, k = 0;
@@ -119,7 +128,7 @@ export function mountBot(root: HTMLElement, back: string, head: (t: string, sub:
   const linesOf = (e: EngineResult | null, who = mySide) => (e?.lines ?? []).filter(l => l.pv[0]).map(l => ({ uci: l.pv[0], w: who(winPct(l.cp, l.mate)) }));
   /** Ses réponses à un coup, la pire pour moi d'abord. */
   const repliesTo = (depth: number, time: number) => async (fen: string) => { const r = await evalOf(fen, depth, time, 3); return r ? linesOf(r).sort((a, b) => a.w - b.w) : null; };
-  const title = () => head(it.fam.name, `${aimOf(it)}, partie ${k + 1} sur ${set.length}, coup ${Math.floor(n() / 2) + 1}`);
+  const title = () => head(it.fam.name, `${aimOf(it)}, partie ${k + 1} sur ${set.length}`);
   const taughtHere = (fen: string, uci: string) => taught(side, fen)?.uci === uci || !!BOOK[side][fenKey(fen)]?.user.has(uci);
   void maiaLoad().catch(() => { /* le moteur prendra le relais */ }); void moiLoad(delta).catch(() => { /* Maia prendra le relais */ });
 
@@ -129,7 +138,7 @@ export function mountBot(root: HTMLElement, back: string, head: (t: string, sub:
     const mine = traps(families()).filter(x => x.trap.side === side).map(x => x.trap); road = new Map([...(it.suite ? [] : [...mine].reverse().flatMap(t => [...route(t.sans, side)])), ...route(path, side)]);
     nest = new Map(mine.map(t => { const c = new Chess(); for (const x of t.sans) tryMove(c, x); return [fenKey(c.fen()), t]; })); guess = new Map(); aim = new Map(); first = new Map(); trapAt = new Map(); met = new Map(); why = new Map(); vises = new Map(); croise = []; misses = []; aided = new Set(); teased = false; worn = false; limit = Math.min(LONGEST, Math.max(SHORTEST, len + (it.suite ? AFTER : BEYOND))); limit += limit % 2;
     game = new Chess(); last = null; ucis = []; redo = tries = book = cost = 0; note = ''; moments = []; finds = new Map(); turn++; leave(); T.hidden = false; evs = [evalOf(game.fen())]; buttons(''); paint(); title();
-    const L = lastNote(store.state.bot ?? [], it.fam.key); hello = it.trap || it.suite ? said('debut') : L ? `La dernière fois : ${esc(L)}` : said('theorie'); say('idle', esc(it.fam.name), hello);
+    const L = lastNote(store.state.bot ?? [], it.fam.key); hello = L ? `La dernière fois : ${esc(L)}` : said('debut'); say('idle', esc(it.fam.name), hello);
     // une ouverture que je connais peu : le coach en dit l'idée avant le premier coup. Il ne dit pas où est le piège
     const M = mainLines(it.fam.sys), seen = (store.state.bot ?? []).filter(r => r.key === it.fam.key).length, idea = M.length && M.filter(m => m.ok).length / M.length < .4 && seen < 3 ? briefing(filOf(it.fam.sys), path) : null;
     const start = () => { buttons(''); say('idle', esc(it.fam.name), hello); if (side === 'w') { busy = false; offer(); } else void his(900); };
@@ -270,6 +279,8 @@ export function mountBot(root: HTMLElement, back: string, head: (t: string, sub:
   }
   let leave = () => { /* aucune relecture ouverte */ };
   /** La partie est finie : on la relit comme une leçon. */
+  /** L'idée à retenir de la partie : celle où je suis tombé, sinon une que j'ai évitée. */
+  const met1 = (): [string, boolean] | undefined => { const x = croise.find(x => x.fell) ?? croise[0], i = x && ideeOf(x.id); return i ? [i.nom, x.fell] : undefined; };
   async function finish(): Promise<void> {
     busy = true; const my = turn; title(); buttons(''); say('talk', 'Fin de la partie', "Je relis la partie."); const E = await Promise.all(evs), F = new Map(await Promise.all([...finds].map(async ([i, p]) => [i, await soon(p, 1500)] as const))), H = new Map(await Promise.all([...guess].map(async ([i, p]) => [i, await soon(p, 800)] as const))); if (dead || my !== turn) return;
     const c = new Chess(), W: number[] = [], S = game.history(), ideas = new Map<number, string>(), share = (h: Human | null | undefined, u: string) => (h?.length ? h.find(x => x.uci === u)?.p ?? 0 : null); let v = 50;
@@ -285,7 +296,7 @@ export function mountBot(root: HTMLElement, back: string, head: (t: string, sub:
     // un réflexe qui coûte entre dans ses pièges : il m'y ramènera
     const news = moments.map(m => learn(m, S, side)).filter((t): t is Trap => !!t && !met.has(t.id)); for (const t of news) met.set(t.id, true);
     const rec: BotRec = { t: Date.now(), key: it.fam.key, line: idOf(it), w, redo, ...(note ? { note } : {}), ...(met.size ? { met: [...met] } : {}), ...(news.length ? { learnt: news } : {}), guess: [hits, told.length], ...(aided.size ? { help: aided.size } : {}), ...(croise.length ? { idees: croise } : {}), side, sans: S.join(' '), ...(misses.length ? { miss: misses } : {}) };
-    const fell = [...met.values()].some(x => x) ? true : met.size ? false : undefined; out.push({ it, w, redo, note, hard, found, book: theo, fell, guess: rec.guess!, help: aided.size }); (store.state.nem ??= {})[rec.key] ??= rec.t; store.state.bot = [rec, ...(store.state.bot ?? [])].slice(0, KEEP); save(); markActive(); syncSoon(); k++;
+    const fell = [...met.values()].some(x => x) ? true : met.size ? false : undefined; out.push({ it, w, redo, note, hard, found, book: theo, fell, guess: rec.guess!, help: aided.size, idea: met1() }); (store.state.nem ??= {})[rec.key] ??= rec.t; store.state.bot = [rec, ...(store.state.bot ?? [])].slice(0, KEEP); save(); markActive(); syncSoon(); k++;
     const ok = w >= 45; if (ok) SFX.done(); const host = document.createElement('div'); host.className = 'rl-host'; T.after(host); T.hidden = true;
     const un = mountRelecture(host, { side, sans: S, W: [...W.slice(0, -1), w], moments: show, wore, ideas, aim, level, known: taughtHere, face: ok && !fell ? 'grr' : fell ? 'grin' : 'smirk', jab: pique(ok && !fell ? 'gagne' : 'perdu', {}, base + k), next: k < set.length ? 'Partie suivante' : 'Le résultat', onNext: () => (k < set.length ? begin() : recap()), head: sub => head(it.fam.name, sub || `Partie ${k} sur ${set.length}, relue`) }); leave = () => { un(); leave = () => { /* fermée */ }; };
   }
@@ -293,7 +304,7 @@ export function mountBot(root: HTMLElement, back: string, head: (t: string, sub:
     const good = (d: Done) => d.w >= 45 && !d.fell, ok = out.filter(good).length, H = out.reduce((a, d) => a + d.guess[0], 0), N = out.reduce((a, d) => a + d.guess[1], 0); leave(); head('Le résultat', ''); board.destroy();
     root.innerHTML = `<div class="endwrap"><section class="endcard botend"><h1>${ok === out.length ? 'Tu as tout tenu' : ok ? `Tu as tenu ${ok} fois sur ${out.length}` : 'Il t\'a eu'}</h1>
       <div class="nem-q">${nemesis(ok === out.length ? 'grr' : ok ? 'smirk' : 'grin')}<p>${said(ok === out.length ? 'bilanOk' : ok ? 'bilanMix' : 'bilanKo')}</p></div>${N >= 5 || out.some(d => d.help) ? `<p class="nem-g">${[N >= 5 ? `<b>${H}</b> de tes ${N} coups devinés avant que tu les joues.` : '', out.some(d => d.help) ? `<b>${out.reduce((a, d) => a + d.help, 0)}</b> avec un conseil.` : ''].filter(Boolean).join(' ')}</p>` : ''}
-      <div class="bt-l">${out.map(d => `<div class="bt-e"><b>${esc(d.it.fam.name)}</b><em class="${d.w >= 45 ? 'ok' : 'bad'}">${d.w} %</em><span class="bt-b"><i class="${d.w >= 45 ? 'ok' : 'bad'}" style="width:${d.w}%"></i>${d.it.fam.exit != null ? `<u style="left:${d.it.fam.exit}%"></u>` : ''}</span><small>${d.fell != null ? (d.fell ? 'Tombé dans son piège' : 'Piège évité') : d.hard ? `${d.found} coup${d.found > 1 ? 's' : ''} difficile${d.found > 1 ? 's' : ''} sur ${d.hard}` : d.redo ? plural(d.redo, 'coup repris', 'coups repris') : 'Rien repris'}</small><small>${d.it.fam.exit != null ? `d'habitude ${d.it.fam.exit} %` : ''}</small>${d.note ? `<p>${esc(d.note)}</p>` : ''}</div>`).join('')}</div>
+      <div class="bt-l">${out.map(d => `<div class="bt-e"><div><b>${esc(d.it.fam.name)}</b>${tags(d.it)}</div><em class="${d.w >= 45 ? 'ok' : 'bad'}">${d.w} %</em><span class="bt-b"><i class="${d.w >= 45 ? 'ok' : 'bad'}" style="width:${d.w}%"></i>${d.it.fam.exit != null ? `<u style="left:${d.it.fam.exit}%"></u>` : ''}</span><small>${d.fell != null ? (d.fell ? 'Tombé dans son piège' : 'Piège évité') : d.hard ? `${d.found} coup${d.found > 1 ? 's' : ''} difficile${d.found > 1 ? 's' : ''} sur ${d.hard}` : d.redo ? plural(d.redo, 'coup repris', 'coups repris') : 'Rien repris'}</small><small>${d.it.fam.exit != null ? `d'habitude ${d.it.fam.exit} %` : ''}</small>${d.idea ? `<small class="${d.idea[1] ? 'bad' : 'ok'}">${esc(d.idea[0])} : ${d.idea[1] ? 'tombé' : 'évité'}</small>` : ''}${d.note ? `<p>${esc(d.note)}</p>` : ''}</div>`).join('')}</div>
       <div class="row"><button class="btn pri" id="bMore">${only ? 'Affronte-le' : 'Trois autres'}</button><a class="btn" href="${back}">Terminer</a></div></section></div>`;
     SFX.recap(out.map(good)); $('#bMore', root).addEventListener('click', () => { stopAll(); stopAll = mountBot(root, back, head); });
   }
