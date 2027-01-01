@@ -12,5 +12,5 @@ Le suivi des idées du Némésis est à part, dans `nemesis/SUIVI.md`.
 ## Ensuite
 
 1. Laisser vivre une semaine, puis juger.
-2. Les 4 réflexes dans la partie « un piège » (autre chantier).
+2. Les 4 réflexes : fait, dans les trois parties (voir `nemesis/SUIVI.md`).
 3. Regarder à 100 rapides de plus si l'étiquette du Gambit Dame accepté part.
