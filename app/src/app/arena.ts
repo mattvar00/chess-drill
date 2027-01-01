@@ -15,6 +15,7 @@ import { ecoName } from '../core/review';
 import { myWp } from '../core/stats';
 import { mainEngine, type EngineResult } from '../engine/stockfish';
 import { Board } from '../ui/board';
+import { said } from '../core/relecture';
 import { coachUnderBoard, coachSay, type Mood } from '../ui/coach';
 import { $, esc, icon } from '../ui/dom';
 import { SFX } from '../ui/sound';
@@ -169,7 +170,7 @@ export function mountArena(root: HTMLElement, sysId: string, from: Game | null, 
     const m = u ? tryMove(game, uciToObj(u)) : null;
     if (!m) { say('oops', 'Le moteur ne répond pas', 'Réessaie dans un instant : il se charge dans le téléphone la première fois.'); busy = false; return; }
     ucis.push(uciOf(m)); last = m; look(); paint(true);
-    say('idle', `Il joue ${esc(m.san)}.`, started() ? note : intro());
+    say('idle', `Il joue ${esc(said(m.san, m.color))}`, started() ? note : intro());
     if (done()) return finish();
     busy = false; sub();
   }
