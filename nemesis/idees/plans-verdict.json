@@ -1,0 +1,1622 @@
+{
+ "A": {
+  "avis": "corriger",
+  "pourquoi": "Le sac complet mêle chasses, ruptures et défenses. La chasse seule tient : 6 cas, 5 parties. Occasions de chasse (case sûre) : moi 7/24, adversaires 16/26 (p=0,02, mais non significatif pour 31 types).",
+  "regle_corrigee": "Une pièce adverse est posée à portée de ton pion a ou b : regarde si tu peux la chasser sur une case sûre, surtout si elle cloue ou attaque quelque chose. Vérifie d’abord ses prises et les coups au centre. Ce n’est pas un réflexe : environ 1 fois sur 4 seulement.",
+  "cas": [
+   {
+    "partie": "190850485582",
+    "coup": 10,
+    "verdict": "tient",
+    "mot": "a6 chasse Fb5 (d5 presque aussi bon)",
+    "bon": "a6",
+    "perte": 14.7
+   },
+   {
+    "partie": "190630172804",
+    "coup": 14,
+    "verdict": "douteux",
+    "mot": "b5 ne chasse rien, coup d’espace",
+    "bon": "b5",
+    "perte": 17.4
+   },
+   {
+    "partie": "189512743528",
+    "coup": 12,
+    "verdict": "douteux",
+    "mot": "rupture de chaîne, autre idée",
+    "bon": "b6",
+    "perte": 12.6
+   },
+   {
+    "partie": "190264288566",
+    "coup": 13,
+    "verdict": "faux",
+    "mot": "pion b5 en prise",
+    "bon": "b4",
+    "perte": 12.1
+   },
+   {
+    "partie": "189066269440",
+    "coup": 12,
+    "verdict": "tient",
+    "mot": "b4 renvoie Ca3 en b1 (et sort b5 de la prise)",
+    "bon": "b4",
+    "perte": 9.6
+   },
+   {
+    "partie": "190979271628",
+    "coup": 23,
+    "verdict": "tient",
+    "mot": "b3 chasse Cc4 (et sauve b2)",
+    "bon": "b3",
+    "perte": 10.7
+   },
+   {
+    "partie": "190360624810",
+    "coup": 15,
+    "verdict": "tient",
+    "mot": "b3 chasse Cc4 (et sauve b2)",
+    "bon": "b3",
+    "perte": 7.5
+   },
+   {
+    "partie": "189041158512",
+    "coup": 14,
+    "verdict": "douteux",
+    "mot": "espace, ne chasse rien",
+    "bon": "b5",
+    "perte": 10.9
+   },
+   {
+    "partie": "188771960712",
+    "coup": 24,
+    "verdict": "faux",
+    "mot": "sauve le pion b7",
+    "bon": "b6",
+    "perte": 6.3
+   },
+   {
+    "partie": "190850485582",
+    "coup": 9,
+    "verdict": "douteux",
+    "mot": "dxe5 aussi bon ; même partie que coup 10",
+    "bon": "a6",
+    "perte": 7.9
+   },
+   {
+    "partie": "188771211584",
+    "coup": 12,
+    "verdict": "douteux",
+    "mot": "prophylaxie contre Cb5, perte faible",
+    "bon": "a6",
+    "perte": 4.7
+   },
+   {
+    "partie": "190629453804",
+    "coup": 17,
+    "verdict": "tient",
+    "mot": "b4 chasse Cc5 ; perte modeste",
+    "bon": "b4",
+    "perte": 5.1
+   },
+   {
+    "partie": "190503115022",
+    "coup": 8,
+    "verdict": "douteux",
+    "mot": "e5 aussi bon",
+    "bon": "a3",
+    "perte": 4.4
+   },
+   {
+    "partie": "191491982658",
+    "coup": 20,
+    "verdict": "faux",
+    "mot": "perte réelle 0,9",
+    "bon": "a5",
+    "perte": 0.9
+   },
+   {
+    "partie": "189715668268",
+    "coup": 19,
+    "verdict": "douteux",
+    "mot": "rupture contre le roi, autre idée",
+    "bon": "a3",
+    "perte": 5.1
+   },
+   {
+    "partie": "191491982658",
+    "coup": 16,
+    "verdict": "faux",
+    "mot": "défend le fou b5",
+    "bon": "a4",
+    "perte": 4.6
+   },
+   {
+    "partie": "191338366364",
+    "coup": 22,
+    "verdict": "douteux",
+    "mot": "Tab1 presque aussi bon",
+    "bon": "a3",
+    "perte": 15.3
+   },
+   {
+    "partie": "190349995120",
+    "coup": 10,
+    "verdict": "faux",
+    "mot": "tactique sur le clouage d5",
+    "bon": "b5",
+    "perte": 17.4
+   },
+   {
+    "partie": "190981172804",
+    "coup": 10,
+    "verdict": "faux",
+    "mot": "tactique : enferme Ca4",
+    "bon": "b5",
+    "perte": 10.1
+   },
+   {
+    "partie": "190850485582",
+    "coup": 11,
+    "verdict": "tient",
+    "mot": "a6 chasse Fb5 qui cloue Cc6 ; même partie que coup 10",
+    "bon": "a6",
+    "perte": 7.8
+   },
+   {
+    "partie": "188368337996",
+    "coup": 8,
+    "verdict": "douteux",
+    "mot": "rupture contre c4",
+    "bon": "b3",
+    "perte": 7.3
+   },
+   {
+    "partie": "189722706106",
+    "coup": 24,
+    "verdict": "douteux",
+    "mot": "échange tactique en a4, pas une chasse",
+    "bon": "a4",
+    "perte": 5.7
+   }
+  ],
+  "exemples": [
+   {
+    "partie": "190850485582",
+    "coup": 10,
+    "bon": "a6",
+    "joue": "Bg7",
+    "suite_bon": "a6 Bxc6+ bxc6 Qa4 Qd7 O-O Bg7 exd6 Qxd6 Rfe1 O-O Qa5 e6",
+    "suite_joue": "Bg7 d5 a6 Nd4 Bg6 Ba4 O-O dxc6 dxe5 Nde2 bxc6 Qxd8 Rfxd8"
+   },
+   {
+    "partie": "189066269440",
+    "coup": 12,
+    "bon": "b4",
+    "joue": "Na5",
+    "suite_bon": "b4 Nb1 Bh4+ g3 Bg5 Qd3 Bxe3 Qxe3 Nd4 Bd3 Qb6 O-O",
+    "suite_joue": "Na5 Qd2 O-O cxb5 axb5 Bxb5 d5 exd5 Bxa3 bxa3 Nc4 Bxc4 Qh4+"
+   }
+  ],
+  "contre_exemples": [
+   {
+    "partie": "188901452402",
+    "coup": 19,
+    "fen": "r2qr1k1/p1p2pbp/bp4p1/2nP4/4P3/P1N2N2/1P4PP/RB1QR1K1 w - - 5 19",
+    "coup_de_la_regle": "b4",
+    "perte": 34.2,
+    "meilleur": "e5",
+    "refutation": "19. b4 Bxc3 20. bxc5 Bxa1 21. Qa4 Bc8"
+   },
+   {
+    "partie": "190355158984",
+    "coup": 19,
+    "fen": "3r1rk1/1ppq1pp1/7p/p2pP3/1nP5/1Q3N2/P4PPP/R2R2K1 w - - 0 19",
+    "coup_de_la_regle": "a3",
+    "perte": 33.3,
+    "meilleur": "cxd5",
+    "refutation": "19. a3 dxc4 20. e6 Qxe6 21. Qb2 Nd3"
+   },
+   {
+    "partie": "191496649354",
+    "coup": 14,
+    "fen": "r4rk1/1bq1bppp/p1np4/1p2p3/4P3/N3BP2/PPPQ2PP/1K1R1B1R b - - 8 14",
+    "coup_de_la_regle": "b4",
+    "perte": 21.6,
+    "meilleur": "Bc8",
+    "refutation": "14... b4 15. Nc4 Rae8 16. h4 Bc8 17. Nb6"
+   },
+   {
+    "partie": "190505740026",
+    "coup": 9,
+    "fen": "r1bq1rk1/ppp2pbp/3p1np1/2nPp3/2P1P3/2N2N2/PP2BPPP/R1BQ1RK1 w - - 1 9",
+    "coup_de_la_regle": "b4",
+    "perte": 16.0,
+    "meilleur": "Qc2",
+    "refutation": "9. b4 Nfxe4 10. Nxe4 Nxe4 11. Qc2 Nf6"
+   }
+  ]
+ },
+ "B": {
+  "avis": "rejeter",
+  "pourquoi": "4 cas clairs mais 3 parties. Développements, défenses et espace mêlés. L’écart moi 14/41 contre adversaires 24/40 ne survit pas à 31 tests.",
+  "regle_corrigee": null,
+  "cas": [
+   {
+    "partie": "190771315216",
+    "coup": 10,
+    "verdict": "tient",
+    "mot": "c5 ferme et évite dxc4",
+    "bon": "c5",
+    "perte": 9.3
+   },
+   {
+    "partie": "188990603290",
+    "coup": 10,
+    "verdict": "tient",
+    "mot": "e4 prend le centre",
+    "bon": "e4",
+    "perte": 7.5
+   },
+   {
+    "partie": "190850485582",
+    "coup": 18,
+    "verdict": "douteux",
+    "mot": "position déjà perdue",
+    "bon": "c5",
+    "perte": 7.3
+   },
+   {
+    "partie": "190771315216",
+    "coup": 11,
+    "verdict": "tient",
+    "mot": "même idée, même partie",
+    "bon": "c5",
+    "perte": 8.5
+   },
+   {
+    "partie": "189437985098",
+    "coup": 11,
+    "verdict": "douteux",
+    "mot": "simple développement",
+    "bon": "d6",
+    "perte": 7.9
+   },
+   {
+    "partie": "188532025388",
+    "coup": 12,
+    "verdict": "faux",
+    "mot": "évite dxe2, pion en prise",
+    "bon": "e3",
+    "perte": 3.7
+   },
+   {
+    "partie": "191291959570",
+    "coup": 22,
+    "verdict": "faux",
+    "mot": "pare Fxh7+",
+    "bon": "d5",
+    "perte": 4.8
+   },
+   {
+    "partie": "191492899706",
+    "coup": 8,
+    "verdict": "douteux",
+    "mot": "sauve surtout le pion c5",
+    "bon": "c4",
+    "perte": 11.1
+   },
+   {
+    "partie": "190365941036",
+    "coup": 11,
+    "verdict": "douteux",
+    "mot": "dégage Fc8, développement",
+    "bon": "d6",
+    "perte": 9.5
+   },
+   {
+    "partie": "190317956882",
+    "coup": 12,
+    "verdict": "tient",
+    "mot": "e5 empêche e5 ; perte faible",
+    "bon": "e5",
+    "perte": 4.8
+   }
+  ],
+  "exemples": [],
+  "contre_exemples": [
+   {
+    "partie": "190442317700",
+    "coup": 25,
+    "fen": "3k4/5ppp/3B4/1P6/p1P1P3/5P2/1b4PP/6K1 w - - 0 25",
+    "coup_de_la_regle": "c5",
+    "perte": 35.1,
+    "meilleur": "e5",
+    "refutation": "25. c5 Bd4+ 26. Kh1 a3 27. h4 a2"
+   },
+   {
+    "partie": "189747112112",
+    "coup": 15,
+    "fen": "2kr1b1r/pp1qp1pp/4p3/2pn4/3P4/5Q2/PP3PPP/RNB2RK1 b - - 0 15",
+    "coup_de_la_regle": "c4",
+    "perte": 13.9,
+    "meilleur": "cxd4",
+    "refutation": "15... c4 16. b3 cxb3 17. axb3 g6 18. Rxa7"
+   },
+   {
+    "partie": "190419400384",
+    "coup": 22,
+    "fen": "3r4/pk2bp1p/6p1/2p1p3/P7/1bP1B2P/1PB2PP1/2K4R b - - 1 22",
+    "coup_de_la_regle": "c4",
+    "perte": 0.4,
+    "meilleur": "Bd5",
+    "refutation": "22... c4 23. Re1 Rd7 24. Bh6 Bd6 25. Bg7"
+   },
+   {
+    "partie": "189084354470",
+    "coup": 12,
+    "fen": "rnbq1rk1/6pp/2p1pn2/p2p1pB1/1pPP3P/4Q1P1/PP2PPB1/2KR2NR w - - 0 12",
+    "coup_de_la_regle": "c5",
+    "perte": 2.6,
+    "meilleur": "h5",
+    "refutation": "12. c5"
+   }
+  ]
+ },
+ "C": {
+  "avis": "rejeter",
+  "pourquoi": "3 cas seulement ; 12 sur 17 ont une pièce ou un pion attaqué. Replis forcés pour la plupart. Moi 53/110, témoin calme 46 %.",
+  "regle_corrigee": null,
+  "cas": [
+   {
+    "partie": "190914780346",
+    "coup": 23,
+    "verdict": "faux",
+    "mot": "pare c4, tactique",
+    "bon": "Nb2",
+    "perte": 17.3
+   },
+   {
+    "partie": "190955208710",
+    "coup": 11,
+    "verdict": "douteux",
+    "mot": "évite un échange, cavalier attaqué",
+    "bon": "Nd2",
+    "perte": 14.0
+   },
+   {
+    "partie": "191306898042",
+    "coup": 20,
+    "verdict": "tient",
+    "mot": "recul avant f4 (Cc6 égal)",
+    "bon": "Ng6",
+    "perte": 10.7
+   },
+   {
+    "partie": "191495642680",
+    "coup": 17,
+    "verdict": "faux",
+    "mot": "attaque la tour c2, cavalier pris à partie",
+    "bon": "Ne1",
+    "perte": 9.2
+   },
+   {
+    "partie": "190248521770",
+    "coup": 20,
+    "verdict": "douteux",
+    "mot": "Cd2 meilleur",
+    "bon": "Ne1",
+    "perte": 7.4
+   },
+   {
+    "partie": "191429582230",
+    "coup": 17,
+    "verdict": "faux",
+    "mot": "pare le mat en g7",
+    "bon": "Ne8",
+    "perte": 7.5
+   },
+   {
+    "partie": "191297019086",
+    "coup": 14,
+    "verdict": "faux",
+    "mot": "cavalier en prise",
+    "bon": "Nc3",
+    "perte": 8.5
+   },
+   {
+    "partie": "190914780346",
+    "coup": 24,
+    "verdict": "faux",
+    "mot": "pare c4 ; Cc3 égal",
+    "bon": "Nb2",
+    "perte": 3.5
+   },
+   {
+    "partie": "190184746010",
+    "coup": 9,
+    "verdict": "faux",
+    "mot": "cavalier en prise",
+    "bon": "Nc3",
+    "perte": 6.4
+   },
+   {
+    "partie": "190816082726",
+    "coup": 19,
+    "verdict": "tient",
+    "mot": "Cd2-e4-d6",
+    "bon": "Nd2",
+    "perte": 7.0
+   },
+   {
+    "partie": "190954248664",
+    "coup": 24,
+    "verdict": "tient",
+    "mot": "Cd7-c5 et freine e5",
+    "bon": "Nd7",
+    "perte": 5.3
+   },
+   {
+    "partie": "188769874982",
+    "coup": 15,
+    "verdict": "faux",
+    "mot": "cavalier en prise",
+    "bon": "Nc6",
+    "perte": 3.4
+   },
+   {
+    "partie": "190886733904",
+    "coup": 19,
+    "verdict": "faux",
+    "mot": "cavalier attaqué",
+    "bon": "Nf5",
+    "perte": 16.6
+   },
+   {
+    "partie": "189047781126",
+    "coup": 16,
+    "verdict": "faux",
+    "mot": "tactique : gagne un temps sur Fg3",
+    "bon": "Nf5",
+    "perte": 9.5
+   },
+   {
+    "partie": "190488177684",
+    "coup": 24,
+    "verdict": "faux",
+    "mot": "défend d5",
+    "bon": "Nf6",
+    "perte": 11.1
+   },
+   {
+    "partie": "190914780346",
+    "coup": 21,
+    "verdict": "faux",
+    "mot": "cavalier attaqué",
+    "bon": "Nc3",
+    "perte": 7.0
+   },
+   {
+    "partie": "191277393788",
+    "coup": 23,
+    "verdict": "faux",
+    "mot": "cavalier attaqué",
+    "bon": "Nc4",
+    "perte": 4.8
+   }
+  ],
+  "exemples": [],
+  "contre_exemples": []
+ },
+ "D": {
+  "avis": "rejeter",
+  "pourquoi": "5 cas dans 5 parties, mais sans règle commune. Moi 38/93, adversaires 27/80 : pas plus raté que les autres. La règle est mauvaise environ 7 fois sur 10.",
+  "regle_corrigee": null,
+  "cas": [
+   {
+    "partie": "189132507220",
+    "coup": 22,
+    "verdict": "faux",
+    "mot": "défend b3",
+    "bon": "Rb1",
+    "perte": 12.0
+   },
+   {
+    "partie": "190505223708",
+    "coup": 25,
+    "verdict": "tient",
+    "mot": "deuxième tour sur la colonne d",
+    "bon": "Red1",
+    "perte": 11.0
+   },
+   {
+    "partie": "190853441644",
+    "coup": 11,
+    "verdict": "douteux",
+    "mot": "temps tactique sur la dame c4",
+    "bon": "Rc1",
+    "perte": 9.8
+   },
+   {
+    "partie": "190419160438",
+    "coup": 11,
+    "verdict": "faux",
+    "mot": "défend e5",
+    "bon": "Re1",
+    "perte": 7.8
+   },
+   {
+    "partie": "188368337996",
+    "coup": 11,
+    "verdict": "tient",
+    "mot": "Td1 en face de la dame",
+    "bon": "Rd1",
+    "perte": 6.1
+   },
+   {
+    "partie": "190354237968",
+    "coup": 25,
+    "verdict": "faux",
+    "mot": "défend Cb6",
+    "bon": "Rb7",
+    "perte": 4.8
+   },
+   {
+    "partie": "191193937188",
+    "coup": 18,
+    "verdict": "tient",
+    "mot": "Tc1 prend la colonne",
+    "bon": "Rc1",
+    "perte": 6.7
+   },
+   {
+    "partie": "189725379308",
+    "coup": 22,
+    "verdict": "faux",
+    "mot": "tour déjà active, attaque Fd6",
+    "bon": "Rd7",
+    "perte": 5.2
+   },
+   {
+    "partie": "188368337996",
+    "coup": 12,
+    "verdict": "douteux",
+    "mot": "Ce5 égal ; même partie",
+    "bon": "Rd1",
+    "perte": 4.8
+   },
+   {
+    "partie": "189042175726",
+    "coup": 23,
+    "verdict": "faux",
+    "mot": "perte réelle 2,0",
+    "bon": "Rf1",
+    "perte": 2.0
+   },
+   {
+    "partie": "188699069768",
+    "coup": 19,
+    "verdict": "tient",
+    "mot": "Tae1",
+    "bon": "Rae1",
+    "perte": 4.3
+   },
+   {
+    "partie": "190890624630",
+    "coup": 24,
+    "verdict": "faux",
+    "mot": "pare le mat en g7",
+    "bon": "Rg8",
+    "perte": 3.6
+   },
+   {
+    "partie": "190853583754",
+    "coup": 17,
+    "verdict": "faux",
+    "mot": "pare Fxf3, tactique",
+    "bon": "Rfd1",
+    "perte": 18.9
+   },
+   {
+    "partie": "190853583754",
+    "coup": 16,
+    "verdict": "faux",
+    "mot": "pièce en prise et Fxf3",
+    "bon": "Rfd1",
+    "perte": 16.7
+   },
+   {
+    "partie": "190360624810",
+    "coup": 25,
+    "verdict": "faux",
+    "mot": "défend d6",
+    "bon": "Rd1",
+    "perte": 12.0
+   },
+   {
+    "partie": "190117496946",
+    "coup": 18,
+    "verdict": "faux",
+    "mot": "défend g7",
+    "bon": "Rg8",
+    "perte": 9.6
+   },
+   {
+    "partie": "189614546634",
+    "coup": 21,
+    "verdict": "faux",
+    "mot": "cloue et gagne une pièce",
+    "bon": "Rae1",
+    "perte": 5.9
+   },
+   {
+    "partie": "191385127796",
+    "coup": 19,
+    "verdict": "faux",
+    "mot": "gagne du matériel",
+    "bon": "Rad1",
+    "perte": 3.6
+   },
+   {
+    "partie": "189708186762",
+    "coup": 17,
+    "verdict": "tient",
+    "mot": "Tad1 soutient le centre ; perte faible",
+    "bon": "Rad1",
+    "perte": 4.8
+   },
+   {
+    "partie": "188530649118",
+    "coup": 14,
+    "verdict": "faux",
+    "mot": "défend Fe7",
+    "bon": "Re8",
+    "perte": 3.3
+   }
+  ],
+  "exemples": [],
+  "contre_exemples": [
+   {
+    "partie": "190770477500",
+    "coup": 22,
+    "fen": "4r2k/ppp3pp/7r/3b1P2/4NPnq/2P2R1P/P1Q1B1P1/R5K1 w - - 3 22",
+    "coup_de_la_regle": "Rd1",
+    "perte": 38.6,
+    "meilleur": "Bd3",
+    "refutation": "22. Rd1 Bxe4 23. Rdd3 Bxf3 24. Rxf3 Qe7"
+   },
+   {
+    "partie": "190657073782",
+    "coup": 22,
+    "fen": "3r1rk1/2p2ppp/1p6/4N3/3qn3/1Q6/PP3PPP/R3R1K1 w - - 2 22",
+    "coup_de_la_regle": "Rad1",
+    "perte": 37.9,
+    "meilleur": "Qc2",
+    "refutation": "22. Rad1 Qxf2+ 23. Kh1 Rd2 24. Rg1 Qe2"
+   },
+   {
+    "partie": "190487847456",
+    "coup": 21,
+    "fen": "r4rk1/p5pp/4p3/3pNpq1/1p1Pn3/2P3P1/PP2QPP1/2R3KR b - - 1 21",
+    "coup_de_la_regle": "Rac8",
+    "perte": 34.5,
+    "meilleur": "Qxc1+",
+    "refutation": "21... Rac8 22. Rc2 bxc3 23. bxc3 Rb8 24. Qd1"
+   },
+   {
+    "partie": "190488817452",
+    "coup": 17,
+    "fen": "2rqnrk1/1b3pp1/p1n1p2p/1p2P3/3pN2P/1B3N2/PPQ2PP1/R3R1K1 w - - 4 17",
+    "coup_de_la_regle": "Rad1",
+    "perte": 29.4,
+    "meilleur": "Qd3",
+    "refutation": "17. Rad1 Nxe5 18. Qe2 d3 19. Qe3 Nxf3+"
+   }
+  ]
+ },
+ "E": {
+  "avis": "corriger",
+  "pourquoi": "Le sac complet est tactique ou forcé. Sous-groupe « saut avec gain de temps » : 4 cas, 4 parties, minimum exact. Moi 26/58, adversaires 26/49 : thème utile, pas faiblesse prouvée.",
+  "regle_corrigee": "Ton cavalier peut sauter en d4/e5 sur une case sûre en attaquant la dame ou un fou : calcule ce saut d’abord. Ne le joue pas s’il est échangé ou si tu perds une pièce ailleurs.",
+  "cas": [
+   {
+    "partie": "189712152694",
+    "coup": 12,
+    "verdict": "douteux",
+    "mot": "menace Cxc7+, tactique",
+    "bon": "Nd5",
+    "perte": 13.3
+   },
+   {
+    "partie": "190890624630",
+    "coup": 8,
+    "verdict": "tient",
+    "mot": "Cd4 attaque De2 et évite Fxc6",
+    "bon": "Nd4",
+    "perte": 10.5
+   },
+   {
+    "partie": "191494338588",
+    "coup": 9,
+    "verdict": "tient",
+    "mot": "Cd4 attaque Df3 (et vise c2)",
+    "bon": "Nd4",
+    "perte": 11.7
+   },
+   {
+    "partie": "189717074656",
+    "coup": 19,
+    "verdict": "douteux",
+    "mot": "coup intermédiaire, Fc4 attaqué",
+    "bon": "Ne4",
+    "perte": 7.7
+   },
+   {
+    "partie": "190623217676",
+    "coup": 21,
+    "verdict": "douteux",
+    "mot": "pare Cxg3",
+    "bon": "Nd4",
+    "perte": 6.5
+   },
+   {
+    "partie": "189048417982",
+    "coup": 19,
+    "verdict": "douteux",
+    "mot": "évite Fxf6 ; Te8 égal",
+    "bon": "Nd5",
+    "perte": 8.1
+   },
+   {
+    "partie": "190988131754",
+    "coup": 19,
+    "verdict": "faux",
+    "mot": "sacrifice tactique ; Cce2 égal",
+    "bon": "Nf5",
+    "perte": 7.8
+   },
+   {
+    "partie": "190358245574",
+    "coup": 16,
+    "verdict": "faux",
+    "mot": "tactique ; Fh2+ égal",
+    "bon": "Ne4",
+    "perte": 9.7
+   },
+   {
+    "partie": "188772447652",
+    "coup": 23,
+    "verdict": "faux",
+    "mot": "défend b2",
+    "bon": "Nc4",
+    "perte": 6.2
+   },
+   {
+    "partie": "189717074656",
+    "coup": 16,
+    "verdict": "douteux",
+    "mot": "coup intermédiaire, Fd3 attaqué",
+    "bon": "Ne4",
+    "perte": 5.4
+   },
+   {
+    "partie": "190849457536",
+    "coup": 11,
+    "verdict": "tient",
+    "mot": "Ce5 attaque Fd7 et c4",
+    "bon": "Ne5",
+    "perte": 6.2
+   },
+   {
+    "partie": "190247806704",
+    "coup": 11,
+    "verdict": "faux",
+    "mot": "cavalier en prise",
+    "bon": "Ne5",
+    "perte": 6.6
+   },
+   {
+    "partie": "191314599142",
+    "coup": 10,
+    "verdict": "tient",
+    "mot": "Cd4 attaque Df3",
+    "bon": "Nd4",
+    "perte": 5.2
+   },
+   {
+    "partie": "190476437492",
+    "coup": 22,
+    "verdict": "faux",
+    "mot": "cavalier en prise",
+    "bon": "Nf5",
+    "perte": 6.7
+   },
+   {
+    "partie": "191313297544",
+    "coup": 16,
+    "verdict": "douteux",
+    "mot": "Cdc4 égal, défend c5/e5",
+    "bon": "Nac4",
+    "perte": 6.3
+   },
+   {
+    "partie": "191339780226",
+    "coup": 17,
+    "verdict": "douteux",
+    "mot": "Tad8 égal",
+    "bon": "Ne5",
+    "perte": 4.0
+   },
+   {
+    "partie": "189437985098",
+    "coup": 15,
+    "verdict": "douteux",
+    "mot": "simple déclouage, faible marge",
+    "bon": "Ne5",
+    "perte": 5.0
+   },
+   {
+    "partie": "190077538202",
+    "coup": 23,
+    "verdict": "faux",
+    "mot": "sacrifice tactique",
+    "bon": "Ne5",
+    "perte": 7.4
+   },
+   {
+    "partie": "191018362632",
+    "coup": 15,
+    "verdict": "douteux",
+    "mot": "le coup joué perd surtout le pion c5",
+    "bon": "Ne4",
+    "perte": 9.1
+   },
+   {
+    "partie": "190255030464",
+    "coup": 20,
+    "verdict": "faux",
+    "mot": "tactique, déjà gagné",
+    "bon": "Ne5",
+    "perte": 6.1
+   },
+   {
+    "partie": "190739431574",
+    "coup": 14,
+    "verdict": "faux",
+    "mot": "cavalier en prise",
+    "bon": "Ne5",
+    "perte": 4.3
+   },
+   {
+    "partie": "190351819860",
+    "coup": 16,
+    "verdict": "faux",
+    "mot": "tactique à la découverte",
+    "bon": "Nd5",
+    "perte": 5.0
+   },
+   {
+    "partie": "190288194646",
+    "coup": 12,
+    "verdict": "faux",
+    "mot": "cavalier en prise",
+    "bon": "Ne4",
+    "perte": 4.7
+   }
+  ],
+  "exemples": [
+   {
+    "partie": "190890624630",
+    "coup": 8,
+    "bon": "Nd4",
+    "joue": "a6",
+    "suite_bon": "Nd4 Qf1 a6 Bd3 b5 f4 Bb7 Nf3 Qc7 Re1 Rac8 Nxd4 exd4",
+    "suite_joue": "a6 Bxc6 bxc6 d3 a5 Na4 Nd7 f4 exf4 Nf3 Bf6 Qd2 Bxb2+"
+   },
+   {
+    "partie": "191314599142",
+    "coup": 10,
+    "bon": "Nd4",
+    "joue": "Be7",
+    "suite_bon": "Nd4 Qd1 Nf5 d3 h5 Qf3 Rc8 b3 h4 Nd1 Ng3 Re1 b5",
+    "suite_joue": "Be7 Ne2 O-O"
+   }
+  ],
+  "contre_exemples": [
+   {
+    "partie": "190080775666",
+    "coup": 18,
+    "fen": "r4rk1/1b3ppp/2n2n2/p2qp1B1/Pp6/3B1P2/1PP1Q1PP/RN3RK1 b - - 2 18",
+    "coup_de_la_regle": "Nd4",
+    "perte": 30.0,
+    "meilleur": "e4",
+    "refutation": "18... Nd4 19. Qf2 Ba6 20. Bxf6 Bxd3 21. cxd3"
+   },
+   {
+    "partie": "190533444944",
+    "coup": 17,
+    "fen": "1r4k1/1p2qrpp/p1p1b3/3pPp2/N2Pn3/1Q4P1/PP2P1BP/3R1RK1 w - - 2 17",
+    "coup_de_la_regle": "Nc5",
+    "perte": 26.4,
+    "meilleur": "Qa3",
+    "refutation": "17. Nc5 Nxc5 18. dxc5 Qxc5+ 19. e3 Re8"
+   },
+   {
+    "partie": "190713812620",
+    "coup": 17,
+    "fen": "5rk1/5ppp/2q1p3/3p1b2/1QnPnB2/4PN2/PP3PPP/R4K1R w - - 0 17",
+    "coup_de_la_regle": "Ne5",
+    "perte": 15.5,
+    "meilleur": "Kg1",
+    "refutation": "17. Ne5 Nxe5 18. Bxe5 Rc8 19. Bg3 h5"
+   },
+   {
+    "partie": "189034213346",
+    "coup": 10,
+    "fen": "r1b2k1r/pp1pnpbp/n1qNp1p1/2p1P3/2B2B2/3P4/PPP1QPPP/R3K1NR b KQ - 0 10",
+    "coup_de_la_regle": "Nd5",
+    "perte": 18.6,
+    "meilleur": "Nf5",
+    "refutation": "10... Nd5 11. Bxd5 Qxd5 12. Nf3 h6 13. c4"
+   }
+  ]
+ },
+ "B2": {
+  "avis": "corriger",
+  "pourquoi": "9 cas dans 7 parties. Rien en prise : moi 9/31, adversaires 16/29, témoin 312/811. Si l’adversaire vise vraiment la case : moi 1/12, adversaires 7/12. Règle affinée après avoir vu les cas : indice, pas preuve.",
+  "regle_corrigee": "Rien n’est en prise. Demande-toi ce que l’adversaire jouerait si tu passais. S’il vient bloquer ton pion central ou pousser le sien, calcule d’abord ta poussée. Joue-la seulement si la case est défendue et si rien ne tombe derrière.",
+  "cas": [
+   {
+    "partie": "191308570432",
+    "coup": 20,
+    "verdict": "faux",
+    "mot": "hors règle, tactique, défense ou pièce en prise",
+    "perte": 45.1
+   },
+   {
+    "partie": "191291959570",
+    "coup": 23,
+    "verdict": "tient",
+    "mot": "d5 avant Fe4 qui bloque",
+    "perte": 9.9
+   },
+   {
+    "partie": "191492899706",
+    "coup": 8,
+    "verdict": "douteux",
+    "mot": "sauve surtout c5",
+    "perte": 12.9
+   },
+   {
+    "partie": "191291959570",
+    "coup": 22,
+    "verdict": "faux",
+    "mot": "hors règle, tactique, défense ou pièce en prise",
+    "perte": 3.6
+   },
+   {
+    "partie": "190850485582",
+    "coup": 18,
+    "verdict": "douteux",
+    "mot": "bonne raison (Ca4-c5) mais position perdue",
+    "perte": 8.5
+   },
+   {
+    "partie": "190850485582",
+    "coup": 19,
+    "verdict": "douteux",
+    "mot": "même partie, position perdue",
+    "perte": 6.4
+   },
+   {
+    "partie": "190771315216",
+    "coup": 11,
+    "verdict": "tient",
+    "mot": "même partie",
+    "perte": 8.5
+   },
+   {
+    "partie": "190771315216",
+    "coup": 10,
+    "verdict": "tient",
+    "mot": "c5 avant dxc4 ; idée voisine",
+    "perte": 8.1
+   },
+   {
+    "partie": "190646888000",
+    "coup": 11,
+    "verdict": "tient",
+    "mot": "e5 avant Ff4 ; perte faible",
+    "perte": 4.5
+   },
+   {
+    "partie": "190631818102",
+    "coup": 18,
+    "verdict": "faux",
+    "mot": "hors règle, tactique, défense ou pièce en prise",
+    "perte": 5.6
+   },
+   {
+    "partie": "190624981660",
+    "coup": 22,
+    "verdict": "douteux",
+    "mot": "d6 et b3/g3 presque égaux",
+    "perte": 4.0
+   },
+   {
+    "partie": "190627483364",
+    "coup": 13,
+    "verdict": "douteux",
+    "mot": "pare d6 qui gagne une pièce",
+    "perte": 24.5
+   },
+   {
+    "partie": "190532859940",
+    "coup": 15,
+    "verdict": "tient",
+    "mot": "d4 avant Fe3 qui bloque",
+    "perte": 17.0
+   },
+   {
+    "partie": "190532859940",
+    "coup": 16,
+    "verdict": "tient",
+    "mot": "même idée, même partie",
+    "perte": 18.0
+   },
+   {
+    "partie": "190502838606",
+    "coup": 14,
+    "verdict": "faux",
+    "mot": "hors règle, tactique, défense ou pièce en prise",
+    "perte": -0.5
+   },
+   {
+    "partie": "190365941036",
+    "coup": 11,
+    "verdict": "douteux",
+    "mot": "développement",
+    "perte": 6.9
+   },
+   {
+    "partie": "190317956882",
+    "coup": 12,
+    "verdict": "tient",
+    "mot": "e5 avant e4-e5 ; perte faible",
+    "perte": 4.7
+   },
+   {
+    "partie": "190273584672",
+    "coup": 10,
+    "verdict": "douteux",
+    "mot": "sauve surtout c4 ; Fxf6 proche",
+    "perte": 6.4
+   },
+   {
+    "partie": "189712152694",
+    "coup": 18,
+    "verdict": "faux",
+    "mot": "pion d4 en prise",
+    "perte": 26.5
+   },
+   {
+    "partie": "189437985098",
+    "coup": 11,
+    "verdict": "douteux",
+    "mot": "développement",
+    "perte": 6.9
+   },
+   {
+    "partie": "189133176632",
+    "coup": 14,
+    "verdict": "faux",
+    "mot": "hors règle, tactique, défense ou pièce en prise",
+    "perte": 1.5
+   },
+   {
+    "partie": "189033753464",
+    "coup": 14,
+    "verdict": "faux",
+    "mot": "hors règle, tactique, défense ou pièce en prise",
+    "perte": 32.0
+   },
+   {
+    "partie": "188990603290",
+    "coup": 10,
+    "verdict": "tient",
+    "mot": "e4 avant c5 ; l’adversaire ne vise pas la case",
+    "perte": 7.3
+   },
+   {
+    "partie": "188561470760",
+    "coup": 20,
+    "verdict": "tient",
+    "mot": "e5 avant d6/e5 ; perte faible",
+    "perte": 5.5
+   },
+   {
+    "partie": "188532025388",
+    "coup": 12,
+    "verdict": "faux",
+    "mot": "hors règle, tactique, défense ou pièce en prise",
+    "perte": 5.3
+   },
+   {
+    "partie": "188901452402",
+    "coup": 19,
+    "verdict": "douteux",
+    "mot": "perte due à la gaffe b4",
+    "perte": 34.1
+   },
+   {
+    "partie": "188532025388",
+    "coup": 13,
+    "verdict": "faux",
+    "mot": "hors règle, tactique, défense ou pièce en prise",
+    "perte": 6.0
+   }
+  ],
+  "exemples": [
+   {
+    "partie": "190532859940",
+    "coup": 15,
+    "bon": "d4",
+    "joue": "Bf5",
+    "perte": 17.0,
+    "suite_bon": "15... d4 16. a4 Bf5 17. Qe1 Rfe8 18. c4 Nd7 19. c5 Qg6",
+    "suite_joue": "15... Bf5 16. Be3 Qe6 17. h3 Nd7 18. a4 Rfd8 19. Bd4 Nf8"
+   },
+   {
+    "partie": "191291959570",
+    "coup": 23,
+    "bon": "d5",
+    "joue": "Qa7",
+    "perte": 9.9,
+    "suite_bon": "23... d5 24. Rxa5 Rxa5 25. Rxa5 e4 26. Bf1 Qb7 27. Rb5 Qa7",
+    "suite_joue": "23... Qa7 24. Rxa5 Qxa5 25. Rxa5 Rxa5 26. g3 Kg7 27. b4 Ra1+"
+   }
+  ],
+  "contre_exemples": [
+   {
+    "partie": "190442317700",
+    "coup": 25,
+    "coup_de_la_regle": "c5",
+    "perte": 36.6,
+    "meilleur": "e5",
+    "refutation": "25. c5 Bd4+ 26. Kf1 a3 27. Ke2 a2 28. b6 a1=Q 29. c6",
+    "fen": "3k4/5ppp/3B4/1P6/p1P1P3/5P2/1b4PP/6K1 w - - 0 25"
+   },
+   {
+    "partie": "190914274612",
+    "coup": 15,
+    "coup_de_la_regle": "c5",
+    "perte": 29.2,
+    "meilleur": "Qe5",
+    "refutation": "15... c5 16. e5 Ng4 17. e6 Bxe6 18. Nf5 Qf8 19. Qxg4 g6",
+    "fen": "r1b1r1k1/p3qppp/2p2n2/8/3pPQ2/3B2N1/PPP3PP/4RRK1 b - - 4 15"
+   },
+   {
+    "partie": "190900061962",
+    "coup": 25,
+    "coup_de_la_regle": "d3",
+    "perte": 35.4,
+    "meilleur": "Qb3",
+    "refutation": "25... d3 26. Nf3 h6 27. Rc1 Rd8 28. Nd4 Re8 29. Qb5 Qd2",
+    "fen": "2r3k1/1p3ppp/5n2/4Q3/1q1p4/6PP/1B3PB1/1K4NR b - - 5 25"
+   },
+   {
+    "partie": "189046160992",
+    "coup": 11,
+    "coup_de_la_regle": "e5",
+    "perte": 22.1,
+    "meilleur": "Bd3",
+    "refutation": "11. e5 Nxe5 12. Bxd7 Nexd7 13. Qb3 Nd5 14. Bg5 Qc8 15. c4",
+    "fen": "r2q1rk1/pppb1ppp/1nn1p3/1B6/3PP3/2P1BN2/P4PPP/R2Q1RK1 w - - 3 11"
+   }
+  ]
+ },
+ "D2": {
+  "avis": "rejeter",
+  "pourquoi": "4 cas dans 4 parties, tout juste. Mais moi 14/29, adversaires 13/36, témoin 312/811 : ce coup est plutôt mieux trouvé que le reste. Règle mauvaise 62 % du temps.",
+  "regle_corrigee": null,
+  "cas": [
+   {
+    "partie": "191493643550",
+    "coup": 25,
+    "verdict": "douteux",
+    "mot": "la tour était déjà sur d1",
+    "perte": 17.2
+   },
+   {
+    "partie": "191427817596",
+    "coup": 23,
+    "verdict": "douteux",
+    "mot": "la tour était déjà sur e1",
+    "perte": 18.6
+   },
+   {
+    "partie": "191495642680",
+    "coup": 24,
+    "verdict": "faux",
+    "mot": "hors règle, tactique, défense ou pièce en prise",
+    "perte": 8.8
+   },
+   {
+    "partie": "191492899706",
+    "coup": 15,
+    "verdict": "faux",
+    "mot": "hors règle, tactique, défense ou pièce en prise",
+    "perte": 41.0
+   },
+   {
+    "partie": "191426590620",
+    "coup": 24,
+    "verdict": "faux",
+    "mot": "hors règle, tactique, défense ou pièce en prise",
+    "perte": 1.6
+   },
+   {
+    "partie": "191412029468",
+    "coup": 18,
+    "verdict": "faux",
+    "mot": "hors règle, tactique, défense ou pièce en prise",
+    "perte": 19.0
+   },
+   {
+    "partie": "191385920108",
+    "coup": 16,
+    "verdict": "faux",
+    "mot": "hors règle, tactique, défense ou pièce en prise",
+    "perte": 2.8
+   },
+   {
+    "partie": "191385127796",
+    "coup": 19,
+    "verdict": "faux",
+    "mot": "hors règle, tactique, défense ou pièce en prise",
+    "perte": 3.0
+   },
+   {
+    "partie": "191291959570",
+    "coup": 21,
+    "verdict": "faux",
+    "mot": "hors règle, tactique, défense ou pièce en prise",
+    "perte": 6.1
+   },
+   {
+    "partie": "191316765842",
+    "coup": 17,
+    "verdict": "douteux",
+    "mot": "perte 2,5 seulement",
+    "perte": 2.5
+   },
+   {
+    "partie": "191299585084",
+    "coup": 15,
+    "verdict": "faux",
+    "mot": "hors règle, tactique, défense ou pièce en prise",
+    "perte": 40.8
+   },
+   {
+    "partie": "191338366364",
+    "coup": 20,
+    "verdict": "faux",
+    "mot": "hors règle, tactique, défense ou pièce en prise",
+    "perte": 17.9
+   },
+   {
+    "partie": "191277393788",
+    "coup": 15,
+    "verdict": "faux",
+    "mot": "hors règle, tactique, défense ou pièce en prise",
+    "perte": -1.5
+   },
+   {
+    "partie": "191193937188",
+    "coup": 18,
+    "verdict": "douteux",
+    "mot": "pare Cc3, pion b4 attaqué",
+    "perte": 6.9
+   },
+   {
+    "partie": "190989623302",
+    "coup": 23,
+    "verdict": "faux",
+    "mot": "hors règle, tactique, défense ou pièce en prise",
+    "perte": 7.4
+   },
+   {
+    "partie": "191182732680",
+    "coup": 18,
+    "verdict": "faux",
+    "mot": "hors règle, tactique, défense ou pièce en prise",
+    "perte": 1.0
+   },
+   {
+    "partie": "190981172804",
+    "coup": 15,
+    "verdict": "faux",
+    "mot": "hors règle, tactique, défense ou pièce en prise",
+    "perte": 39.2
+   },
+   {
+    "partie": "190890624630",
+    "coup": 24,
+    "verdict": "faux",
+    "mot": "hors règle, tactique, défense ou pièce en prise",
+    "perte": 3.4
+   },
+   {
+    "partie": "190900061962",
+    "coup": 20,
+    "verdict": "faux",
+    "mot": "hors règle, tactique, défense ou pièce en prise",
+    "perte": 26.7
+   },
+   {
+    "partie": "190984809038",
+    "coup": 18,
+    "verdict": "faux",
+    "mot": "hors règle, tactique, défense ou pièce en prise",
+    "perte": 6.9
+   },
+   {
+    "partie": "190853441644",
+    "coup": 11,
+    "verdict": "tient",
+    "mot": "Tc1 presse Dc4 et c7",
+    "perte": 9.8
+   },
+   {
+    "partie": "190853583754",
+    "coup": 16,
+    "verdict": "faux",
+    "mot": "hors règle, tactique, défense ou pièce en prise",
+    "perte": 16.9
+   },
+   {
+    "partie": "190853583754",
+    "coup": 17,
+    "verdict": "douteux",
+    "mot": "pare surtout Fxf3",
+    "perte": 20.3
+   },
+   {
+    "partie": "190536296390",
+    "coup": 17,
+    "verdict": "faux",
+    "mot": "hors règle, tactique, défense ou pièce en prise",
+    "perte": 33.5
+   },
+   {
+    "partie": "190505223708",
+    "coup": 25,
+    "verdict": "douteux",
+    "mot": "la tour était déjà sur e1",
+    "perte": 10.6
+   },
+   {
+    "partie": "190503115022",
+    "coup": 15,
+    "verdict": "faux",
+    "mot": "hors règle, tactique, défense ou pièce en prise",
+    "perte": 21.7
+   },
+   {
+    "partie": "190498442178",
+    "coup": 23,
+    "verdict": "faux",
+    "mot": "hors règle, tactique, défense ou pièce en prise",
+    "perte": 24.1
+   },
+   {
+    "partie": "190536296390",
+    "coup": 18,
+    "verdict": "faux",
+    "mot": "hors règle, tactique, défense ou pièce en prise",
+    "perte": 20.7
+   },
+   {
+    "partie": "190419160438",
+    "coup": 11,
+    "verdict": "faux",
+    "mot": "hors règle, tactique, défense ou pièce en prise",
+    "perte": 8.2
+   },
+   {
+    "partie": "190354237968",
+    "coup": 24,
+    "verdict": "faux",
+    "mot": "hors règle, tactique, défense ou pièce en prise",
+    "perte": 29.7
+   },
+   {
+    "partie": "190360624810",
+    "coup": 25,
+    "verdict": "faux",
+    "mot": "hors règle, tactique, défense ou pièce en prise",
+    "perte": 11.0
+   },
+   {
+    "partie": "190183559566",
+    "coup": 18,
+    "verdict": "faux",
+    "mot": "hors règle, tactique, défense ou pièce en prise",
+    "perte": 7.4
+   },
+   {
+    "partie": "190117496946",
+    "coup": 18,
+    "verdict": "faux",
+    "mot": "hors règle, tactique, défense ou pièce en prise",
+    "perte": 8.7
+   },
+   {
+    "partie": "189739336854",
+    "coup": 14,
+    "verdict": "douteux",
+    "mot": "la tour était déjà centrale",
+    "perte": 12.9
+   },
+   {
+    "partie": "189721641264",
+    "coup": 21,
+    "verdict": "faux",
+    "mot": "hors règle, tactique, défense ou pièce en prise",
+    "perte": 22.0
+   },
+   {
+    "partie": "189726770910",
+    "coup": 25,
+    "verdict": "faux",
+    "mot": "hors règle, tactique, défense ou pièce en prise",
+    "perte": 16.8
+   },
+   {
+    "partie": "189708186762",
+    "coup": 17,
+    "verdict": "tient",
+    "mot": "Tad1 face à la dame",
+    "perte": 5.3
+   },
+   {
+    "partie": "189614546634",
+    "coup": 21,
+    "verdict": "faux",
+    "mot": "hors règle, tactique, défense ou pièce en prise",
+    "perte": 5.8
+   },
+   {
+    "partie": "189612981920",
+    "coup": 16,
+    "verdict": "faux",
+    "mot": "hors règle, tactique, défense ou pièce en prise",
+    "perte": 2.7
+   },
+   {
+    "partie": "189132507220",
+    "coup": 22,
+    "verdict": "faux",
+    "mot": "hors règle, tactique, défense ou pièce en prise",
+    "perte": 12.0
+   },
+   {
+    "partie": "189042175726",
+    "coup": 23,
+    "verdict": "faux",
+    "mot": "hors règle, tactique, défense ou pièce en prise",
+    "perte": -0.5
+   },
+   {
+    "partie": "189037994054",
+    "coup": 11,
+    "verdict": "faux",
+    "mot": "hors règle, tactique, défense ou pièce en prise",
+    "perte": 59.7
+   },
+   {
+    "partie": "188953641684",
+    "coup": 15,
+    "verdict": "faux",
+    "mot": "hors règle, tactique, défense ou pièce en prise",
+    "perte": 26.7
+   },
+   {
+    "partie": "189034213346",
+    "coup": 21,
+    "verdict": "faux",
+    "mot": "hors règle, tactique, défense ou pièce en prise",
+    "perte": 3.6
+   },
+   {
+    "partie": "188771211584",
+    "coup": 24,
+    "verdict": "faux",
+    "mot": "hors règle, tactique, défense ou pièce en prise",
+    "perte": 23.2
+   },
+   {
+    "partie": "188699069768",
+    "coup": 19,
+    "verdict": "tient",
+    "mot": "Tae1 face à e5 ; perte faible",
+    "perte": 5.1
+   },
+   {
+    "partie": "188561470760",
+    "coup": 10,
+    "verdict": "douteux",
+    "mot": "e3 et Tc1 égaux",
+    "perte": 9.0
+   },
+   {
+    "partie": "188556407408",
+    "coup": 21,
+    "verdict": "faux",
+    "mot": "hors règle, tactique, défense ou pièce en prise",
+    "perte": 2.5
+   },
+   {
+    "partie": "188530649118",
+    "coup": 14,
+    "verdict": "faux",
+    "mot": "hors règle, tactique, défense ou pièce en prise",
+    "perte": 1.5
+   },
+   {
+    "partie": "188368337996",
+    "coup": 11,
+    "verdict": "tient",
+    "mot": "Td1 face à la dame",
+    "perte": 7.3
+   },
+   {
+    "partie": "188368337996",
+    "coup": 12,
+    "verdict": "douteux",
+    "mot": "Ce5 égal, même partie",
+    "perte": 4.9
+   }
+  ],
+  "exemples": [],
+  "contre_exemples": [
+   {
+    "partie": "190770477500",
+    "coup": 22,
+    "coup_de_la_regle": "Rd1",
+    "perte": 39.0,
+    "meilleur": "Bd3",
+    "refutation": "22. Rd1 Bxe4 23. Rdd3 Bxf3 24. Rxf3 Ne3 25. Qd3 Qe1+ 26. Bf1",
+    "fen": "4r2k/ppp3pp/7r/3b1P2/4NPnq/2P2R1P/P1Q1B1P1/R5K1 w - - 3 22"
+   },
+   {
+    "partie": "190488817452",
+    "coup": 17,
+    "coup_de_la_regle": "Rad1",
+    "perte": 30.5,
+    "meilleur": "Qd3",
+    "refutation": "17. Rad1 Nxe5 18. Qe2 d3 19. Qe3 Nxf3+ 20. gxf3 Qxh4 21. Rxd3",
+    "fen": "2rqnrk1/1b3pp1/p1n1p2p/1p2P3/3pN2P/1B3N2/PPQ2PP1/R3R1K1 w - - 4 17"
+   },
+   {
+    "partie": "191496100242",
+    "coup": 17,
+    "coup_de_la_regle": "Rad8",
+    "perte": 28.6,
+    "meilleur": "Nb4",
+    "refutation": "17... Rad8 18. Nc4 Qc5 19. Nd6 Nf4 20. Qd2 Qxe5 21. Bf3 Re7",
+    "fen": "r3r1k1/pp3ppp/1q2b3/3nP3/3R4/3Q4/PPPN2PP/R2B2K1 b - - 0 17"
+   },
+   {
+    "partie": "189730885574",
+    "coup": 22,
+    "coup_de_la_regle": "Rbc1",
+    "perte": 22.2,
+    "meilleur": "Rfe1",
+    "refutation": "22. Rbc1 c6 23. Bc4+ Be6 24. Bxe6+ Kxe6 25. Qb1 Rab8 26. Qb3+",
+    "fen": "r1b2r2/ppp2kpQ/5q1p/8/3p4/3B4/P4PPP/1R3RK1 w - - 0 22"
+   }
+  ]
+ }
+}
