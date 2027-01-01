@@ -12,6 +12,14 @@ Le suivi des idées du Némésis est à part, dans `nemesis/SUIVI.md`.
 - Page d'une ouverture : trois comptes sous l'échiquier (lignes principales apprises, bons coups du cours, parties tenues ensuite).
 - Calcul : `app/src/core/etape.ts`, tests dans `app/tests/etape.test.ts`.
 
+## 1er janvier 2027 : des explications prouvées
+
+- Fait, pas en ligne : `app/src/core/verifie.ts` essaie au moteur chaque phrase de l'explication d'une erreur contre le Némésis, et répond à « et si je reprends ? ». Mes textes écrits d'avance (pièges, coach) passent toujours en premier.
+- Premier cas : mon fou en e7 (test dans `app/tests/verifie.test.ts`).
+- Mesure : `app/scripts/explications.ts` écrit les textes avant et après, `nemesis/coach/juge.py` les juge. 80 erreurs neuves : 30 textes avec une phrase fausse avant, 4 après ; reprise évidente qui échoue : expliquée 9 fois sur 20 avant, 23 sur 23 après. Le juge lit les phrases connues, il ne note pas la clarté, et c'est aussi Stockfish. Les 60 positions scellées n'ont pas servi.
+- Limite : près d'un texte sur trois ne donne que la mesure (« Ta position baisse »), faute de raison sûre. C'est le prochain morceau : dire ce qui change dans la position.
+- `verif.py` lance maintenant Stockfish sur les preuves, et `livrer.py` refuse un texte sans verdict.
+
 ## Ensuite
 
 1. Laisser vivre une semaine, puis juger.

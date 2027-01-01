@@ -11,6 +11,7 @@ import { exitOf } from '../core/result';
 import { draw, exitPath, rested, suiteId, type Etape } from '../core/etape';
 import { cause, envie, ideeOf, look, mayReflex, REAL, type Croise, type IdeeId, type Vise } from '../core/idees';
 import { pickTraps, plausible, plyLabel, type Trap } from '../core/nemesis';
+import { prove } from '../core/verifie';
 import { pique, type Occasion } from '../core/piques';
 import { punish, advice, does, learn, parried, passed, type Moment, type Step } from '../core/relecture';
 import { lastNote, program, route, trap, type BotRec, type Family, type Target } from '../core/torpille';
@@ -29,7 +30,7 @@ import { $, esc, icon, plural } from '../ui/dom';
 import { SFX } from '../ui/sound';
 import { syncSoon } from './api';
 import { myElo } from './loop';
-import { explained, mountRelecture } from './relecture';
+import { explained, mountRelecture, written } from './relecture';
 import { allTraps, knows, trapFamily } from './nemesis';
 import { etape, familyNameOf, familySystems, openingOfGame } from './openings';
 import { BOOK, BR, REP, markActive, save, store } from './store';
@@ -205,7 +206,7 @@ export function mountBot(root: HTMLElement, back: string, head: (t: string, sub:
       if (wb != null && wa != null && wb - wa >= SLIP && wb - wa < 25) { const [a2, b2] = await Promise.all([evalOf(fen, 17, 900), evalOf(game.fen(), 17, 900)]); if (dead || my !== turn) return; if (a2 && b2) { a = a2; b = b2; wb = chances(a, new Chess(fen)); wa = chances(b, game); p1 = Promise.resolve(b2); } }
       // son piège a été mesuré à tête reposée : un téléphone lent ne doit pas me laisser passer à travers
       const sure = trapAt.get(i), known = !!sure && sure.badU === u && a && b && (wb ?? 0) - (wa ?? 0) < STOP; if (known) { wb = sure!.top; wa = sure!.top - sure!.loss; }
-      if (a && b && wb != null && wa != null && wb - wa >= SLIP) { const m = explain(i, fen, sent, prev, a, b, wb, wa); if (known) m.reply = sure!.pv.slice(1); if (wb - wa >= STOP) { m.reply = await further(m, sure?.badU === u ? sure.pv.slice(1) : undefined); const id = tries ? null : await blame(i, m); if (dead || my !== turn) return; if (!tries) misses.push([i, m.san]); return stop(m, wb, wa, seen, here, id); } if (!tries) moments.push(m); } }
+      if (a && b && wb != null && wa != null && wb - wa >= SLIP) { const m = explain(i, fen, sent, prev, a, b, wb, wa); if (known) m.reply = sure!.pv.slice(1); if (wb - wa >= STOP) { m.reply = await further(m, sure?.badU === u ? sure.pv.slice(1) : undefined); if (!tries) say('talk', num(i, m.san), 'Je vérifie.'); m.proof = await certain(m); const id = tries ? null : await blame(i, m); if (dead || my !== turn) return; if (!tries) misses.push([i, m.san]); return stop(m, wb, wa, seen, here, id); } if (!tries) moments.push(m); } }
     else if (book === i || book === i - 1) book = i + 1;
     ucis.push(u); evs.push(p1); const again = tries > 0; if (again) board.cheer(sent.to);
     // une de mes idées m'attendait ici, et je ne suis pas tombé dedans
@@ -231,6 +232,8 @@ export function mountBot(root: HTMLElement, back: string, head: (t: string, sub:
     if (trapped && punish(m.fen, m.san, trapped).key >= 0) return trapped;
     const at = new Chess(m.fen); tryMove(at, m.san); const deep = await evalOf(at.fen(), 20, 1400); const w = chances(deep, at); if (deep && w != null && m.wb - w >= STOP) { m.wa = w; m.loss = m.wb - w; } let L = deep ? pvOf(deep) : m.reply; for (let k = 0; k < 2 && punish(m.fen, m.san, L).key < 0 && L.length < 9; k++) { const c = new Chess(m.fen); tryMove(c, m.san); if (!L.every(u => tryMove(c, uciToObj(u))) || c.isGameOver()) break; const e = await evalOf(c.fen(), 16, 700); if (!e) break; L = [...L, ...pvOf(e)]; } return L;
   }
+  /** Chaque phrase de l'explication est essayée au moteur avant de s'afficher (core/verifie.ts). Trop lent, ou déjà écrite à la main : rien. */
+  const certain = (m: Moment) => (written(side, m) ? Promise.resolve(null) : soon(prove(m, async fen => { const e = await evalOf(fen, 16, 350), w = chances(e, new Chess(fen)); return e && w != null ? { w, pv: pvOf(e) } : null; }).catch(() => null), 6000));
   /** Pourquoi un coup était nécessaire : ce qu'il menaçait (on lui laisse un coup de plus), et le coup tentant qui perdait, avec sa punition. */
   async function stakes(fen: string, u: string, w: number, h: Human | null): Promise<Pick<Moment, 'menace' | 'lure'>> {
     const f = passed(fen), out: Pick<Moment, 'menace' | 'lure'> = { menace: null, lure: null };
@@ -249,7 +252,7 @@ export function mountBot(root: HTMLElement, back: string, head: (t: string, sub:
     board.mark({ sq: last!.to, text: sign, cls, label: cls === 'blunder' ? 'Gaffe' : cls === 'mistake' ? 'Erreur' : 'Imprécision' }); SFX.bad();
     if (G && m.loss > cost) { cost = m.loss; const at = `${Math.floor(m.i / 2) + 1}${m.i % 2 ? '' : '.'}`; note = G.text.replace(/^…/, '').startsWith(G.san) ? `${at}${G.text}` : `${at}${m.i % 2 ? '…' : ''}${G.san}${G.text ? `. ${G.text}` : ''}`; }
     // une de mes idées : la question à me poser, toujours la même phrase. Sinon la pique, s'il reste de la place
-    const ko = explained(side, m).ko.map(esc).join(' '); say('oops', `<span>${num(m.i, m.san)} : ${cls === 'blunder' ? 'gaffe' : cls === 'mistake' ? 'erreur' : 'imprécision'}</span>`, `${ko}${id ? `<i class="jab">${esc(ideeOf(id)!.regle)}</i>` : jab && ko.length < 100 ? `<i class="jab">${jab}</i>` : ''}`); const refut = game.fen();
+    const ko = explained(side, m).ko.map(esc).join(m.proof ? '<br>' : ' '); say('oops', `<span>${num(m.i, m.san)} : ${cls === 'blunder' ? 'gaffe' : cls === 'mistake' ? 'erreur' : 'imprécision'}</span>`, `${ko}${id ? `<i class="jab">${esc(ideeOf(id)!.regle)}</i>` : jab && ko.length < 100 ? `<i class="jab">${jab}</i>` : ''}`); const refut = game.fen();
     const again = (show: boolean) => { idea = null; asked = null; game = new Chess(); for (const u of ucis) tryMove(game, uciToObj(u)); last = m.prev; paint(); busy = false; buttons('');
       if (show && G) { board.demo(G.uci.slice(0, 2), G.uci.slice(2, 4)); say('talk', num(m.i, G.san), esc(explained(side, m).ok[0] || 'Le plus sûr ici.')); }
       else { say('talk', 'Trouve mieux', `Pas ${esc(m.san)}. ${tries > 1 ? 'Échecs, prises, menaces.' : 'Que veut-il faire ?'}`); buttons('<button class="btn" id="bSol">Voir le coup</button>', { bSol: () => again(true) }); } };

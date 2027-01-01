@@ -19,6 +19,8 @@ export interface Moment {
   wb: number; wa: number; loss: number; find: number | null; why: string; reply: string[]; line: string[]; me: number | null; level: number | null;
   /** Ce qu'il menaçait si je n'avais rien fait ; le coup tentant qui perdait, et sa punition. */
   menace?: string | null; lure?: { uci: string; san: string; p: number; wa: number; reply: string[] } | null;
+  /** L'explication essayée au moteur, phrase par phrase (core/verifie.ts). Elle passe avant celle des règles. */
+  proof?: { ko: string[]; ok: string[] } | null;
 }
 const REFLEX = .35, RARE = .1, dot = (t: string) => (t && !/[.!?]$/.test(t) ? t + '.' : t);
 const tenth = (p: number) => Math.max(1, Math.min(9, Math.round(p * 10)));
