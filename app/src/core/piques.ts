@@ -2,7 +2,7 @@
  * La voix du Némésis. Il chambre, il n'explique pas : les coups, les chiffres et les raisons viennent de l'analyse, jamais d'ici.
  * Il parle quatre fois au plus : au début, quand je tombe dans son piège, quand je l'évite, à la fin. Jamais la même phrase deux fois de suite.
  */
-export type Occasion = 'debut' | 'aide' | 'piege' | 'prevu' | 'surpris' | 'evite' | 'gagne' | 'perdu' | 'bilanOk' | 'bilanKo' | 'bilanMix';
+export type Occasion = 'debut' | 'aide' | 'piege' | 'prevu' | 'surpris' | 'evite' | 'gagne' | 'perdu';
 /** `coup` : le coup dont il parle ; `fois`, `sur` : combien de fois je l'ai joué ici, et sur combien de parties. */
 export interface Facts { coup?: string; fois?: number; sur?: number }
 type Line = string | ((f: Facts) => string | null);
@@ -18,9 +18,6 @@ const SAY: Record<Occasion, Line[]> = {
   evite: [f => `J'attendais ${f.coup}. Bon.`, real(f => `D'habitude tu joues ${f.coup}. Qui t'a prévenu ?`), f => `Pas ${f.coup} ? Je vais devoir travailler.`, 'Tu as appris quelque chose. C\'est agaçant.', 'Une fois, c\'est de la chance. Reviens demain.'],
   gagne: ['Je note tout. On se reverra.', 'Profites-en, je me réentraîne lundi.', 'D\'accord. Celle-là est à toi.', 'Tu n\'étais pas censé savoir ça.'],
   perdu: ['Comme prévu.', 'Même heure demain ?', 'Relis la partie. Moi, je la connais déjà.', 'Garde la partie, elle me servira d\'exemple.'],
-  bilanOk: ['Toutes. Il va falloir que je te relise.', 'Rien à dire. Et je déteste ça.'],
-  bilanKo: ['Je te connais mieux que toi. On y travaille ?', 'Aucune. Je t\'envoie la facture.'],
-  bilanMix: ['Partagé. Je garde mes pièges, tu gardes tes excuses.', 'Tu progresses. Lentement. Je surveille.'],
 };
 /** La réplique du moment : on avance dans la liste (`n` : combien de fois il a déjà parlé), en sautant ce qui ne serait pas vrai. */
 export function pique(o: Occasion, f: Facts = {}, n = 0): string { const L = SAY[o].map(x => (typeof x === 'string' ? x : f.coup ? x(f) : null)).filter((x): x is string => !!x); return L[((n % L.length) + L.length) % L.length] ?? ''; }
