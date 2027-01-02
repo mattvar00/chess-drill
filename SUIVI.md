@@ -26,7 +26,7 @@ Le suivi des idées du Némésis est à part, dans `nemesis/SUIVI.md`.
 - Premier cas : mon fou en e7 (test dans `app/tests/verifie.test.ts`).
 - Mesure : `app/scripts/explications.ts` écrit les textes avant et après, `nemesis/coach/juge.py` les juge. 80 erreurs neuves : 30 textes avec une phrase fausse avant, 4 après ; reprise évidente qui échoue : expliquée 9 fois sur 20 avant, 23 sur 23 après. Le juge lit les phrases connues, il ne note pas la clarté, et c'est aussi Stockfish. Les 60 positions scellées n'ont pas servi.
 - Limite : 22 textes sur 80 ne donnent que la mesure (« Ta position baisse »), faute de raison sûre (9 avant). C'est le prochain morceau : dire ce qui change dans la position.
-- Toutes les bulles ont la même forme, dans l'esprit de Chessigma : sceau, coup, verdict, une phrase courte (`app/src/ui/notation.ts`, `app/src/ui/faute.ts`, tests dans `app/tests/faute.test.ts`). L'image attend l'accord de Matthieu, puis `npm run qa` sur les six tailles avant la mise en ligne. Ensuite, chantier à part : flèches de menace et de prise, animations, icônes du coach (notes : dossier coach du projet, `chessigma.md`).
+- Toutes les bulles ont la même forme, dans l'esprit de Chessigma : sceau, coup, verdict, une phrase courte (`app/src/ui/notation.ts`, `app/src/ui/faute.ts`, tests dans `app/tests/faute.test.ts`). Mise en ligne acceptée par Matthieu le 2 janvier 2027, contrôle des six tailles sans défaut. Ensuite, chantier à part : flèches de menace et de prise, animations, icônes du coach (notes : dossier coach du projet, `chessigma.md`).
 - `verif.py` lance maintenant Stockfish sur les preuves, et `livrer.py` refuse un texte sans verdict.
 
 ## Ensuite
