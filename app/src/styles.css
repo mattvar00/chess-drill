@@ -2106,3 +2106,5 @@ body.fit .trainer>.coach.read{padding-bottom:8px}.read .fl-say{padding:0;min-hei
   body.fit .trainer>.coach.under:has(.cps){padding-top:8px}body.fit .trainer>.coach.under .cbub:has(.cps){gap:2px;padding:7px 14px 8px}.coach.under>.crow:has(.cps)>.pawnc{top:7px;width:28px;height:28px}.ft-b{font-size:16px;line-height:1.2}
   .cbub .cp{font-size:21px;line-height:24px}.cbub .cp img{width:25px;height:25px}.cp-to{line-height:24px}.cp small{padding-bottom:4px}.ft-r{margin-top:4px;padding-top:3px;font-size:15px;line-height:1.2}.ft-r>.cps+span{margin-top:0}.ft-r+.ft-p{margin-top:5px;padding-top:4px;font-size:15px}.ft-p+.ft-p{margin-top:5px}
 }
+/* dans une bulle, le titre dit le verdict avec des mots : ni rouge ni vert */
+.cbub .lead:is(.ok,.bad){color:inherit}
