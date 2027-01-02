@@ -9,11 +9,11 @@ import { Chess, fenKey, tryMove, uciOf, uciToObj, type Move } from '../core/ches
 import { whyBad, whyGood } from '../core/explique';
 import { cause, envie, ideeOf, look, mayReflex, REAL, type Croise, type IdeeId, type Vise } from '../core/idees';
 import { plausible, plyLabel, type Trap } from '../core/nemesis';
-import { dite, ideeDe } from '../core/idee';
 import { prove } from '../core/verifie';
 import { pique, type Occasion } from '../core/piques';
 import { punish, advice, does, own, learn, parried, passed, type Moment, type Step } from '../core/relecture';
 import { lastNote, route, trap, type BotRec } from '../core/torpille';
+import { dite, ideeDe } from '../core/idee';
 import { forbidden, judge, type Idea } from '../core/etsi';
 import { plan, slide } from '../core/usure';
 import { briefing, nudge, planAt } from '../core/conseil';

@@ -33,7 +33,7 @@ Le suivi des idées du Némésis est à part, dans `nemesis/SUIVI.md`.
 
 - Fait, pas en ligne : flèches sous les pièces dans les parties contre le Némésis (erreur, « Montre-moi », relecture). Style et couleurs choisis par Matthieu sur image.
 - `app/src/core/idee.ts` lit la phrase et la vérifie sur l'échiquier, tests dans `app/tests/idee.test.ts`. `app/src/ui/fleche.ts` dessine.
-- Essayé : huit parties jouées toutes seules dans la vraie app, jusqu'à la relecture. Relu par un deuxième agent : flèches en trop sur les phrases vagues, corrigées.
+- Essayé : six parties jouées toutes seules dans la vraie app, jusqu'à la relecture. Relu par un deuxième agent : flèches en trop sur les phrases vagues, corrigées.
 - Corrigé au passage : « Revenir » pendant que le moteur réfléchit à mon idée laissait son verdict arriver après coup.
 - Reste : l'accord de Matthieu, puis `npm run qa` sur les six tailles. À mettre en ligne après les bulles (PR 5). Ensuite : l'icône du coach.
 
