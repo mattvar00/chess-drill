@@ -3,7 +3,7 @@
  * Tu reprends la partie juste avant le coup qui a tout laissé filer, et tu joues 10 coups contre Stockfish en gardant l'avantage.
  * Un coup qui rend trop (plus d'un pion et demi) est repris ; au deuxième, la pièce montre le coup du moteur.
  */
-import { sceau } from '../ui/notation';
+import { mots, sceau } from '../ui/notation';
 import { Chess, tryMove, uciToObj, type Move } from '../core/chess';
 import { keyMoment, myWp } from '../core/stats';
 import { winPct } from '../core/winpct';
@@ -77,7 +77,7 @@ export function mountConvert(root: HTMLElement, id: string, back: string): () =>
     last = made; paint(true);
     const was = here ? pov(here, side) : null, after = await think(); if (dead) return;
     const now = after ? pov(after, side) : null, loss = was != null && now != null ? Math.max(0, was - now) : 0;
-    if (game.isCheckmate()) return finish(true, `${esc(said(made.san, made.color))}, mat !`);
+    if (game.isCheckmate()) return finish(true, `${esc(said(made.san, made.color))} : mat !`);
     if (loss > 150) {
       errs++; game = new Chess(before); last = null; paint(); SFX.bad(); busy = false;
       say('oops', `${sceau('bad')}${esc(said(made.san, made.color))} rend l'avantage.`, errs >= 2 && here?.best ? 'Regarde la pièce : elle montre le coup du moteur.' : 'Reprends : cherche d\'abord ses menaces, puis le coup le plus sûr.');
@@ -85,12 +85,12 @@ export function mountConvert(root: HTMLElement, id: string, back: string): () =>
       return;
     }
     n++;
-    if (game.isGameOver() || n >= MOVES) return finish(!!after && chance(after, side) >= 70, `${esc(said(made.san, made.color))}.`);
-    const reply = after?.best; if (!reply) return finish(true, `${esc(said(made.san, made.color))}.`);
+    if (game.isGameOver() || n >= MOVES) return finish(!!after && chance(after, side) >= 70, `${esc(said(made.san, made.color))} :`);
+    const reply = after?.best; if (!reply) return finish(true, `${esc(said(made.san, made.color))} :`);
     await new Promise(r => setTimeout(r, 350)); if (dead) return;
     const rm = tryMove(game, uciToObj(reply)); if (rm) { last = rm; paint(true); }
-    say('talk', `${sceau('ok')}${esc(said(made.san, made.color))} garde l'avantage.`, rm ? `Il répond ${esc(rm.san)}. Coup ${n + 1} sur ${MOVES}.` : '');
-    if (game.isGameOver()) return finish(false, `${esc(said(made.san, made.color))}.`);
+    say('talk', `${sceau('ok')}${esc(said(made.san, made.color))} garde l'avantage.`, rm ? `Il répond ${mots(rm.san)}. Coup ${n + 1} sur ${MOVES}.` : '');
+    if (game.isGameOver()) return finish(false, `${esc(said(made.san, made.color))} :`);
     void yourTurn();
   }
   function finish(won: boolean, head: string) {

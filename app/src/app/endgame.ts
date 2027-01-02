@@ -5,7 +5,7 @@
  *  - les classiques (pont de Lucena, Philidor…) : même exercice, depuis une position d'école.
  * Rien n'est récité : tu joues, la table dit si le gain (ou la nulle) tient encore, et répond.
  */
-import { figs, sceau } from '../ui/notation';
+import { mots, figs, sceau } from '../ui/notation';
 import { Chess, tryMove, uciOf, uciToObj, type Move } from '../core/chess';
 import type { Color, Game } from '../core/types';
 import { Board, miniFen } from '../ui/board';
@@ -437,8 +437,8 @@ export function mountDrill(root: HTMLElement, d: Drill): () => void {
     if (rm) { last = rm; trailM.push(rm); paint(true); if (rm.captured || rm.piece === 'p') near = reply!.dtz; }
     if (game.isCheckmate() || game.isDraw()) return finish(d.goal === 'd' && !game.isCheckmate(), game.isCheckmate() ? 'Mat contre toi.' : d.goal === 'd' ? 'Nulle tenue.' : game.isThreefoldRepetition() ? 'Trois fois la même position : c\'est nul.' : 'Nulle.', esc(d.idea));
     busy = false;
-    if (idle >= 2) say('talk', 'Ça gagne encore, mais tu tournes en rond.', `${esc(d.idea)}${rm ? ` Il répond ${rm.san}.` : ''}`);
-    else say('happy', `${sceau('ok')}${said(made.san, made.color)} tient ${goalWord}.`, rm ? `Il répond ${rm.san}. À toi.` : 'À toi.');
+    if (idle >= 2) say('talk', 'Ça gagne encore, mais tu tournes en rond.', `${esc(d.idea)}${rm ? ` Il répond ${mots(rm.san)}.` : ''}`);
+    else say('happy', `${sceau('ok')}${said(made.san, made.color)} tient ${goalWord}.`, rm ? `Il répond ${mots(rm.san)}. À toi.` : 'À toi.');
   }
   restart(); XS.available(true);
   return () => { dead = true; XS.destroy(); board.destroy(); };

@@ -9,7 +9,8 @@ describe('la bulle d\'une erreur', () => {
     expect(text(phrases(L))).toBe('Son pion prend en f5. Si tu reprends avec ton pion, tu ne pourras plus roquer ; avec ton fou, tu perds la qualité.');
     expect(reprises(L, ['gxf5', 'Bxf5'])).toEqual([{ sans: ['gxf5', 'gxf5', 'Bh5+'], text: 'Tu ne pourras plus roquer' }, { sans: ['gxf5', 'Bxf5', 'Bxe7'], text: 'Tu perds la qualité' }]);
   });
-  it('une seule reprise essayée', () => { const L = ['Il répond Rxa5.', 'Si tu reprends, bxa5 prend ta dame a5.']; expect(reprises(L, ['Qxa5'])).toEqual([{ sans: ['Rxa5', 'Qxa5', 'bxa5'], text: 'Il prend ta dame a5' }]); expect(reprises(L)).toEqual([]); });
+  it('une seule reprise essayée', () => { const L = ['Il répond Rxa5.', 'Si tu reprends, bxa5 prend ta dame a5.']; expect(reprises(L, ['Qxa5'])).toEqual([{ sans: ['Rxa5', 'Qxa5', 'bxa5'], text: 'Il prend ta dame a5' }]); expect(reprises(L)).toEqual([]);
+    expect(reprises(['Il répond dxe5.', 'Si tu reprends, Qd6, puis Qxf2+ prend ton pion f2.'], ['fxe5'])[0].text).toBe('Puis sa dame prend ton pion f2'); });
   it('court : le résultat, le moyen, et la reprise', () => { const p = (...L: string[]) => text(phrases(L));
     expect(p('Il répond …Bxe4 : il prend ton pion e4 et attaque ton cavalier d5.', 'Tu perds un pion.')).toBe('Tu perds un pion : son fou prend ton pion e4 et attaque ton cavalier d5.');
     expect(p('Il répond Rxa5.', 'Si tu reprends, bxa5 prend ta dame a5.', 'Sinon, tu perds la dame contre une tour.')).toBe('Sa tour prend en a5. Si tu reprends, son pion prend ta dame a5. Sinon, tu perds la dame contre une tour.');

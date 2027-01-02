@@ -6,12 +6,17 @@ import { esc } from './dom';
 import { kindOf, SAN as COUP } from './notation';
 
 const SAN = `…?${COUP}`, up = (t: string) => (/^[a-h]x?[a-h]?[1-8]/.test(t) ? t : t.charAt(0).toUpperCase() + t.slice(1));
+/** Un coup dit avec des mots : « son fou vient en h5 » ; `mine` : « ton pion prend en f5 ». */
+const NOM: Record<string, string> = { k: 'son roi', q: 'sa dame', r: 'sa tour', b: 'son fou', n: 'son cavalier', p: 'son pion' };
+export function dit(san: string, mine = false): string { const s = san.replace('…', ''), k = kindOf(s); if (s[0] === 'O') return mine ? 'tu roques' : 'il roque'; const sq = /([a-h][1-8])(?:=[NBRQ])?[+#]?$/.exec(s)![1]; return `${mine ? NOM[k].replace('s', 't') : NOM[k]} ${s.includes('x') ? 'prend' : k === 'p' ? 'avance' : 'vient'} en ${sq}`; }
+/** Une suite de coups à lui, chacun avec ce qu'il fait. */
+const his = (t: string) => t.replace(new RegExp(`(^|puis )(${SAN})(?: suit, et | (prend t(?:on|a) [a-zé]+(?: [a-h][1-8])?)| (?=[a-zé])|(?=[,.]|$))`, 'g'), (all: string, a: string, san: string, takes?: string) => a + (takes ? `${NOM[kindOf(san)]} ${takes}` : `${dit(san)}${/\+$/.test(san) && !/ $/.test(all) ? ' avec échec' : ''}${/ $/.test(all) ? ' et ' : ''}`));
 /** « Bxe7 suit, et tu perds la qualité » : le coup d'un côté, ce qu'il fait de l'autre. */
 const cut = (t: string): { san: string; text: string } => { let y: RegExpExecArray | null;
   if ((y = new RegExp(`^(${SAN}) suit, et (tu perds .+)$`).exec(t))) return { san: y[1], text: up(y[2]) };
   if ((y = new RegExp(`^(${SAN}) chasse ton roi, qui ne pourra plus roquer$`).exec(t))) return { san: y[1], text: 'Tu ne pourras plus roquer' };
   if ((y = new RegExp(`^(${SAN}) fait mat$`).exec(t))) return { san: y[1], text: 'C\'est mat' };
-  if ((y = new RegExp(`^(${SAN}), (puis .+)$`).exec(t))) return { san: y[1], text: up(y[2]) };
+  if ((y = new RegExp(`^(${SAN}), (puis .+)$`).exec(t))) return { san: y[1], text: up(his(y[2])) };
   if ((y = new RegExp(`^(${SAN}) (.+)$`).exec(t))) return { san: y[1], text: `Il ${y[2]}` };
   return { san: '', text: up(t) }; };
 /** Chaque reprise racontée : sa réponse, ma reprise, sa punition, et ce qui arrive au bout. `tried` : mes reprises essayées, dans l'ordre où la phrase en parle. */
@@ -24,17 +29,12 @@ export function reprises(lines: string[], tried: string[] = []): { sans: string[
   }
   return out;
 }
-/** Un coup dit avec des mots : « son fou vient en h5 » ; `mine` : « ton pion prend en f5 ». */
-const NOM: Record<string, string> = { k: 'son roi', q: 'sa dame', r: 'sa tour', b: 'son fou', n: 'son cavalier', p: 'son pion' };
-export function dit(san: string, mine = false): string { const s = san.replace('…', ''), k = kindOf(s); if (s[0] === 'O') return mine ? 'tu roques' : 'il roque'; const sq = /([a-h][1-8])(?:=[NBRQ])?[+#]?$/.exec(s)![1]; return `${mine ? NOM[k].replace('s', 't') : NOM[k]} ${s.includes('x') ? 'prend' : k === 'p' ? 'avance' : 'vient'} en ${sq}`; }
 /** Ce qui fait mal, en gras : une seule fois par bulle. */
 const PAIN = /tu perds [^.,;:]+|tu finis par y laisser [^.,;:]+|tu n'as plus de pièce|tu tombes à \d+ %|ne (?:pourras?|peux|peut) plus roquer|prend ta (?:dame|tour)|te mate[^.]*|c'est mat|prend ton (?:fou|cavalier)/i;
 const COURT = 130;
 /** L'explication, courte : le résultat et le moyen, puis ce que donne une reprise. « Montre-moi » joue le reste. */
 export function phrases(lines: string[]): string {
   const at = (t: string) => t.charAt(0).toUpperCase() + t.slice(1), low = (t: string) => t.charAt(0).toLowerCase() + t.slice(1), sans = (t: string) => t.replace(/\.$/, '');
-  /** Une suite de coups à lui, chacun avec ce qu'il fait. */
-  const his = (t: string) => t.replace(new RegExp(`(^|puis )(${SAN})(?: suit, et | (prend t(?:on|a) [a-zé]+(?: [a-h][1-8])?)| (?=[a-zé])|(?=[,.]|$))`, 'g'), (all: string, a: string, san: string, takes?: string) => a + (takes ? `${NOM[kindOf(san)]} ${takes}` : `${dit(san)}${/\+$/.test(san) && !/ $/.test(all) ? ' avec échec' : ''}${/ $/.test(all) ? ' et ' : ''}`));
   const out: string[] = [], re: string[] = []; let reply = '', head = '', x: RegExpExecArray | null;
   for (const l of lines.flatMap(t => t.split(/(?<=[.?]) (?=(?:Tu perds|Il te mate) )/))) {
     if ((x = new RegExp(`^Il répond (${SAN})(?: : (.+))?\\.$`).exec(l))) { const w = x[2]?.replace(/^il /, ''); reply = at(his(w ? `${x[1]} ${w}` : x[1])); }
