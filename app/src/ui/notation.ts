@@ -13,12 +13,13 @@ export const figs = (html: string) => html.replace(/<[^>]*>|(?<![A-Za-zÀ-ÿ\d])
 export const SAN = '(?:O-O(?:-O)?|[NBRQK]?[a-h]?[1-8]?x?[a-h][1-8](?:=[NBRQ])?)[+#]?';
 /** La pièce d'un coup écrit : « …Bxe7 » donne le fou. */
 export const kindOf = (san: string): string => { const c = san.replace('…', '')[0]; return c === 'O' ? 'k' : 'NBRQK'.includes(c) ? c.toLowerCase() : 'p'; };
-/** Un coup en grand, le même dans toutes les bulles : son numéro en petit, sa pièce de la bonne couleur, sa case. `i` : le demi-coup, s'il est connu. */
-export function grand(san: string, side: 'w' | 'b', o: { i?: number; sign?: string; old?: boolean } = {}): string {
-  const s = san.replace('…', ''), k = kindOf(s);
-  return `<span class="cp s-${side}${o.old ? ' old' : ''}">${o.i == null ? '' : `<small>${Math.floor(o.i / 2) + 1}${o.i % 2 ? '…' : '.'}</small>`}<img src="${pieceImg(side + k)}" alt="${k === 'p' || k === 'k' && s[0] === 'O' ? '' : k.toUpperCase()}"><b>${esc('NBRQK'.includes(s[0]) ? s.slice(1) : s)}</b>${o.sign ? `<em>${o.sign}</em>` : ''}</span>`;
-}
-/** Des coups qui se répondent, dans l'ordre. */
-export const suite = (L: string[]): string => `<span class="cps">${L.join('<i class="cp-to" aria-hidden="true">›</i>')}</span>`;
-/** Le titre d'une bulle : le coup dont elle parle y est en grand. Agit sur du HTML déjà prêt, sans toucher aux balises. */
-export const titre = (html: string): string => { let done = html.includes('class="cp '); return html.replace(new RegExp(`<[^>]*>|(?<![\\wÀ-ÿ]|\\b(?:en|pion|fou|cavalier|tour|dame|roi) )(?:(\\d+)(\\.|…)|(…))?(${SAN})(?![\\wÀ-ÿ])`, 'g'), (all, n, d, dot, san) => { if (!san || done) return all; done = true; const b = d === '…' || !!dot; return grand(san, b ? 'b' : 'w', n ? { i: (+n - 1) * 2 + (b ? 1 : 0) } : {}); }); };
+const NOMS: Record<string, string> = { k: 'roi', q: 'dame', r: 'tour', b: 'fou', n: 'cavalier', p: 'pion' };
+/** Un coup dit comme on le dit à voix haute : « fou e7 », « pion prend f5 », « petit roque ». */
+export function mots(san: string): string { const s = san.replace('…', ''); if (s[0] === 'O') return /^O-O-O/.test(s) ? 'grand roque' : 'petit roque'; const q = /([a-h][1-8])(?:=([NBRQ]))?[+#]?$/.exec(s)!; return `${NOMS[kindOf(s)]} ${s.includes('x') ? 'prend ' : ''}${q[1]}${q[2] ? ` et devient ${NOMS[q[2].toLowerCase()]}` : ''}`; }
+const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1), AVANT = '(?<![\\wÀ-ÿ]|(?:en|pion|fou|cavalier|tour|dame|roi|case|sur|et) )';
+/** Les coups d'une phrase de bulle, dits avec des mots. Une case seule (« d5 ») reste une case. Agit sur du HTML déjà prêt, sans toucher aux balises. */
+export const enMots = (html: string): string => html.replace(new RegExp(`<[^>]*>|(?<![\\wÀ-ÿ])(\\d+\\.|\\d*…)?\\u2060?(${SAN})(?![\\wÀ-ÿ])`, 'g'), (all, n, san, at: number) => (!san || !n && /^[a-h][1-8]$/.test(san) ? all : /(^|[.!?>]\s*)$/.test(html.slice(0, at)) && !/<b>$/.test(html.slice(0, at)) ? cap(mots(san)) : mots(san)));
+/** Le sceau du verdict : la seule couleur d'une bulle. Les mêmes que sur l'échiquier. */
+export const sceau = (cls: 'ok' | 'bad' | 'inacc' | 'mistake' | 'blunder', text = cls === 'ok' ? '✓' : '✕'): string => `<i class="sc mvb-${cls}" aria-hidden="true">${text}</i>`;
+/** Le titre d'une bulle : le coup dont elle parle, en gras, puis ce qu'il vaut. Agit sur du HTML déjà prêt, sans toucher aux balises. */
+export const titre = (html: string): string => { let done = html.includes('class="cp"'); return html.replace(new RegExp(`<[^>]*>|${AVANT}(?:\\d+(?:\\.|…)|…)?(${SAN})(?![\\wÀ-ÿ])(?: :)?([^<]*(?:<em>[^<]*</em>)?)`, 'g'), (all, san, after, at: number) => { if (!san || done) return all; done = true; const first = !html.slice(0, at).replace(/<i class="sc.*?<\/i>|<[^>]*>/g, '').trim(); return `<b class="cp">${first ? cap(mots(san)) : mots(san)}</b>${after.trim() ? `<span class="vd">${after}</span>` : ''}`; }); };

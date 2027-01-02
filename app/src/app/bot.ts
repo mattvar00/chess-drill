@@ -18,14 +18,14 @@ import { plan, slide } from '../core/usure';
 import { briefing, nudge, planAt } from '../core/conseil';
 import { filOf, taught } from '../core/trunk';
 import { mainLines } from './trunk';
-import { move, rich } from '../ui/notation';
+import { move, rich, sceau } from '../ui/notation';
 import { winPct } from '../core/winpct';
 import { mainEngine, type EngineResult } from '../engine/stockfish';
 import { maiaLoad, maiaMoves, moiLoad, moiMoves } from '../engine/maia';
 import { Board } from '../ui/board';
 import { coachSay, coachUnderBoard, nemesisSay, pawn, type Foe } from '../ui/coach';
 import { $, esc } from '../ui/dom';
-import { dit, phrases, ranger, type Coup } from '../ui/faute';
+import { dit, MOT, phrases, reprises } from '../ui/faute';
 import { SFX } from '../ui/sound';
 import { syncSoon } from './api';
 import { myElo } from './loop';
@@ -163,13 +163,13 @@ export function mountBot(root: HTMLElement, back: string, head: (t: string, sub:
     // une de mes idées m'attendait ici, et je ne suis pas tombé dedans
     const V = fresh && !aided.has(i) ? await soon(vises.get(i) ?? Promise.resolve(null), 300) : null; if (dead || my !== turn) return; if (V) croise.push({ id: V.id, i, san: V.san, p: +V.p.toFixed(2), fell: false });
     if (aided.has(i)) { board.cheer(sent.to); if (!teased) { teased = true; hello = said('aide'); } if (game.isGameOver() || n() >= limit) return finish(); void his(500, true); return; }
-    if (here) { met.set(here.id, false); board.cheer(sent.to); say('happy', `${num(i, sent.san)} : piège évité`, said('evite', factsOf(here))); if (game.isGameOver() || n() >= limit) return finish(); void his(2600); return; }
+    if (here) { met.set(here.id, false); board.cheer(sent.to); say('happy', `${sceau('ok')}${num(i, sent.san)} évite le piège`, said('evite', factsOf(here))); if (game.isGameOver() || n() >= limit) return finish(); void his(2600); return; }
     // un coup difficile et trouvé se fête, avec sa raison ; on n'attend pas si le calcul n'est pas fini
     const f = again ? null : (await Promise.race([finds.get(i) ?? Promise.resolve(null), wait(700).then(() => null)]))?.find ?? null; if (dead || my !== turn) return; const hard = f != null && f < HARD; let read = 0;
-    if (hard) { board.cheer(sent.to); say('happy', `${num(i, sent.san)} : trouvé`, `${people(f, 'tient ici', 'tiennent ici', 'ne tient ici')}.${inBook ? ` ${esc(taught(side, fen)?.idea ?? '')}` : ''}`);
+    if (hard) { board.cheer(sent.to); say('happy', `${sceau('ok')}${num(i, sent.san)} est bien vu`, `${people(f, 'tient ici', 'tiennent ici', 'ne tient ici')}.${inBook ? ` ${esc(taught(side, fen)?.idea ?? '')}` : ''}`);
       // pourquoi il était nécessaire : cherché maintenant, dit dès que c'est trouvé, gardé pour la relecture
       const wb = chances(await p0, new Chess(fen)), h = (await finds.get(i))?.h ?? null; if (wb != null) why.set(i, stakes(fen, u, wb, h)); const t = (await soon(why.get(i) ?? Promise.resolve(null), 2000)); if (dead || my !== turn) return;
-      const T = t?.menace ? parried({ fen, menace: t.menace, good: { uci: u, san: sent.san, text: '' } } as Moment).join(' ') : ''; if (T && !(inBook && taught(side, fen)?.idea)) { say('happy', `${num(i, sent.san)} : trouvé`, esc(T)); read = 3600; } }
+      const T = t?.menace ? parried({ fen, menace: t.menace, good: { uci: u, san: sent.san, text: '' } } as Moment).join(' ') : ''; if (T && !(inBook && taught(side, fen)?.idea)) { say('happy', `${sceau('ok')}${num(i, sent.san)} est bien vu`, esc(T)); read = 3600; } }
     if (game.isGameOver() || n() >= limit) return finish(); void his(hard ? read || 1200 : again ? 700 : 200);
   }
   /** L'idée derrière mon erreur, s'il y en a une : sa réponse en est bien la cause, ou le plan qui m'attendait est resté là. Notée une fois. */
@@ -203,8 +203,8 @@ export function mountBot(root: HTMLElement, back: string, head: (t: string, sub:
     board.mark({ sq: last!.to, text: sign, cls, label: cls === 'blunder' ? 'Gaffe' : cls === 'mistake' ? 'Erreur' : 'Imprécision' }); SFX.bad();
     if (G && m.loss > cost) { cost = m.loss; const at = `${Math.floor(m.i / 2) + 1}${m.i % 2 ? '' : '.'}`; note = G.text.replace(/^…/, '').startsWith(G.san) ? `${at}${G.text}` : `${at}${m.i % 2 ? '…' : ''}${G.san}${G.text ? `. ${G.text}` : ''}`; }
     // une de mes idées : la question à me poser, toujours la même phrase. Sinon la pique, s'il reste de la place
-    const E = explained(side, m).ko, me: Coup = { i: m.i, san: m.san, sign, tried: m.proof?.tried?.map(x => x.san) }, F = ranger(E, side, me), T = phrases(E), ko = E.join(' ');
-    say('oops', T.lead, `${T.rest.map(t => `<span class="ft-p">${t}</span>`).join('')}${id ? `<i class="jab">${esc(ideeOf(id)!.regle)}</i>` : jab && ko.length < 100 ? `<i class="jab">${jab}</i>` : ''}`); const refut = game.fen();
+    const E = explained(side, m).ko, T = phrases(E), ko = E.join(' ');
+    say('oops', `${sceau(cls, sign)}${esc(m.san)} ${MOT[sign]}<em>−${Math.round(wb - wa)} %</em>`, `<span class="ft-p">${T}</span>${id ? `<i class="jab">${esc(ideeOf(id)!.regle)}</i>` : jab && ko.length < 100 ? `<i class="jab">${jab}</i>` : ''}`); const refut = game.fen();
     const again = (show: boolean) => { idea = null; asked = null; game = new Chess(); for (const u of ucis) tryMove(game, uciToObj(u)); last = m.prev; paint(); busy = false; buttons('');
       if (show && G) { board.demo(G.uci.slice(0, 2), G.uci.slice(2, 4)); say('talk', num(m.i, G.san), esc(explained(side, m).ok[0] || 'Le plus sûr ici.')); }
       else { say('talk', 'Trouve mieux', `Pas ${esc(m.san)}. ${tries > 1 ? 'Échecs, prises, menaces.' : 'Que veut-il faire ?'}`); buttons('<button class="btn" id="bSol">Voir le coup</button>', { bSol: () => again(true) }); } };
@@ -231,7 +231,7 @@ export function mountBot(root: HTMLElement, back: string, head: (t: string, sub:
       demo(J.steps, J.key, '', c.fen(), back, J);
     }
     // « Montre-moi » joue les suites que la bulle raconte, pas une autre
-    const roads = F.rows.filter(r => r.moves.length > 1 && r.moves[0].side === side).map(r => { const c = new Chess(refut), S: Step[] = []; for (const san of [F.reply, ...r.moves.map(x => x.san)]) { const y = tryMove(c, san.replace('…', '')); if (!y) return []; const q = S.length; S.push({ san: y.san, m: y, me: y.color === side, hit: [], text: q > 1 ? `${r.text}.` : '' }); } return S; }).filter(S => S.length > 2);
+    const roads = reprises(explained(side, m).ko, m.proof?.tried?.map(x => x.san)).map(r => { const c = new Chess(refut), S: Step[] = []; for (const san of r.sans) { const y = tryMove(c, san.replace('…', '')); if (!y) return []; const q = S.length; S.push({ san: y.san, m: y, me: y.color === side, hit: [], text: q > 1 ? `${r.text}.` : '' }); } return S; }).filter(S => S.length > 2);
     function road1(k: number): void { demo(roads[k], 2, '', refut, null, undefined, k + 1 < roads.length ? () => road1(k + 1) : undefined); }
     two((roads.length > 0 || P.key >= 0) && !explained(side, m).ko.some(x => x.startsWith('Tu avais mieux')));
   }

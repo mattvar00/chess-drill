@@ -5,7 +5,7 @@
  *  - les classiques (pont de Lucena, Philidor…) : même exercice, depuis une position d'école.
  * Rien n'est récité : tu joues, la table dit si le gain (ou la nulle) tient encore, et répond.
  */
-import { figs } from '../ui/notation';
+import { figs, sceau } from '../ui/notation';
 import { Chess, tryMove, uciOf, uciToObj, type Move } from '../core/chess';
 import type { Color, Game } from '../core/types';
 import { Board, miniFen } from '../ui/board';
@@ -418,7 +418,7 @@ export function mountDrill(root: HTMLElement, d: Drill): () => void {
     if ((d.goal === 'w' && mine !== 'w') || (d.goal === 'd' && mine === 'l')) {
       errs++; board.flash(m.to, 'bad'); await wait(450); if (dead) return;
       game = new Chess(before); last = null; paint(); busy = false;
-      say('oops', `${said(made.san, made.color)} laisse filer ${goalWord}.`, errs >= 2 ? esc(d.idea) : 'Essaie autre chose.');
+      say('oops', `${sceau('bad')}${said(made.san, made.color)} laisse filer ${goalWord}.`, errs >= 2 ? esc(d.idea) : 'Essaie autre chose.');
       if (errs >= 3) { const t = await probe(before); const b = t?.moves.find(x => x.out === t.out); if (b && !dead) board.demo(b.uci.slice(0, 2), b.uci.slice(2, 4)); }
       return;
     }
@@ -438,7 +438,7 @@ export function mountDrill(root: HTMLElement, d: Drill): () => void {
     if (game.isCheckmate() || game.isDraw()) return finish(d.goal === 'd' && !game.isCheckmate(), game.isCheckmate() ? 'Mat contre toi.' : d.goal === 'd' ? 'Nulle tenue.' : game.isThreefoldRepetition() ? 'Trois fois la même position : c\'est nul.' : 'Nulle.', esc(d.idea));
     busy = false;
     if (idle >= 2) say('talk', 'Ça gagne encore, mais tu tournes en rond.', `${esc(d.idea)}${rm ? ` Il répond ${rm.san}.` : ''}`);
-    else say('happy', `${said(made.san, made.color)} tient ${goalWord}.`, rm ? `Il répond ${rm.san}. À toi.` : 'À toi.');
+    else say('happy', `${sceau('ok')}${said(made.san, made.color)} tient ${goalWord}.`, rm ? `Il répond ${rm.san}. À toi.` : 'À toi.');
   }
   restart(); XS.available(true);
   return () => { dead = true; XS.destroy(); board.destroy(); };

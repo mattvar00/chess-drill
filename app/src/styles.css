@@ -2092,18 +2092,13 @@ body.fit .trainer>.coach.read{padding-bottom:8px}.read .fl-say{padding:0;min-hei
 .nx-l{display:flex;align-items:center;gap:16px;margin-top:10px;padding:14px 16px;border-radius:var(--rad-card);color:var(--ink);text-decoration:none;transition:transform .16s var(--soft-spring)}.nx-l:active{transform:scale(.985)}.nx-l .body{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.nx-l b{font-size:17px;font-weight:600}.nx-l small{font-size:13px;color:var(--mute);text-wrap:pretty}.nx-i{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:color-mix(in srgb,var(--ink) 9%,transparent)}.nx-i .ic{width:26px;height:26px}
 .nem .op-h{margin-top:28px}.nem .rp-side{margin:0 0 12px}.nem .rp-rare{margin-top:10px}.nem .op-row .chev,.nx-l .chev{flex:none}
 .rel .lnav .cgo{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.2}.rel .lnav .cgo b{font-size:16px;font-weight:700}.rel .lnav .cgo small{max-width:100%;font-size:12.5px;font-weight:500;opacity:.8;text-wrap:balance}
-/* Un coup, le même dans toutes les bulles : plus grand que la phrase, sa pièce devant, son numéro en petit */
-.cps{display:flex;flex-wrap:wrap;align-items:center;gap:4px 7px}.cp{display:inline-flex;align-items:center;white-space:nowrap;font:700 24px/30px var(--f-title);letter-spacing:-.01em;color:var(--ink)}.cp b{font-weight:700}.cp small{font:500 13px/1 var(--f-text);letter-spacing:0;color:var(--mute);align-self:flex-end;padding-bottom:6px}.cp img{width:30px;height:30px;margin:0 1px 0 -1px;flex:none}.cp em{margin-left:4px;font-style:normal;font-size:19px;color:var(--mute)}.cp.old{opacity:.5}.cp-to{font:400 22px/30px var(--f-title);font-style:normal;color:var(--mute)}
-[data-mode="sombre"] .cp.s-b img{filter:drop-shadow(.7px 0 0 #B9C4D6) drop-shadow(-.7px 0 0 #B9C4D6) drop-shadow(0 .7px 0 #B9C4D6) drop-shadow(0 -.7px 0 #B9C4D6)}
-.cbub .nb{font-weight:650}
-/* La bulle d'une erreur : une phrase en grand, puis une phrase par raison, les coups en gras. Aucune couleur */
-.cbub .lead:has(+.why>.ft-p){font-size:20px;line-height:1.25}.ft-p{display:block;font-size:17px;line-height:1.4;text-wrap:pretty}.ft-p b{font-weight:700;color:var(--ink)}.ft-p+.ft-p{margin-top:8px}
+/* Une bulle : un sceau si un coup est jugé (la seule couleur), le coup en gras, ce qu'il vaut, la mesure à droite ; puis une phrase */
+.sc{display:inline-grid;place-items:center;width:22px;height:22px;flex:none;align-self:center;border-radius:50%;font:700 12px/1 var(--f-text);font-style:normal;letter-spacing:-.02em;background:var(--k);color:#fff}.sc.mvb-ok{background:var(--ok)}.sc.mvb-bad{background:var(--mute)}[data-mode="sombre"] .sc:is(.mvb-ok,.mvb-bad){color:#0B1626}
+.cp{font-weight:700;color:var(--ink)}.vd{display:flex;flex:1 0 auto;max-width:100%;align-items:baseline;gap:8px;font-size:16px;font-weight:500;color:var(--mute)}.cbub .lead:has(.cp){display:flex;flex-wrap:wrap;align-items:baseline;gap:0 7px;font-size:20px;line-height:1.3}.cbub .lead em{margin-left:auto;padding:3px 8px;border-radius:8px;background:color-mix(in srgb,var(--ink) 9%,transparent);font:650 13px/1.3 var(--f-text);font-style:normal;color:var(--ink);white-space:nowrap}
+.ft-p{display:block;font-size:17px;line-height:1.4;text-wrap:pretty}.ft-p b{font-weight:700;color:var(--ink)}.cbub .nb{font-weight:650}
 /* sous l'échiquier, toutes les bulles ont la même forme : toute la largeur, celui qui parle dans le coin */
 @media(max-width:899px) and (orientation:portrait){.coach.under>.crow{position:relative}.coach.under>.crow>:is(.pawnc,.coachc){position:absolute;z-index:1;right:12px;top:11px;width:30px;height:30px}.coach.under>.crow>.coachc{height:32px}.coach.under .cbub{border-radius:var(--rad-card)}.coach.under .cbub>:first-child{padding-right:36px}}
 /* écran court : tout se resserre, rien ne part */
-@media(max-width:899px) and (max-height:790px) and (orientation:portrait){
-  body.fit .trainer>.coach.under:has(.cps){padding-top:8px}body.fit .trainer>.coach.under .cbub:has(.cps){gap:2px;padding:7px 14px 8px}.coach.under>.crow:has(.cps)>.pawnc{top:7px;width:28px;height:28px}
-  .cbub .cp{font-size:21px;line-height:24px}.cbub .cp img{width:25px;height:25px}.cp-to{line-height:24px}.cp small{padding-bottom:4px}body.fit .trainer>.coach.under .cbub:has(.ft-p){gap:4px;padding:9px 14px}.cbub .lead:has(+.why>.ft-p){font-size:18px;line-height:1.2}.ft-p{font-size:16px;line-height:1.25}.ft-p+.ft-p{margin-top:4px}
-}
+@media(max-width:899px) and (max-height:790px) and (orientation:portrait){.cbub .lead:has(.cp){font-size:18px;gap:0 6px}.vd{font-size:15px}.ft-p{font-size:16px;line-height:1.3}}
 /* dans une bulle, le titre dit le verdict avec des mots : ni rouge ni vert */
 .cbub .lead:is(.ok,.bad){color:inherit}
