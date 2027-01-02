@@ -29,6 +29,14 @@ Le suivi des idées du Némésis est à part, dans `nemesis/SUIVI.md`.
 - Toutes les bulles ont la même forme, dans l'esprit de Chessigma : sceau, coup, verdict, une phrase courte (`app/src/ui/notation.ts`, `app/src/ui/faute.ts`, tests dans `app/tests/faute.test.ts`). Mise en ligne acceptée par Matthieu le 2 janvier 2027, contrôle des six tailles sans défaut. Ensuite, chantier à part : flèches de menace et de prise, animations, icônes du coach (notes : dossier coach du projet, `chessigma.md`).
 - `verif.py` lance maintenant Stockfish sur les preuves, et `livrer.py` refuse un texte sans verdict.
 
+## 2 janvier 2027 : dire pourquoi, même quand rien n'est pris
+
+- Mise en ligne acceptée par Matthieu le 2 janvier 2027, contrôle des six tailles sans défaut. `app/src/core/change.ts` remplace « ta position baisse » par une raison prouvée, et remonte au coup d'avant quand il coûtait déjà. Tests dans `app/tests/change.test.ts` (vraies erreurs, réponses de Stockfish enregistrées).
+- Mesure finale, 68 erreurs jamais vues (coups de ses adversaires, le banc scellé n'a pas servi) : 26 textes sans raison avant, 20 après, aucune nouvelle phrase fausse trouvée par le juge sur la version finale (une première mesure sur les mêmes a fait retirer deux sortes de phrases trop fragiles). Gain modeste : le reste se tait, faute de preuve.
+- Une version plus bavarde descendait à 17 sur 100 : un deuxième relecteur a trouvé 5 phrases mauvaises sur 22, surtout des coups d'avant accusés à tort. Retirées.
+- Le juge (`nemesis/coach/juge.py`) contrôle aussi ces phrases. Sur ces 68 erreurs, 7 textes gardent une phrase fausse d'avant ce chantier, surtout « tu perds un pion ».
+- Prix : 4 secondes de plus au pire pour la raison, 2 pour le coup d'avant, souvent moins d'une. Pas mesuré sur son téléphone.
+
 ## Ensuite
 
 1. Laisser vivre une semaine, puis juger.

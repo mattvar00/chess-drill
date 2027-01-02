@@ -46,7 +46,8 @@ export function phrases(lines: string[]): string {
   }
   if (re.length) out.unshift(`Si tu reprends ${re.join(' ; ')}.`);
   const first = !head ? (reply ? `${reply}.` : '') : !reply ? head : head === 'Ta position baisse.' ? `${reply}, et ta position baisse.` : `${sans(head)} : ${low(reply)}.`, all = [first, ...out].filter(Boolean);
-  if (reply) while (all.length > 2 && all.join(' ').length > COURT) all.pop();
+  // le coup d'avant reste : c'est une autre idée, à retenir
+  const d = all.findIndex(t => /^Ça commence au /.test(t)), from = d > 0 ? all.splice(d, 1) : []; if (reply) while (all.length > 2 && all.join(' ').length > COURT) all.pop(); all.push(...from);
   return esc(all.join(' ')).replace(/&#39;/g, '\'').replace(PAIN, t => `<b>${t}</b>`);
 }
 /** Le verdict, à côté du coup. */
