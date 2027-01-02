@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Chess, tryMove, uciToObj, type Move } from '../src/core/chess';
-import { dite, ideeDe } from '../src/core/idee';
+import { dite, dites, ideeDe } from '../src/core/idee';
 import { does } from '../src/core/relecture';
 import pieges from '../src/data/pieges.json';
 
@@ -39,6 +39,11 @@ describe('ideeDe : ce que l\'échiquier dessine', () => {
   });
 });
 
+describe('une menace dite dans sa propre phrase', () => {
+  const f = '4k3/8/8/3n4/8/8/8/3QK3 b - - 0 1', L = ['Il répond …Nc3.', 'Il menace de gagner la dame en d1.'];
+  it('se dessine avec le coup, si une seule pièce peut prendre', () => { expect(ideeDe(f, coup(f, 'Nc3'), dites(L, 'Nc3')!, true)).toEqual({ genre: 'menace', traits: [{ from: 'd5', to: 'c3', knight: true }], cadres: ['d1'] }); expect(ideeDe(f, coup(f, 'Nb6'), 'Il menace de gagner la dame en d1.', true)).toBeNull(); });
+  it('et pas quand la bulle ne parle pas du coup', () => expect(dites(['Tu avais mieux : gagner un fou.', L[1]], 'Nc3')).toBeNull());
+});
 describe('sur les vrais pièges', () => {
   it('chaque flèche part d\'une pièce à lui et touche une pièce à moi', () => {
     let n = 0; for (const [k, v] of Object.entries(pieges as unknown as Record<string, { m: string }>).filter((_, i) => i % 9 === 0)) { const c = new Chess(`${k.slice(2)} - 0 1`);

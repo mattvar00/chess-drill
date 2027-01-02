@@ -18,6 +18,8 @@ export function dite(lignes: string[], san: string): string | null {
     const r = l.slice(x.index + x[0].length), fin = [r.search(/[.;?!]/), r.search(/\b(?:puis|ensuite)\b/i), r.search(SAN)].filter(i => i >= 0); return fin.length ? r.slice(0, Math.min(...fin)) : r; }
   return null;
 }
+/** Pareil, avec la menace prouvée quand elle a sa propre phrase : « Il répond …Qh4. », « Il menace mat en h2. » */
+export function dites(lignes: string[], san: string): string | null { const d = dite(lignes, san), m = lignes.find(l => /^Il menace (mat|de gagner) /.test(l)); return d == null || !m || d.includes(m) ? d : `${d} ${m}`; }
 /** Les pièces que la phrase dit attaquées, et qui le sont : par la pièce qui vient de jouer, sinon par celle qu'elle a découverte. */
 function visees(c: Chess, o: Chess, m: Move, texte: string): { from: string; to: string }[] {
   const moi: Color = m.color === 'w' ? 'b' : 'w', out: { from: string; to: string }[] = [], v = /\b(attaque|cloue|chasse|vise)\b/.exec(texte), P = c.board().flat().filter(p => !!p && p.color === moi) as { type: string; square: string }[];
@@ -42,5 +44,7 @@ export function ideeDe(fen: string, m: Move, phrase: string, avant: boolean): Id
   if (avant && m.captured) return { genre: 'prise', traits: coup, cadres: [m.flags.includes('e') ? m.to[0] + m.from[1] : m.to] };
   const q = /menace (?:un |le )?mat(?: en ([a-h][1-8]))?/.exec(texte);
   if (q && !c.isGameOver()) { const f = passed(c.fen()), L = f ? (new Chess(f).moves({ verbose: true }) as Move[]).filter(x => x.san.includes('#') && (!q[1] || x.to === q[1])) : [], x = L.find(x => x.from === m.to) ?? L[0]; if (x) return { genre: 'menace', traits: avant ? coup : [{ from: x.from, to: x.to, knight: x.piece === 'n' }], cadres: [x.to] }; }
+  const g = /menace de gagner .+ en ([a-h][1-8])/.exec(texte);
+  if (g && !c.isGameOver()) { const f = passed(c.fen()), L = f ? (new Chess(f).moves({ verbose: true }) as Move[]).filter(x => x.captured && x.to === g[1]) : [], x = L.find(x => x.from === m.to) ?? (new Set(L.map(x => x.from)).size === 1 ? L[0] : undefined); if (x) return { genre: 'menace', traits: avant ? coup : [{ from: x.from, to: x.to, knight: x.piece === 'n' }], cadres: [x.to] }; }
   const V = visees(c, o, m, texte); return V.length ? { genre: 'attaque', traits: avant ? coup : V, cadres: V.map(x => x.to) } : null;
 }

@@ -14,7 +14,7 @@ import { prove, type Ask } from '../core/verifie';
 import { pique, type Occasion } from '../core/piques';
 import { punish, advice, does, own, learn, parried, passed, type Moment, type Step } from '../core/relecture';
 import { lastNote, route, trap, type BotRec } from '../core/torpille';
-import { dite, ideeDe } from '../core/idee';
+import { dite, dites, ideeDe } from '../core/idee';
 import { forbidden, judge, type Idea } from '../core/etsi';
 import { plan, slide } from '../core/usure';
 import { briefing, nudge, planAt } from '../core/conseil';
@@ -211,7 +211,7 @@ export function mountBot(root: HTMLElement, back: string, head: (t: string, sub:
     const E = explained(side, m).ko, T = phrases(E), ko = E.join(' ');
     say('oops', `${sceau(cls, sign)}${esc(m.san)} ${MOT[sign]}<em>−${Math.round(wb - wa)} %</em>`, `<span class="ft-p">${T}</span>${id ? `<i class="jab">${esc(ideeOf(id)!.regle)}</i>` : jab && ko.length < 100 ? `<i class="jab">${jab}</i>` : ''}`); const refut = game.fen();
     // sa réponse, dessinée si la bulle en parle : la flèche part quand l'œil a lu le signe
-    const at1 = new Chess(refut), r1 = m.reply[0] ? tryMove(at1, uciToObj(m.reply[0])) : null, dit1 = r1 && dite(E, r1.san), I1 = r1 && dit1 != null ? ideeDe(refut, r1, r1.san.includes('+') ? `${dit1} avec échec` : dit1, true) : null, ici = ++vue; if (I1) setTimeout(() => { if (!dead && vue === ici) void board.idee(I1); }, 350);
+    const at1 = new Chess(refut), r1 = m.reply[0] ? tryMove(at1, uciToObj(m.reply[0])) : null, dit1 = r1 && dites(E, r1.san), I1 = r1 && dit1 != null ? ideeDe(refut, r1, r1.san.includes('+') ? `${dit1} avec échec` : dit1, true) : null, ici = ++vue; if (I1) setTimeout(() => { if (!dead && vue === ici) void board.idee(I1); }, 350);
     const again = (show: boolean) => { idea = null; asked = null; vue++; game = new Chess(); for (const u of ucis) tryMove(game, uciToObj(u)); last = m.prev; paint(); busy = false; buttons('');
       if (show && G) { board.demo(G.uci.slice(0, 2), G.uci.slice(2, 4)); say('talk', num(m.i, G.san), esc(explained(side, m).ok[0] || 'Le plus sûr ici.')); }
       else { say('talk', 'Trouve mieux', `Pas ${esc(m.san)}. ${tries > 1 ? 'Échecs, prises, menaces.' : 'Que veut-il faire ?'}`); buttons('<button class="btn" id="bSol">Voir le coup</button>', { bSol: () => again(true) }); } };

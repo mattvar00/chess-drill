@@ -4,7 +4,7 @@
  */
 import { Chess, tryMove, uciToObj, type Move } from '../core/chess';
 import { advice, at, does, habit, said, isReflex, rule, passed, sanLine, story, telling, trapId, troubles, type Moment } from '../core/relecture';
-import { dite, ideeDe, type Idee } from '../core/idee';
+import { dite, dites, ideeDe, type Idee } from '../core/idee';
 import type { Color } from '../core/types';
 import { peak, type Slide } from '../core/usure';
 import notes from '../data/pieges.json';
@@ -73,7 +73,7 @@ export function mountRelecture(host: HTMLElement, R: Replay): () => void {
     if (s.k === 'jeu') { R.head('Rejoue la position'); html = ''; paint(); XS.available(false, 'L\'explorateur s\'ouvre après.'); next.classList.remove('pri'); next.textContent = 'Passer';
       play = replayMoment(board, m, { side: R.side, sans: R.sans, level: R.level, known: R.known, gauge: w => setChances(host, w), say: h => { X.className = 'lx k-jeu'; X.innerHTML = h; swapIn(X); }, done: (held, of) => { X.innerHTML = `<div class="rj-e"><b>${held}</b><span>réponse${held > 1 ? 's' : ''} tenue${held > 1 ? 's' : ''} sur ${of},<br>du premier coup</span></div><p>${held === of ? 'Tu connais la position, pas seulement le coup.' : isReflex(m) ? 'Refais-la, ou continue : elle reviendra.' : 'Refais-la tant que c\'est frais.'}</p><button type="button" class="btn" data-re>Recommencer</button>`; next.classList.add('pri'); label(); } }); return; }
     const Z = explained(R.side, m); cut = m.i; const hist = R.sans.slice(0, m.i);
-    if (s.k === 'ko') { const tail = sanLine(m.fen, [m.uci, ...m.reply], 4), h = habit(m); line = [...hist, ...tail]; target = line.length; after = m.wa; sign = { at: cut + 1, s: signOf(m.loss) }; const c = new Chess(m.fen); tryMove(c, m.san); const f = c.fen(), r = m.reply[0] && tail.length > 1 ? tryMove(c, uciToObj(m.reply[0])) : null, d = r && dite(Z.ko, r.san), I = r && d != null ? ideeDe(f, r, d, !!r.captured) : null; if (I) sienne = { at: cut + (r!.captured ? 1 : 2), i: I };
+    if (s.k === 'ko') { const tail = sanLine(m.fen, [m.uci, ...m.reply], 4), h = habit(m); line = [...hist, ...tail]; target = line.length; after = m.wa; sign = { at: cut + 1, s: signOf(m.loss) }; const c = new Chess(m.fen); tryMove(c, m.san); const f = c.fen(), r = m.reply[0] && tail.length > 1 ? tryMove(c, uciToObj(m.reply[0])) : null, d = r && dites(Z.ko, r.san), I = r && d != null ? ideeDe(f, r, d, !!r.captured) : null; if (I) sienne = { at: cut + (r!.captured ? 1 : 2), i: I };
       html = `<h2>${titre(esc(at(m.i, m.san)))}<em class="bad">${Math.round(m.wb)} → ${Math.round(m.wa)} %</em></h2><div class="lt ko">${Z.ko.map(t => `<p>${rich(t)}</p>`).join('')}</div>${h ? `<div class="rl-r">${nemesis('grin')}<p>${esc(h)}</p></div>` : ''}`; R.head('Ce qui coince'); }
     else if (s.k === 'lu') { const u = m.lure!, tail = sanLine(m.fen, [u.uci, ...u.reply], 4), L = troubles({ ...m, kind: 'miss', san: u.san, uci: u.uci, reply: u.reply, why: '', wa: u.wa, loss: m.wb - u.wa }), p = Math.max(1, Math.min(9, Math.round(u.p * 10))); line = [...hist, ...tail]; target = line.length; after = u.wa; sign = { at: cut + 1, s: signOf(m.wb - u.wa) };
       html = `<h2>${titre(esc(at(m.i, u.san)))}<em class="bad">${Math.round(m.wb)} → ${Math.round(u.wa)} %</em></h2><div class="lt ko">${L.map(t => `<p>${rich(t)}</p>`).join('')}</div><p class="lo">${p > 1 ? `${p} joueurs de ton niveau sur 10 le jouent ici.` : 'Un joueur de ton niveau sur 10 le joue ici.'}</p>`; R.head('Le coup tentant'); }
