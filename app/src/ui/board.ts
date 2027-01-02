@@ -7,8 +7,9 @@ import { SFX, unlockAudio } from './sound';
 
 const PIECES = piecesJson as Record<string, string>;
 const FILES = 'abcdefgh';
-/** La durée d'un déplacement, en millisecondes. */
+/** La durée d'un déplacement, en millisecondes. `LENT` : une pièce qu'on montre, pour que l'œil la suive. */
 const PACE = 150;
+export const LENT = 280;
 export interface BoardOpts {
   /** Un coup légal a été joué sur le plateau (il n'est pas encore appliqué à la partie). */
   onMove(m: Move): void;
@@ -49,7 +50,7 @@ export class Board {
       if (last.san.includes('#')) this.topple(last.color === 'w' ? 'b' : 'w'); else if (last.san.includes('+')) this.glow(this.king(last.color === 'w' ? 'b' : 'w'), 'chk');
       if (!this.dropped) { this.slide(last.from, last.to);
         if (last.flags.includes('k') || last.flags.includes('q')) { const r = last.color === 'w' ? '1' : '8', k = last.flags.includes('k'); this.slide((k ? 'h' : 'a') + r, (k ? 'f' : 'd') + r, 90); } }
-      if (!quiet && lastGesture > this.born) SFX.forMove(last, last.color !== this.orient, this.dropped || calm() ? 0 : PACE * .45, this.byHand);
+      if (!quiet && lastGesture > this.born) SFX.forMove(last, last.color !== this.orient, this.dropped || calm() ? 0 : this.pace * (this.pace > PACE ? .7 : .45), this.byHand);
     }
     this.dropped = false; this.byHand = false;
   }
@@ -68,6 +69,8 @@ export class Board {
     const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect(); i.style.zIndex = '5';
     const an = i.animate([{ transform: `translate(${rb.left - ra.left}px,${rb.top - ra.top}px)` }, { transform: 'none' }], { duration: 150, easing: OUT }), end = () => { i.style.zIndex = ''; }; an.onfinish = end; an.oncancel = end;
   }
+  /** La durée du prochain déplacement : `LENT` quand on montre, sinon celle du jeu. */
+  pace = PACE;
   private dim = 0;
   /** « C'est elles qui jouent » : l'autre camp pâlit un instant. */
   only(c: Color) { this.el.dataset.only = c; clearTimeout(this.dim); this.dim = window.setTimeout(() => { delete this.el.dataset.only; }, 750); }
@@ -144,7 +147,7 @@ export class Board {
     const a = this.sq(from), b = this.sq(to), img = b?.querySelector('img'); if (!a || !b || !img) return;
     const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect(), dx = ra.left - rb.left, dy = ra.top - rb.top; if (!dx && !dy) return;
     img.style.transition = 'none'; img.style.transform = `translate(${dx}px,${dy}px)`; img.style.zIndex = '5'; void img.offsetWidth;
-    img.style.transition = `transform ${PACE}ms cubic-bezier(.25,.9,.35,1) ${wait}ms`; img.style.transform = 'translate(0,0)'; setTimeout(() => { img.style.zIndex = ''; }, PACE + wait + 20);
+    img.style.transition = `transform ${this.pace}ms cubic-bezier(.25,.9,.35,1) ${wait}ms`; img.style.transform = 'translate(0,0)'; setTimeout(() => { img.style.zIndex = ''; }, this.pace + wait + 20);
   }
 
   private select(sq: string) { this.sel = sq; this.legal = this.game.moves({ square: sq as never, verbose: true }); }
