@@ -32,6 +32,11 @@ async function gain(fen: string, line: string[], by: Color, ask: Ask): Promise<{
   // le premier calme où un gain est là et ne repart plus ; un bien plus gros, s'il suit de près
   const L = C.filter((c, i) => c.n >= 1 && C.slice(i).every(x => x.n >= c.n - (c.n >= 3 ? 1.1 : .5))), at = L.find(c => c.k <= 6 && c.n >= end - 1 && c.n >= (L[0]?.n ?? 0) + 2) ?? L[0] ?? C[C.length - 1], what = haul(fen, F[at.k], by); return what && (at.n >= 2 || at.k <= 6) ? { what, n: at.n, k: at.k } : null;
 }
+/** Ce que `by` a gagné depuis `fen`, relu par une autre suite, qui part de `from` : un pion compté dans une seule suite est faux une fois sur cinq. */
+async function again(fen: string, from: string, by: Color, ask: Ask): Promise<number | null> {
+  let { F, S } = { F: [from], S: [] as Move[] }; for (let k = 0; k < 2; k++) { const e = await ask(F[F.length - 1]); if (!e) break; const w = walk(F[F.length - 1], e.pv.slice(0, 10)); F = [...F, ...w.F.slice(1)]; S = [...S, ...w.S]; }
+  const C = S.length ? calms(S).slice(-3) : []; return C.length ? Math.min(...C.map(k => balance(F[k], by))) - balance(fen, by) : null;
+}
 /** Une attaque est réelle : si l'autre passe son tour, la pièce qui vient de jouer prend, et ça compte (près de 0 ou de 100 %, un écart se juge à ce qui reste). `sign` : 1 pour lui, -1 pour moi. */
 async function bites(fen: string, from: string, w: number, sign: 1 | -1, ask: Ask): Promise<boolean> { const f = passed(fen), e = f ? await ask(f) : null, u = e?.pv[0], x = u ? tryMove(new Chess(f), uciToObj(u)) : null; return !!x && x.from === from && !!x.captured && sign * (w - e!.w) >= Math.min(REAL, .4 * (sign > 0 ? w : 100 - w)); }
 const ATTACK = /attaque|cloue/, tidy = (t: string) => t.replace(/^Il /, '').replace(/ T(on|a) [^.]* cloue\.$/, '').replace(/\.$/, '');
@@ -87,7 +92,12 @@ export async function prove(m: Moment, engine: Ask): Promise<Proof | null> {
   const f1 = a.fen(), good = m.good ? tryMove(new Chess(m.fen), uciToObj(m.good.uci)) : null, line = good && m.line[0] === m.good!.uci ? m.line : good ? [m.good!.uci] : [], mine = [m.uci, ...m.reply];
   const mate = a.isCheckmate(), [lost, paid, won, still] = [mate ? null : await gain(m.fen, mine, he, ask), !mate && line.length ? await gain(m.fen, line, he, ask) : null, line.length ? await gain(m.fen, line, me, ask) : null, mate ? null : await gain(m.fen, mine, me, ask)];
   // perdu aussi avec le bon coup : ce n'est pas la raison. Gagné aussi avec le mien : je n'ai rien raté
-  const loss = lost && lost.n - (paid?.n ?? 0) >= 1 ? lost : null, miss = won && won.n - (still?.n ?? 0) >= 1 ? won : null, ok = await counsel(m, good, line, miss, mine, ask);
+  let loss = lost && lost.n - (paid?.n ?? 0) >= 1 ? lost : null, miss = won && won.n - (still?.n ?? 0) >= 1 ? won : null;
+  // une petite perte, ou un gain raté, se recompte par une autre suite : s'il n'y est plus, il ne se dit pas
+  const after = good ? walk(m.fen, [m.good!.uci]).F[1] : '', no = (n: number | null) => n != null && n < 1;
+  if (loss && loss.n < 3) { const [x, y] = [await again(m.fen, f1, he, ask), after ? await again(m.fen, after, he, ask) : null]; if (no(x) || (x != null && y != null && x - y < 1)) loss = null; }
+  if (miss && no(await again(m.fen, after, me, ask))) miss = null;
+  const ok = await counsel(m, good, line, miss, mine, ask);
   if (mate) return { ko: [`Il répond ${said(r.san, he)} : c'est mat.`], ok, tried: [] };
   if (/^(Mat en|C'est mat)/i.test(m.good?.text ?? '') && m.wa > 20) return { ko: ['Tu avais mieux : un mat.'], ok, tried: [] };
   // le tort est ce que je laisse passer, quand sa réponse ne me prend rien ; un pion seul n'explique pas une grosse chute

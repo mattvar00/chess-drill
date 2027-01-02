@@ -131,11 +131,11 @@ export function advice(m: Moment): string[] {
 export function rule(m: Moment, ko: string[] = m.proof?.ko ?? [m.why]): string {
   if (m.kind === 'found' || !m.good) return ''; const a = new Chess(m.fen), me = a.turn() as Color, he = me === 'w' ? 'b' : 'w', bad = tryMove(new Chess(m.fen), m.san), good = tryMove(new Chess(m.fen), uciToObj(m.good.uci)); if (!bad || !good) return '';
   const T = ko.join(' '), by = (c: Chess, sq: string, s: Color) => c.attackers(sq as never, s) as string[], after = new Chess(m.fen); tryMove(after, m.san); const r = m.reply[0] ? tryMove(new Chess(after.fen()), uciToObj(m.reply[0])) : null;
-  if (/te mate|c'est mat|fait mat/i.test(T)) return 'Avant de jouer, cherche tous ses échecs.';
+  if (/te mate|c'est mat|fait mat/i.test(T)) return r?.san.match(/[+#]/) ? 'Avant de jouer, cherche tous ses échecs.' : 'Avant ton plan, regarde si ton roi est en danger.';
   if (bad.from === good.from && good.captured && !bad.captured && by(a, bad.from, he).length) return 'Ta pièce est attaquée ? Avant de la reculer, regarde ce qu\'elle peut prendre.';
-  if (good.captured && !bad.captured && /gagn/i.test(`${T} ${m.good.text}`)) return 'Avant un coup tranquille, regarde toutes tes prises.';
+  if (good.captured && !bad.captured && !/tu perds/i.test(T) && /gagn/i.test(`${T} ${m.good.text}`)) return 'Avant un coup tranquille, regarde toutes tes prises.';
   // une de mes idées : toujours la même phrase, pour qu'elle reste
-  const id = m.reply[0] ? reflexOf(m.fen, m.uci, m.reply[0]) : null; if (id) return ideeOf(id)!.regle;
+  const id = m.reply[0] && !/^Tu avais mieux/.test(T) ? reflexOf(m.fen, m.uci, m.reply[0]) : null; if (id) return ideeOf(id)!.regle;
   if (/finale de pions/.test(T)) return 'Avant le dernier échange, demande-toi qui gagne la finale de pions.';
   if (/ne garde plus/.test(T)) return ideeOf('garde')!.regle;
   if (/menaçait déjà/.test(T)) return 'Avant ton plan, demande-toi ce qu\'il menace.';
@@ -145,6 +145,7 @@ export function rule(m: Moment, ko: string[] = m.proof?.ko ?? [m.why]): string {
   if (r.captured && by(a, r.to, he).length && /Si tu reprends|Tu reprends avec|Reprendre ne suffit/.test(T)) return 'Une pièce est défendue ? Vérifie que tu peux vraiment reprendre.';
   if (r.captured && by(a, r.to, he).includes(r.from)) return 'Avant ton plan, regarde ce qu\'il peut déjà prendre.';
   if (/à la fois/.test(T)) return 'Avant de jouer, cherche chez lui le coup qui attaque deux pièces.';
+  const b = new Chess(after.fen()); tryMove(b, r.san); if (/tu perds/i.test(T) && !r.captured && !'kp'.includes(bad.piece) && by(b, bad.to, he).includes(r.to) && !by(after, bad.to, he).includes(r.from)) return 'Avant de poser une pièce, cherche d\'où il peut l\'attaquer.';
   if (r.san.includes('+')) return 'Avant de jouer, cherche tous ses échecs.';
   if (r.piece === 'p' && /attaque/.test(T)) return 'Ses pions aussi attaquent : regarde où ils peuvent avancer.';
   return '';
