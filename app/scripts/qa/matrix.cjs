@@ -3,10 +3,10 @@
 const L = require('./lib.cjs'), Q = require('./checks.cjs'), { Chess } = require('chess.js'), REP = require('../../src/data/repertoire.json');
 // la réponse de chaque position des lignes jouées ici : sa carte → ton coup
 const ANS = {}; { const T = require('../../src/data/trunk.json'), L0 = new Map(T.lines.map(l => [l.id, l])); for (const c of T.cards) ANS[c.id] = c.uci; for (const b of REP.blocs) for (const s of b.systemes) for (const x of s.branches) (L0.get(x.id)?.ids ?? []).forEach((id, i) => { ANS[id] ??= x.moves[i * 2 + (b.side === 'w' ? 0 : 1)]?.uci; }); }
-const only = process.argv[2] ? +process.argv[2] : null;
+const only = process.argv[2] ? +process.argv[2] : null, part = +process.argv[3] || 0;   // 2e argument : 1, les leçons seules ; 2, le reste (pour lancer les deux en même temps)
 (async () => { let total = 0, states = 0; const seen = new Map(), T0 = Date.now();   // QA_TRACE=1 : chaque état est annoncé avec l'heure, pour voir où un contrôle s'attarde
   for (const [w, h, name] of Q.SIZES.filter((s, i) => only == null || i === only)) {
-    const flag = k => { total++; if (!seen.has(k)) seen.set(k, []); seen.get(k).push(w + '×' + h); };
+    const flag = k => { total++; if (process.env.QA_TRACE) console.error('    DÉFAUT ' + k); if (!seen.has(k)) seen.set(k, []); seen.get(k).push(w + '×' + h); };
     const note = async (page, where) => { states++; if (process.env.QA_TRACE) console.error('    ' + Math.round((Date.now() - T0) / 1000) + ' s  ' + where); const d = await Q.check(page); for (const x of d) flag(where + ' → ' + x); return d; };
     const tap = async (page, sel, ms = 700) => { const e = await page.$(sel); if (!e) return false; await e.click(); await page.waitForTimeout(ms); return true; };
     /** Joue un coup en touchant ses deux cases. */
@@ -22,7 +22,7 @@ const only = process.argv[2] ? +process.argv[2] : null;
     const step = async page => { if (await Q.follow(page)) return true; if (await page.$('#bPlan')) { await page.click('#bPlan'); await page.waitForTimeout(1300); return true; } if (!await page.$('#bHint')) return false; const u = ANS[await page.$eval('.tsess', e => e.dataset.card)]; if (!u) return false; await play(page, u.slice(0, 2), u.slice(2, 4)); await page.waitForTimeout(650); return true; };
     const coachText = page => page.evaluate(() => document.querySelector('#coach')?.innerText || '');
     // ---- rien d'appris : les leçons, coup par coup, sur les lignes aux textes les plus longs
-    { const { browser, page, errs } = await L.open(w, h); await L.inject(page, { fresh: true });
+    if (part !== 2) { const { browser, page, errs } = await L.open(w, h); await L.inject(page, { fresh: true });
       // une leçon, coup après coup : la bulle, l'échiquier et la zone des boutons ne bougent pas
       { await L.go(page, '#/seance?a=B12&v=0', 1200); const f0 = await Q.frame(page); let f = f0;
         for (let i = 0; i < 7 && f === f0; i++) { if (!await Q.follow(page).catch(() => false)) break; await page.waitForTimeout(900); f = await Q.frame(page); }
@@ -33,7 +33,7 @@ const only = process.argv[2] ? +process.argv[2] : null;
       for (const id of ['D3b', 'B1j']) { await L.go(page, '#/l/' + id, 1000); for (let i = 0; i < 40; i++) { await note(page, 'voir la ligne ' + id); const nx = await page.$('#bFwd:not([disabled])'); if (!nx) break; await nx.click(); await page.waitForTimeout(160); } }
       if (errs.length) { total += errs.length; seen.set('erreurs JS (leçons) ' + errs[0], [w + '×' + h]); } await browser.close(); }
     // ---- avec ta progression : tous les écrans
-    { const { browser, page, errs } = await L.open(w, h); await L.inject(page);
+    if (part !== 1) { const { browser, page, errs } = await L.open(w, h); await L.inject(page);
       const gid = await page.evaluate(async () => { const db = await new Promise(r => { const q = indexedDB.open('chess-drill'); q.onsuccess = () => r(q.result); }); const all = await new Promise(r => { const q = db.transaction('games').objectStore('games').getAll(); q.onsuccess = () => r(q.result); }); all.sort((a, b) => b.t - a.t); return all[2].id; });
       for (const r of ['#/', '#/entrainement', '#/lecons', '#/nemesis', '#/rep', '#/o/B11', '#/o/B2', '#/o/C5', '#/o/C5?v=parties', '#/o/C5?v=lignes', '#/o/C1', '#/o/C1?v=lignes', '#/o/B2?v=lignes', '#/accrocs?o=B2', '#/seance?rv=all', '#/seance?a=B12', '#/l/B12s2', '#/rep/chercher', '#/rep/chercher?m=e4,c5,Nf3,Nc6,d4,cxd4', '#/explorer', '#/progres', '#/face', '#/comprendre/Londres%7C1', '#/parties', '#/partie/' + gid, '#/finales', '#/finales?v=jouees', '#/reglages']) { await L.go(page, r, 1300); await note(page, r.replace(gid, '<partie>')); }
       // la liste des ouvertures : les deux camps, « Plus rares » replié puis ouvert, et chaque page d'ouverture qu'elle liste
@@ -108,11 +108,11 @@ const only = process.argv[2] ? +process.argv[2] : null;
           await note(page, 'écart ' + id + ', question'); await wrong(page, side); await note(page, 'écart ' + id + ', une faute'); await tap(page, '#bShow'); await note(page, 'écart ' + id + ', réponse'); await Q.follow(page); for (let q = 0; q < 14 && !await page.$('#bIf, #actions a'); q++) { await page.waitForTimeout(500); if (await step(page)) await note(page, 'écart ' + id + ', la suite'); } await note(page, 'écart ' + id + ', fini'); }
         await page.waitForTimeout(500); await note(page, 'bout de la ligne ' + id); if (!await tap(page, '#actions a', 400)) { flag('bout de la ligne ' + id + ' → pas de suite'); continue; }
         await note(page, 'la suite ' + id + ', départ'); if (!await until(page, () => /Il joue/.test(document.querySelector('#coach')?.innerText || ''), 30000)) flag('la suite ' + id + ' → l\'adversaire ne répond pas'); await page.waitForTimeout(400); await note(page, 'la suite ' + id + ', en partie');
-        const c = new Chess(); for (const m of br.moves) c.move(m.san); c.move(await page.evaluate(() => /Il joue (\S+?)\.(?=\D|$)/.exec([...document.querySelectorAll('#coach')].map(e => { const c = e.cloneNode(true); c.querySelectorAll('img').forEach(i => i.replaceWith(i.alt)); return c.textContent; }).join(' '))[1])); const m = c.moves({ verbose: true }).find(m => !m.promotion); await play(page, m.from, m.to);
+        const c = new Chess(); for (const m of br.moves) c.move(m.san); c.move(await page.evaluate(() => document.querySelector('#coach .cp').dataset.san)); const m = c.moves({ verbose: true }).find(m => !m.promotion); await play(page, m.from, m.to);
         await page.waitForTimeout(300); await until(page, () => /Il joue/.test(document.querySelector('#coach')?.innerText || ''), 30000); await tap(page, '#aStop', 200); if (!await until(page, () => !!document.querySelector('#aAgain'), 60000)) flag('la suite ' + id + ' → le bilan n\'arrive pas'); await page.waitForTimeout(400); await note(page, 'la suite ' + id + ', bilan'); }
       // la même ouverture que dans une vraie partie : l'adversaire en rejoue les coups, et la partie s'arrête d'elle-même au 12e coup avec un verdict
       { const sans = 'e4 c5 h3 Nc6 Nf3 e5 Bc4 Nf6 Ng5 d5 exd5 Nxd5'.split(' '), c = new Chess(); await L.go(page, '#/arena/B2?g=9000009', 1500); await note(page, 'refaire son ouverture, départ');
-        for (let i = 0; i < 12; i++) { const m = c.move(sans[i]); if (i % 2) await play(page, m.from, m.to); else if (!await until(page, s => [...document.querySelectorAll('#coach')].map(e => { const c = e.cloneNode(true); c.querySelectorAll('img').forEach(i => i.replaceWith(i.alt)); return c.textContent; }).join(' ').includes('Il joue ' + s + '.'), 15000, sans[i])) { flag('refaire son ouverture → il ne rejoue pas ' + sans[i]); break; } }
+        for (let i = 0; i < 12; i++) { const m = c.move(sans[i]); if (i % 2) await play(page, m.from, m.to); else if (!await until(page, s => /Il joue/.test(document.querySelector('#coach')?.innerText || '') && document.querySelector('#coach .cp')?.dataset.san === s, 15000, sans[i])) { flag('refaire son ouverture → il ne rejoue pas ' + sans[i]); break; } }
         await note(page, 'refaire son ouverture, en partie'); }
       // une position à convertir, jouée jusqu'au bout en suivant l'indice
       { await L.go(page, '#/conclure?g=9000013', 1500); await note(page, 'convertir, départ'); const f0 = await Q.frame(page);
