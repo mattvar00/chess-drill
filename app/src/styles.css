@@ -2104,8 +2104,15 @@ body.fit .trainer>.coach.read{padding-bottom:8px}.read .fl-say{padding:0;min-hei
 .cbub .lead:is(.ok,.bad){color:inherit}
 
 /* ---------- les flèches du coach : fines, sous les pièces, une idée à la fois ---------- */
-.fl{--f:#BF432C}.fl-attaque{--f:#08757A}.fl-menace{--f:#5632AC}
-.fl-l,.fl-m{fill:none;stroke-width:13;stroke-linecap:round;stroke-linejoin:round}.fl-p{stroke-width:13;stroke-dasharray:.1 21}
+:root{--fl-prise:#AE3C2A;--fl-attaque:#0A566E;--fl-menace:#48299A}
+/* accordées à chaque échiquier : la même famille de teintes partout, et un filet de la couleur des cases claires */
+[data-palette="graphite"]{--fl-prise:#9C3B28;--fl-attaque:#1F505E;--fl-menace:#4B3580}
+[data-palette="sapin"]{--fl-prise:#A03C25;--fl-attaque:#123F66;--fl-menace:#55307A}
+body[data-board="wood"]{--fl-prise:#94301C;--fl-attaque:#17524F;--fl-menace:#56296B}
+body[data-board="green"]{--fl-prise:#A03A20;--fl-attaque:#163F6B;--fl-menace:#58307A}
+.fl-prise{--f:var(--fl-prise)}.fl-attaque{--f:var(--fl-attaque)}.fl-menace{--f:var(--fl-menace)}
+.fl-l,.fl-m{fill:none;stroke-width:13;stroke-linecap:round;stroke-linejoin:round}.fl-p{stroke-dasharray:.1 21}
 .fl-m{stroke:#fff;stroke-width:30;stroke-dasharray:1;stroke-linecap:butt}
 .fl-t{fill:var(--f);stroke:var(--f);stroke-width:5;stroke-linejoin:round}
 .fl-c{fill:color-mix(in srgb,var(--f) 26%,transparent);stroke:var(--f);stroke-width:6}
+.fl-l.bord{stroke-width:19}.fl-t.bord{fill:var(--sq-l);stroke:var(--sq-l);stroke-width:11}.fl-c.bord{fill:none;stroke:var(--sq-l);stroke-width:12}

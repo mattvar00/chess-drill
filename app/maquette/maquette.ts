@@ -21,7 +21,7 @@ const q = new URLSearchParams(location.search), lent = +(q.get('lent') ?? 1), at
 if (q.get('mode')) document.documentElement.dataset.mode = q.get('mode')!; if (q.get('plateau')) document.body.dataset.board = q.get('plateau')!; if (q.get('palette')) document.documentElement.dataset.palette = q.get('palette')!;
 const ORDRE: Genre[] = ['prise', 'attaque', 'menace']; let quel = (q.get('cas') as Genre) || 'attaque';
 
-$('#app').innerHTML = `<header class="top" id="top" style="padding-left:20px"><div class="htitle"><b id="title"></b><small id="subtitle"></small></div></header>
+$('#app').innerHTML = `<header class="top" id="top" style="padding-left:20px"><div class="htitle"><b id="title"></b><small id="subtitle"></small></div><button type="button" id="plateau" aria-label="Changer d\'échiquier"></button></header><style>#plateau{margin:0 14px 0 auto;min-height:44px;padding:0 14px;border:0;border-radius:12px;background:var(--surface);color:var(--ink);font:600 14px var(--f-text);display:flex;align-items:center;gap:8px}#plateau i{width:18px;height:18px;border-radius:5px;background:linear-gradient(135deg,var(--sq-l) 50%,var(--sq-d) 50%)}</style>
 <main id="view"><div class="trainer cours"><div class="tboard"><div id="board" class="mine"></div><div class="mstrip bt-s" id="bS"></div></div><div class="tside"><div class="tmain"><div class="coach" id="coach" aria-live="polite"></div><div class="actions" id="actions"></div></div></div></div></main>`;
 coachUnderBoard($('.trainer'), $('#coach'));
 let un: Board | null = null;
@@ -79,4 +79,8 @@ function ouvrir(g: Genre) {
   erreur(!q.has('fixe')); Object.assign(window, { montre, erreur });
 }
 
-ouvrir(quel);
+/** L'échiquier, pour voir les teintes s'accorder : les cinq de l'app. */
+const PLATEAUX = [['Bleu', 'marine', 'theme'], ['Gris', 'graphite', 'theme'], ['Sapin', 'sapin', 'theme'], ['Bois', 'marine', 'wood'], ['Vert', 'marine', 'green']]; let plat = 0;
+const nommer = () => { $('#plateau').innerHTML = `<i></i>${PLATEAUX[plat][0]}`; };
+$('#plateau').addEventListener('click', () => { plat = (plat + 1) % PLATEAUX.length; document.documentElement.dataset.palette = PLATEAUX[plat][1]; document.body.dataset.board = PLATEAUX[plat][2]; nommer(); });
+nommer(); ouvrir(quel);
