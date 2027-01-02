@@ -35,7 +35,7 @@ Le suivi des idées du Némésis est à part, dans `nemesis/SUIVI.md`.
 - `app/src/core/idee.ts` lit la phrase et la vérifie sur l'échiquier, tests dans `app/tests/idee.test.ts`. `app/src/ui/fleche.ts` dessine.
 - Essayé : six parties jouées toutes seules dans la vraie app, jusqu'à la relecture. Relu par un deuxième agent : flèches en trop sur les phrases vagues, corrigées.
 - Corrigé au passage : « Revenir » pendant que le moteur réfléchit à mon idée laissait son verdict arriver après coup.
-- Ensuite : l'icône du coach.
+- Ensuite, icône du coach : cavalier redessiné en une seule forme pleine (`app/src/ui/coach.ts`), pas en ligne, attend l'accord de Matthieu.
 
 ## 2 janvier 2027 : dire pourquoi, même quand rien n'est pris
 
