@@ -10,7 +10,7 @@ import type { PosState, System } from '../core/types';
 import { Board, miniFen } from '../ui/board';
 import { $, esc, icon, plural } from '../ui/dom';
 import { coachUnderBoard, coachSay, tight, type Mood } from '../ui/coach';
-import { rich } from '../ui/notation';
+import { rich, sceau } from '../ui/notation';
 import { evalBar, pawns, setEval } from '../ui/evalbar';
 import { nudge, swapIn } from '../ui/motion';
 import { suiteUrl } from './arena';
@@ -385,7 +385,7 @@ export function mountTrunkSession(root: HTMLElement, header: (title: string, sub
       if (uciOf(m) !== C.uci) { board.set(game, C.side, last); board.refuse(m); showMove(); return; }
       last = tryMove(game, m); board.set(game, C.side, last, true); gauge(C.id, 1); if (iq >= 0) return ifDone(false); phase = 'done'; praise = null; return next(); }
     if (phase !== 'ask') return;
-    const tempt = iq >= 0 ? ifs[iq]?.non?.[m.san] : undefined; if (tempt) { board.set(game, C.side, last); board.refuse(m); tries++; record(false); say('bad', `${esc(numbered(game.history().length, m.san))} ne marche pas ici`, esc(tempt)); actions.className = 'actions tduo'; actions.innerHTML = `<button class="btn" id="bHint">${icon('bulb')}Indice</button><button class="btn" id="bShow">Réponse</button>`; return; }
+    const tempt = iq >= 0 ? ifs[iq]?.non?.[m.san] : undefined; if (tempt) { board.set(game, C.side, last); board.refuse(m); tries++; record(false); say('bad', `${sceau('bad')}${esc(numbered(game.history().length, m.san))} ne marche pas ici`, esc(tempt)); actions.className = 'actions tduo'; actions.innerHTML = `<button class="btn" id="bHint">${icon('bulb')}Indice</button><button class="btn" id="bShow">Réponse</button>`; return; }
     if (guided && iq < 0) {   // la leçon ne note rien : le bon coup fait avancer, l'échiquier te remontre
       if (uciOf(m) !== C.uci) { board.set(game, C.side, last); board.refuse(m); showMove(); return; }
       last = tryMove(game, m); board.set(game, C.side, last, true); gauge(C.id, 1); marks[ki] = true; phase = 'auto'; ki++; void advance(); return; }

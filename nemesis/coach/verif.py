@@ -24,9 +24,27 @@ def controle(x,s):
     if re.search(r'coup calme|problème disparaît|avantage disparaît|équivalent|matériel (reste|est) égal|[+-]\d',t): E.append('formule creuse ou chiffre')
     if len(COUP.findall(t))>4: E.append('plus de 4 coups')
     return E
+def moteur(x,s,e,prof=18,tol=6):
+    """Les preuves, rejouées au moteur : après mon erreur, ses coups sont bons et j'y perds ; après le bon coup, les miens sont bons et je tiens."""
+    from math import exp
+    b=chess.Board(s['fen']);me=b.turn;E=[];pl=b.parse_san(s['coup_joue']);W=lambda c:(0 if c.turn==me else 100) if c.is_checkmate() else 50 if c.is_game_over() else 100/(1+exp(-0.00368208*e.analyse(c,chess.engine.Limit(depth=prof))['score'].pov(me).score(mate_score=10000)))
+    w0=W(b)
+    for L in x.get('preuves',[]):
+        c=b.copy();M=[]
+        for t in L.replace('…','').split(): M.append(c.parse_san(t));c.push(M[-1])
+        bad=bool(M) and M[0]==pl;c=b.copy();w=w0
+        for m in M:
+            camp=c.turn;n=c.san(m);c.push(m);v=W(c)
+            if camp!=me and bad and v-w>tol: E.append(f'{n} n\'est pas une bonne réponse : {w:.0f} → {v:.0f} % (« {L} »)')
+            if camp==me and not bad and w-v>tol: E.append(f'{n} n\'est pas un bon coup : {w:.0f} → {v:.0f} % (« {L} »)')
+            w=v
+        if bad and w0-w<8: E.append(f'la preuve ne coûte rien : {w0:.0f} → {w:.0f} % (« {L} »)')
+    return E
 if __name__=='__main__':
-    S={s['id']:s for s in json.load(open(sys.argv[2]))};L=json.load(open(sys.argv[1]));ok=0
+    import chess.engine
+    S={s['id']:s for s in json.load(open(sys.argv[2]))};L=json.load(open(sys.argv[1]));ok=0;E=chess.engine.SimpleEngine.popen_uci('/usr/games/stockfish')
     for x in L:
-        e=controle(x,S[x['id']]);ok+=not e
+        e=controle(x,S[x['id']]) or moteur(x,S[x['id']],E);ok+=not e
         if e: print(x['n'],' ; '.join(e))
     print(ok,'acceptés sur',len(L),'; manquants',[s['n'] for s in S.values() if s['id'] not in {x['id'] for x in L}])
+    E.quit()

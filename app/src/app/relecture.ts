@@ -11,7 +11,7 @@ import { told } from '../core/coach';
 import { Board } from '../ui/board';
 import { nemesis, type Foe } from '../ui/coach';
 import { $, esc, icon } from '../ui/dom';
-import { move, rich } from '../ui/notation';
+import { move, rich, titre } from '../ui/notation';
 import { calm, swapIn } from '../ui/motion';
 import { explorerSlot } from './explorer';
 import { playFrom, replayMoment, type Replayed } from './rejoue';
@@ -20,10 +20,12 @@ import { evalBar, setChances } from '../ui/evalbar';
 /** Les explications écrites à la main pour les pièges connus : ce qui coince, le conseil, la règle. */
 const NOTES = notes as unknown as Record<string, { k: string; o: string; /** Mon coup. */ m: string; /** Le bon coup dont parle le conseil : si le cours en préfère un autre, c'est sa raison qui compte. */ b: string; r: string }>;
 /** L'explication d'un coup : celle écrite pour ce piège, sinon celle des règles. */
+/** Cette erreur a déjà son texte, écrit et relu d'avance. */
+export const written = (side: Color, m: Moment) => NOTES[trapId(side, m.fen)]?.m === m.uci || !!told(m.fen, m.uci);
 export function explained(side: Color, m: Moment): { ko: string[]; ok: string[]; rule: string } {
   const N = NOTES[trapId(side, m.fen)], own = N && m.kind !== 'found' && m.uci === N.m, same = own && m.good?.uci === N.b;
   const C = own || m.kind === 'found' ? null : told(m.fen, m.uci);
-  return { ko: own ? [N.k] : C ? [C.mal] : troubles(m), ok: same && N.o ? [N.o] : C && m.good?.uci === C.b ? [C.bon] : advice(m), rule: own && (same || !m.good || !N.r.includes(m.good.san)) ? N.r : rule(m) };
+  return { ko: own ? [N.k] : C ? [C.mal] : m.proof?.ko ?? troubles(m), ok: same && N.o ? [N.o] : C && m.good?.uci === C.b ? [C.bon] : m.proof?.ok.length ? m.proof.ok : advice(m), rule: own && (same || !m.good || !N.r.includes(m.good.san)) ? N.r : rule(m) };
 }
 /** `W` : mes chances après chaque demi-coup ; `aim` : ce que le Némésis espérait de moi après son coup. */
 export interface Replay { side: Color; sans: string[]; W: number[]; moments: Moment[]; /** Ce qui a fondu sans faute, et ce qu'il préparait. */ wore?: { s: Slide; plan: string }; ideas: Map<number, string>; aim: Map<number, { san: string; p: number }>; face: Foe; jab: string; next: string; /** Ce que sera la partie suivante. */ then: string; /** Ce que la partie a donné d'autre, en phrases courtes. */ facts: string[]; onNext: () => void; /** Retour à la page du Némésis. */ onEnd: () => void; head: (sub: string) => void; level: number; known: (fen: string, uci: string) => boolean }
@@ -71,11 +73,11 @@ export function mountRelecture(host: HTMLElement, R: Replay): () => void {
       play = replayMoment(board, m, { side: R.side, sans: R.sans, level: R.level, known: R.known, gauge: w => setChances(host, w), say: h => { X.className = 'lx k-jeu'; X.innerHTML = h; swapIn(X); }, done: (held, of) => { X.innerHTML = `<div class="rj-e"><b>${held}</b><span>réponse${held > 1 ? 's' : ''} tenue${held > 1 ? 's' : ''} sur ${of},<br>du premier coup</span></div><p>${held === of ? 'Tu connais la position, pas seulement le coup.' : isReflex(m) ? 'Refais-la, ou continue : elle reviendra.' : 'Refais-la tant que c\'est frais.'}</p><button type="button" class="btn" data-re>Recommencer</button>`; next.classList.add('pri'); label(); } }); return; }
     const Z = explained(R.side, m); cut = m.i; const hist = R.sans.slice(0, m.i);
     if (s.k === 'ko') { const tail = sanLine(m.fen, [m.uci, ...m.reply], 4), h = habit(m); line = [...hist, ...tail]; target = line.length; after = m.wa; sign = { at: cut + 1, s: signOf(m.loss) }; const r = m.reply[0]; arrow = r && tail.length < 3 ? { from: r.slice(0, 2), to: r.slice(2, 4), cls: 'ko' } : null;
-      html = `<h2>${rich(at(m.i, m.san))}<em class="bad">${Math.round(m.wb)} → ${Math.round(m.wa)} %</em></h2><div class="lt ko">${Z.ko.map(t => `<p>${rich(t)}</p>`).join('')}</div>${h ? `<div class="rl-r">${nemesis('grin')}<p>${esc(h)}</p></div>` : ''}`; R.head('Ce qui coince'); }
+      html = `<h2>${titre(esc(at(m.i, m.san)))}<em class="bad">${Math.round(m.wb)} → ${Math.round(m.wa)} %</em></h2><div class="lt ko">${Z.ko.map(t => `<p>${rich(t)}</p>`).join('')}</div>${h ? `<div class="rl-r">${nemesis('grin')}<p>${esc(h)}</p></div>` : ''}`; R.head('Ce qui coince'); }
     else if (s.k === 'lu') { const u = m.lure!, tail = sanLine(m.fen, [u.uci, ...u.reply], 4), L = troubles({ ...m, kind: 'miss', san: u.san, uci: u.uci, reply: u.reply, why: '', wa: u.wa, loss: m.wb - u.wa }), p = Math.max(1, Math.min(9, Math.round(u.p * 10))); line = [...hist, ...tail]; target = line.length; after = u.wa; sign = { at: cut + 1, s: signOf(m.wb - u.wa) };
-      html = `<h2>${rich(at(m.i, u.san))}<em class="bad">${Math.round(m.wb)} → ${Math.round(u.wa)} %</em></h2><div class="lt ko">${L.map(t => `<p>${rich(t)}</p>`).join('')}</div><p class="lo">${p > 1 ? `${p} joueurs de ton niveau sur 10 le jouent ici.` : 'Un joueur de ton niveau sur 10 le joue ici.'}</p>`; R.head('Le coup tentant'); }
+      html = `<h2>${titre(esc(at(m.i, u.san)))}<em class="bad">${Math.round(m.wb)} → ${Math.round(u.wa)} %</em></h2><div class="lt ko">${L.map(t => `<p>${rich(t)}</p>`).join('')}</div><p class="lo">${p > 1 ? `${p} joueurs de ton niveau sur 10 le jouent ici.` : 'Un joueur de ton niveau sur 10 le joue ici.'}</p>`; R.head('Le coup tentant'); }
     else { after = m.wb; const tail = m.kind === 'found' ? R.sans.slice(m.i, m.i + 3) : sanLine(m.fen, [m.good!.uci, ...m.line.slice(1)], 3), g = m.good!; line = [...hist, ...tail]; target = line.length; const L = Z.ok, q = Z.rule; if (m.menace && m.kind === 'found') threatens = { from: m.menace.slice(0, 2), to: m.menace.slice(2, 4), cls: 'ko' };
-      html = `<h2>${rich(at(m.i, g.san))}${m.kind === 'found' ? '' : `<em class="ok">${Math.round(m.wb)} %</em>`}</h2><div class="lt ok">${L.map(t => `<p>${rich(t)}</p>`).join('')}${m.kind === 'found' && m.find != null ? `<p>${m.find < .07 ? 'Presque personne ne le trouve à ton niveau.' : `${Math.max(1, Math.round(m.find * 10))} joueur${Math.round(m.find * 10) > 1 ? 's' : ''} de ton niveau sur 10 le trouve${Math.round(m.find * 10) > 1 ? 'nt' : ''}.`}</p>` : ''}</div>${q ? `<div class="lr"><h3>À retenir</h3><p>${rich(q)}</p></div>` : ''}`; R.head(m.kind === 'found' ? 'Bien joué' : 'Le conseil'); }
+      html = `<h2>${titre(esc(at(m.i, g.san)))}${m.kind === 'found' ? '' : `<em class="ok">${Math.round(m.wb)} %</em>`}</h2><div class="lt ok">${L.map(t => `<p>${rich(t)}</p>`).join('')}${m.kind === 'found' && m.find != null ? `<p>${m.find < .07 ? 'Presque personne ne le trouve à ton niveau.' : `${Math.max(1, Math.round(m.find * 10))} joueur${Math.round(m.find * 10) > 1 ? 's' : ''} de ton niveau sur 10 le trouve${Math.round(m.find * 10) > 1 ? 'nt' : ''}.`}</p>` : ''}</div>${q ? `<div class="lr"><h3>À retenir</h3><p>${rich(q)}</p></div>` : ''}`; R.head(m.kind === 'found' ? 'Bien joué' : 'Le conseil'); }
     paint(); roll(cut, target);
   }
   /** Jouer d'ici : je reprends la partie à ce coup, contre lui, et je reviens quand je veux. */

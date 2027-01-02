@@ -2,7 +2,7 @@
  * Le coach : un cavalier, tourné vers ce qu'il dit. Une silhouette qu'on reconnaît en tout petit, sans pastille autour ; son humeur se lit
  * à l'œil, au sourcil et à la bouche. Dessin maison, en SVG. Le Némésis, lui, est le pion noir.
  */
-import { figs } from './notation';
+import { enMots, figs, titre } from './notation';
 
 export type Mood = 'idle' | 'talk' | 'happy' | 'oops' | 'party';
 const L = (d: string) => `<path class="ln" d="${d}"/>`, OPEN = '<ellipse class="eye" cx="33.5" cy="20.5" rx="5" ry="5.4"/><circle class="face" cx="35.1" cy="20" r="2.9"/><circle class="eye" cx="36.2" cy="18.8" r="1"/>', GLAD = L('M28.8 21.8q4.600-5.600 9.200 0') + L('M29 13.800q4.200-3 8.400-.6') + '<path class="face" d="M44.900 37.400c-3.600 2-7.600.6-9.300-3.400 3 1.300 6 1.500 10 1z"/>';
@@ -24,11 +24,13 @@ const DOTS = (y: number) => [19, 29].map(x => `<ellipse cx="${x}" cy="${y}" rx="
 export type Foe = 'smirk' | 'grin' | 'grr';
 const FOE: Record<Foe, string> = { smirk: '<path class="ln" d="M19.6 26.6q4.6 2 9-1.8"/>', grin: '<path d="M18.2 24.6q6.4 1.6 11.6 0q-1.6 5.4-5.8 5.4t-5.8-5.4z"/>', grr: '<path class="ln" d="M19.4 27.8q2.3-2.2 4.6 0t4.6 0"/>' };
 export const nemesis = (m: Foe = 'smirk'): string => `<svg class="pawnc nemc m-${m}" viewBox="0 0 48 48" aria-hidden="true"><g class="body"><path d="M9 48c0-7 6.5-8.6 8.4-13h13.2c1.9 4.4 8.4 6 8.4 13z"/><rect x="13.5" y="32.6" width="21" height="4.8" rx="2.4"/><circle cx="24" cy="21" r="13.4"/></g><g class="face">${DOTS(20.6)}<path class="ln br" d="M13.6 14.6l9 4M34.4 14.6l-9 4"/>${FOE[m]}</g></svg>`;
-export const nemesisSay = (m: Foe, html: string) => `<div class="crow">${nemesis(m)}<div class="cbub">${tight(html)}</div></div>`;
+export const nemesisSay = (m: Foe, html: string) => `<div class="crow">${nemesis(m)}<div class="cbub">${bulle(html)}</div></div>`;
+/** Dans chaque bulle, les coups sont dits avec des mots, et celui du titre est en gras. */
+const bulle = (html: string) => tight(enMots(html.replace(/(<p class="lead[^"]*">)(.*?)(<\/p>)/, (_, a, t, z) => a + titre(t) + z)));
 /** Jamais un « ? » ni un « % » seul en début de ligne. */
 export const tight = (html: string) => figs(html).replace(/ ([?!:;%])/g, '\u00a0$1').replace(/…(?=[\wÀ-ÿ])/g, '…\u2060');
 /** Le coach parle : le cavalier à gauche, ce qu'il dit dans une bulle. */
-export const coachSay = (mood: Mood, html: string) => `<div class="crow">${pawn(mood)}<div class="cbub">${tight(html)}</div></div>`;
+export const coachSay = (mood: Mood, html: string) => `<div class="crow">${pawn(mood)}<div class="cbub">${bulle(html)}</div></div>`;
 /**
  * Où parle le coach. Sur téléphone tenu droit, juste sous l'échiquier, au-dessus des boutons : l'échiquier ne change jamais de place.
  * Ailleurs (ordinateur, écran couché) il reste dans la colonne à côté du plateau. Même condition que la mise en page (styles.css),
