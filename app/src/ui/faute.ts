@@ -1,16 +1,12 @@
 /**
- * La bulle d'une erreur : mon coup et sa réponse en grand, ce que je perds, puis une ligne par raison, ses coups dans l'ordre et ce qu'ils font.
- * Rien n'est réécrit sur le fond : les phrases de `core/verifie.ts` sont prouvées, ici on les range. Une phrase inconnue reste une phrase.
+ * La bulle d'une erreur : une phrase qui dit l'essentiel, puis une phrase par raison. `ranger` donne à « Montre-moi » les suites de coups que ces phrases racontent.
+ * Rien n'est réécrit sur le fond : les phrases de `core/verifie.ts` sont prouvées, ici on les dit avec des mots. Une phrase inconnue reste une phrase.
  */
 import { esc } from './dom';
-import { grand, SAN as COUP, suite } from './notation';
+import { kindOf, SAN as COUP } from './notation';
 type Color = 'w' | 'b';
 
 const SAN = `…?${COUP}`, up = (t: string) => (/^[a-h]x?[a-h]?[1-8]/.test(t) ? t : t.charAt(0).toUpperCase() + t.slice(1)), dot = (t: string) => (/[.!?]$/.test(t) ? t : `${t}.`);
-/** Ce qui fait mal, en gras : une seule fois par texte, sinon plus rien ne ressort. */
-const PAIN = /tu perds [^.,;:]+|tu finis par y laisser [^.,;:]+|tu n'as plus de pièce|tu tombes à \d+ %|(?:ne pourra plus|ne peut plus|n'a plus le droit de) roquer|(?:prend|gagne) ta (?:dame|tour)(?: [a-h][1-8])?|te mate[^.]*|c'est mat|(?:prend|gagne) ton (?:fou|cavalier)(?: [a-h][1-8])?/i;
-export const hot = (t: string): string => { const x = PAIN.exec(t); return x ? `${esc(t.slice(0, x.index))}<b>${esc(x[0])}</b>${esc(t.slice(x.index + x[0].length))}` : esc(t); };
-
 /** Le coup fautif : son demi-coup, et mes reprises essayées, dans l'ordre où la phrase en parle. */
 export interface Coup { i: number; san: string; sign?: string; tried?: string[] }
 /** Une raison : les coups (`i` connu ou non), et ce qui arrive au bout. */
@@ -43,10 +39,24 @@ export function ranger(lines: string[], me: Color, c: Coup): Faute {
   // deux reprises suffisent à répondre ; et la même perte, déjà dite sur une reprise, ne se dit pas deux fois
   if (F.rows.filter(r => r.moves.length).length < 2) F.rest.push(...late.filter(l => !F.rows.some(r => r.text.toLowerCase() === l.slice(7, -1)))); return F;
 }
-/** Le titre de la bulle : mon coup, et ce qu'il répond. */
-export const fauteLead = (c: Coup, me: Color, F: Faute): string => suite([grand(c.san, me, { i: c.i, sign: c.sign }), ...(F.reply ? [grand(F.reply, me === 'w' ? 'b' : 'w', { i: c.i + 1 })] : [])]);
-/** Le corps : ce que je perds, puis les raisons. */
-export function fauteBody(F: Faute): string {
-  const one = !F.head, rest = F.rest.flatMap(t => t.split(/(?<=[^.…]\.) (?=[A-ZÀ-Ý…])/)); let said = !one;
-  return `${F.head ? `<strong class="ft-b">${esc(F.head)}${F.num ? `<em>${F.num}</em>` : ''}</strong>` : ''}${F.rows.map(r => `<span class="ft-r">${r.moves.length ? suite(r.moves.map(m => grand(m.san, m.side, { i: m.i }))) : ''}<span>${esc(r.text)}</span></span>`).join('')}${rest.map(t => { const h = said && !/^Sinon/.test(t) ? esc(t) : hot(t); if (h.includes('<b>')) said = true; return `<span class="ft-p">${h}</span>`; }).join('')}`;
+/** Un coup dit avec des mots : « son fou vient en h5 » ; `mine` : « ton pion prend en f5 ». */
+const NOM: Record<string, string> = { k: 'son roi', q: 'sa dame', r: 'sa tour', b: 'son fou', n: 'son cavalier', p: 'son pion' };
+export function dit(san: string, mine = false): string { const s = san.replace('…', ''), k = kindOf(s); if (s[0] === 'O') return mine ? 'tu roques' : 'il roque'; const sq = /([a-h][1-8])(?:=[NBRQ])?[+#]?$/.exec(s)![1]; return `${mine ? NOM[k].replace('s', 't') : NOM[k]} ${s.includes('x') ? 'prend' : k === 'p' ? 'avance' : 'vient'} en ${sq}`; }
+/** L'explication en phrases : le titre dit l'essentiel, puis une phrase par raison. Les coups de l'adversaire y sont en gras, avec des mots ; « Montre-moi » les joue. */
+export function phrases(lines: string[]): { lead: string; rest: string[] } {
+  const B = (t: string) => `<b>${t}</b>`, at = (t: string) => t.replace(/^[a-zà-ÿ]/, x => x.toUpperCase()).replace(/^<b>[a-z]/, x => x.toUpperCase().replace('B>', 'b>')), low = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
+  /** Une suite de coups à lui, chacun avec ce qu'il fait. */
+  const his = (t: string) => esc(t).replace(new RegExp(`(^|puis )(${SAN})(?: suit, et | (prend t(?:on|a) [a-zé]+(?: [a-h][1-8])?)| (?=[a-zé])|(?=[,.]|$))`, 'g'), (all: string, a: string, san: string, takes?: string) => a + (takes ? B(`${NOM[kindOf(san)]} ${takes}`) : `${B(dit(san))}${/\+$/.test(san) && !/ $/.test(all) ? ' avec échec' : ''}${/ $/.test(all) ? ' et ' : ''}`));
+  const out: string[] = []; let reply = '', head = '', back = false, x: RegExpExecArray | null;
+  for (const l of lines.flatMap(t => t.replace('chasse ton roi, qui ne pourra plus roquer', 'tu ne pourras plus roquer').split(/(?<=[.?]) (?=(?:Tu perds|Il te mate) )/))) {
+    if ((x = new RegExp(`^Il répond (${SAN})(?: : (.+))?\\.$`).exec(l))) { const w = x[2]?.replace(/^il /, ''); reply = at(his(w ? `${x[1]} ${w}` : x[1])); if (/^c&#39;est mat|^c'est mat/.test(w ?? '')) { head = `${reply}.`; reply = ''; } }
+    else if ((x = /^(Tu reprends avec|Avec) (.+?) \? (.+)$/.exec(l))) { back = true; const san = new RegExp(`^${SAN}`).test(x[3]); out.push(`${x[1] === 'Avec' ? 'Avec' : 'Si tu reprends avec'} ${esc(x[2])}, ${san ? his(x[3]) : esc(low(x[3]))}`); }
+    else if ((x = /^(Si tu reprends,|Puis|Plus loin,) (.+)$/.exec(l))) { if (x[1][0] === 'S') back = true; out.push(`${x[1]} ${his(x[2])}`); }
+    else if (!head && (x = /^Ta position baisse : (\d+) % avant, (\d+) % après\.$/.exec(l))) head = `Ta position baisse : tu passes de ${x[1]} à ${x[2]} %.`;
+    else if (!head && /^(Tu perds|Au bout de la suite, tu perds|Il te mate|Tu avais mieux|Reprendre ne suffit pas)\b[^.]*\.$/.test(l)) head = esc(l);
+    else if (/^Sinon, tu perds /.test(l)) { const n = out.filter(t => /^(Si tu reprends avec|Avec)/.test(t)).length; if (n < 2 && !out.some(t => t.includes(l.slice(7)))) out.push(esc(l)); }
+    else out.push(...l.split(/(?<=[^.…]\.) (?=[A-ZÀ-Ý…])/).map(esc));
+  }
+  if (!head) { head = reply ? `${reply}${back ? ', et reprendre ne marche pas' : ''}.` : out.shift() ?? ''; reply = ''; }
+  return { lead: head.replace(/<\/?b>/g, ''), rest: reply ? [`${reply}.`, ...out] : out };
 }

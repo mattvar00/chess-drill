@@ -25,8 +25,7 @@ import { maiaLoad, maiaMoves, moiLoad, moiMoves } from '../engine/maia';
 import { Board } from '../ui/board';
 import { coachSay, coachUnderBoard, nemesisSay, pawn, type Foe } from '../ui/coach';
 import { $, esc } from '../ui/dom';
-import { fauteBody, fauteLead, ranger, type Coup } from '../ui/faute';
-import { grand, suite } from '../ui/notation';
+import { dit, phrases, ranger, type Coup } from '../ui/faute';
 import { SFX } from '../ui/sound';
 import { syncSoon } from './api';
 import { myElo } from './loop';
@@ -204,8 +203,8 @@ export function mountBot(root: HTMLElement, back: string, head: (t: string, sub:
     board.mark({ sq: last!.to, text: sign, cls, label: cls === 'blunder' ? 'Gaffe' : cls === 'mistake' ? 'Erreur' : 'Imprécision' }); SFX.bad();
     if (G && m.loss > cost) { cost = m.loss; const at = `${Math.floor(m.i / 2) + 1}${m.i % 2 ? '' : '.'}`; note = G.text.replace(/^…/, '').startsWith(G.san) ? `${at}${G.text}` : `${at}${m.i % 2 ? '…' : ''}${G.san}${G.text ? `. ${G.text}` : ''}`; }
     // une de mes idées : la question à me poser, toujours la même phrase. Sinon la pique, s'il reste de la place
-    const E = explained(side, m).ko, me: Coup = { i: m.i, san: m.san, sign, tried: m.proof?.tried?.map(x => x.san) }, F = ranger(E, side, me), ko = E.join(' ');
-    say('oops', fauteLead(me, side, F), `${fauteBody(F)}${id ? `<i class="jab">${esc(ideeOf(id)!.regle)}</i>` : jab && ko.length < 100 ? `<i class="jab">${jab}</i>` : ''}`); const refut = game.fen();
+    const E = explained(side, m).ko, me: Coup = { i: m.i, san: m.san, sign, tried: m.proof?.tried?.map(x => x.san) }, F = ranger(E, side, me), T = phrases(E), ko = E.join(' ');
+    say('oops', T.lead, `${T.rest.map(t => `<span class="ft-p">${t}</span>`).join('')}${id ? `<i class="jab">${esc(ideeOf(id)!.regle)}</i>` : jab && ko.length < 100 ? `<i class="jab">${jab}</i>` : ''}`); const refut = game.fen();
     const again = (show: boolean) => { idea = null; asked = null; game = new Chess(); for (const u of ucis) tryMove(game, uciToObj(u)); last = m.prev; paint(); busy = false; buttons('');
       if (show && G) { board.demo(G.uci.slice(0, 2), G.uci.slice(2, 4)); say('talk', num(m.i, G.san), esc(explained(side, m).ok[0] || 'Le plus sûr ici.')); }
       else { say('talk', 'Trouve mieux', `Pas ${esc(m.san)}. ${tries > 1 ? 'Échecs, prises, menaces.' : 'Que veut-il faire ?'}`); buttons('<button class="btn" id="bSol">Voir le coup</button>', { bSol: () => again(true) }); } };
@@ -219,7 +218,7 @@ export function mountBot(root: HTMLElement, back: string, head: (t: string, sub:
       const show = (k: number): void => { const c = new Chess(from); let y: Move | null = null; for (let q = 0; q <= k; q++) y = tryMove(c, S[q].san); if (!y) return two(true); const x = S[k], over = k === S.length - 1;
         board.set(c, side, y, true); if (x.hit.length) setTimeout(() => { if (!dead && idea?.fen === c.fen()) board.hint(x.hit); }, 260);
         const t = intro && !k ? intro.text : `${x.text}${over && end ? ` ${end}` : ''}`, open = c.turn() === side && !c.isGameOver();
-        say(k === key ? 'oops' : 'talk', intro && !k ? `<span>${esc(intro.lead)}</span>` : suite([...(k ? [grand(S[k - 1].san, x.m.color === 'w' ? 'b' : 'w', { i: plies(c) - 2, old: true })] : []), grand(x.san, x.m.color, { i: plies(c) - 1 })]), `${esc(t)}${open && t.length < 120 && (!k || k === key || over) && !intro ? '<i class="jab">Une autre idée ? Joue-la.</i>' : ''}`);
+        say(k === key ? 'oops' : 'talk', intro && !k ? `<span>${esc(intro.lead)}</span>` : esc(dit(x.san, x.m.color === side).replace(/^./, z => z.toUpperCase())), `${esc(t)}${open && t.length < 120 && (!k || k === key || over) && !intro ? '<i class="jab">Une autre idée ? Joue-la.</i>' : ''}`);
         idea = { fen: c.fen(), play: z => { if (!over && S[k + 1].san === z.san) return show(k + 1); void test(c.fen(), z, () => show(k)); } }; if (!open) idea = null;
         const more = !over && !(intro && intro.verdict !== 'pire'), other = over && !back && then;
         buttons(`<button class="btn${more ? '' : back ? ' pri' : ''}" id="bBack">${back ? 'Revenir' : over ? 'Revoir' : 'Reprendre'}</button>${more ? '<button class="btn pri" id="bNext">Coup suivant</button>' : back ? '' : other ? '<button class="btn pri" id="bThen">L\'autre reprise</button>' : '<button class="btn pri" id="bAgain">Reprendre mon coup</button>'}`, { bThen: () => then?.(), bNext: () => show(k + 1), bAgain: () => again(tries >= 3), bBack: () => { if (back) back(); else if (over) show(0); else again(tries >= 3); } }); acts.className = 'actions tduo'; };
@@ -232,7 +231,7 @@ export function mountBot(root: HTMLElement, back: string, head: (t: string, sub:
       demo(J.steps, J.key, '', c.fen(), back, J);
     }
     // « Montre-moi » joue les suites que la bulle raconte, pas une autre
-    const roads = F.rows.filter(r => r.moves.length > 1 && r.moves[0].side === side).map(r => { const c = new Chess(refut), S: Step[] = []; for (const san of [F.reply, ...r.moves.map(x => x.san)]) { const f = c.fen(), y = tryMove(c, san.replace('…', '')); if (!y) return []; const q = S.length; S.push({ san: y.san, m: y, me: y.color === side, hit: [], text: q === 1 ? `Tu reprends avec ${y.piece === 'k' ? 'ton roi' : own(y.piece, true)}.` : q ? `${r.text}.` : `Il ${does(f, y, false).split(' et ')[0] || 'joue ce coup'}.` }); } return S; }).filter(S => S.length > 2);
+    const roads = F.rows.filter(r => r.moves.length > 1 && r.moves[0].side === side).map(r => { const c = new Chess(refut), S: Step[] = []; for (const san of [F.reply, ...r.moves.map(x => x.san)]) { const y = tryMove(c, san.replace('…', '')); if (!y) return []; const q = S.length; S.push({ san: y.san, m: y, me: y.color === side, hit: [], text: q > 1 ? `${r.text}.` : '' }); } return S; }).filter(S => S.length > 2);
     function road1(k: number): void { demo(roads[k], 2, '', refut, null, undefined, k + 1 < roads.length ? () => road1(k + 1) : undefined); }
     two((roads.length > 0 || P.key >= 0) && !explained(side, m).ko.some(x => x.startsWith('Tu avais mieux')));
   }
