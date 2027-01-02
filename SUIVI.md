@@ -40,9 +40,11 @@ Le suivi des idées du Némésis est à part, dans `nemesis/SUIVI.md`.
 ## 2 janvier 2027 : mieux enseigner, une règle à retenir
 
 - Pas en ligne, sur la branche. Relecture de 68 erreurs comme un professeur : 48 disent pourquoi, mais 43 règles sur 68 ne servaient qu'ici (« regarde s'il peut répondre Qa5 ») et ne se lisaient qu'à la fin de la partie.
-- `rule()` (`app/src/core/relecture.ts`) donne maintenant une question qui sert ailleurs, tirée de la cause prouvée, sinon rien : 41 sur 68 (19 avant). Elle se lit dans la bulle de l'erreur, à la place de la pique.
+- `rule()` (`app/src/core/relecture.ts`) donne maintenant une question qui sert ailleurs, tirée de la cause prouvée, sinon rien. Elle se lit dans la bulle de l'erreur, à la place de la pique (gardé par Matthieu). 38 erreurs sur 68 en ont une (19 avant) ; 29 sur 72 sur des erreurs neuves.
+- Un deuxième agent a relu 90 règles : 73 bonnes, 10 douteuses, 7 mauvaises. Les familles fautives ont été restreintes ensuite, sans nouvelle relecture.
+- Un pion ou une qualité perdus, et tout gain raté, se recomptent par une deuxième suite du moteur (`again`, `app/src/core/verifie.ts`). 72 erreurs jamais vues : 9 textes avec une phrase fausse avant, 5 après ; sans raison, 20 avant, 18 après. But de 2 % pas atteint. Prix : 2 à 3 essais de plus en général.
 - Un endroit, une seule voix (accord de Matthieu) : pendant la partie, « Conseil » est dit par le Némésis, plus par le coach.
-- Reste : les phrases fausses, surtout « tu perds un pion » (7 textes sur 68), puis sa note sur 20 explications (clair, utile).
+- Reste : sa note sur 20 explications (clair, utile).
 
 ## Ensuite
 

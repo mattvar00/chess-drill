@@ -130,22 +130,24 @@ export function advice(m: Moment): string[] {
 /** La règle à retenir : une question qui sert dans une autre partie, jamais le coup d'ici. Lue dans la vraie cause (`ko`) ; vide si l'erreur n'en donne pas une. */
 export function rule(m: Moment, ko: string[] = m.proof?.ko ?? [m.why]): string {
   if (m.kind === 'found' || !m.good) return ''; const a = new Chess(m.fen), me = a.turn() as Color, he = me === 'w' ? 'b' : 'w', bad = tryMove(new Chess(m.fen), m.san), good = tryMove(new Chess(m.fen), uciToObj(m.good.uci)); if (!bad || !good) return '';
-  const T = ko.join(' '), by = (c: Chess, sq: string, s: Color) => c.attackers(sq as never, s) as string[], after = new Chess(m.fen); tryMove(after, m.san); const r = m.reply[0] ? tryMove(new Chess(after.fen()), uciToObj(m.reply[0])) : null;
+  const T = ko.filter(t => !/^Ça commence au /.test(t)).join(' '), V: Record<string, number> = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 99 }, by = (c: Chess, sq: string, s: Color) => c.attackers(sq as never, s) as string[], after = new Chess(m.fen); tryMove(after, m.san); const r = m.reply[0] ? tryMove(new Chess(after.fen()), uciToObj(m.reply[0])) : null;
   if (/te mate|c'est mat|fait mat/i.test(T)) return r?.san.match(/[+#]/) ? 'Avant de jouer, cherche tous ses échecs.' : 'Avant ton plan, regarde si ton roi est en danger.';
-  if (bad.from === good.from && good.captured && !bad.captured && by(a, bad.from, he).length) return 'Ta pièce est attaquée ? Avant de la reculer, regarde ce qu\'elle peut prendre.';
+  if (bad.piece !== 'p' && bad.from === good.from && good.captured && !bad.captured && by(a, bad.from, he).length) return 'Ta pièce est attaquée ? Avant de la reculer, regarde ce qu\'elle peut prendre.';
   if (good.captured && !bad.captured && !/tu perds/i.test(T) && /gagn/i.test(`${T} ${m.good.text}`)) return 'Avant un coup tranquille, regarde toutes tes prises.';
   // une de mes idées : toujours la même phrase, pour qu'elle reste
   const id = m.reply[0] && !/^Tu avais mieux/.test(T) ? reflexOf(m.fen, m.uci, m.reply[0]) : null; if (id) return ideeOf(id)!.regle;
-  if (/finale de pions/.test(T)) return 'Avant le dernier échange, demande-toi qui gagne la finale de pions.';
+  if (/finale de pions/.test(T) && (bad.captured || (r?.captured && r.to === bad.to))) return 'Avant le dernier échange, demande-toi qui gagne la finale de pions.';
   if (/ne garde plus/.test(T)) return ideeOf('garde')!.regle;
-  if (/menaçait déjà/.test(T)) return 'Avant ton plan, demande-toi ce qu\'il menace.';
+  if (/menaçait déjà/.test(T) || (r && /^Il menaçait/.test(m.proof?.ok[0] ?? '') && m.proof!.ok[0].includes(r.san.replace(/[+#]$/, '')))) return 'Avant ton plan, demande-toi ce qu\'il menace.';
   // sans raison prouvée, il n'y a rien à retenir
-  if (!r || (/^Ta position baisse/m.test(ko[ko.length - 1] ?? ''))) return ''; if (/^Tu avais mieux/.test(T)) return good.san.includes('+') ? 'Avant de te décider, cherche tous tes échecs.' : /attaque/.test(m.good.text) ? 'Avant de te décider, cherche ce que tu peux attaquer.' : '';
-  if (r.captured && r.to === bad.to) return bad.captured ? 'Avant de prendre, compte qui reprend, jusqu\'au bout.' : bad.piece === 'p' ? 'Avant d\'avancer un pion, regarde qui peut le prendre.' : 'Avant de poser une pièce, regarde qui peut la prendre.';
-  if (r.captured && by(a, r.to, he).length && /Si tu reprends|Tu reprends avec|Reprendre ne suffit/.test(T)) return 'Une pièce est défendue ? Vérifie que tu peux vraiment reprendre.';
-  if (r.captured && by(a, r.to, he).includes(r.from)) return 'Avant ton plan, regarde ce qu\'il peut déjà prendre.';
+  if (!r || (/^Ta position baisse/m.test(ko[ko.length - 1] ?? ''))) return ''; if (/^Tu avais mieux/.test(T)) return /[+#]/.test(good.san) ? 'Avant de te décider, cherche tous tes échecs.' : /attaque/.test(m.good.text) ? 'Avant de te décider, cherche ce que tu peux attaquer.' : '';
+  // un échange égal n'est pas la faute : ce qui suit l'est, et la règle parlerait d'autre chose
+  if (r.captured && r.to === bad.to) return (bad.captured ? V[bad.captured] >= V[bad.piece] : V[r.piece] >= V[bad.piece] && by(after, bad.to, me).length > 0) ? '' : bad.captured ? 'Avant de prendre, compte qui reprend, jusqu\'au bout.' : bad.piece === 'p' ? 'Avant d\'avancer un pion, regarde qui peut le prendre.' : 'Avant de poser une pièce, regarde qui peut la prendre.';
+  if (r.captured && V[r.piece] >= V[r.captured] && by(a, r.to, he).length && /Si tu reprends|Tu reprends avec|Reprendre ne suffit/.test(T)) return 'Une pièce est défendue ? Vérifie que tu peux vraiment reprendre.';
+  const g = new Chess(m.fen); tryMove(g, good.san); const same = g.moves({ verbose: true }).some(x => x.from === r.from && x.to === r.to) && by(g, r.to, me).length <= by(a, r.to, me).length;
+  if (r.captured && !a.isCheck() && !same && by(a, r.to, he).includes(r.from)) return 'Avant ton plan, regarde ce qu\'il peut déjà prendre.';
   if (/à la fois/.test(T)) return 'Avant de jouer, cherche chez lui le coup qui attaque deux pièces.';
-  const b = new Chess(after.fen()); tryMove(b, r.san); if (/tu perds/i.test(T) && !r.captured && !'kp'.includes(bad.piece) && by(b, bad.to, he).includes(r.to) && !by(after, bad.to, he).includes(r.from)) return 'Avant de poser une pièce, cherche d\'où il peut l\'attaquer.';
+  const b = new Chess(after.fen()); tryMove(b, r.san); if (/tu perds/i.test(T) && !r.captured && !'kp'.includes(bad.piece) && by(b, bad.to, he).includes(r.to) && good.to !== bad.to && !by(after, bad.to, he).includes(r.from)) return 'Avant de poser une pièce, cherche d\'où il peut l\'attaquer.';
   if (r.san.includes('+')) return 'Avant de jouer, cherche tous ses échecs.';
   if (r.piece === 'p' && /attaque/.test(T)) return 'Ses pions aussi attaquent : regarde où ils peuvent avancer.';
   return '';
