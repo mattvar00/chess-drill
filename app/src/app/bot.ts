@@ -9,7 +9,8 @@ import { Chess, fenKey, tryMove, uciOf, uciToObj, type Move } from '../core/ches
 import { whyBad, whyGood } from '../core/explique';
 import { cause, envie, ideeOf, look, mayReflex, REAL, type Croise, type IdeeId, type Vise } from '../core/idees';
 import { plausible, plyLabel, type Trap } from '../core/nemesis';
-import { prove } from '../core/verifie';
+import { deepen } from '../core/change';
+import { prove, type Ask } from '../core/verifie';
 import { pique, type Occasion } from '../core/piques';
 import { punish, advice, does, own, learn, parried, passed, type Moment, type Step } from '../core/relecture';
 import { lastNote, route, trap, type BotRec } from '../core/torpille';
@@ -188,7 +189,7 @@ export function mountBot(root: HTMLElement, back: string, head: (t: string, sub:
     const at = new Chess(m.fen); tryMove(at, m.san); const deep = await evalOf(at.fen(), 20, 1400); const w = chances(deep, at); if (deep && w != null && m.wb - w >= STOP) { m.wa = w; m.loss = m.wb - w; } let L = deep ? pvOf(deep) : m.reply; for (let k = 0; k < 2 && punish(m.fen, m.san, L).key < 0 && L.length < 9; k++) { const c = new Chess(m.fen); tryMove(c, m.san); if (!L.every(u => tryMove(c, uciToObj(u))) || c.isGameOver()) break; const e = await evalOf(c.fen(), 16, 700); if (!e) break; L = [...L, ...pvOf(e)]; } return L;
   }
   /** Chaque phrase de l'explication est essayée au moteur avant de s'afficher (core/verifie.ts). Trop lent, ou déjà écrite à la main : rien. */
-  const certain = (m: Moment) => (written(side, m) ? Promise.resolve(null) : soon(prove(m, async fen => { const e = await evalOf(fen, 16, 350), w = chances(e, new Chess(fen)); return e && w != null ? { w, pv: pvOf(e) } : null; }).catch(() => null), 6000));
+  const certain = async (m: Moment) => { if (written(side, m)) return null; const ask: Ask = async fen => { const e = await evalOf(fen, 16, 350), w = chances(e, new Chess(fen)); return e && w != null ? { w, pv: pvOf(e) } : null; }, P = await soon(prove(m, ask).catch(() => null), 6000); return P && deepen(m, P, ucis.slice(0, m.i), ask).catch(() => P); };
   /** Pourquoi un coup était nécessaire : ce qu'il menaçait (on lui laisse un coup de plus), et le coup tentant qui perdait, avec sa punition. */
   async function stakes(fen: string, u: string, w: number, h: Human | null): Promise<Pick<Moment, 'menace' | 'lure'>> {
     const f = passed(fen), out: Pick<Moment, 'menace' | 'lure'> = { menace: null, lure: null };
