@@ -31,11 +31,11 @@ Le suivi des idées du Némésis est à part, dans `nemesis/SUIVI.md`.
 
 ## 2 janvier 2027 : des flèches pour la prise, l'attaque et la menace
 
-- Fait, pas en ligne : flèches sous les pièces dans les parties contre le Némésis (erreur, « Montre-moi », relecture). Style et couleurs choisis par Matthieu sur image.
+- En ligne avec l'accord de Matthieu : flèches sous les pièces dans les parties contre le Némésis (erreur, « Montre-moi », relecture). Style et couleurs choisis par lui sur image ; le dégradé est refusé, la couleur est pleine.
 - `app/src/core/idee.ts` lit la phrase et la vérifie sur l'échiquier, tests dans `app/tests/idee.test.ts`. `app/src/ui/fleche.ts` dessine.
 - Essayé : six parties jouées toutes seules dans la vraie app, jusqu'à la relecture. Relu par un deuxième agent : flèches en trop sur les phrases vagues, corrigées.
 - Corrigé au passage : « Revenir » pendant que le moteur réfléchit à mon idée laissait son verdict arriver après coup.
-- Reste : l'accord de Matthieu, puis `npm run qa` sur les six tailles. Les bulles (PR 5) sont en ligne. Ensuite : l'icône du coach.
+- Ensuite : l'icône du coach.
 
 ## Ensuite
 
