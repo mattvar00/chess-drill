@@ -29,7 +29,9 @@ describe('ideeDe : ce que l\'échiquier dessine', () => {
   });
   it('une attaque annoncée que l\'échiquier dément ne se dessine pas', () => { expect(ideeDe(fourche, coup(fourche, 'Nc3'), 'Il attaque ta tour.', false)).toBeNull(); expect(ideeDe(fourche, coup(fourche, 'Nb6'), 'Il attaque ta dame.', false)).toBeNull(); });
   it('un coup dont on ne dit rien ne se dessine pas', () => expect(ideeDe(fourche, coup(fourche, 'Nc3'), 'Il joue …Nc3.', false)).toBeNull());
-  it('un échec va au roi, même à la découverte', () => { const f = '4k3/8/8/8/4n3/8/8/K3R3 w - - 0 1', g = 'k3r3/8/8/8/4n3/8/8/4K3 b - - 0 1'; expect(ideeDe(f, coup(f, 'Rxe4+'), '', false)?.cadres).toEqual(['e8']); expect(ideeDe(g, coup(g, 'Nc5+'), '', false)).toEqual({ genre: 'attaque', traits: [{ from: 'e8', to: 'e1' }], cadres: ['e1'] }); });
+  it('« ton pion » n\'en montre qu\'un : celui que rien ne garde, ou aucun', () => { const f = 'r1bqk1nr/ppp2ppp/2n5/4P3/1BP5/4pN2/PP3PPP/RN1QKB1R b KQkq - 0 1'; expect(ideeDe(f, coup(f, 'Qd4'), 'Il attaque ton pion.', false)?.cadres).toEqual(['b2']); const g = '4k3/8/8/3n4/8/8/P3P3/7K b - - 0 1'; expect(ideeDe(g, coup(g, 'Nc3'), 'Il attaque ton pion.', false)).toBeNull(); });
+  it('ce que fera le coup d\'après n\'est pas à lui', () => expect(ideeDe(fourche, coup(fourche, 'Nc3'), 'Puis …Nxd1 attaque ta dame.', false)).toBeNull());
+  it('un échec va au roi, même à la découverte', () => { const f = '4k3/8/8/8/4n3/8/8/K3R3 w - - 0 1', g = 'k3r3/8/8/8/4n3/8/8/4K3 b - - 0 1'; expect(ideeDe(f, coup(f, 'Rxe4+'), 'Il fait échec.', false)?.cadres).toEqual(['e8']); expect(ideeDe(g, coup(g, 'Nc5+'), 'Il fait échec.', false)).toEqual({ genre: 'attaque', traits: [{ from: 'e8', to: 'e1' }], cadres: ['e1'] }); });
   const mat = 'r4rk1/ppp2p1p/3p1p2/8/8/3B4/PPP2PPP/R2QR1K1 w - - 0 1';
   it('une menace de mat : la case du mat, si le mat existe', () => {
     const m = coup(mat, 'Qh5'); expect(ideeDe(mat, m, 'Il menace mat en h7.', false)).toEqual({ genre: 'menace', traits: [{ from: 'h5', to: 'h7', knight: false }], cadres: ['h7'] });

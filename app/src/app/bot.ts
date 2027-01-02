@@ -24,6 +24,7 @@ import { winPct } from '../core/winpct';
 import { mainEngine, type EngineResult } from '../engine/stockfish';
 import { maiaLoad, maiaMoves, moiLoad, moiMoves } from '../engine/maia';
 import { Board, LENT } from '../ui/board';
+import { calm } from '../ui/motion';
 import { coachSay, coachUnderBoard, nemesisSay, pawn, type Foe } from '../ui/coach';
 import { $, esc } from '../ui/dom';
 import { dit, MOT, phrases, reprises } from '../ui/faute';
@@ -70,7 +71,7 @@ export function mountBot(root: HTMLElement, back: string, head: (t: string, sub:
   const base = (store.state.bot ?? []).length, times = new Map<Occasion, number>(), said = (o: Occasion, f = {}) => { const k = times.get(o) ?? 0; times.set(o, k + 1); return esc(pique(o, f, base + k)); }, factsOf = (t: Trap) => ({ coup: plyLabel(t.sans.length, t.bad), fois: t.did, sur: t.seen });
   const mePlays = (fen: string, prior: string[], ms: number) => moiMoves(delta, fen, prior, level, ms).then(h => h ?? maiaMoves(fen, prior, level, ms));
   const board = new Board($('#board', root), { movable: () => (idea || !busy ? side : null), onMove: m => { if (idea) idea.play(m); else void mine(m); },
-    onBlocked: (from, to) => { const t = forbidden(idea?.fen ?? game.fen(), from, to); if (t) say('talk', 'Coup interdit', esc(t)); return !!t; } });
+    onBlocked: (from, to) => { const t = forbidden(idea?.fen ?? game.fen(), from, to); if (t) { vue++; void board.idee(null); say('talk', 'Coup interdit', esc(t)); } return !!t; } });
   const evalOf = (fen: string, depth = DEPTH, time = TIME, lines = 1) => mainEngine().then(e => e.eval(fen, depth, time, lines)).catch(() => null);
   /** Les coups de la partie, sous l'échiquier : on sait toujours où on en est. */
   const strip = () => { const L = game.history(), el = $('#bS', root); el.innerHTML = L.length ? L.map((s, i) => `<span class="mc${i === L.length - 1 ? ' cur' : ''}" role="listitem">${i % 2 ? '' : `<span class="n">${i / 2 + 1}.</span>`}${move(s)}</span>`).join('') : '<span class="mc">Départ</span>'; el.scrollLeft = el.scrollWidth; };
@@ -209,7 +210,7 @@ export function mountBot(root: HTMLElement, back: string, head: (t: string, sub:
     const E = explained(side, m).ko, T = phrases(E), ko = E.join(' ');
     say('oops', `${sceau(cls, sign)}${esc(m.san)} ${MOT[sign]}<em>−${Math.round(wb - wa)} %</em>`, `<span class="ft-p">${T}</span>${id ? `<i class="jab">${esc(ideeOf(id)!.regle)}</i>` : jab && ko.length < 100 ? `<i class="jab">${jab}</i>` : ''}`); const refut = game.fen();
     // sa réponse, dessinée si la bulle en parle : la flèche part quand l'œil a lu le signe
-    const at1 = new Chess(refut), r1 = m.reply[0] ? tryMove(at1, uciToObj(m.reply[0])) : null, dit1 = r1 && dite(E, r1.san), I1 = r1 && dit1 != null ? ideeDe(refut, r1, dit1, true) : null, ici = ++vue; if (I1) setTimeout(() => { if (!dead && vue === ici) void board.idee(I1); }, 350);
+    const at1 = new Chess(refut), r1 = m.reply[0] ? tryMove(at1, uciToObj(m.reply[0])) : null, dit1 = r1 && dite(E, r1.san), I1 = r1 && dit1 != null ? ideeDe(refut, r1, r1.san.includes('+') ? `${dit1} avec échec` : dit1, true) : null, ici = ++vue; if (I1) setTimeout(() => { if (!dead && vue === ici) void board.idee(I1); }, 350);
     const again = (show: boolean) => { idea = null; asked = null; vue++; game = new Chess(); for (const u of ucis) tryMove(game, uciToObj(u)); last = m.prev; paint(); busy = false; buttons('');
       if (show && G) { board.demo(G.uci.slice(0, 2), G.uci.slice(2, 4)); say('talk', num(m.i, G.san), esc(explained(side, m).ok[0] || 'Le plus sûr ici.')); }
       else { say('talk', 'Trouve mieux', `Pas ${esc(m.san)}. ${tries > 1 ? 'Échecs, prises, menaces.' : 'Que veut-il faire ?'}`); buttons('<button class="btn" id="bSol">Voir le coup</button>', { bSol: () => again(true) }); } };
@@ -220,7 +221,7 @@ export function mountBot(root: HTMLElement, back: string, head: (t: string, sub:
      * il y répond, et cette réponse est une autre démonstration, d'où `back` me ramène. `intro` : ce que vaut mon idée, dit sur sa réponse.
      */
     function demo(S: Step[], key: number, end: string, from: string, back: (() => void) | null, intro?: Idea, then?: () => void): void {
-      const show = (k: number): void => { const c = new Chess(from); let y: Move | null = null, f = from; for (let q = 0; q <= k; q++) { f = c.fen(); y = tryMove(c, S[q].san); } if (!y) return two(true); const x = S[k], over = k === S.length - 1, ici = ++vue;
+      const show = (k: number): void => { const c = new Chess(from); let y: Move | null = null, f = from; asked = null; for (let q = 0; q <= k; q++) { f = c.fen(); y = tryMove(c, S[q].san); } if (!y) return two(true); const x = S[k], over = k === S.length - 1, ici = ++vue;
         // la pièce suit sa flèche, qui s'efface ; posée, elle montre ce qu'elle attaque ou menace
         board.set(c, side, y, true, false, LENT); const d = intro && !k ? dite([intro.text], x.san) : x.text, I = x.me || d == null ? null : ideeDe(f, y, d, false); if (I) setTimeout(() => { if (!dead && vue === ici) void board.idee(I); }, LENT + 60);
         const t = intro && !k ? intro.text : `${x.text}${over && end ? ` ${end}` : ''}`, open = c.turn() === side && !c.isGameOver();
@@ -229,7 +230,7 @@ export function mountBot(root: HTMLElement, back: string, head: (t: string, sub:
         const more = !over && !(intro && intro.verdict !== 'pire'), other = over && !back && then;
         buttons(`<button class="btn${more ? '' : back ? ' pri' : ''}" id="bBack">${back ? 'Revenir' : over ? 'Revoir' : 'Reprendre'}</button>${more ? '<button class="btn pri" id="bNext">Coup suivant</button>' : back ? '' : other ? '<button class="btn pri" id="bThen">L\'autre reprise</button>' : '<button class="btn pri" id="bAgain">Reprendre mon coup</button>'}`, { bThen: () => then?.(), bNext: () => void suit(k + 1, c.fen()), bAgain: () => again(tries >= 3), bBack: () => { if (back) back(); else if (over) show(0); else again(tries >= 3); } }); acts.className = 'actions tduo'; };
       /** Sa prise s'annonce d'abord : la flèche part, puis la pièce. */
-      const suit = async (k: number, f: string) => { const x = S[k], I = x.me || !x.m.captured ? null : ideeDe(f, x.m, '', true); if (!I) return show(k); const ici = ++vue; idea = null; acts.querySelectorAll('button').forEach(b => { b.disabled = true; }); await soon(board.idee(I), 900); await wait(160); if (!dead && vue === ici) show(k); };
+      const suit = async (k: number, f: string) => { const x = S[k], I = x.me || !x.m.captured ? null : ideeDe(f, x.m, '', true); if (!I) return show(k); const ici = ++vue; idea = null; acts.querySelectorAll('button').forEach(b => { b.disabled = true; }); await soon(board.idee(I), 900); await wait(calm() ? 700 : 160); if (!dead && vue === ici) show(k); };
       show(0);
     }
     async function test(fen: string, z: Move, back: () => void): Promise<void> {

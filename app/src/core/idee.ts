@@ -24,16 +24,20 @@ function visees(c: Chess, o: Chess, m: Move, texte: string): { from: string; to:
   const par = (sq: string): string | null => { const A = c.attackers(sq as never, m.color) as string[], B = o.attackers(sq as never, m.color) as string[]; return A.includes(m.to) ? m.to : A.find(s => !B.includes(s)) ?? null; }, neuve = (sq: string) => !(o.attackers(sq as never, m.color) as string[]).includes(m.from);
   const add = (sq: string, from: string | null) => { if (from && !out.some(x => x.to === sq)) out.push({ from, to: sq }); };
   if (v) for (const x of texte.slice(v.index).matchAll(/\b(?:ton|ta|tes(?: deux| trois)?) (pion|cavalier|fou|tour|dame|roi)s?(?: (?:en )?([a-h][1-8]))?/g)) {
-    // deux pièces du même nom : celle qu'il n'attaquait pas déjà
-    const L = P.filter(p => p.type === NOM[x[1]] && (!x[2] || x[2] === p.square) && par(p.square)), N = L.filter(p => neuve(p.square)); for (const p of N.length ? N : L) add(p.square, par(p.square)); }
-  if (c.isCheck()) { const k = P.find(p => p.type === 'k')!.square, A = c.attackers(k as never, m.color) as string[]; add(k, A.includes(m.to) ? m.to : A[0]); }
+    // deux pièces du même nom : celle qu'il n'attaquait pas déjà, puis celle que rien ne garde. Toujours le doute : on ne montre pas au hasard
+    const L = P.filter(p => p.type === NOM[x[1]] && (!x[2] || x[2] === p.square) && par(p.square)), N = L.filter(p => neuve(p.square)), Q = N.length ? N : L, tous = x[0].startsWith('tes');
+    const U = tous || Q.length < 2 ? Q : Q.filter(p => !c.attackers(p.square as never, moi).length); if (tous || U.length === 1) for (const p of U) add(p.square, par(p.square)); }
+  // un échec se voit sur l'échiquier, mais la flèche attend que la phrase en parle
+  if (c.isCheck() && /échec|\broi\b|roquer/.test(texte)) { const k = P.find(p => p.type === 'k')!.square, A = c.attackers(k as never, m.color) as string[]; add(k, A.includes(m.to) ? m.to : A[0]); }
   return out;
 }
 /**
  * L'idée du coup `m`, joué depuis `fen`, quand on en dit `texte`. `avant` : il n'est pas encore sur l'échiquier, la flèche est ce coup et les anneaux ce qu'il vise.
  * Après, les flèches partent de la pièce posée. Une seule idée : une prise annoncée passe avant ce qu'elle attaque.
  */
-export function ideeDe(fen: string, m: Move, texte: string, avant: boolean): Idee | null {
+export function ideeDe(fen: string, m: Move, phrase: string, avant: boolean): Idee | null {
+  // « Puis …Bxg2 attaque ta tour » parle du coup d'après
+  const texte = phrase.split(/\bpuis\b/i)[0];
   const o = new Chess(fen), c = new Chess(fen); if (!tryMove(c, m.san)) return null; const coup: Trait[] = [{ from: m.from, to: m.to, knight: m.piece === 'n' }];
   if (avant && m.captured) return { genre: 'prise', traits: coup, cadres: [m.flags.includes('e') ? m.to[0] + m.from[1] : m.to] };
   const q = /menace (?:un |le )?mat(?: en ([a-h][1-8]))?/.exec(texte);
