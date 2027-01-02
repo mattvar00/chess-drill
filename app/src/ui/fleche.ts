@@ -1,50 +1,39 @@
 /**
- * Les flèches du coach : une seule idée à la fois, dans la couleur de ce qu'elle dit. La flèche part de sa pièce, le cadre entoure ce qu'elle vise.
- * Trois genres, chacun sa teinte douce et son icône : la prise, l'attaque, la menace (ce qui arrive au coup suivant). Un liseré clair les garde lisibles sur tous les plateaux.
+ * Les flèches du coach : une seule idée à la fois. Un trait fin qui naît sous la pièce et s'affirme jusqu'à sa pointe ; il passe derrière les pièces, jamais dessus.
+ * Un cavalier a une courbe. La case visée porte un anneau. Trois teintes douces ; la menace est en pointillé, parce qu'elle n'a pas encore eu lieu.
  */
 import type { Color } from '../core/types';
 import { calm, OUT } from './motion';
 
 export type Genre = 'prise' | 'attaque' | 'menace';
-export interface Trait { from: string; to: string; /** Un cavalier tourne à angle droit, comme il saute. */ knight?: boolean }
-export interface Idee { genre: Genre; traits: Trait[]; cadres: string[] }
-
-/** Les icônes, dans un carré de 24. Prise : une épée. Attaque : un viseur. Menace : un sablier. */
-const ICONE: Record<Genre, string> = {
-  prise: '<path d="M20.500 3.500l-.6 3.400-8.900 8.900-2.800-2.800 8.900-8.900z" fill="currentColor" stroke-width="1"/><path d="M5.400 10.600l8 8"/><path d="M8.600 15.400l-4.300 4.300" stroke-width="2.800"/>',
-  attaque: '<circle cx="12" cy="12" r="6"/><path d="M12 3v4.500M12 16.500V21M3 12h4.500M16.500 12H21"/><circle cx="12" cy="12" r="1.300" fill="currentColor"/>',
-  menace: '<path d="M7 4h10M7 20h10"/><path d="M8.300 4.500c0 4 3.200 5 3.200 7.500s-3.200 3.500-3.200 7.500M15.700 4.500c0 4-3.200 5-3.200 7.500s3.200 3.500 3.200 7.500"/><path d="M9.800 18.800c.6-1.900 1.400-2.400 2.200-3 .8.6 1.600 1.100 2.200 3z" fill="currentColor"/>',
-};
-export const icone = (g: Genre) => `<svg class="fl-ic" viewBox="0 0 24 24" aria-hidden="true">${ICONE[g]}</svg>`;
+export interface Trait { from: string; to: string; knight?: boolean }
+export interface Idee { genre: Genre; traits: Trait[]; /** Ce qui est visé. */ cadres: string[] }
 
 type P = [number, number];
 const centre = (o: Color, s: string): P => { const f = 'abcdefgh'.indexOf(s[0]), r = +s[1]; return o === 'w' ? [(f + .5) * 100, (8.5 - r) * 100] : [(7.5 - f) * 100, (r - .5) * 100]; };
-const vers = (a: P, b: P, d: number): P => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [a[0] + (b[0] - a[0]) / L * d, a[1] + (b[1] - a[1]) / L * d]; };
-/** Le tracé d'un trait : du bord de la pièce au bord de sa cible. */
-function trace(o: Color, t: Trait): P[] {
-  const a = centre(o, t.from), b = centre(o, t.to), k: P | null = t.knight ? (Math.abs(b[1] - a[1]) > Math.abs(b[0] - a[0]) ? [a[0], b[1]] : [b[0], a[1]]) : null, q = k ?? a, near = k ? 34 : Math.hypot(b[0] - a[0], b[1] - a[1]) < 150 ? 30 : 40;
-  return [vers(a, k ?? b, near), ...(k ? [k] : []), vers(b, q, 46)];
-}
-/** Durées, en millisecondes : la flèche part, puis le cadre se pose avec l'icône. */
-const TIR = 300, POSE = 160;
+const TIR = 320, POSE = 200;
 let rang = 0;
-/** Dessine l'idée dans le calque des flèches. `anime` : elle part de la pièce et arrive sur sa cible. Rend une promesse tenue quand tout est posé. */
+/** Points le long du trait : droit, ou une courbe pour un cavalier. Du centre de la pièce au bord de l'anneau. */
+function points(o: Color, t: Trait, anneau: boolean): P[] {
+  const a = centre(o, t.from), b = centre(o, t.to), dx = b[0] - a[0], dy = b[1] - a[1], k: P = Math.abs(dy) > Math.abs(dx) ? [a[0], b[1]] : [b[0], a[1]], N = 40, L: P[] = [];
+  // la courbe du cavalier : entre le droit et l'angle
+  const m: P = t.knight ? [(a[0] + b[0]) / 2 * .35 + k[0] * .65, (a[1] + b[1]) / 2 * .35 + k[1] * .65] : [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  for (let i = 0; i <= N; i++) { const u = i / N, v = 1 - u; L.push([v * v * a[0] + 2 * u * v * m[0] + u * u * b[0], v * v * a[1] + 2 * u * v * m[1] + u * u * b[1]]); }
+  const stop = anneau ? 47 : 12; return L.filter(p => Math.hypot(p[0] - b[0], p[1] - b[1]) >= stop && Math.hypot(p[0] - a[0], p[1] - a[1]) >= 18);
+}
+/** Dessine l'idée dans un calque posé sous les pièces. `anime` : elle part de la pièce et arrive sur sa cible. */
 export async function tirer(svg: SVGSVGElement, orient: Color, idee: Idee, anime = true): Promise<void> {
-  const moi = String(++rang); svg.dataset.idee = moi;
-  const T = idee.traits.map(t => trace(orient, t)), deg = (a: P, b: P) => Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI;
-  // l'icône se pose sur la pièce qui agit, du côté opposé à la flèche : le trait reste entier, même très court
-  const s0 = centre(orient, idee.traits[0].from), [u, v] = T[0], R = 26, bord = (n: number) => Math.min(770, Math.max(30, n)), m: P = [bord(s0[0] + (v[0] > u[0] + 1 ? -34 : 34)), bord(s0[1] + (v[1] < u[1] - 1 ? 34 : -34))];
-  const d = (p: P[]) => `M${p.map(q => q.map(n => n.toFixed(1)).join(' ')).join('L')}`, pose = (p: P[], i: number, r: number) => `translate(${p[i][0].toFixed(1)}px,${p[i][1].toFixed(1)}px) rotate(${r.toFixed(1)}deg)`;
-  const bout = (p: P[]) => pose(p, p.length - 1, deg(p[p.length - 2], p[p.length - 1])), tete = (c: string) => T.map((p, i) => `<path class="fl-t ${c}" data-i="${i}" style="transform:${bout(p)}" d="M-4 -23L34 0L-4 23Z"/>`).join(''), tige = (c: string) => T.map(p => `<path class="fl-l ${c}" pathLength="1" d="${d(p)}"/>`).join('');
-  svg.innerHTML = `<g class="fl fl-${idee.genre}">${idee.cadres.map(c => { const [x, y] = centre(orient, c); return `<rect class="fl-c" x="${x - 45}" y="${y - 45}" width="90" height="90" rx="12"/>`; }).join('')}${tige('bord')}${tete('bord')}${tige('')}${tete('')}<g class="fl-i" style="transform:translate(${m[0]}px,${m[1]}px)"><circle r="${R}"/><svg x="${-R * .7}" y="${-R * .7}" width="${R * 1.4}" height="${R * 1.4}" viewBox="0 0 24 24">${ICONE[idee.genre]}</svg></g></g>`;
-  if (!anime || calm()) return;
-  const opt = { duration: TIR, easing: OUT, fill: 'backwards' } as const, all: Animation[] = [];
-  svg.querySelectorAll<SVGPathElement>('.fl-l').forEach(e => all.push(e.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], opt)));
-  svg.querySelectorAll<SVGPathElement>('.fl-t').forEach(e => { const p = T[+e.dataset.i!], n = p.length - 1; let L = 0; const at = p.map((q, i) => (L += i ? Math.hypot(q[0] - p[i - 1][0], q[1] - p[i - 1][1]) : 0));
-    const K: Keyframe[] = [{ transform: pose(p, 0, deg(p[0], p[1])), offset: 0 }]; if (n === 2) { const r1 = deg(p[0], p[1]); let r2 = deg(p[1], p[2]); if (r2 - r1 > 180) r2 -= 360; if (r1 - r2 > 180) r2 += 360; K.push({ transform: pose(p, 1, r1), offset: at[1] / L }, { transform: pose(p, 1, r2), offset: Math.min(1, at[1] / L + .001) }, { transform: pose(p, 2, r2), offset: 1 }); } else K.push({ transform: pose(p, 1, deg(p[0], p[1])), offset: 1 });
-    all.push(e.animate(K, opt)); });
-  svg.querySelectorAll<SVGElement>('.fl-c, .fl-i').forEach(e => all.push(e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: POSE, delay: TIR * .6, easing: 'linear', fill: 'backwards' })));
+  const id = `fl${++rang}`, f = (n: number) => n.toFixed(1);
+  const T = idee.traits.map(t => { const p = points(orient, t, idee.cadres.includes(t.to)), z = p[p.length - 1], y = p[p.length - 4] ?? p[0], deg = Math.atan2(z[1] - y[1], z[0] - y[0]) * 180 / Math.PI; return { p, z, deg, d: `M${p.slice(0, -2).map(q => q.map(f).join(' ')).join('L')}` }; });
+  const point = idee.genre === 'menace';
+  svg.innerHTML = `<g class="fl fl-${idee.genre}"><defs>${T.map((t, i) => `<linearGradient id="${id}g${i}" gradientUnits="userSpaceOnUse" x1="${f(t.p[0][0])}" y1="${f(t.p[0][1])}" x2="${f(t.z[0])}" y2="${f(t.z[1])}"><stop offset="0" stop-color="var(--f)" stop-opacity=".25"/><stop offset=".55" stop-color="var(--f)"/></linearGradient><mask id="${id}m${i}" maskUnits="userSpaceOnUse" x="0" y="0" width="800" height="800"><path class="fl-m" pathLength="1" d="${t.d}"/></mask>`).join('')}</defs>`
+    + idee.cadres.map(c => { const [x, y] = centre(orient, c); return `<circle class="fl-c" cx="${x}" cy="${y}" r="43"/>`; }).join('')
+    + T.map((t, i) => `<g mask="url(#${id}m${i})"><path class="fl-l${point ? ' fl-p' : ''}" stroke="url(#${id}g${i})" d="${t.d}"/></g><path class="fl-t" data-i="${i}" style="transform:translate(${f(t.z[0])}px,${f(t.z[1])}px) rotate(${f(t.deg)}deg)" d="M-30 -21Q-22 0 -30 21Q-13 8 3 0Q-13 -8 -30 -21Z"/>`).join('') + '</g>';
+  if (!anime || calm()) return; const all: Animation[] = [];
+  svg.querySelectorAll('.fl-m').forEach(e => all.push(e.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: TIR, easing: OUT, fill: 'backwards' })));
+  svg.querySelectorAll<SVGPathElement>('.fl-t').forEach(e => { const { p } = T[+e.dataset.i!], K = p.filter((_, i) => i && (i % 4 === 0 || i === p.length - 1)).map((q): Keyframe => { const i = p.indexOf(q), w = p[Math.max(0, i - 3)]; return { transform: `translate(${f(q[0])}px,${f(q[1])}px) rotate(${f(Math.atan2(q[1] - w[1], q[0] - w[0]) * 180 / Math.PI)}deg)` }; }); K[0].opacity = 0; K[1] && (K[1].opacity = 1); all.push(e.animate(K, { duration: TIR, easing: OUT, fill: 'backwards' })); });
+  svg.querySelectorAll('.fl-c').forEach(e => all.push(e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: POSE, delay: TIR * .5, easing: 'linear', fill: 'backwards' })));
   await Promise.all(all.map(a => a.finished.catch(() => null)));
 }
 /** L'idée s'efface pendant que la pièce part. */
-export function ranger(svg: SVGSVGElement): void { const g = svg.querySelector('.fl'); if (!g) return; if (calm()) { g.remove(); return; } g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: 'linear', fill: 'forwards' }).finished.then(() => g.remove()).catch(() => null); }
+export function ranger(svg: SVGSVGElement): void { const g = svg.querySelector('.fl'); if (!g) return; if (calm()) { g.remove(); return; } g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: 'linear', fill: 'forwards' }).finished.then(() => g.remove()).catch(() => null); }

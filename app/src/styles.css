@@ -2103,10 +2103,9 @@ body.fit .trainer>.coach.read{padding-bottom:8px}.read .fl-say{padding:0;min-hei
 /* dans une bulle, le titre dit le verdict avec des mots : ni rouge ni vert */
 .cbub .lead:is(.ok,.bad){color:inherit}
 
-/* ---------- les flèches du coach : une idée à la fois, trois teintes douces, un liseré clair pour tous les plateaux ---------- */
-.fl{--f:#C4604A}.fl-attaque{--f:#2B8A8F}.fl-menace{--f:#7C63B5}
-.fl path,.fl rect{fill:none}.fl-l{stroke:var(--f);stroke-width:15;stroke-linejoin:round;stroke-dasharray:1}.fl-l.bord{stroke:#fff;stroke-width:23}
-.fl .fl-t{fill:var(--f)}.fl .fl-t.bord{fill:#fff;stroke:#fff;stroke-width:8;stroke-linejoin:round}
-.fl rect{stroke:var(--f);stroke-width:8}
-.fl-i circle{fill:var(--f);stroke:#fff;stroke-width:4}.fl-i path,.fl-i svg circle,.fl-ic{fill:none;stroke:#fff;stroke-linecap:round;stroke-linejoin:round;color:#fff}.fl-i svg,.fl-ic{stroke-width:2}
-.fl-i [fill=currentColor]{fill:#fff}
+/* ---------- les flèches du coach : fines, sous les pièces, une idée à la fois ---------- */
+.fl{--f:#BF432C}.fl-attaque{--f:#08757A}.fl-menace{--f:#5632AC}
+.fl-l,.fl-m{fill:none;stroke-width:13;stroke-linecap:round;stroke-linejoin:round}.fl-p{stroke-width:13;stroke-dasharray:.1 21}
+.fl-m{stroke:#fff;stroke-width:30;stroke-dasharray:1;stroke-linecap:butt}
+.fl-t{fill:var(--f);stroke:var(--f);stroke-width:5;stroke-linejoin:round}
+.fl-c{fill:color-mix(in srgb,var(--f) 26%,transparent);stroke:var(--f);stroke-width:6}

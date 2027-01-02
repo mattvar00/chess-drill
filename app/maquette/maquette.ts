@@ -8,9 +8,8 @@ import { Board, LENT } from '../src/ui/board';
 import { coachUnderBoard, nemesisSay } from '../src/ui/coach';
 import { $, esc } from '../src/ui/dom';
 import { dit, MOT, phrases, reprises } from '../src/ui/faute';
-import type { Genre, Idee } from '../src/ui/fleche';
+import { ranger, tirer, type Genre, type Idee } from '../src/ui/fleche';
 import { move, sceau } from '../src/ui/notation';
-import { montrer, type Style } from './styles';
 
 interface Cas { nom: string; fen: string; coup: string; no: string; wb: number; wa: number; pv: string; ko: string[]; tried: string[] }
 const CAS: Record<Genre, Cas> = {
@@ -20,9 +19,9 @@ const CAS: Record<Genre, Cas> = {
 };
 const q = new URLSearchParams(location.search), lent = +(q.get('lent') ?? 1), attends = (ms: number) => new Promise<void>(r => setTimeout(r, ms * lent));
 if (q.get('mode')) document.documentElement.dataset.mode = q.get('mode')!; if (q.get('plateau')) document.body.dataset.board = q.get('plateau')!; if (q.get('palette')) document.documentElement.dataset.palette = q.get('palette')!;
-const ORDRE: Genre[] = ['prise', 'attaque', 'menace']; let quel = (q.get('cas') as Genre) || 'attaque', style = (q.get('style') as Style) || 'regard';
+const ORDRE: Genre[] = ['prise', 'attaque', 'menace']; let quel = (q.get('cas') as Genre) || 'attaque';
 
-$('#app').innerHTML = `<header class="top" id="top" style="padding-left:20px"><div class="htitle"><b id="title"></b><small id="subtitle"></small></div><div id="styles"></div></header><style>#styles{margin-left:auto;display:flex;gap:2px;padding:3px;border-radius:12px;background:var(--surface);margin-right:14px}#styles button{min-height:38px;padding:0 10px;border:0;border-radius:9px;background:none;color:var(--mute);font:600 13px var(--f-text)}#styles [aria-pressed=true]{background:var(--ink);color:var(--ground)}</style>
+$('#app').innerHTML = `<header class="top" id="top" style="padding-left:20px"><div class="htitle"><b id="title"></b><small id="subtitle"></small></div></header>
 <main id="view"><div class="trainer cours"><div class="tboard"><div id="board" class="mine"></div><div class="mstrip bt-s" id="bS"></div></div><div class="tside"><div class="tmain"><div class="coach" id="coach" aria-live="polite"></div><div class="actions" id="actions"></div></div></div></div></main>`;
 coachUnderBoard($('.trainer'), $('#coach'));
 let un: Board | null = null;
@@ -34,7 +33,7 @@ function ouvrir(g: Genre) {
   // un calque de plus, sous les pièces : la lumière passe derrière elles
   const fond = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); fond.setAttribute('viewBox', '0 0 800 800'); fond.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2';
   const vider = () => { fond.innerHTML = ''; if (svg()) svg().innerHTML = ''; };
-  const dessiner = (I: Idee, c: Chess, anime = true) => { const P = c.board().flat().filter(Boolean).map(p => ({ sq: p!.square as string, code: p!.color + p!.type })), from = P.find(p => p.sq === I.traits[0].from)!; if (!fond.isConnected) neuf.append(fond); return montrer(style, fond, svg(), side, I, P, I.genre === 'menace' || !P.some(p => p.sq === I.traits[0].to) ? { sq: I.traits[0].to, code: from.code } : null, anime); };
+  const dessiner = (I: Idee, _c: Chess, anime = true) => { if (!fond.isConnected) neuf.append(fond); return tirer(fond, side, I, anime); };
   $('#title').textContent = C.nom; $('#subtitle').textContent = `Exemple ${ORDRE.indexOf(g) + 1} sur 3`;
   const bad = new Chess(C.fen), faute = tryMove(bad, C.coup)!, refut = bad.fen();
   const say = (mood: 'grin' | 'smirk', lead: string, text: string) => { $('#coach').innerHTML = nemesisSay(mood, `<p class="lead">${lead}</p>${text ? `<p class="why">${text}</p>` : ''}`); };
@@ -71,15 +70,13 @@ function ouvrir(g: Genre) {
     // son coup s'annonce d'abord, puis la pièce suit la flèche
     if (!x.me && k) { const I = lire(avant, y!, true); if (I && I.genre === 'prise') { const d = new Chess(avant); await dessiner(I, d); await attends(260); } }
     // la pièce part le long de sa flèche, qui s'efface derrière elle
-    vider(); board.set(c, side, y, true); strip([faute.san, ...S.slice(0, k + 1).map(z => z.san)]);
+    ranger(fond); board.set(c, side, y, true); strip([faute.san, ...S.slice(0, k + 1).map(z => z.san)]);
     say(k && !x.me ? 'grin' : 'smirk', esc(dit(x.san, x.me).replace(/^./, z => z.toUpperCase())), esc(x.text));
     await attends(LENT + 60); const I = x.me ? null : lire(avant, y!, false); if (I) { await dessiner(I, c); }
     occupe = false; const autre = fin && suites[s + 1];
     buttons([[fin ? 'Revoir' : 'Revenir', '', () => (fin ? void montre(s, 0) : erreur())], !fin ? ['Coup suivant', 'pri', () => void montre(s, k + 1)] : autre ? ["L'autre reprise", 'pri', () => void montre(s + 1, 0)] : ['Exemple suivant', 'pri', () => ouvrir(ORDRE[(ORDRE.indexOf(quel) + 1) % 3])]]);
   }
-  erreur(!q.has('fixe')); choix(); Object.assign(window, { montre, erreur });
+  erreur(!q.has('fixe')); Object.assign(window, { montre, erreur });
 }
 
-/** Changer d'idée de style, en haut à droite. */
-function choix() { const h = $('#styles'); h.innerHTML = ([['regard', 'Regard'], ['scene', 'Scène'], ['bascule', 'Bascule']] as const).map(([k, l]) => `<button type="button" data-s="${k}" aria-pressed="${k === style}">${l}</button>`).join(''); h.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { style = b.dataset.s as Style; ouvrir(quel); })); }
 ouvrir(quel);
