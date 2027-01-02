@@ -343,7 +343,8 @@ body.focus main{display:block;padding:0 var(--pad)}
 .advcard .flabel{margin:0}
 /* plateau : flèches, cases marquées, pastille du coup */
 .board{position:relative}
-.arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:6}
+.arrows,.board>.fond{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:6}
+.board>.fond{z-index:2}
 .arr line{stroke-width:15;stroke-linecap:round}
 .arr{opacity:.82}
 .arr-best line,.arr-engine line{stroke:#2E9E5B}.arr-best polygon,.arr-engine polygon{fill:#2E9E5B}
@@ -2110,9 +2111,9 @@ body.fit .trainer>.coach.read{padding-bottom:8px}.read .fl-say{padding:0;min-hei
 [data-palette="sapin"]{--fl-prise:#A03C25;--fl-attaque:#123F66;--fl-menace:#55307A}
 body[data-board="wood"]{--fl-prise:#94301C;--fl-attaque:#17524F;--fl-menace:#56296B}
 body[data-board="green"]{--fl-prise:#A03A20;--fl-attaque:#163F6B;--fl-menace:#58307A}
-.fl-prise{--f:var(--fl-prise)}.fl-attaque{--f:var(--fl-attaque)}.fl-menace{--f:var(--fl-menace)}
-.fl-l,.fl-m{fill:none;stroke-width:13;stroke-linecap:round;stroke-linejoin:round}.fl-p{stroke-dasharray:.1 21}
-.fl-m{stroke:#fff;stroke-width:30;stroke-dasharray:1;stroke-linecap:butt}
-.fl-t{fill:var(--f);stroke:var(--f);stroke-width:5;stroke-linejoin:round}
-.fl-c{fill:color-mix(in srgb,var(--f) 26%,transparent);stroke:var(--f);stroke-width:6}
-.fl-l.bord{stroke-width:19}.fl-t.bord{fill:var(--sq-l);stroke:var(--sq-l);stroke-width:11}.fl-c.bord{fill:none;stroke:var(--sq-l);stroke-width:12}
+.fle-prise{--f:var(--fl-prise)}.fle-attaque{--f:var(--fl-attaque)}.fle-menace{--f:var(--fl-menace)}
+.fle-l,.fle-m{fill:none;stroke-width:13;stroke-linecap:round;stroke-linejoin:round}.fle-p{stroke-dasharray:.1 21}
+.fle-m{stroke:#fff;stroke-width:30;stroke-dasharray:1;stroke-linecap:butt}
+.fle-t{fill:var(--f);stroke:var(--f);stroke-width:5;stroke-linejoin:round}
+.fle-c{fill:color-mix(in srgb,var(--f) 26%,transparent);stroke:var(--f);stroke-width:6}
+.fle-l.bord{stroke-width:19}.fle-t.bord{fill:var(--sq-l);stroke:var(--sq-l);stroke-width:11}.fle-c.bord{fill:none;stroke:var(--sq-l);stroke-width:12}
