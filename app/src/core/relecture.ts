@@ -7,7 +7,7 @@ import { Chess, tryMove, uciOf, uciToObj, type Move } from './chess';
 import { ideeOf, reflexOf } from './idees';
 import type { Trap } from './nemesis';
 import { threat } from './calm';
-import { causeRule, gesture, purpose, reasons } from './neuf';
+import { gesture, purpose, reasons } from './neuf';
 import { balance } from './puzzle';
 import { haul } from './reason';
 import { whatMove } from './review';
@@ -127,19 +127,30 @@ export function advice(m: Moment): string[] {
   if (p.length) return out[0] && (p.length < 2 || /prend|attaque|échec|mat|cloue|gagne/.test(out[0]) || t) ? [p[0], out[0]] : p;
   return out[0] ? out : m.kind === 'found' ? [] : [`${S} tient la position.`];
 }
-/** La règle à retenir : une question à se poser avant de jouer. Vide si le coup n'en donne pas une vraie. */
-export function rule(m: Moment): string {
+/** La règle à retenir : une question qui sert dans une autre partie, jamais le coup d'ici. Lue dans la vraie cause (`ko`) ; vide si l'erreur n'en donne pas une. */
+export function rule(m: Moment, ko: string[] = m.proof?.ko ?? [m.why]): string {
   if (m.kind === 'found' || !m.good) return ''; const a = new Chess(m.fen), me = a.turn() as Color, he = me === 'w' ? 'b' : 'w', bad = tryMove(new Chess(m.fen), m.san), good = tryMove(new Chess(m.fen), uciToObj(m.good.uci)); if (!bad || !good) return '';
-  const M = `${me === 'b' ? '…' : ''}${m.san.replace(/[+#]$/, '')}`, hit = (sq: string) => (a.attackers(sq as never, he) as string[]).length > 0, after = new Chess(m.fen); tryMove(after, m.san); const r = m.reply[0] ? tryMove(after, uciToObj(m.reply[0])) : null;
-  const R = r ? said(r.san, r.color) : '';
-  if (/mat[e ]/i.test(m.why)) return `Avant ${M}, cherche ses échecs et ses menaces de mat.`;
-  if (bad.from === good.from && good.captured && !bad.captured && hit(bad.from)) return 'Ta pièce est attaquée ? Avant de la reculer, regarde ce qu\'elle peut prendre.';
+  const T = ko.filter(t => !/^Ça commence au /.test(t)).join(' '), V: Record<string, number> = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 99 }, by = (c: Chess, sq: string, s: Color) => c.attackers(sq as never, s) as string[], after = new Chess(m.fen); tryMove(after, m.san); const r = m.reply[0] ? tryMove(new Chess(after.fen()), uciToObj(m.reply[0])) : null;
+  if (/te mate|c'est mat|fait mat/i.test(T)) return r?.san.match(/[+#]/) ? 'Avant de jouer, cherche tous ses échecs.' : 'Avant ton plan, regarde si ton roi est en danger.';
+  if (bad.piece !== 'p' && bad.from === good.from && good.captured && !bad.captured && by(a, bad.from, he).length) return 'Ta pièce est attaquée ? Avant de la reculer, regarde ce qu\'elle peut prendre.';
+  if (good.captured && !bad.captured && !/tu perds/i.test(T) && /gagn/i.test(`${T} ${m.good.text}`)) return 'Avant un coup tranquille, regarde toutes tes prises.';
   // une de mes idées : toujours la même phrase, pour qu'elle reste
-  const id = m.reply[0] ? reflexOf(m.fen, m.uci, m.reply[0]) : null; if (id) return `${ideeOf(id)!.regle}${id === 'garde' && r ? ` Ici, ${r.to}.` : ''}`;
-  if (good.captured && !bad.captured && /gagnes/.test(m.good.text)) return 'Avant un coup tranquille, regarde toutes tes prises.';
-  if (good.san.startsWith('O-O')) return 'Quand le centre s\'ouvre, roque d\'abord.';
-  const [k, why] = [...reasons(m.fen, m.san, m.reply)][0] ?? []; if (k && !k.startsWith('prise')) return causeRule(k, M, why!);
-  return R ? `Avant ${M}, regarde s'il peut répondre ${R}.` : '';
+  const id = m.reply[0] && !/^Tu avais mieux/.test(T) ? reflexOf(m.fen, m.uci, m.reply[0]) : null; if (id) return ideeOf(id)!.regle;
+  if (/finale de pions/.test(T) && (bad.captured || (r?.captured && r.to === bad.to))) return 'Avant le dernier échange, demande-toi qui gagne la finale de pions.';
+  if (/ne garde plus/.test(T)) return ideeOf('garde')!.regle;
+  if (/menaçait déjà/.test(T) || (r && /^Il menaçait/.test(m.proof?.ok[0] ?? '') && m.proof!.ok[0].includes(r.san.replace(/[+#]$/, '')))) return 'Avant ton plan, demande-toi ce qu\'il menace.';
+  // sans raison prouvée, il n'y a rien à retenir
+  if (!r || (/^Ta position baisse/m.test(ko[ko.length - 1] ?? ''))) return ''; if (/^Tu avais mieux/.test(T)) return /[+#]/.test(good.san) ? 'Avant de te décider, cherche tous tes échecs.' : /attaque/.test(m.good.text) ? 'Avant de te décider, cherche ce que tu peux attaquer.' : '';
+  // un échange égal n'est pas la faute : ce qui suit l'est, et la règle parlerait d'autre chose
+  if (r.captured && r.to === bad.to) return (bad.captured ? V[bad.captured] >= V[bad.piece] : V[r.piece] >= V[bad.piece] && by(after, bad.to, me).length > 0) ? '' : bad.captured ? 'Avant de prendre, compte qui reprend, jusqu\'au bout.' : bad.piece === 'p' ? 'Avant d\'avancer un pion, regarde qui peut le prendre.' : 'Avant de poser une pièce, regarde qui peut la prendre.';
+  if (r.captured && V[r.piece] >= V[r.captured] && by(a, r.to, he).length && /Si tu reprends|Tu reprends avec|Reprendre ne suffit/.test(T)) return 'Une pièce est défendue ? Vérifie que tu peux vraiment reprendre.';
+  const g = new Chess(m.fen); tryMove(g, good.san); const same = g.moves({ verbose: true }).some(x => x.from === r.from && x.to === r.to) && by(g, r.to, me).length <= by(a, r.to, me).length;
+  if (r.captured && !a.isCheck() && !same && by(a, r.to, he).includes(r.from)) return 'Avant ton plan, regarde ce qu\'il peut déjà prendre.';
+  if (/à la fois/.test(T)) return 'Avant de jouer, cherche chez lui le coup qui attaque deux pièces.';
+  const b = new Chess(after.fen()); tryMove(b, r.san); if (/tu perds/i.test(T) && !r.captured && !'kp'.includes(bad.piece) && by(b, bad.to, he).includes(r.to) && good.to !== bad.to && !by(after, bad.to, he).includes(r.from)) return 'Avant de poser une pièce, cherche d\'où il peut l\'attaquer.';
+  if (r.san.includes('+')) return 'Avant de jouer, cherche tous ses échecs.';
+  if (r.piece === 'p' && /attaque/.test(T)) return 'Ses pions aussi attaquent : regarde où ils peuvent avancer.';
+  return '';
 }
 /**
  * Ses réponses au bon coup, trois au plus et toutes différentes : ce que jouent les gens de mon niveau (au moins une fois sur douze), dans l'ordre,

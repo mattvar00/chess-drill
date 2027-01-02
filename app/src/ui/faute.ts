@@ -37,7 +37,7 @@ export function phrases(lines: string[]): string {
   const at = (t: string) => t.charAt(0).toUpperCase() + t.slice(1), low = (t: string) => t.charAt(0).toLowerCase() + t.slice(1), sans = (t: string) => t.replace(/\.$/, '');
   const out: string[] = [], re: string[] = []; let reply = '', head = '', x: RegExpExecArray | null;
   for (const l of lines.flatMap(t => t.split(/(?<=[.?]) (?=(?:Tu perds|Il te mate) )/))) {
-    if ((x = new RegExp(`^Il répond (${SAN})(?: : (.+))?\\.$`).exec(l))) { const w = x[2]?.replace(/^il /, ''); reply = at(his(w ? `${x[1]} ${w}` : x[1])); }
+    if ((x = new RegExp(`^Il répond (${SAN})(?: : (.+))?\\.$`).exec(l))) { const w = x[2]?.replace(/^il /, ''), one = w && /^(reprend|sort son \S+|sort sa \S+)(.*)$/.exec(w); reply = one ? `${at(NOM[kindOf(x[1])])} ${one[1].split(' ')[0]} en ${/([a-h][1-8])(?:=[NBRQ])?[+#]?$/.exec(x[1])![1]}${one[2]}` : at(his(w ? `${x[1]} ${w}` : x[1])); }
     else if ((x = /^(?:Tu reprends avec|Avec) (.+?) \? (.+)\.$/.exec(l))) re.push(`avec ${x[1]}, ${low(cut(x[2]).text)}`);
     else if ((x = /^(Si tu reprends,|Puis|Plus loin,) (.+)$/.exec(l))) out.push(`${x[1]} ${his(x[2])}`);
     else if (/^Ta position baisse : /.test(l)) { if (!head) head = 'Ta position baisse.'; }

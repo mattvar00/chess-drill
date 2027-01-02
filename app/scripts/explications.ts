@@ -23,9 +23,9 @@ const main = async () => {
     for (let k = 0; k < 2 && punish(x.fen, m.san, R).key < 0 && R.length < 9; k++) { const c = new Chess(b.fen()); if (!R.every(u => tryMove(c, uciToObj(u))) || c.isGameOver()) break; R = [...R, ...(await E.eval(c.fen(), 16, 1)).pv]; }
     const M: Moment = { i: 20, kind: 'miss', fen: x.fen, prev: null, san: m.san, uci: uciOf(m), good: A.best ? whyGood(f, x.fen, A.best, R, {}) : null, wb, wa, loss: wb - wa, find: null, why: whyBad(f, x.fen, m.san, R), reply: R, line: A.pv, me: null, level: null };
     const P = punish(x.fen, m.san, R), c = new Chess(b.fen()), sans: string[] = []; for (const u of R.slice(0, 8)) { const y = tryMove(c, uciToObj(u)); if (!y) break; sans.push(y.san); }
-    const fort = process.env.FORT ? +process.env.FORT : 16, ask: Ask = async g => { try { const e = await E.eval(g, fort, 1); return { w: my(e), pv: e.pv }; } catch { return null; } }, V = await prove(M, ask);
+    let np = 0; const fort = process.env.FORT ? +process.env.FORT : 16, ask: Ask = async g => { try { const e = await E.eval(g, fort, 1); return { w: my(e), pv: e.pv }; } catch { return null; } }, V = await prove(M, async g => { np++; return ask(g); });
     let n = 0; const W = V && await deepen(M, V, x.avant ?? [], g => (n++, ask(g)), [60000, 60000]);
-    out.push({ id: x.id, hist: x.avant ?? [], fen: x.fen, coup: m.san, wb: Math.round(wb), wa: Math.round(wa), suite: sans.join(' '), ko: troubles(M), ok: advice(M), ko2: V?.ko ?? [], ok2: V?.ok ?? [], ko3: W?.ko ?? [], ok3: W?.ok ?? [], ids: W?.ids, essais: n, tried: V?.tried, key: P.key, steps: P.steps.map(s => s.text), end: P.end });
+    out.push({ id: x.id, hist: x.avant ?? [], fen: x.fen, coup: m.san, wb: Math.round(wb), wa: Math.round(wa), suite: sans.join(' '), ko: troubles(M), ok: advice(M), ko2: V?.ko ?? [], ok2: V?.ok ?? [], ko3: W?.ko ?? [], ok3: W?.ok ?? [], ids: W?.ids, np, essais: n, tried: V?.tried, key: P.key, steps: P.steps.map(s => s.text), end: P.end });
   }
   writeFileSync(to, JSON.stringify(out, null, 1)); E.quit();
 };

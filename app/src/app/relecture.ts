@@ -26,7 +26,7 @@ export const written = (side: Color, m: Moment) => NOTES[trapId(side, m.fen)]?.m
 export function explained(side: Color, m: Moment): { ko: string[]; ok: string[]; rule: string } {
   const N = NOTES[trapId(side, m.fen)], own = N && m.kind !== 'found' && m.uci === N.m, same = own && m.good?.uci === N.b;
   const C = own || m.kind === 'found' ? null : told(m.fen, m.uci);
-  return { ko: own ? [N.k] : C ? [C.mal] : m.proof?.ko ?? troubles(m), ok: same && N.o ? [N.o] : C && m.good?.uci === C.b ? [C.bon] : m.proof?.ok.length ? m.proof.ok : advice(m), rule: own && (same || !m.good || !N.r.includes(m.good.san)) ? N.r : rule(m) };
+  return { ko: own ? [N.k] : C ? [C.mal] : m.proof?.ko ?? troubles(m), ok: same && N.o ? [N.o] : C && m.good?.uci === C.b ? [C.bon] : m.proof?.ok.length ? m.proof.ok : advice(m), rule: own && (same || !m.good || !N.r.includes(m.good.san)) ? N.r : rule(m, m.proof?.ko ?? troubles(m)) };
 }
 /** `W` : mes chances après chaque demi-coup ; `aim` : ce que le Némésis espérait de moi après son coup. */
 export interface Replay { side: Color; sans: string[]; W: number[]; moments: Moment[]; /** Ce qui a fondu sans faute, et ce qu'il préparait. */ wore?: { s: Slide; plan: string }; ideas: Map<number, string>; aim: Map<number, { san: string; p: number }>; face: Foe; jab: string; next: string; /** Ce que sera la partie suivante. */ then: string; /** Ce que la partie a donné d'autre, en phrases courtes. */ facts: string[]; onNext: () => void; /** Retour à la page du Némésis. */ onEnd: () => void; head: (sub: string) => void; level: number; known: (fen: string, uci: string) => boolean }

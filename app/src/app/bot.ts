@@ -26,7 +26,7 @@ import { mainEngine, type EngineResult } from '../engine/stockfish';
 import { maiaLoad, maiaMoves, moiLoad, moiMoves } from '../engine/maia';
 import { Board, LENT } from '../ui/board';
 import { calm } from '../ui/motion';
-import { coachSay, coachUnderBoard, nemesisSay, pawn, type Foe } from '../ui/coach';
+import { coachUnderBoard, nemesis, nemesisSay, type Foe } from '../ui/coach';
 import { $, esc } from '../ui/dom';
 import { dit, MOT, phrases, reprises } from '../ui/faute';
 import { SFX } from '../ui/sound';
@@ -99,7 +99,7 @@ export function mountBot(root: HTMLElement, back: string, head: (t: string, sub:
     // une ouverture que je connais peu : le coach en dit l'idée avant le premier coup. Il ne dit pas où est le piège
     const M = mainLines(it.fam.sys), seen = (store.state.bot ?? []).filter(r => r.key === it.fam.key).length, idea = M.length && M.filter(m => m.ok).length / M.length < .4 && seen < 3 && !hidden() ? briefing(filOf(it.fam.sys), path) : null;
     const start = () => { buttons(''); say('idle', esc(name()), hello); if (side === 'w') { busy = false; offer(); } else void his(900); };
-    if (!idea) return start(); coach.innerHTML = coachSay('talk', `<p class="lead">Tu la connais peu</p><p class="why">${rich(idea.idee)}</p>`); buttons('<button class="btn pri" id="bGo">Jouer</button>', { bGo: start });
+    if (!idea) return start(); coach.innerHTML = nemesisSay(FACE.talk, `<p class="lead">Tu la connais peu</p><p class="why">${rich(idea.idee)}</p>`); buttons('<button class="btn pri" id="bGo">Jouer</button>', { bGo: start });
   }
   /**
    * Hors de la ligne : parmi ses coups à peine moins bons que le meilleur, celui où je risque le plus de me tromper, et d'abord par une de mes idées :
@@ -145,11 +145,11 @@ export function mountBot(root: HTMLElement, back: string, head: (t: string, sub:
   }
   /** Le conseil : trois marches. Une phrase, puis la pièce, puis le coup et sa raison. */
   let step = 0, danger: string | null = null, aided = new Set<number>(), teased = false;
-  const offer = () => { step = 0; danger = null; const F = game.fen(); buttons(`<button class="btn bt-c1" id="bCs">${pawn('idle')}<span>Conseil</span></button>`, { bCs: () => void advise(F) }); if (last && taught(side, F)) say('idle', num(n() - 1, last!.san), n() < 3 && hello ? hello : 'Ton cours connaît cette position.'); };
+  const offer = () => { step = 0; danger = null; const F = game.fen(); buttons(`<button class="btn bt-c1" id="bCs">${nemesis(FACE.idle)}<span>Conseil</span></button>`, { bCs: () => void advise(F) }); if (last && taught(side, F)) say('idle', num(n() - 1, last!.san), n() < 3 && hello ? hello : 'Ton cours connaît cette position.'); };
   async function advise(fen: string): Promise<void> {
     if (busy || game.fen() !== fen) return; const my = turn, i = n(), B = $<HTMLButtonElement>('#bCs', root), s = ++step; B.disabled = true; const e = await evs[evs.length - 1]; if (dead || my !== turn || n() !== i) return;
     const t = taught(side, fen), best = t?.uci ?? e?.best, x = best ? tryMove(new Chess(fen), uciToObj(best)) : null; if (!best || !x) { B.disabled = false; return; }
-    const next = (label: string) => { B.disabled = false; B.querySelector('span')!.textContent = label; }, tell = (lead: string, text: string) => { coach.innerHTML = coachSay('talk', `<p class="lead">${lead}</p><p class="why">${rich(text)}</p>`); };
+    const next = (label: string) => { B.disabled = false; B.querySelector('span')!.textContent = label; }, tell = (lead: string, text: string) => { coach.innerHTML = nemesisSay(FACE.talk, `<p class="lead">${lead}</p><p class="why">${rich(text)}</p>`); };
     if (s === 1) { const w = chances(e, new Chess(fen)), k = w == null ? null : await stakes(fen, best, w, null); if (dead || my !== turn || n() !== i) return; danger = k?.menace ?? null; tell('Conseil', nudge(fen, best, danger, planAt(filOf(it.fam.sys), game.history()))); next('La pièce'); return; }
     aided.add(i); if (s === 2) { board.hint([best.slice(0, 2)]); next('Le coup'); return; }
     board.demo(best.slice(0, 2), best.slice(2, 4)); tell(num(i, x.san), advice({ i, kind: t?.idea ? 'miss' : 'found', menace: danger, fen, prev: last, san: x.san, uci: best, good: { uci: best, san: x.san, text: t?.idea ?? '' }, wb: 50, wa: 50, loss: 0, find: null, why: '', reply: [], line: [], me: null, level: null }).join(' ') || 'Le plus sûr ici.'); next('Joue-le'); $('#bCs', root).setAttribute('disabled', '');
@@ -207,9 +207,9 @@ export function mountBot(root: HTMLElement, back: string, head: (t: string, sub:
     if (!tries) { redo++; moments.push(m); } tries++; const G = m.good, cls = m.loss >= 20 ? 'blunder' : m.loss >= 10 ? 'mistake' : 'inacc', sign = cls === 'blunder' ? '??' : cls === 'mistake' ? '?' : '?!';
     board.mark({ sq: last!.to, text: sign, cls, label: cls === 'blunder' ? 'Gaffe' : cls === 'mistake' ? 'Erreur' : 'Imprécision' }); SFX.bad();
     if (G && m.loss > cost) { cost = m.loss; const at = `${Math.floor(m.i / 2) + 1}${m.i % 2 ? '' : '.'}`; note = G.text.replace(/^…/, '').startsWith(G.san) ? `${at}${G.text}` : `${at}${m.i % 2 ? '…' : ''}${G.san}${G.text ? `. ${G.text}` : ''}`; }
-    // une de mes idées : la question à me poser, toujours la même phrase. Sinon la pique, s'il reste de la place
-    const E = explained(side, m).ko, T = phrases(E), ko = E.join(' ');
-    say('oops', `${sceau(cls, sign)}${esc(m.san)} ${MOT[sign]}<em>−${Math.round(wb - wa)} %</em>`, `<span class="ft-p">${T}</span>${id ? `<i class="jab">${esc(ideeOf(id)!.regle)}</i>` : jab && ko.length < 100 ? `<i class="jab">${jab}</i>` : ''}`); const refut = game.fen();
+    // la question à me poser la prochaine fois, quand l'erreur en donne une. Sinon la pique, s'il reste de la place
+    const X = explained(side, m), E = X.ko, T = phrases(E), ko = E.join(' '), R = id ? ideeOf(id)!.regle : X.rule;
+    say('oops', `${sceau(cls, sign)}${esc(m.san)} ${MOT[sign]}<em>−${Math.round(wb - wa)} %</em>`, `<span class="ft-p">${T}</span>${R ? `<i class="jab">${esc(R)}</i>` : jab && ko.length < 100 ? `<i class="jab">${jab}</i>` : ''}`); const refut = game.fen();
     // sa réponse, dessinée si la bulle en parle : la flèche part quand l'œil a lu le signe
     const at1 = new Chess(refut), r1 = m.reply[0] ? tryMove(at1, uciToObj(m.reply[0])) : null, dit1 = r1 && dites(E, r1.san), I1 = r1 && dit1 != null ? ideeDe(refut, r1, r1.san.includes('+') ? `${dit1} avec échec` : dit1, true) : null, ici = ++vue; if (I1) setTimeout(() => { if (!dead && vue === ici) void board.idee(I1); }, 350);
     const again = (show: boolean) => { idea = null; asked = null; vue++; game = new Chess(); for (const u of ucis) tryMove(game, uciToObj(u)); last = m.prev; paint(); busy = false; buttons('');
