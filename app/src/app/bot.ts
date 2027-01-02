@@ -14,6 +14,7 @@ import { prove, type Ask } from '../core/verifie';
 import { pique, type Occasion } from '../core/piques';
 import { punish, advice, does, own, learn, parried, passed, type Moment, type Step } from '../core/relecture';
 import { lastNote, route, trap, type BotRec } from '../core/torpille';
+import { dite, dites, ideeDe } from '../core/idee';
 import { forbidden, judge, type Idea } from '../core/etsi';
 import { plan, slide } from '../core/usure';
 import { briefing, nudge, planAt } from '../core/conseil';
@@ -23,7 +24,8 @@ import { move, rich, sceau } from '../ui/notation';
 import { winPct } from '../core/winpct';
 import { mainEngine, type EngineResult } from '../engine/stockfish';
 import { maiaLoad, maiaMoves, moiLoad, moiMoves } from '../engine/maia';
-import { Board } from '../ui/board';
+import { Board, LENT } from '../ui/board';
+import { calm } from '../ui/motion';
 import { coachUnderBoard, nemesis, nemesisSay, type Foe } from '../ui/coach';
 import { $, esc } from '../ui/dom';
 import { dit, MOT, phrases, reprises } from '../ui/faute';
@@ -59,6 +61,8 @@ export function mountBot(root: HTMLElement, back: string, head: (t: string, sub:
   let it: Item = one, side = it.fam.side, game = new Chess(), last: Move | null = null, ucis: string[] = [], evs: Promise<EngineResult | null>[] = [], finds = new Map<number, Promise<{ find: number; h: Human } | null>>(), road = new Map<string, string>();
   /** Pendant la démonstration, l'échiquier est à moi : le coup que je joue est une question. */
   let idea: { fen: string; play(m: Move): void } | null = null;
+  /** Ce que l'échiquier montre, au fil d'une explication : une flèche qui arrive trop tard ne se dessine pas. */
+  let vue = 0;
   let asked: object | null = null, busy = true, redo = 0, tries = 0, turn = 0, limit = SHORTEST, book = 0, note = '', cost = 0, hello = '', moments: Moment[] = [];
   /** Ce qu'il devine de mes coups, demandé avant que je joue ; mon premier coup à chaque endroit ; où est son piège, et si j'y suis tombé. */
   let guess = new Map<number, Promise<Human | null>>(), aim = new Map<number, { san: string; p: number }>(), first = new Map<number, string>(), nest = new Map<string, Trap>(), trapAt = new Map<number, Trap>(), met = new Map<string, boolean>(), why = new Map<number, Promise<Pick<Moment, 'menace' | 'lure'>>>();
@@ -68,7 +72,7 @@ export function mountBot(root: HTMLElement, back: string, head: (t: string, sub:
   const base = (store.state.bot ?? []).length, times = new Map<Occasion, number>(), said = (o: Occasion, f = {}) => { const k = times.get(o) ?? 0; times.set(o, k + 1); return esc(pique(o, f, base + k)); }, factsOf = (t: Trap) => ({ coup: plyLabel(t.sans.length, t.bad), fois: t.did, sur: t.seen });
   const mePlays = (fen: string, prior: string[], ms: number) => moiMoves(delta, fen, prior, level, ms).then(h => h ?? maiaMoves(fen, prior, level, ms));
   const board = new Board($('#board', root), { movable: () => (idea || !busy ? side : null), onMove: m => { if (idea) idea.play(m); else void mine(m); },
-    onBlocked: (from, to) => { const t = forbidden(idea?.fen ?? game.fen(), from, to); if (t) say('talk', 'Coup interdit', esc(t)); return !!t; } });
+    onBlocked: (from, to) => { const t = forbidden(idea?.fen ?? game.fen(), from, to); if (t) { vue++; void board.idee(null); say('talk', 'Coup interdit', esc(t)); } return !!t; } });
   const evalOf = (fen: string, depth = DEPTH, time = TIME, lines = 1) => mainEngine().then(e => e.eval(fen, depth, time, lines)).catch(() => null);
   /** Les coups de la partie, sous l'échiquier : on sait toujours où on en est. */
   const strip = () => { const L = game.history(), el = $('#bS', root); el.innerHTML = L.length ? L.map((s, i) => `<span class="mc${i === L.length - 1 ? ' cur' : ''}" role="listitem">${i % 2 ? '' : `<span class="n">${i / 2 + 1}.</span>`}${move(s)}</span>`).join('') : '<span class="mc">Départ</span>'; el.scrollLeft = el.scrollWidth; };
@@ -90,7 +94,7 @@ export function mountBot(root: HTMLElement, back: string, head: (t: string, sub:
     // s'il me laisse sortir de son chemin, un autre de ses pièges peut encore se présenter
     const mine = trapsOf(families()).filter(x => x.trap.side === side).map(x => x.trap); road = new Map([...(it.suite ? [] : [...mine].reverse().flatMap(t => [...route(t.sans, side)])), ...route(path, side)]);
     nest = new Map(mine.map(t => { const c = new Chess(); for (const x of t.sans) tryMove(c, x); return [fenKey(c.fen()), t]; })); guess = new Map(); aim = new Map(); first = new Map(); trapAt = new Map(); met = new Map(); why = new Map(); vises = new Map(); croise = []; misses = []; aided = new Set(); teased = false; worn = false; limit = Math.min(LONGEST, Math.max(SHORTEST, len + (it.suite ? AFTER : BEYOND))); limit += limit % 2;
-    game = new Chess(); last = null; ucis = []; redo = tries = book = cost = 0; note = ''; moments = []; finds = new Map(); turn++; leave(); T.hidden = false; evs = [evalOf(game.fen())]; buttons(''); paint(); title();
+    game = new Chess(); last = null; ucis = []; redo = tries = book = cost = 0; note = ''; moments = []; finds = new Map(); turn++; vue++; leave(); T.hidden = false; evs = [evalOf(game.fen())]; buttons(''); paint(); title();
     const L = hidden() ? '' : lastNote(store.state.bot ?? [], it.fam.key); hello = L ? `La dernière fois : ${esc(L)}` : said('debut'); say('idle', esc(name()), hello);
     // une ouverture que je connais peu : le coach en dit l'idée avant le premier coup. Il ne dit pas où est le piège
     const M = mainLines(it.fam.sys), seen = (store.state.bot ?? []).filter(r => r.key === it.fam.key).length, idea = M.length && M.filter(m => m.ok).length / M.length < .4 && seen < 3 && !hidden() ? briefing(filOf(it.fam.sys), path) : null;
@@ -206,7 +210,9 @@ export function mountBot(root: HTMLElement, back: string, head: (t: string, sub:
     // la question à me poser la prochaine fois, quand l'erreur en donne une. Sinon la pique, s'il reste de la place
     const X = explained(side, m), E = X.ko, T = phrases(E), ko = E.join(' '), R = id ? ideeOf(id)!.regle : X.rule;
     say('oops', `${sceau(cls, sign)}${esc(m.san)} ${MOT[sign]}<em>−${Math.round(wb - wa)} %</em>`, `<span class="ft-p">${T}</span>${R ? `<i class="jab">${esc(R)}</i>` : jab && ko.length < 100 ? `<i class="jab">${jab}</i>` : ''}`); const refut = game.fen();
-    const again = (show: boolean) => { idea = null; asked = null; game = new Chess(); for (const u of ucis) tryMove(game, uciToObj(u)); last = m.prev; paint(); busy = false; buttons('');
+    // sa réponse, dessinée si la bulle en parle : la flèche part quand l'œil a lu le signe
+    const at1 = new Chess(refut), r1 = m.reply[0] ? tryMove(at1, uciToObj(m.reply[0])) : null, dit1 = r1 && dites(E, r1.san), I1 = r1 && dit1 != null ? ideeDe(refut, r1, r1.san.includes('+') ? `${dit1} avec échec` : dit1, true) : null, ici = ++vue; if (I1) setTimeout(() => { if (!dead && vue === ici) void board.idee(I1); }, 350);
+    const again = (show: boolean) => { idea = null; asked = null; vue++; game = new Chess(); for (const u of ucis) tryMove(game, uciToObj(u)); last = m.prev; paint(); busy = false; buttons('');
       if (show && G) { board.demo(G.uci.slice(0, 2), G.uci.slice(2, 4)); say('talk', num(m.i, G.san), esc(explained(side, m).ok[0] || 'Le plus sûr ici.')); }
       else { say('talk', 'Trouve mieux', `Pas ${esc(m.san)}. ${tries > 1 ? 'Échecs, prises, menaces.' : 'Que veut-il faire ?'}`); buttons('<button class="btn" id="bSol">Voir le coup</button>', { bSol: () => again(true) }); } };
     const P = punish(m.fen, m.san, m.reply), plies = (g: Chess) => { const f = g.fen().split(' '); return (+f[5] - 1) * 2 + (f[1] === 'b' ? 1 : 0); };
@@ -216,17 +222,20 @@ export function mountBot(root: HTMLElement, back: string, head: (t: string, sub:
      * il y répond, et cette réponse est une autre démonstration, d'où `back` me ramène. `intro` : ce que vaut mon idée, dit sur sa réponse.
      */
     function demo(S: Step[], key: number, end: string, from: string, back: (() => void) | null, intro?: Idea, then?: () => void): void {
-      const show = (k: number): void => { const c = new Chess(from); let y: Move | null = null; for (let q = 0; q <= k; q++) y = tryMove(c, S[q].san); if (!y) return two(true); const x = S[k], over = k === S.length - 1;
-        board.set(c, side, y, true); if (x.hit.length) setTimeout(() => { if (!dead && idea?.fen === c.fen()) board.hint(x.hit); }, 260);
+      const show = (k: number): void => { const c = new Chess(from); let y: Move | null = null, f = from; asked = null; for (let q = 0; q <= k; q++) { f = c.fen(); y = tryMove(c, S[q].san); } if (!y) return two(true); const x = S[k], over = k === S.length - 1, ici = ++vue;
+        // la pièce suit sa flèche, qui s'efface ; posée, elle montre ce qu'elle attaque ou menace
+        board.set(c, side, y, true, false, LENT); const d = intro && !k ? dite([intro.text], x.san) : x.text, I = x.me || d == null ? null : ideeDe(f, y, d, false); if (I) setTimeout(() => { if (!dead && vue === ici) void board.idee(I); }, LENT + 60);
         const t = intro && !k ? intro.text : `${x.text}${over && end ? ` ${end}` : ''}`, open = c.turn() === side && !c.isGameOver();
         say(k === key ? 'oops' : 'talk', intro && !k ? `<span>${esc(intro.lead)}</span>` : esc(dit(x.san, x.m.color === side).replace(/^./, z => z.toUpperCase())), `${esc(t)}${open && t.length < 120 && (!k || k === key || over) && !intro ? '<i class="jab">Une autre idée ? Joue-la.</i>' : ''}`);
         idea = { fen: c.fen(), play: z => { if (!over && S[k + 1].san === z.san) return show(k + 1); void test(c.fen(), z, () => show(k)); } }; if (!open) idea = null;
         const more = !over && !(intro && intro.verdict !== 'pire'), other = over && !back && then;
-        buttons(`<button class="btn${more ? '' : back ? ' pri' : ''}" id="bBack">${back ? 'Revenir' : over ? 'Revoir' : 'Reprendre'}</button>${more ? '<button class="btn pri" id="bNext">Coup suivant</button>' : back ? '' : other ? '<button class="btn pri" id="bThen">L\'autre reprise</button>' : '<button class="btn pri" id="bAgain">Reprendre mon coup</button>'}`, { bThen: () => then?.(), bNext: () => show(k + 1), bAgain: () => again(tries >= 3), bBack: () => { if (back) back(); else if (over) show(0); else again(tries >= 3); } }); acts.className = 'actions tduo'; };
+        buttons(`<button class="btn${more ? '' : back ? ' pri' : ''}" id="bBack">${back ? 'Revenir' : over ? 'Revoir' : 'Reprendre'}</button>${more ? '<button class="btn pri" id="bNext">Coup suivant</button>' : back ? '' : other ? '<button class="btn pri" id="bThen">L\'autre reprise</button>' : '<button class="btn pri" id="bAgain">Reprendre mon coup</button>'}`, { bThen: () => then?.(), bNext: () => void suit(k + 1, c.fen()), bAgain: () => again(tries >= 3), bBack: () => { if (back) back(); else if (over) show(0); else again(tries >= 3); } }); acts.className = 'actions tduo'; };
+      /** Sa prise s'annonce d'abord : la flèche part, puis la pièce. */
+      const suit = async (k: number, f: string) => { const x = S[k], I = x.me || !x.m.captured ? null : ideeDe(f, x.m, '', true); if (!I) return show(k); const ici = ++vue; idea = null; acts.querySelectorAll('button').forEach(b => { b.disabled = true; }); await soon(board.idee(I), 900); await wait(calm() ? 700 : 160); if (!dead && vue === ici) show(k); };
       show(0);
     }
     async function test(fen: string, z: Move, back: () => void): Promise<void> {
-      idea = null; const c = new Chess(fen), y = tryMove(c, z.san); if (!y) return back(); const mark = {}; asked = mark; board.set(c, side, y, true); say('talk', num(plies(c) - 1, y.san), 'Je regarde.'); buttons('<button class="btn" id="bBack">Revenir</button>', { bBack: back });
+      idea = null; const c = new Chess(fen), y = tryMove(c, z.san); if (!y) return back(); const mark = {}; asked = mark; vue++; board.set(c, side, y, true); say('talk', num(plies(c) - 1, y.san), 'Je regarde.'); buttons('<button class="btn" id="bBack">Revenir</button>', { bBack: back });
       const [a, b] = await Promise.all([evalOf(fen, 18, 1000), c.isGameOver() ? null : evalOf(c.fen(), 18, 1200)]); if (dead || asked !== mark) return; const w0 = chances(a, new Chess(fen)), w1 = chances(b, c); if (w0 == null || w1 == null) { say('talk', 'Je ne sais pas', 'Le moteur n\'a pas répondu à temps. Rejoue-le.'); return; }
       const J = judge(fen, y, b ? pvOf(b) : [], w0, w1, m.fen); if (!J.steps.length) { say(J.verdict === 'mat' ? 'happy' : 'talk', `<span>${esc(J.lead)}</span>`, esc(J.text)); return; }
       demo(J.steps, J.key, '', c.fen(), back, J);

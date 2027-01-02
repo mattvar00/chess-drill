@@ -1,14 +1,17 @@
 /** Échiquier : toucher-toucher ou glisser-déposer, animation du dernier coup, sons. */
 import { Chess, type Move } from '../core/chess';
+import type { Idee } from '../core/idee';
 import type { Color } from '../core/types';
 import piecesJson from '../data/pieces.json';
+import { ranger, tirer } from './fleche';
 import { calm, land, OUT } from './motion';
 import { SFX, unlockAudio } from './sound';
 
 const PIECES = piecesJson as Record<string, string>;
 const FILES = 'abcdefgh';
-/** La durée d'un déplacement, en millisecondes. */
+/** La durée d'un déplacement, en millisecondes. `LENT` : une pièce qu'on montre, pour que l'œil la suive. */
 const PACE = 150;
+export const LENT = 280;
 export interface BoardOpts {
   /** Un coup légal a été joué sur le plateau (il n'est pas encore appliqué à la partie). */
   onMove(m: Move): void;
@@ -37,19 +40,19 @@ export class Board {
 
   constructor(private el: HTMLElement, private o: BoardOpts) { el.classList.add('board'); }
 
-  /** Affiche une position. `animate` : fait glisser la pièce du dernier coup et joue son bruit (`quiet` : sans le bruit). */
-  set(game: Chess, orient: Color, last: Move | null = null, animate = false, quiet = false) {
+  /** Affiche une position. `animate` : fait glisser la pièce du dernier coup et joue son bruit (`quiet` : sans le bruit). `pace` : la durée du déplacement. */
+  set(game: Chess, orient: Color, last: Move | null = null, animate = false, quiet = false, pace = PACE) {
     delete this.el.dataset.demo; this.showing = null; this.game = game; this.last = last; this.sel = null; this.legal = []; this.shown = []; this.pin = null;
     if (this.built !== orient) { this.orient = orient; this.build(); }
     const taken = animate && last?.captured && !this.dropped ? this.sq(last.to)?.querySelector('img')?.cloneNode() as HTMLElement | undefined : undefined; if (taken) taken.className = '';
-    this.render();
+    this.render(); if (animate) ranger(this.fond); else this.fond.innerHTML = '';
     if (animate && last) {
       if (taken) this.pop(last.to, taken);
       if (this.dropped) land(this.img(last.to));
       if (last.san.includes('#')) this.topple(last.color === 'w' ? 'b' : 'w'); else if (last.san.includes('+')) this.glow(this.king(last.color === 'w' ? 'b' : 'w'), 'chk');
-      if (!this.dropped) { this.slide(last.from, last.to);
-        if (last.flags.includes('k') || last.flags.includes('q')) { const r = last.color === 'w' ? '1' : '8', k = last.flags.includes('k'); this.slide((k ? 'h' : 'a') + r, (k ? 'f' : 'd') + r, 90); } }
-      if (!quiet && lastGesture > this.born) SFX.forMove(last, last.color !== this.orient, this.dropped || calm() ? 0 : PACE * .45, this.byHand);
+      if (!this.dropped) { this.slide(last.from, last.to, 0, pace);
+        if (last.flags.includes('k') || last.flags.includes('q')) { const r = last.color === 'w' ? '1' : '8', k = last.flags.includes('k'); this.slide((k ? 'h' : 'a') + r, (k ? 'f' : 'd') + r, 90, pace); } }
+      if (!quiet && lastGesture > this.born) SFX.forMove(last, last.color !== this.orient, this.dropped || calm() ? 0 : pace * (pace > PACE ? .7 : .45), this.byHand);
     }
     this.dropped = false; this.byHand = false;
   }
@@ -108,7 +111,9 @@ export class Board {
     for (const b of [...(o.badge ? [o.badge] : []), ...(o.badges ?? [])]) this.sq(b.sq)?.insertAdjacentHTML('beforeend', `<span class="mvb mvb-${b.cls}" role="img" aria-label="${b.label}">${b.text}</span>`);
     this.svg.innerHTML = arrowShapes(this.orient, o.arrows ?? []);
   }
-  private svg!: SVGSVGElement;
+  /** Dessine l'idée d'un coup adverse, sous les pièces, jusqu'au prochain `set`. Rend la main quand la flèche est arrivée. */
+  idee(i: Idee | null): Promise<void> { this.fond.innerHTML = ''; return i ? tirer(this.fond, this.orient, i) : Promise.resolve(); }
+  private svg!: SVGSVGElement; /** Le calque sous les pièces. */ private fond!: SVGSVGElement;
   private sq(s: string) { return this.el.querySelector<HTMLElement>(`[data-sq="${s}"]`); }
   private build() {
     this.built = this.orient; this.el.innerHTML = '';
@@ -122,8 +127,8 @@ export class Board {
       d.addEventListener('pointerdown', ev => this.down(ev, sq));
       this.el.appendChild(d);
     }
-    this.svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); this.svg.setAttribute('viewBox', '0 0 800 800'); this.svg.classList.add('arrows'); this.svg.setAttribute('aria-hidden', 'true');
-    this.el.appendChild(this.svg);
+    const calque = (cls: string) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 800 800'); s.classList.add(cls); s.setAttribute('aria-hidden', 'true'); this.el.appendChild(s); return s; };
+    this.fond = calque('fond'); this.svg = calque('arrows');
   }
   private render() {
     this.el.querySelectorAll<HTMLElement>('.sq').forEach(e => {
@@ -139,12 +144,12 @@ export class Board {
     if (this.sel) { this.sq(this.sel)?.classList.add('sel'); for (const m of this.legal) this.sq(m.to)?.classList.add(m.captured ? 'cap' : 'dot'); }
   }
   /** `wait` : la tour part après le roi, comme on l'entend. */
-  private slide(from: string, to: string, wait = 0) {
+  private slide(from: string, to: string, wait = 0, pace = PACE) {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const a = this.sq(from), b = this.sq(to), img = b?.querySelector('img'); if (!a || !b || !img) return;
     const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect(), dx = ra.left - rb.left, dy = ra.top - rb.top; if (!dx && !dy) return;
     img.style.transition = 'none'; img.style.transform = `translate(${dx}px,${dy}px)`; img.style.zIndex = '5'; void img.offsetWidth;
-    img.style.transition = `transform ${PACE}ms cubic-bezier(.25,.9,.35,1) ${wait}ms`; img.style.transform = 'translate(0,0)'; setTimeout(() => { img.style.zIndex = ''; }, PACE + wait + 20);
+    img.style.transition = `transform ${pace}ms cubic-bezier(.25,.9,.35,1) ${wait}ms`; img.style.transform = 'translate(0,0)'; setTimeout(() => { img.style.zIndex = ''; }, pace + wait + 20);
   }
 
   private select(sq: string) { this.sel = sq; this.legal = this.game.moves({ square: sq as never, verbose: true }); }

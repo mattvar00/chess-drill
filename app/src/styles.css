@@ -343,7 +343,8 @@ body.focus main{display:block;padding:0 var(--pad)}
 .advcard .flabel{margin:0}
 /* plateau : flèches, cases marquées, pastille du coup */
 .board{position:relative}
-.arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:6}
+.arrows,.board>.fond{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:6}
+.board>.fond{z-index:2}
 .arr line{stroke-width:15;stroke-linecap:round}
 .arr{opacity:.82}
 .arr-best line,.arr-engine line{stroke:#2E9E5B}.arr-best polygon,.arr-engine polygon{fill:#2E9E5B}
@@ -2102,3 +2103,16 @@ body.fit .trainer>.coach.read{padding-bottom:8px}.read .fl-say{padding:0;min-hei
 @media(max-width:899px) and (max-height:790px) and (orientation:portrait){.cbub .lead:has(.cp){font-size:18px;gap:0 6px}.vd{font-size:15px}.ft-p{font-size:16px;line-height:1.3}}
 /* dans une bulle, le titre dit le verdict avec des mots : ni rouge ni vert */
 .cbub .lead:is(.ok,.bad){color:inherit}
+
+/* ---------- les flèches du coach : fines, sous les pièces, une idée à la fois ---------- */
+:root{--fl-prise:#AE3C2A;--fl-attaque:#0A566E;--fl-menace:#48299A}
+/* accordées à chaque échiquier : la même famille de teintes partout */
+[data-palette="graphite"]{--fl-prise:#9C3B28;--fl-attaque:#1F505E;--fl-menace:#4B3580}
+[data-palette="sapin"]{--fl-prise:#A03C25;--fl-attaque:#123F66;--fl-menace:#55307A}
+body[data-board="wood"]{--fl-prise:#94301C;--fl-attaque:#17524F;--fl-menace:#56296B}
+body[data-board="green"]{--fl-prise:#A03A20;--fl-attaque:#163F6B;--fl-menace:#58307A}
+.fle-prise{--f:var(--fl-prise)}.fle-attaque{--f:var(--fl-attaque)}.fle-menace{--f:var(--fl-menace)}
+.fle-l,.fle-t{fill:var(--f);stroke:var(--f);stroke-width:3;stroke-linejoin:round}.fle-t{stroke-width:5}
+.fle-p{fill:none;stroke:var(--f);stroke-width:13;stroke-linecap:round;stroke-dasharray:.1 23}
+.fle-m{fill:none;stroke:#fff;stroke-width:34;stroke-dasharray:1}
+.fle-c{fill:none;stroke:var(--f);stroke-width:7}
