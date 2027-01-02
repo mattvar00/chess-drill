@@ -18,6 +18,7 @@ describe('la bulle d\'une erreur', () => {
     expect(p('Il répond Nxf7.', 'Tu reprends avec ta tour ? Tu tombes à 20 %.', 'Avec l\'autre ? Tu tombes à 12 %.')).toBe('Son cavalier prend en f7. Si tu reprends avec ta tour, tu tombes à 20 % ; avec l\'autre, tu tombes à 12 %.');
     expect(p('Il répond Qh5+.', 'Ta position baisse : 60 % avant, 34 % après.')).toBe('Sa dame vient en h5 avec échec, et ta position baisse.');
     expect((phrases(['Il répond a6 : il prend ta dame d4.', 'Tu perds un fou.']).match(/<b>/g) ?? []).length).toBe(1); expect(phrases(['<i>.'])).toBe('&lt;i&gt;.'); });
+  it('le coup d\'avant ne chasse pas la reprise', () => expect(text(phrases(['Il répond Rxe7+.', 'Si tu reprends, Nd6+ attaque à la fois ton roi et ta dame.', 'Ça commence au 18e coup : en c8, ta dame ne garde plus e7.']))).toMatch(/Si tu reprends, son cavalier vient en d6 et attaque.* Ça commence au 18e coup/));
 });
 describe('les coups avec des mots', () => {
   it('le coup du titre, puis son verdict', () => {
