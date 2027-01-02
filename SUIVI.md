@@ -37,6 +37,13 @@ Le suivi des idées du Némésis est à part, dans `nemesis/SUIVI.md`.
 - Le juge (`nemesis/coach/juge.py`) contrôle aussi ces phrases. Sur ces 68 erreurs, 7 textes gardent une phrase fausse d'avant ce chantier, surtout « tu perds un pion ».
 - Prix : 4 secondes de plus au pire pour la raison, 2 pour le coup d'avant, souvent moins d'une. Pas mesuré sur son téléphone.
 
+## 2 janvier 2027 : mieux enseigner, une règle à retenir
+
+- Pas en ligne, sur la branche. Relecture de 68 erreurs comme un professeur : 48 disent pourquoi, mais 43 règles sur 68 ne servaient qu'ici (« regarde s'il peut répondre Qa5 ») et ne se lisaient qu'à la fin de la partie.
+- `rule()` (`app/src/core/relecture.ts`) donne maintenant une question qui sert ailleurs, tirée de la cause prouvée, sinon rien : 41 sur 68 (19 avant). Elle se lit dans la bulle de l'erreur, à la place de la pique.
+- Un endroit, une seule voix (accord de Matthieu) : pendant la partie, « Conseil » est dit par le Némésis, plus par le coach.
+- Reste : les phrases fausses, surtout « tu perds un pion » (7 textes sur 68), puis sa note sur 20 explications (clair, utile).
+
 ## Ensuite
 
 1. Laisser vivre une semaine, puis juger.
